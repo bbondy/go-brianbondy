@@ -22,7 +22,7 @@ The course itself is hard to describe, but I've never seen anything like it. You
 
 <img style='width:90vw' src='/static/img/blogpost_188/3.webp'>
 <img style='width:90vw' src='/static/img/blogpost_188/2.webp'>
-<img style='width:90vw' src='/static/img/blogpost_188/bamboo.webp'>
+<img style='width:90vw' src='/static/img/blogpost_188/bamboo-forest.webp'>
 
 Some of the most beautiful views sometimes peak through the thick vegetation. And the canopy from the vegetation above often blocks the sun and the GPS signal. 
 
