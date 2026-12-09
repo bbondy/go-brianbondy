@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-08",
+    "title": "Evening Run",
+    "distance_km": 7.99,
+    "time": "1h 17m",
+    "pace": "9:39 min/km",
+    "activity_id": "21280356565",
+    "type": "Run",
+    "elevation": ""
+  },
+  {
+    "date": "2026-12-08",
+    "title": "Weight training",
+    "distance_km": 0.0,
+    "time": "1h 0m",
+    "pace": "",
+    "activity_id": "21273818493",
+    "type": "WeightTraining",
+    "elevation": ""
+  },
+  {
     "date": "2026-12-07",
     "title": "Morning Stair-Stepper",
     "distance_km": 0.0,
