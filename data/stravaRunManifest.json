@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-10",
+    "title": "2x(200m, 400m, 400m, 200m), 200m, 200m",
+    "distance_km": 6.57,
+    "time": "1h 4m",
+    "pace": "9:52 min/km",
+    "activity_id": "21303282515",
+    "type": "Run",
+    "elevation": ""
+  },
+  {
+    "date": "2026-12-10",
+    "title": "Morning Stair-Stepper",
+    "distance_km": 0.0,
+    "time": "1h 0m",
+    "pace": "",
+    "activity_id": "21298439017",
+    "type": "StairStepper",
+    "elevation": ""
+  },
+  {
     "date": "2026-12-09",
     "title": "Morning Run",
     "distance_km": 29.03,
@@ -11,7 +31,7 @@
   },
   {
     "date": "2026-12-08",
-    "title": "Evening Run",
+    "title": "200m, 400m, 600m, 800m, 1000m, 800m, 600m, 400m, 200m",
     "distance_km": 7.99,
     "time": "1h 17m",
     "pace": "9:39 min/km",
