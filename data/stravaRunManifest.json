@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-11",
+    "title": "Morning Stair-Stepper",
+    "distance_km": 0.0,
+    "time": "1h 4m",
+    "pace": "",
+    "activity_id": "21309505887",
+    "type": "StairStepper",
+    "elevation": ""
+  },
+  {
     "date": "2026-12-10",
     "title": "2x(200m, 400m, 400m, 200m), 200m, 200m",
     "distance_km": 6.57,
