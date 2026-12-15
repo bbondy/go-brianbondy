@@ -13,7 +13,7 @@
     },
     {
       "block": 0,
-      "text": "It\u2019s primary goal is to increase the performance of CPython by five times.",
+      "text": "Its primary goal is to increase the performance of CPython by five times.",
       "start": 3.38,
       "end": 7.94
     },
@@ -25,7 +25,7 @@
     },
     {
       "block": 2,
-      "text": "The open source Low Level Virtual Machine (LVVM) project provides a compiler infrastructure framework that can be used to construct virtual machines and native code generators.",
+      "text": "The open source Low Level Virtual Machine (LLVM) project provides a compiler infrastructure framework that can be used to construct virtual machines and native code generators.",
       "start": 15.58,
       "end": 25.34
     },
@@ -37,7 +37,7 @@
     },
     {
       "block": 3,
-      "text": "Google plans to use LVVM to build a just in time (JIT) compilation to replace Python\u2019s own virtual machine.",
+      "text": "Google plans to use LLVM to build a just in time (JIT) compilation to replace Python\u2019s own virtual machine.",
       "start": 29.62,
       "end": 36.74
     }

@@ -12,7 +12,7 @@ Lossy data compression typically performs better than lossless data compression;
 
 Burrows-Wheeler transform is not actually a data compression algorithm, but it instead is a data transformation algorithm. The algorithm will transfer your input data to a format that is much easier for other compression algorithms to take advantage of.
 
-It does this by re-arranging the data so that duplicate parts appear in a row. For example you will have many 'T' character's in a row instead of spread all over the place.
+It does this by re-arranging the data so that duplicate parts appear in a row. For example you will have many 'T' characters in a row instead of spread all over the place.
 
 # Huffman compression
 
@@ -20,7 +20,7 @@ Huffman coding is a mapping of a set of 'symbols' to a set of 'series of bits'. 
 
 The more common symbols are represented with less bits, and the least common symbols are represented with more bits.
 
-There is no algorithm which produces better results than Huffman coding, where each symbol has a binary representation. That is it is, it will always lead to optimal compression.
+There is no algorithm which produces better results than Huffman coding, where each symbol has a binary representation. That is, it will always lead to optimal compression.
 
 However, Huffman coding is not the best compression method since it does not take advantage of the relation between symbols.
 
@@ -32,7 +32,7 @@ Each Huffman code is prefix free. Meaning no binary code is a prefix of any othe
 
 ## Huffman trees
 
-The binary representations for each symbol is made by using a binary tree. Each symbol is first stored as its own distinct leaf node. Each of these nodes also stores the frequency of the symbol. Since even a single node is considered a tree, each of these nodes are considered their own tree.
+The binary representations for each symbol are made by using a binary tree. Each symbol is first stored as its own distinct leaf node. Each of these nodes also stores the frequency of the symbol. Since even a single node is considered a tree, each of these nodes are considered their own tree.
 
 From here you simply continuously pick the 2 trees with smallest frequency and combine them into a new tree with a new parent node. The new parent node gets the frequency of both of its children added. This sequence is continued until you have no more trees to merge. The frequency of a tree is defined to be the frequency of its root node.
 

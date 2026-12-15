@@ -25,7 +25,7 @@
     },
     {
       "block": 1,
-      "text": "Likewise, searching for an optimizations in a competitor\u2019s product is usually not the best way to get results.",
+      "text": "Likewise, searching for an optimization in a competitor\u2019s product is usually not the best way to get results.",
       "start": 17.34,
       "end": 23.18
     },
@@ -67,7 +67,7 @@
     },
     {
       "block": 7,
-      "text": "bug 722315 - Firefox startup speed by by ~5% (-76ms) on Windows by lazy loading CLSID_DragDropHelper",
+      "text": "bug 722315 - Firefox startup speed by ~5% (-76ms) on Windows by lazy loading CLSID_DragDropHelper",
       "start": 73.16,
       "end": 84.44
     },

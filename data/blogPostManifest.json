@@ -21,7 +21,7 @@
     "created": "2025-06-22",
     "tags": ["running", "cocodona", "life"],
     "fbImagePath": "/static/img/blogpost_189/plant-people.webp",
-    "fbDescription": "16-year old Ronnie takes on 125 miles, 48 houurs, and 13,000 feet of climb."
+    "fbDescription": "16-year old Ronnie takes on 125 miles, 48 hours, and 13,000 feet of climb."
     },
     {
     "id": 188,
@@ -580,7 +580,7 @@
     "tags": ["tech"]
   }, {
     "id": 13,
-    "title": "Parallels with Mac Book Pro",
+    "title": "Parallels with MacBook Pro",
     "created": "2007-05-29",
     "tags": ["apple", "mac-book-pro"]
   }, {
@@ -815,7 +815,7 @@
     "tags": ["wikipedia"]
   }, {
     "id": 61,
-    "title": "Learning Cocoa with Objective C on XCode",
+    "title": "Learning Cocoa with Objective-C on Xcode",
     "created": "2006-07-14",
     "tags": ["apple", "c++", "cocoa", "xcode", "objective-c"]
   }, {

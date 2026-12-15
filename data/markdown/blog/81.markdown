@@ -70,7 +70,7 @@ The second (middle) digit in the error codes also have special meaning.
 
 The third (right most) digit in the error code, is just used to be more specific.
 
-Most FTP replies are 1 line replies, and can be read up to the first CR LF.  However, some may be multi-line replies and you should therefore check to see if the 4th digit is a hyphen.  If the 4th digit is a hypen, then you should keep reading lines until the 4th digit is not a hypen.  All lines in a multiline reply will start with the same 3 digit status code.  The final line in a multi line reply will not have a hyphen.
+Most FTP replies are 1 line replies, and can be read up to the first CR LF.  However, some may be multi-line replies and you should therefore check to see if the 4th digit is a hyphen.  If the 4th digit is a hyphen, then you should keep reading lines until the 4th digit is not a hyphen.  All lines in a multiline reply will start with the same 3 digit status code.  The final line in a multi line reply will not have a hyphen.
 
 ## Using telnet to communicate with FTP:
 

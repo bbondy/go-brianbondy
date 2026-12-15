@@ -577,7 +577,7 @@
     },
     {
       "block": 52,
-      "text": "When you lock your workstation you perform a Desktop swtich from the Default Desktop to the WinLogon Desktop.",
+      "text": "When you lock your workstation you perform a Desktop switch from the Default Desktop to the WinLogon Desktop.",
       "start": 475.26,
       "end": 480.86
     },
@@ -673,7 +673,7 @@
     },
     {
       "block": 65,
-      "text": "This checkbox is not guaranteed to be supported forever, and will probably eventually disapear, but it is supported up to Windows 7 so far.",
+      "text": "This checkbox is not guaranteed to be supported forever, and will probably eventually disappear, but it is supported up to Windows 7 so far.",
       "start": 602.3,
       "end": 610.06
     },
@@ -709,7 +709,7 @@
     },
     {
       "block": 67,
-      "text": "A user can also chose to be reminded again in 5 minutes time about the GUI notification.",
+      "text": "A user can also choose to be reminded again in 5 minutes time about the GUI notification.",
       "start": 637.06,
       "end": 642.42
     },
@@ -853,7 +853,7 @@
     },
     {
       "block": 83,
-      "text": "You can use the Win323 API EnumDesktopWindows to enumerate these Desktop windows.",
+      "text": "You can use the Win32 API EnumDesktopWindows to enumerate these Desktop windows.",
       "start": 766.9,
       "end": 772.74
     },
@@ -997,7 +997,7 @@
     },
     {
       "block": 95,
-      "text": "I was able to see everyone\u2019s login password, then later I could login as them and see all of their files.",
+      "text": "I was able to see everyone\u2019s login password, then later I could log in as them and see all of their files.",
       "start": 887.86,
       "end": 893.54
     },

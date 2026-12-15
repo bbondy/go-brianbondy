@@ -79,7 +79,7 @@
     },
     {
       "block": 8,
-      "text": "We need to backout the XAML interop support.",
+      "text": "We need to back out the XAML interop support.",
       "start": 47.6,
       "end": 50.72
     },

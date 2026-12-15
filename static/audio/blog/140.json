@@ -25,7 +25,7 @@
     },
     {
       "block": 2,
-      "text": "If an application needs more privileges, it need to request it, and Windows will show a UAC dialog.",
+      "text": "If an application needs more privileges, it needs to request it, and Windows will show a UAC dialog.",
       "start": 18.14,
       "end": 23.9
     },

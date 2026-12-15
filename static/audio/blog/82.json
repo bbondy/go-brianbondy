@@ -133,7 +133,7 @@
     },
     {
       "block": 7,
-      "text": "This isn\u2019t because it supports it direclty, but because windows is using WOW64 to translate the 32-bit calls to 64-bit ones.",
+      "text": "This isn\u2019t because it supports it directly, but because windows is using WOW64 to translate the 32-bit calls to 64-bit ones.",
       "start": 112.58,
       "end": 121.54
     },

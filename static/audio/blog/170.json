@@ -49,7 +49,7 @@
     },
     {
       "block": 3,
-      "text": "Some of the impactful moments I had during the year includes:",
+      "text": "Some of the impactful moments I had during the year include:",
       "start": 34.06,
       "end": 37.34
     },
@@ -67,19 +67,19 @@
     },
     {
       "block": 6,
-      "text": "Co-authord an environment for learning HTML and CSS with John Resig, Pamela Fox, and Alex Rodrigues.",
+      "text": "Co-authored an environment for learning HTML and CSS with John Resig, Pamela Fox, and Alex Rodrigues.",
       "start": 51.16,
       "end": 58.04
     },
     {
       "block": 7,
-      "text": "Along with Colin Fuller, lead the development of LearnStorm - A very successful Google funded Bay Area math competition.",
+      "text": "Along with Colin Fuller, led the development of LearnStorm - A very successful Google funded Bay Area math competition.",
       "start": 58.22,
       "end": 65.18
     },
     {
       "block": 8,
-      "text": "Lead development for a peer evaluations environment (code review feature) for Khan Academy CS users.",
+      "text": "Led development for a peer evaluations environment (code review feature) for Khan Academy CS users.",
       "start": 65.36,
       "end": 71.92
     },

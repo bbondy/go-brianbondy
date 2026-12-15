@@ -79,7 +79,7 @@ We have several smaller goals that we want to tackle next week:
 
 ## Meetings
 
-We had our first weekly developer meeting half way through the week with attendees: [Robert Strong][rstrong], [Tim Abraldes][tabraldes], [Jim Mathies][jimm] and [myself (Brian R. Bondy)][bbondy].
+We had our first weekly developer meeting halfway through the week with attendees: [Robert Strong][rstrong], [Tim Abraldes][tabraldes], [Jim Mathies][jimm] and [myself (Brian R. Bondy)][bbondy].
 
 ---
 

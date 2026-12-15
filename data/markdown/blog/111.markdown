@@ -1,6 +1,6 @@
 Believe it or not the Windows 1.0 taskbar looked very similar to the Windows 7 taskbar.  But it obviously didn't have anywhere near same functionality.
 
-## indows 1.0:
+## Windows 1.0:
 
 <img src='https://brianbondy.com/static/img/blogpost_111/Windows1Taskbar.webp' width='480' height='263'>
 
@@ -217,7 +217,7 @@ Each application is associated with a Jump List.
 You can customize the tasks area which is a set of actions.
 You can also customize the destination area which is a list of Recent items or Frequent items.
 
-The recent items is calculated for you automatically as long as your application is the default handler for the associated document type.  If you want to add somethign to the list you can use the Win32 API [SHAddToRecentDocs][9].
+The recent items are calculated for you automatically as long as your application is the default handler for the associated document type.  If you want to add something to the list you can use the Win32 API [SHAddToRecentDocs][9].
 
 You can customize custom areas of the jump list, for example Chrome includes a "Most visited section" and a "Recently closed" section.
 

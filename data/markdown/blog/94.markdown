@@ -134,7 +134,7 @@ Which gives us the results:
 > 3  
 > 5  
 
-The `yield` statement is used in conjuction with Python generators.  It saves the state of the function and returns the yeilded value.  The next time you call the next() function on the generator, it will continue where the yield left off.
+The `yield` statement is used in conjunction with Python generators.  It saves the state of the function and returns the yielded value.  The next time you call the next() function on the generator, it will continue where the yield left off.
 
 This is by far more clean than the callback function code.  We have cleaner code, smaller code, and not to mention much more functional code (Python allows arbitrarily large integers).
 

@@ -29,7 +29,7 @@ Then I combine both of those ropes:
      - Left Child: "Hello"
      - Right Child: " World"
 
-Now if we want to make an `insertion` into the middle of the stirng: "Hello Great World" we simply made a new node and join the leaf node "Hello" with this new node " Great".
+Now if we want to make an `insertion` into the middle of the string: "Hello Great World" we simply made a new node and join the leaf node "Hello" with this new node " Great".
 
     RootNode:
       LeftChild:

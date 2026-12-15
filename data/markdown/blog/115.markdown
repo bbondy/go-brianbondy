@@ -11,7 +11,7 @@ The entire conversion process only took a day and a bit for bug fixing, includin
 To import the data from the old site I used the GAE shell which interfaced into sqlite and my local GAE instance, and then used the GAE bulk exporter from my local datastore and bulk importer to the remote datastore.
 Alternatively, I could have used the Remote API if I wanted to go directly to the remote site.  If this all sounds foreign to you, and you are interested in GAE, buy [the book from the review below][5]!
 
-As most Django websites, my [existing site][7] was based on a relational database (in particular sqlite).  You can't use relational databases with GAE, so most of the work in converting the site was in converitng the Django models and queries to the datastore's equivalents.
+As most Django websites, my [existing site][7] was based on a relational database (in particular sqlite).  You can't use relational databases with GAE, so most of the work in converting the site was in converting the Django models and queries to the datastore's equivalents.
 In particular I had to re-code the blogs database, comments, tags, and syndication using Google's datastore and GQL.
 
 In addition, the Django administration console didn't work since it relies heavily on the database back-end.  I made a small administration section myself using Django forms.

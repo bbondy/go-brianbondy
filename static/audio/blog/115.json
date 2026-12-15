@@ -79,7 +79,7 @@
     },
     {
       "block": 4,
-      "text": "You can\u2019t use relational databases with GAE, so most of the work in converting the site was in converitng the Django models and queries to the datastore\u2019s equivalents.",
+      "text": "You can\u2019t use relational databases with GAE, so most of the work in converting the site was in converting the Django models and queries to the datastore\u2019s equivalents.",
       "start": 72.96,
       "end": 81.28
     },

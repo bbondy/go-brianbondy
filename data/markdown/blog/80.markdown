@@ -1,4 +1,4 @@
-The [PyISAPIe][1] help files currently claim you have to use Python 2.5 and uses Django pre 1.0.
+The [PyISAPIe][1] help files currently claim you have to use Python 2.5 and use Django pre 1.0.
 
 But with some small changes to one of the config files, you can actually have Django 1.1 and Python 2.6.
 

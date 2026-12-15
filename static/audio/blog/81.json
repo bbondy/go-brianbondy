@@ -409,7 +409,7 @@
     },
     {
       "block": 54,
-      "text": "If the 4th digit is a hypen, then you should keep reading lines until the 4th digit is not a hypen.",
+      "text": "If the 4th digit is a hyphen, then you should keep reading lines until the 4th digit is not a hyphen.",
       "start": 242.22,
       "end": 247.74
     },

@@ -20,7 +20,7 @@ SMTP is the ‘standards’ protocol that is used to send email.  Your computer 
 
 POP3 is the ‘standards’ protocol that is used to receive email.  Your computer uses POP3 to receive email.  POP3 is also referred to as simply POP.  See [RFC 1939, May 1996][2].
 
-POP3 typically will connect to the mail server and download messages to your computer.  It can then optionally delete the message from the server (which it is usually setup to do).
+POP3 typically will connect to the mail server and download messages to your computer.  It can then optionally delete the message from the server (which it is usually set up to do).
 
 
 ## How Email works

@@ -249,7 +249,7 @@ It took only 1 month and 5 days, and we were able to fill the gaps we were missi
 We had a beta-quality desktop browser, and while it didn't even have bookmarks yet, on January 20th 2016, Brave went out of stealth mode and we [shared our plans with the world](https://brianbondy.com/blog/172/brave-software).
 
 The second iteration of our iOS browser was based on Firefox iOS.  Firefox iOS used WKWebView but we couldn't achieve the blocking we wanted with it, so we switched it to the older Apple-supported embeddable WebKit engine, UIWebView.
-This gave us the APIs we needed for Brave Shields. A month later, in February 19, 2016, we shipped our first iOS browser.
+This gave us the APIs we needed for Brave Shields. A month later, on February 19, 2016, we shipped our first iOS browser.
 
 On Android, we already had something released but we needed something more robust. We weren't in as much of a hurry but we knew a change was needed.
 On July 13, 2016 we settled on using Chromium, and in an unbelievable feat of engineering, 3 months later a star developer of ours named Serg had the first release ready and shipped.

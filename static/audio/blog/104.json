@@ -349,13 +349,13 @@
     },
     {
       "block": 40,
-      "text": "Wikipedia organizes it\u2019s content by topic only.",
+      "text": "Wikipedia organizes its content by topic only.",
       "start": 305.62,
       "end": 308.98
     },
     {
       "block": 40,
-      "text": "Stackoverflow organizes it\u2019s content first by topic, and then by author.",
+      "text": "Stackoverflow organizes its content first by topic, and then by author.",
       "start": 309.16,
       "end": 313.8
     },
@@ -559,7 +559,7 @@
     },
     {
       "block": 56,
-      "text": "These links of course do not contain a nofllow.",
+      "text": "These links of course do not contain a nofollow.",
       "start": 494.24,
       "end": 497.12
     },

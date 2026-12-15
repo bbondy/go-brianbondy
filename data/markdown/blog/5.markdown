@@ -2,7 +2,7 @@ Compilation in C/C++ is a very big operation due to C/C++'s complex grammar.   S
 
 Since an individual header file is often compiled many times, header compilation as a whole can make up a large part of your total C/C++ compilation time.
 
-Two of  ways you can do to reduce this portion of compilation time is:
+Two of the ways you can reduce this portion of compilation time are:
 
 1. Forward declarations
 2. Precompiled headers

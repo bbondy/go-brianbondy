@@ -1,7 +1,7 @@
 [Snappy][0] is a project that <strike>aims to improve</strike> is improving Firefox responsiveness.  As part of this project I've been working on Firefox startup optimizations.
 
 You can spend days, months, or even years trying to optimize code, but if you don't understand where to optimize, you won't be making a difference.
-Likewise, searching for an optimizations in a competitor's product is usually not the best way to get results.
+Likewise, searching for an optimization in a competitor's product is usually not the best way to get results.
 
 It's nearly impossible to optimize code by guessing what is slow, you need to profile the code to understand the problems. Once you understand the problems you can then fix them, and then finally test to make sure they are fixed.
 
@@ -10,7 +10,7 @@ Here are some initial Firefox startup optimizations I've done with some lite pro
 - [bug 724177][724177] - 30-50ms (5%) Firefox startup speed optimization on Windows in nsLocalFileWin
 - [bug 724256][724256] - Optimize move file calls on Windows, saving about 2ms per call (1 call on startup)
 - [bug 722225][722225] - Firefox startup speed by ~5% (-70ms) on Windows by optimizing D3D10CreateDevice1
-- [bug 722315][722315] - Firefox startup speed by by ~5% (-76ms) on Windows by lazy loading CLSID_DragDropHelper
+- [bug 722315][722315] - Firefox startup speed by ~5% (-76ms) on Windows by lazy loading CLSID_DragDropHelper
 - [bug 724203][724203] - Optimize nsLocalFile::IsDirectory on Windows by 50% giving 5ms startup improvement
 - [bug 724207][724207] - Save 15-20ms on startup from unused file attributes fetch when opening files
 - [bug 692255][692255] - Find a way to get rid of prefetch files on Windows for faster startup

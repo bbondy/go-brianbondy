@@ -97,7 +97,7 @@
     },
     {
       "block": 10,
-      "text": "What\u2019s seems even more strange though, is that you can overload logical operators so that they do not return a bool type.",
+      "text": "What seems even more strange though, is that you can overload logical operators so that they do not return a bool type.",
       "start": 68.14,
       "end": 74.3
     },
@@ -133,7 +133,7 @@
     },
     {
       "block": 14,
-      "text": "Overaloading logical operators can be powerful, but I would advise to only do it if your type can be logically and implicitly considered true or false.",
+      "text": "Overloading logical operators can be powerful, but I would advise to only do it if your type can be logically and implicitly considered true or false.",
       "start": 98.18,
       "end": 106.26
     }

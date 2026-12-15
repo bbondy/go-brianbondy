@@ -91,7 +91,7 @@
     },
     {
       "block": 7,
-      "text": "For example you will have many \u2019T\u2019 character\u2019s in a row instead of spread all over the place.",
+      "text": "For example you will have many \u2019T\u2019 characters in a row instead of spread all over the place.",
       "start": 75.48,
       "end": 79.72
     },
@@ -127,7 +127,7 @@
     },
     {
       "block": 11,
-      "text": "That is it is, it will always lead to optimal compression.",
+      "text": "That is, it will always lead to optimal compression.",
       "start": 102.8,
       "end": 106.48
     },
@@ -175,7 +175,7 @@
     },
     {
       "block": 17,
-      "text": "The binary representations for each symbol is made by using a binary tree.",
+      "text": "The binary representations for each symbol are made by using a binary tree.",
       "start": 138.32,
       "end": 142.64
     },

@@ -13,7 +13,7 @@
     },
     {
       "block": 0,
-      "text": "I did a caculation using the April 2011 data dump and came up with the following data.",
+      "text": "I did a calculation using the April 2011 data dump and came up with the following data.",
       "start": 7.94,
       "end": 13.14
     },
@@ -37,7 +37,7 @@
     },
     {
       "block": 3,
-      "text": "On StackOverlow the tag with the youngest expected age is 26 years old, the tag with the oldest is 36.",
+      "text": "On StackOverflow the tag with the youngest expected age is 26 years old, the tag with the oldest is 36.",
       "start": 25.06,
       "end": 31.22
     },
@@ -205,7 +205,7 @@
     },
     {
       "block": 27,
-      "text": "TeX - LaTeX: 30.86 5years old.",
+      "text": "TeX - LaTeX: 30.86 years old.",
       "start": 139.94,
       "end": 144.02
     },
@@ -355,7 +355,7 @@
     },
     {
       "block": 47,
-      "text": "Each user may be counted more than once, since I only count +1 for each age that answers a questions.",
+      "text": "Each user may be counted more than once, since I only count +1 for each age that answers a question.",
       "start": 262.28,
       "end": 267.96
     },

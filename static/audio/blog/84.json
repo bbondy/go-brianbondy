@@ -25,7 +25,7 @@
     },
     {
       "block": 1,
-      "text": "Before using this tutorial you should have a good grasp at C++ templates, as well as everyting that you should know before templates.",
+      "text": "Before using this tutorial you should have a good grasp at C++ templates, as well as everything that you should know before templates.",
       "start": 16.38,
       "end": 23.26
     },
@@ -97,7 +97,7 @@
     },
     {
       "block": 6,
-      "text": "I.e. there may be zero\u2019s intermixed througout the string.",
+      "text": "I.e. there may be zeros intermixed throughout the string.",
       "start": 74.3,
       "end": 77.58
     },
@@ -127,7 +127,7 @@
     },
     {
       "block": 8,
-      "text": "Anything that you put in a string will have it\u2019s own memory, you don\u2019t need to worry about freeing it.",
+      "text": "Anything that you put in a string will have its own memory, you don\u2019t need to worry about freeing it.",
       "start": 96.64,
       "end": 101.52
     },
@@ -163,7 +163,7 @@
     },
     {
       "block": 11,
-      "text": "You could have also wrote vector, or vector.",
+      "text": "You could have also written vector, or vector.",
       "start": 120.68,
       "end": 123.56
     },
@@ -187,7 +187,7 @@
     },
     {
       "block": 15,
-      "text": "You can use a map with other things then a string: map myMap;",
+      "text": "You can use a map with other things than a string: map myMap;",
       "start": 134.28,
       "end": 137.88
     },

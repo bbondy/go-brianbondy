@@ -121,7 +121,7 @@
     },
     {
       "block": 11,
-      "text": "Now if we want to make an insertion into the middle of the stirng: \u201cHello Great World\u201d we simply made a new node and join the leaf node \u201cHello\u201d with this new node \u201c Great\u201d.",
+      "text": "Now if we want to make an insertion into the middle of the string: \u201cHello Great World\u201d we simply made a new node and join the leaf node \u201cHello\u201d with this new node \u201c Great\u201d.",
       "start": 93.82,
       "end": 101.82
     },

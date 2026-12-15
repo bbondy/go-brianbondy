@@ -31,5 +31,5 @@ One of the other main highlights is that you can modify the `inserts` in the edi
 
 ## Hour of Code
 
-Unlike the HTML/CSS work, we don't have a huge number of tutorials created, but we do have some videos, coding talk throughs, challenges and a project setup in a single tutorial which we'll be using for one of our [hour of code](https://www.khanacademy.org/hourofcode)
+Unlike the HTML/CSS work, we don't have a huge number of tutorials created, but we do have some videos, coding talk throughs, challenges and a project set up in a single tutorial which we'll be using for one of our [hour of code](https://www.khanacademy.org/hourofcode)
  offerings: [Hour of Databases](https://www.khanacademy.org/computing/hour-of-code/hour-of-sql/v/welcome-to-sql).

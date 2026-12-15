@@ -157,7 +157,7 @@ WinSta0 has 3 Desktops loaded:
 
 There is a 4th Desktop on Vista and higher called the "Secure Desktop" which is used by default in UAC prompts.
 
-When you lock your workstation you perform a Desktop swtich from the Default Desktop to the WinLogon Desktop.
+When you lock your workstation you perform a Desktop switch from the Default Desktop to the WinLogon Desktop.
 
 
 As far as NT services go, each NT service that has credentials specified will create its own Window Station and Desktop.
@@ -235,11 +235,11 @@ So to recap , so far we understand that inside your Windows OS you have the foll
 
 There is a little mysterious checkbox that appears in the property page of each of your services called "Allow services to interact with Desktop".
 
-This checkbox decides that your service will run under the Window Station Winsta0 or under a different Window Station that doesn't allow user interaction.  This checkbox is not guaranteed to be supported forever, and will probably eventually disapear, but it is supported up to Windows 7 so far.
+This checkbox decides that your service will run under the Window Station Winsta0 or under a different Window Station that doesn't allow user interaction.  This checkbox is not guaranteed to be supported forever, and will probably eventually disappear, but it is supported up to Windows 7 so far.
 
 This checkbox can be turned on for any service via the registry, so this by itself may be a security risk.  So I would think the checkbox will probably be removed.
 
-If this checkbox is ON, then a new Session is created and a new Window Station called Winsta0.  If the service tries to display a GUI, then active user Sessions in front of a GUI will get a notification that there is a GUI on another Desktop trying to be displayed.  You can then click on it to view that GUI.  A user can also chose to be reminded again in 5 minutes time about the GUI notification.  When you view this new Desktop it will usually look like a blank screen except for the service GUI itself.
+If this checkbox is ON, then a new Session is created and a new Window Station called Winsta0.  If the service tries to display a GUI, then active user Sessions in front of a GUI will get a notification that there is a GUI on another Desktop trying to be displayed.  You can then click on it to view that GUI.  A user can also choose to be reminded again in 5 minutes time about the GUI notification.  When you view this new Desktop it will usually look like a blank screen except for the service GUI itself.
 
 If this checkbox is OFF, and the service tries to display a GUI, nothing will happen to any visible Desktop.  The service gets started in Session 0.  The GUI calls will succeed but no GUI will ever be shown.
 
@@ -272,7 +272,7 @@ This means that Windows Hooks which allow you to monitor and get notifications f
 So a key logger for example wouldn't be allowed to have access to what is typed when a computer is locked in a different Desktop.
 
 After enumerating the Desktops you can enumerate the windows inside each Desktop.  
-You can use the Win323 API [EnumDesktopWindows][19] to enumerate these Desktop windows.  The purpose of me telling you this is that this function takes in a handle to a Desktop and it returns to you a handle to the Windows inside that Desktop.  This reinforces what I've been saying about Windows being children of Desktops.
+You can use the Win32 API [EnumDesktopWindows][19] to enumerate these Desktop windows.  The purpose of me telling you this is that this function takes in a handle to a Desktop and it returns to you a handle to the Windows inside that Desktop.  This reinforces what I've been saying about Windows being children of Desktops.
 
 ## How to circumvent all security in Windows
 
@@ -314,7 +314,7 @@ The user can actually set if UAC prompts should run under the current Desktop (l
 
 > Why don't software key loggers work anymore to capture a locked computer's password?
 
-I remember as a kid writing a key logger and using it at school.  I was able to see everyone's login password, then later I could login as them and see all of their files.  Since then multi Session operating systems have been introduced though.
+I remember as a kid writing a key logger and using it at school.  I was able to see everyone's login password, then later I could log in as them and see all of their files.  Since then multi Session operating systems have been introduced though.
 
 Because Software Keyloggers are based off of Windows Hooks which work with Windows messages.  They get notified for every keystroke that occurs because each keystroke has its own set of Windows Messages (key down, key up, key pressed).  Since the key logger is started on a different Desktop it cannot log a password.
 

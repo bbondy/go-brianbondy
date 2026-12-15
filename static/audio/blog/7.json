@@ -169,13 +169,13 @@
     },
     {
       "block": 16,
-      "text": "But the Fundamental Theorem of Algebra states that every natural number is itself a prime or can be factored into primes in a unique way.",
+      "text": "But the Fundamental Theorem of Arithmetic states that every natural number is itself a prime or can be factored into primes in a unique way.",
       "start": 119.1,
       "end": 126.38
     },
     {
       "block": 17,
-      "text": "Since we determined that N can\u2019t be factored using any prime in our set P, then it must itself be a prime or can be factored into different primes not completely in our set.",
+      "text": "Since we determined that n can\u2019t be factored using any prime in our set P, then it must itself be a prime or can be factored into different primes not completely in our set.",
       "start": 126.56,
       "end": 135.36
     },
@@ -259,7 +259,7 @@
     },
     {
       "block": 27,
-      "text": "So if you\u2019re searching for a prime, you can use the probabilistic test to find a number that is probably a prime, and then fall back to a deterministic test to be sure for the numbers the probabilistic test deems to be probably a primes.",
+      "text": "So if you\u2019re searching for a prime, you can use the probabilistic test to find a number that is probably a prime, and then fall back to a deterministic test to be sure for the numbers the probabilistic test deems to be probably primes.",
       "start": 205.0,
       "end": 216.92
     },
@@ -307,7 +307,7 @@
     },
     {
       "block": 32,
-      "text": "The prime number theorem states that if you select any number N, and then take it\u2019s number of digits, then the chance of it being a prime is only 1/N.",
+      "text": "The prime number theorem states that if you select any number N, and then take its number of digits, then the chance of it being a prime is only 1/N.",
       "start": 253.16,
       "end": 260.92
     },

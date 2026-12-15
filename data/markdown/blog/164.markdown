@@ -7,17 +7,17 @@ I had an amazing first week at [Khan Academy](https://www.khanacademy.org) as a 
 
 ## My first week
 
-For the week I, finished and pushed out 12 bugs fixes, posted 7 bugs, got myself added to the team page, and did a deploy of the site.
+For the week, I finished and pushed out 12 bug fixes, posted 7 bugs, got myself added to the team page, and did a deploy of the site.
 I felt productive largely thanks to having great docs, and great people who helped on-ramp me.
 
 I don't think I waited more than 30 minutes for any single review (Thanks John and Pamela!).
 
-Each day that I landed changes, I seen the change live on the site later that day.
+Each day that I landed changes, I saw the change live on the site later that day.
 Having the code you write deployed on the same day to production, is an amazing and inspiring feeling.  
 
 I feel welcomed and included in everything.  People seem to live on [HipChat](https://www.hipchat.com/) which makes it feel like I'm with the team at all times.
 
-On Friday, I received an amazing care package delivered to my door. The highlight was a Khan Academy notebook who's first page was signed by some members of the team.
+On Friday, I received an amazing care package delivered to my door. The highlight was a Khan Academy notebook whose first page was signed by some members of the team.
 
 ---
 

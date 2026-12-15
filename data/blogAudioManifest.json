@@ -17,7 +17,7 @@
   },
   "5": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/5-e615fd43144d49f4.mp3",
-    "timingSHA256": "a47732dd4d62473ae3dc4fa618834f033b01d8a684d83c35866fc260f004fbf1"
+    "timingSHA256": "603fcf2e9659a9371984c01698a56144d5cd721b4342231f5e323e503deffaa0"
   },
   "6": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/6-567c82c18b4a8982.mp3",
@@ -25,7 +25,7 @@
   },
   "7": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/7-b4f00aee8a78c71b.mp3",
-    "timingSHA256": "077b714e382b6b9fe34d1b502de8617c29dbdd58a6cae44e4263a2eb33bd0b3e"
+    "timingSHA256": "65f51c844b636b0080d345182ebdb7f387c778abc2dfdf83d2b0c8a5ca173276"
   },
   "8": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/8-1e4add93aeabd079.mp3",
@@ -33,7 +33,7 @@
   },
   "9": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/9-cabb39d008b215c2.mp3",
-    "timingSHA256": "4f1b97aa8d78e392c981b18264281f23d5c7d0640180f0e66ee0c2ec920bb5f8"
+    "timingSHA256": "ee249ca048ee5f017c8053157bccd7dd88ef9a68c6e2365a079e279ad9c9b8c5"
   },
   "10": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/10-ebbd076c14312dd2.mp3",
@@ -49,11 +49,11 @@
   },
   "13": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/13-f91d56e8989ba20b.mp3",
-    "timingSHA256": "1a1fb5e7447dedfbf60945a7530417a91d9b8bcdbac2724450fa5ffda55ce02e"
+    "timingSHA256": "b071f5a6c9f02547f45b6092e73d4ca7d78d572d3264cf2fe6bd7f171d354759"
   },
   "14": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/14-061b2189bb285d41.mp3",
-    "timingSHA256": "344b5f0286eea10c6933baa62da4a067def8fbee16714a07a44c7f7be1834a46"
+    "timingSHA256": "67a377b0ae9ff85edfcf5afa1a2907b722af4eb99ef11500b8126836d92abbf7"
   },
   "15": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/15-1b073b02dfac7642.mp3",
@@ -65,7 +65,7 @@
   },
   "17": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/17-9e7f6eda4803ac19.mp3",
-    "timingSHA256": "217be4799daddfafffc2596164db1c252038eb1ecbd20106d7307e88345c2eb2"
+    "timingSHA256": "21882452fb21456e512592894fa1c389643c172d519a4230e3963e8d9aa7d5b0"
   },
   "18": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/18-391a13c398f0b149.mp3",
@@ -73,15 +73,15 @@
   },
   "19": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/19-680ad46531aabd1e.mp3",
-    "timingSHA256": "c7524e0e378637b3053b744c570e4e4f0bf6961acb12708aabdd42758f9d7b10"
+    "timingSHA256": "075434a9e24f6a86a1192770374c2d8e8d7ee6c79d41d11a39b3d189bdd3ae7f"
   },
   "20": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/20-24d1a81fbe3ee612.mp3",
-    "timingSHA256": "bb6e2cf4138740debd22362ed213e46651983bcd02dda8634d40fbbd44a5acaa"
+    "timingSHA256": "e46425f57ecc58534da35b691cfd0a4554439b47c03326605b4c686e9e46cac6"
   },
   "21": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/21-27a73e60022389a1.mp3",
-    "timingSHA256": "f7ac777ddf3eefa6587a2f1fcb9da412248853b9e6b0fb902b65391e842d2063"
+    "timingSHA256": "3556b05f901b273f6772c0e6861b9b5242f7908e229859f9ae4d7d3bc4294045"
   },
   "22": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/22-c5bcb4e152186277.mp3",
@@ -89,15 +89,15 @@
   },
   "23": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/23-4997d112a47e73eb.mp3",
-    "timingSHA256": "d709ac511cd98e589ec36a9dfd03fda394d391c5fb6976810e4ad5a6afceb338"
+    "timingSHA256": "a34a79dc3e46c3a0af9bb6fbd2ad976c79d347dc6c967234c2290ff148c968e2"
   },
   "24": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/24-f40e8f4b259e4152.mp3",
-    "timingSHA256": "65c8b465d3c5dd200020dac07247a072edf93b32ab617e2a78b87213bc962930"
+    "timingSHA256": "1af819c5d22ab5b5ae10af64b0c25d177951029d70efe17659b8b51c0946e713"
   },
   "25": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/25-d651d6d5f32e9ecb.mp3",
-    "timingSHA256": "08c39f4b670b485bac72fc801ce56529120f621c588fd2be60cf02ceb4a85cde"
+    "timingSHA256": "97385a146bf84155b10610797bb650b00f6a41a0d179c70bde91a6bdbdc92823"
   },
   "26": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/26-40967bc94a42a757.mp3",
@@ -105,7 +105,7 @@
   },
   "27": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/27-108901f7e38517ce.mp3",
-    "timingSHA256": "92fcf76d61a1073f6787feefb38afe3c9bd1e9d13b2870fd5a6426e6655022c5"
+    "timingSHA256": "6289601989d0dd15f8c654c53663abf77d46f23fc852edd91b020df841fbdba4"
   },
   "28": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/28-66df7e15d902c635.mp3",
@@ -113,7 +113,7 @@
   },
   "29": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/29-61d555d244da6e39.mp3",
-    "timingSHA256": "d88101922a53e37d19368fcfbb777536588d4608d3d36cfd154d80a181aa4013"
+    "timingSHA256": "7f00530bc8a9122a727bf23ccd849d6a576f1a9666fba30fe042fcc6aeab2533"
   },
   "30": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/30-1867aa975c34f492.mp3",
@@ -125,7 +125,7 @@
   },
   "32": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/32-fe4329b7ac398c8f.mp3",
-    "timingSHA256": "8c44136b8efee9700448084d98cd5518bfe7c08a7e365d304ae1db2e7984b8d5"
+    "timingSHA256": "50971933cfecc0b93caa9fbdd9c897b1a00573155397b1cff510a7e360603ac6"
   },
   "33": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/33-e69fa745af592127.mp3",
@@ -133,7 +133,7 @@
   },
   "34": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/34-eb4c5fff346606bd.mp3",
-    "timingSHA256": "6f7b57ede563efefddbc4e7d918ea3cb8c653166967be2dfca6f0545ed89046c"
+    "timingSHA256": "c0c63ad0dc652cb99335a640614267436db20ce01d60a7ef27e8be5784eec3fe"
   },
   "35": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/35-79fb20c53113743a.mp3",
@@ -145,11 +145,11 @@
   },
   "37": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/37-443271da40e94c2e.mp3",
-    "timingSHA256": "537e368357396b6f7ac880f73f374931714a92084d8cba877d612df496308a33"
+    "timingSHA256": "152a68dc44fba10d593ddad5ed82182b3583663cf018d833c4e5ddf21cf02788"
   },
   "38": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/38-a74b79293be4efc2.mp3",
-    "timingSHA256": "e78c89d1955c81be2d3d16410614d74bdc60732b6c8ffa0d599e81d53d3b1f1f"
+    "timingSHA256": "efe2ed09708a48bbac88cfb988657595b979967ddc5169613db6afc182f14aca"
   },
   "39": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/39-955f2b427f0c1ddd.mp3",
@@ -169,11 +169,11 @@
   },
   "43": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/43-fb94f3de0e7056fa.mp3",
-    "timingSHA256": "e007ad213674fe120c041d318a67aad1f8713e00b695dba4f6fd22aeb41dae33"
+    "timingSHA256": "e3151bbe7c5c193492422ce099ba4f2ec0f69b51855391dcfabc13aeec8806a2"
   },
   "44": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/44-6009672ed714e4b3.mp3",
-    "timingSHA256": "4937c64c77e4f1ac278399ca33a4c19666d870aaf935eb6d82865fc4cbc6d905"
+    "timingSHA256": "b571704374dd5fe7c00a8efa1a45a37eb7ab7015adbf43581b44dbadb0b396da"
   },
   "45": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/45-aa04de148688d272.mp3",
@@ -189,15 +189,15 @@
   },
   "49": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/49-f4cb730e08f4fda0.mp3",
-    "timingSHA256": "0821995cb0701fdca4bbca38770e6f7febf2e7f0d28405c6ed05dea28f52c05c"
+    "timingSHA256": "e164e3b479b887d32d4f376d842ae216b4fada25114ff418c46ef002c7d39018"
   },
   "50": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/50-c44e373da477cbb6.mp3",
-    "timingSHA256": "e4a4b74bd4699cfac46065781ab2254dfb4237dae4fd3695bfbad15d3dcb6216"
+    "timingSHA256": "c81bc67b9e8bb9bc6b862a84c8f692f367bb7c1c54a2bcf42f14d40ae6c6f9e7"
   },
   "51": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/51-bec10be013bf5962.mp3",
-    "timingSHA256": "65147cae7eb4d661dcc2c57ce9041de49bf4d5421eff92ed8e45c2b290cf808b"
+    "timingSHA256": "cec0b4259981188b3ed94e81385ac95841504add4948ad9772c19ef15762d9fd"
   },
   "52": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/52-9e4ef635ca7c718c.mp3",
@@ -205,7 +205,7 @@
   },
   "53": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/53-5249334d584ba8cc.mp3",
-    "timingSHA256": "f0c8db50856d64cadd661a649bc02f1cbda8b0d9f24e53862d9146f0f1b4f4af"
+    "timingSHA256": "f7ef9dc8951add90d1af5b993edcec41fd3ca92b957acd0557fb1ce57d471428"
   },
   "54": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/54-bfcd8008b98fe733.mp3",
@@ -217,11 +217,11 @@
   },
   "56": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/56-ab0de622a1cc9d82.mp3",
-    "timingSHA256": "b04ad65a9fd1065b7471a5a4ca8073e90b67ad422a08277f2f72b416e625eec8"
+    "timingSHA256": "96a53797698c8a12bfa784d136c11a97e52e4cb2c1b06a23cee07d79047dfdc0"
   },
   "57": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/57-ad15464c0942ac38.mp3",
-    "timingSHA256": "90d7d01e5cfa573c3eeab23e816c590c7376e98dca343fd6c1b513896a4ea6e3"
+    "timingSHA256": "2de1bea2e411b56dedeba71eb9691e83c12ee7f05d93ccb6c87e202f871e2259"
   },
   "58": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/58-6b68deba665f80bd.mp3",
@@ -237,7 +237,7 @@
   },
   "61": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/61-7846660684d8b7ac.mp3",
-    "timingSHA256": "b9c7fdd0f76031797accb439ad537f69fe4871c65e270291ba95154fbeb2bc14"
+    "timingSHA256": "38418ce6e148fc1ad0273dbe67cfd8d7c7d4ba7d58d5a0737af40a5435074f23"
   },
   "62": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/62-16137f74743fb7c1.mp3",
@@ -245,7 +245,7 @@
   },
   "63": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/63-52366b241be944eb.mp3",
-    "timingSHA256": "f4e88b4cbc5ce9dd0c3a7a22eff2dd846b70c9469eaaa9765530b6467f85b466"
+    "timingSHA256": "f3e650b22d52f0ded46f019db8ad4401ef50975abae6f72a83c3252aa359ce8b"
   },
   "64": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/64-22a0cb259107263f.mp3",
@@ -277,11 +277,11 @@
   },
   "74": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/74-abdf835535dac4f4.mp3",
-    "timingSHA256": "7ef1e03c802b2c543ab08490660511b98483dea1796a03cc04af40f63783b08c"
+    "timingSHA256": "512fedfdf29456c57a4194eda22ca3e571bbc48f426cc5e5951d25d2adfc9806"
   },
   "75": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/75-2d37d13b97ee9788.mp3",
-    "timingSHA256": "c913a3276b7c37d50c277b94599dae780bdb038b4686f8674ae8cf39e0d1faca"
+    "timingSHA256": "79f2917d8407b4eb80443d7c86c417417117ced1ece3ba3846e05f84eeb58a6c"
   },
   "76": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/76-0ec754d6e37d2c60.mp3",
@@ -289,7 +289,7 @@
   },
   "78": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/78-4db49873f22ae814.mp3",
-    "timingSHA256": "00b892fa0fa35009965273792230d4125461c7a828e9060ac6cba7e7f265dd85"
+    "timingSHA256": "8891600339bd3d7448fc833d775b0fdca556bb2e907e73bdedf19027c89138c1"
   },
   "79": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/79-eb1a27e804728d20.mp3",
@@ -297,35 +297,35 @@
   },
   "80": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/80-2fbf5153805c547d.mp3",
-    "timingSHA256": "51f6bcb7929cbccdac22b2e7a01f796d9d62d6d8ef8bdf20f6f9377a4a2e6c2d"
+    "timingSHA256": "e0dcdaf7c5d386e1865b1c7093fc4fec3f4d2dae55ed2b888f9c49e9eb3da0ab"
   },
   "81": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/81-12ddfb4aac52edc8.mp3",
-    "timingSHA256": "fe62714a77daa6214d97e46d60d5c2e2df2aafd800aee101e645440512fc5e74"
+    "timingSHA256": "0d7cff1ee4e88694dd97de78b81e314ee37f43c3a1248396401ee1b1abdb0dbf"
   },
   "82": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/82-f56c1c1f83e4255b.mp3",
-    "timingSHA256": "3397c6fa057833bfe930f71a2c7d8a56c1e304f22c6f48821990a4e996612af4"
+    "timingSHA256": "a02e40e131d6fecc73f0407f22bd96ca79aaeaca07506b6d36c8e306d9ce9225"
   },
   "83": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/83-12677c19b378aad1.mp3",
-    "timingSHA256": "f320c9ad73860fd82157a043b9d575cda0a5231cb398683343fdbd35cffc8a3b"
+    "timingSHA256": "d09765ee9acff0c719e87a3ce5754d1475f49b4a5479ce5fe475310d6ba3d503"
   },
   "84": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/84-6851504604c52ae5.mp3",
-    "timingSHA256": "c2949ae5a9c19b41912584611a95dc5c3b91b1213c5b74a44332305d48651fc2"
+    "timingSHA256": "de3772a4bf7bc4fa777a6ca011302fe667a9512464f7e74aa91de80c3710ff72"
   },
   "87": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/87-42c6041cdc45a481.mp3",
-    "timingSHA256": "4f74b64bb83a33fa7137e974def326827083083d28452cc4482615ef2292fef3"
+    "timingSHA256": "0476c02b3c164e810e91d8feb2ea07240983067ba5b427cb47105842b63d1c7e"
   },
   "89": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/89-13797c807c5090ca.mp3",
-    "timingSHA256": "99dc7f2f7c1d35cb37f1979ecba9bc34c10fad843d72a6ca442a31fbc96cdb1c"
+    "timingSHA256": "edb54f33e96da171e85745ebbdb9e0a4fe04e74d3ecf775f1b1ce64aec6cbb35"
   },
   "90": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/90-602eecaa14827493.mp3",
-    "timingSHA256": "939a98af661a0aa9724a29f44ba163dbccce9115b0724bce8736aa2f7a8ca1b9"
+    "timingSHA256": "da4c13684ea611ac22aa23655c98377b106f1b688fb0e5307dc168575147bc0f"
   },
   "91": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/91-1933824e1590f69c.mp3",
@@ -333,19 +333,19 @@
   },
   "92": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/92-734bcaae62b9d3f2.mp3",
-    "timingSHA256": "7e4e66cbb5f7408ef12b93f9311df1a9ef0d6c0cc9ee620d15cbc8ea5932457c"
+    "timingSHA256": "2f743a97c31b9d4475b84e7464662dcd3215c186a4bc656716f6aae534523ab0"
   },
   "93": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/93-fb77d6e9cc4b2c75.mp3",
-    "timingSHA256": "32809078d29840aa7ec6a3066729ff4880bb18be83eb38981c845e2796487fa9"
+    "timingSHA256": "b616bfff06e3c72efabcbc57e7b7d0ef7cc05d39e880f4031384e57783972168"
   },
   "94": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/94-f387ed284324eeab.mp3",
-    "timingSHA256": "23ac3e2dc8806f2af14566704e88d1c8b7256abd0c1dbfd7dd609ac7b73d4d2b"
+    "timingSHA256": "939654b5caf2189beec0236577c8477385a59eb7877a6bbc88df93956d25864c"
   },
   "95": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/95-5d38edd18f309788.mp3",
-    "timingSHA256": "4c10371e67e8c02f56dc44a20f723d07d8271b84da08aaf746105fc537b056b3"
+    "timingSHA256": "4dd68c4a630f7eb8fe8523258bfe15028499ea50301ab1cc71ac682916fa7938"
   },
   "96": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/96-dfd62f9f4765a9b6.mp3",
@@ -361,11 +361,11 @@
   },
   "99": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/99-d5251a2038602193.mp3",
-    "timingSHA256": "fa7b049a4635ea0e6661aa8b874b99fb203110f03efc11d6f56ff2d7a68392ac"
+    "timingSHA256": "410fde8ae0bfae9b86ccf9291b72aa8b1a60711a078cc01903a31a8192b9cf73"
   },
   "100": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/100-5b3e2f8205a9d0f5.mp3",
-    "timingSHA256": "65f34353d9a3e5bc84bc9ad25872c33c99eded853785900f22caa74d7c5c9842"
+    "timingSHA256": "5994a46caae00bc98f0396589454d436c075dee065ef5e3f52c7409a5e989bee"
   },
   "101": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/101-c4095648f7dd30dc.mp3",
@@ -381,7 +381,7 @@
   },
   "104": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/104-dbbf7ed2403ee415.mp3",
-    "timingSHA256": "46a2cbaaa2975cfb7e1a531839eef3779a0b3df439f1d3d77a385913186fdbab"
+    "timingSHA256": "322ac023b666204c7e3354db23be19d52a1cae2a3186b3c5e0e6bcfeb0c58c6a"
   },
   "105": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/105-0f280bfc4b03242f.mp3",
@@ -397,7 +397,7 @@
   },
   "108": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/108-e8d41e47e11135b0.mp3",
-    "timingSHA256": "5928959c0e7a116dc1f7a2ba898bbdd5e0818cfa08dde009348c6d8f0c6a32b0"
+    "timingSHA256": "d7a66cc690583c7c4fac7d91ea92ac7a1ae8cfaa8b5f03547639778865231d43"
   },
   "109": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/109-3fa21d79e7db911e.mp3",
@@ -409,11 +409,11 @@
   },
   "111": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/111-68729366efcc0a6e.mp3",
-    "timingSHA256": "1760142ff37ddd847c795018b4034bfc90f747d20721037ab9ce5179faa7ab4b"
+    "timingSHA256": "d98fcd7fdd8cc5eea10288f8b94f5c30319582cd435524ce7364404315b39f18"
   },
   "112": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/112-8622a71ebc2b1bec.mp3",
-    "timingSHA256": "3ec50549a9f71284bc06e873250ec1cbe3fa03176da24bf78f8491a3ec6450a1"
+    "timingSHA256": "2e4d199b5e0d553f55b8fd662f4bc7e66b9d1428134853d20cfbd738e81b37a6"
   },
   "113": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/113-b39ae042635387d5.mp3",
@@ -425,7 +425,7 @@
   },
   "115": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/115-cb0420b5156abd36.mp3",
-    "timingSHA256": "b31ddcbec06b5cf23f20f68b8476691719d68470d0b61b68df28a66a162611a8"
+    "timingSHA256": "770fea6879a7b400f2f1d332870017992c0a58a76ef39449d984a9e2751d8bfb"
   },
   "116": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/116-75d62080f3bb33f5.mp3",
@@ -433,7 +433,7 @@
   },
   "117": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/117-7753d29802cfa583.mp3",
-    "timingSHA256": "59fe09912a75439608590c3a166d50eb2ebdaa9c7e3daccbcb99f4c955a3b5f8"
+    "timingSHA256": "5f42171e2949b41e7590d2e005c2b73db9ac12e2e70164d5c99538213d88c1e7"
   },
   "118": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/118-b42f565cd1278154.mp3",
@@ -453,7 +453,7 @@
   },
   "123": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/123-fdad10557577c5ae.mp3",
-    "timingSHA256": "1de755d260d23a698fda5a37b0d751af0d281d15e70ceeca9fd57d64572a9275"
+    "timingSHA256": "cf8c689b03d7fe458178178b2296942db729d66c071b03d66b6e57a882343ab5"
   },
   "124": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/124-025060e26a8028a9.mp3",
@@ -469,15 +469,15 @@
   },
   "127": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/127-46921b0a6db125ff.mp3",
-    "timingSHA256": "30a9aedc38e79adcc2b9fdda2be0a5b36531a057f352526182376242149c4765"
+    "timingSHA256": "8cd89ae3fdbe0d2a3dd3592b12805993c8132ee2eda116fc227ff5b9f78a58d8"
   },
   "129": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/129-0d5b2cf2aebab916.mp3",
-    "timingSHA256": "fae87c196ccdce8e8217f62c5043a50c7392c793b1e3d47651f75362a04b147a"
+    "timingSHA256": "423483c6364db3641f1a882f56ba81d6f0771c9bce178f5bb9a5d2de3fa4ba90"
   },
   "130": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/130-fb154dd433c1d628.mp3",
-    "timingSHA256": "7271e8311b90d3efa7d2435613a8d8f3b91906ae7127bbe25a9dabf8cb00b070"
+    "timingSHA256": "ccd0f861357862f0782cf3375fcfa7f4062d4674bcebdf17d1e09c7c4b7b0bf2"
   },
   "132": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/132-78e0f90531135836.mp3",
@@ -509,11 +509,11 @@
   },
   "140": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/140-adfc4d5f8d08bb93.mp3",
-    "timingSHA256": "691a7fecc13b2477ecc8fe26f8422142447d6112b9cd0ca893c67892d0ad06b5"
+    "timingSHA256": "a570ff9f87a0c98d70d451030321a4f5495318d6b4ffd0fcc81ca48d6840db16"
   },
   "141": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/141-0313aa0ccce43aa4.mp3",
-    "timingSHA256": "47241cdf4270fbeb3c54f2b437a182bc168a42fb10a4495e452fdee0405b5835"
+    "timingSHA256": "c500917885ea7324c708e04ff644416de73bdc46e54ed4354ddd3684aaec38ad"
   },
   "142": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/142-d03883f3661b66b2.mp3",
@@ -573,7 +573,7 @@
   },
   "164": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/164-93f7e9e08a9474b8.mp3",
-    "timingSHA256": "ba0b2ab7abf4b9d88a6b9e3770f0d7f84e40bf3fbdccc5109df73d1bdf0f4c23"
+    "timingSHA256": "e19e4a59d87f8551fdbbd40f012e1677e55d7d0e46385bd24a7696365714daeb"
   },
   "165": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/165-bd525de54b049c51.mp3",
@@ -589,7 +589,7 @@
   },
   "168": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/168-f67ac904c84559af.mp3",
-    "timingSHA256": "2cc4c89a9021af68d8c2becd22e0fd101990e5b109f29c7934b81b1defaf6321"
+    "timingSHA256": "d6edb2cf0ee48a02e0e59c0e33a3e6d165f7bb7c91a5a820c4e66d6e5090f275"
   },
   "169": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/169-3ef7772c63e81f74.mp3",
@@ -597,7 +597,7 @@
   },
   "170": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/170-f6a186c46df422ba.mp3",
-    "timingSHA256": "3ee7cf9d8912db0304f203fbe66dae98e1c43c581e3f2b836212165be68fcb62"
+    "timingSHA256": "ee9dec3ea9792102c21e0069254f7997287e243162bde8d7579ebbf876af0104"
   },
   "171": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/171-6d96b3e104354517.mp3",
@@ -613,15 +613,15 @@
   },
   "174": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/174-4bdd2d3f6e5d0c39.mp3",
-    "timingSHA256": "a18330153346a8ae1020678f7fe18db5a1383788f0631fdc4cf02f17fe50e1f2"
+    "timingSHA256": "a45cc097c545ed8a0194fbf53bf67526c6ca52cc81a1f0de731e349e83079bca"
   },
   "175": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/175-311861eb253a24ae.mp3",
-    "timingSHA256": "5e68c3779073a10095632f8c8b8f7f052143e0507c73ee563b9a27b3442838a9"
+    "timingSHA256": "ddd3fbb72b3033769472ca9e1c56fbc0f6277e36fb201062786eb39e2ca16805"
   },
   "176": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/176-c837ea56e7b2efb5.mp3",
-    "timingSHA256": "38d29bba13e0c5afd8753dc66a507b10d8023147e91c8b0a6289e13b0e8bbef6"
+    "timingSHA256": "fadc2b9a631e4e13b11ece3c781011485c0dcf1a9320ab130333f34dc91e6bf6"
   },
   "177": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/177-4319664da39bcdb7.mp3",
@@ -629,27 +629,27 @@
   },
   "178": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/178-86357edd40529610.mp3",
-    "timingSHA256": "2acefccbbc8cad70bab8116d4f284d52ef510bdb75d2f5e263899ff062d4d605"
+    "timingSHA256": "4c5f99ce24af92b2ca7de6fb67bbbb80ca4879f59eae32a40d5b08bac84f84dd"
   },
   "179": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/179-c41c3a50c7ebaa54.mp3",
-    "timingSHA256": "967a8a2d593c54a11b714bb104072d23286143d61781eb60475af72481c70700"
+    "timingSHA256": "4cfb2f6ac74418f22ca374df9eb81686fee0ffe050d50b87a33eaba3388b816f"
   },
   "180": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/180-cced30cd891dc800.mp3",
-    "timingSHA256": "b773959d0ac5951705966e91c3ef724baea34c90ae1875f22dacfe774b1f0e86"
+    "timingSHA256": "2a934db5215b64215a082b2b860a2815ce104d74d249ddf443df69f9d01be27e"
   },
   "181": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/181-421f18dcc03cb41d.mp3",
-    "timingSHA256": "23756d005939677ab834632b4586021190dc91bb81f2644b6984d4e51ab3b298"
+    "timingSHA256": "6cd5c08ab372cd96766cf49826611ab4251507acd604bfb4cf10512f04ed1247"
   },
   "182": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/182-42d9c27c156d38ce.mp3",
-    "timingSHA256": "4b4dbfd7ce73eae079592dda95358ceb3e3894a236d17505c7cdca5431960888"
+    "timingSHA256": "c1277caebe6416685b7dcd8da587ba8c1aa9494233446e0996b2e129a0cd4448"
   },
   "183": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/183-3a98aea51eb2ad7a.mp3",
-    "timingSHA256": "bd0e4327bfbf8ad805953db52022af7dca917fe94d44c34197421e3c3becf6b7"
+    "timingSHA256": "5f2940412a92a9b327e56e47ddde0fe87e8c05d268b3aebc5551f900155957c7"
   },
   "184": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/184-cf16864326138846.mp3",
@@ -665,11 +665,11 @@
   },
   "187": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/187-b9dd3cf7a5c5891d.mp3",
-    "timingSHA256": "43d00aa85ead4e3229d69e28f88d8631b6b278c9c6ccfcb0b8dd098abcb65249"
+    "timingSHA256": "eb909805688a93c81c75a9aec520cf71353c856030bdb1b1c7fb42e1f0b6a0a9"
   },
   "188": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/188-e184ab1b72efe019.mp3",
-    "timingSHA256": "175bdba114b6c57c13d8c0f98504f806ecdd2e6f9d782205de3fcc95c4660bbc"
+    "timingSHA256": "e287bcf2da412635dd940db41ba16fb895190e3c8b3973cb48c6113afb40f47a"
   },
   "189": {
     "audioURL": "https://storage.googleapis.com/go-brianbondy-blog-audio/blog-audio/189-544d92c7ec163016.mp3",

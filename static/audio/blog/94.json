@@ -193,13 +193,13 @@
     },
     {
       "block": 22,
-      "text": "The yield statement is used in conjuction with Python generators.",
+      "text": "The yield statement is used in conjunction with Python generators.",
       "start": 156.14,
       "end": 159.9
     },
     {
       "block": 22,
-      "text": "It saves the state of the function and returns the yeilded value.",
+      "text": "It saves the state of the function and returns the yielded value.",
       "start": 160.08,
       "end": 163.52
     },

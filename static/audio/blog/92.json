@@ -253,13 +253,13 @@
     },
     {
       "block": 32,
-      "text": "Therefore unlike C++ and C#, you can create objects of a class that have some of it\u2019s functions/methods as abstract.",
+      "text": "Therefore unlike C++ and C#, you can create objects of a class that have some of its functions/methods as abstract.",
       "start": 196.98,
       "end": 204.02
     },
     {
       "block": 32,
-      "text": "In that sence you can have pure virtual function errors (via NotImplementedError exceptions)",
+      "text": "In that sense you can have pure virtual function errors (via NotImplementedError exceptions)",
       "start": 204.2,
       "end": 209.56
     },

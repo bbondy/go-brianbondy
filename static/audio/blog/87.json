@@ -31,7 +31,7 @@
     },
     {
       "block": 2,
-      "text": "This program didn\u2019t last long though, my company\u2019s focus went to backup software and we shelfed the product at a young age.",
+      "text": "This program didn\u2019t last long though, my company\u2019s focus went to backup software and we shelved the product at a young age.",
       "start": 18.72,
       "end": 25.2
     },
@@ -61,7 +61,7 @@
     },
     {
       "block": 6,
-      "text": "Vector graphics: Graphic that are built from stored instructions.",
+      "text": "Vector graphics: Graphics that are built from stored instructions.",
       "start": 42.98,
       "end": 46.82
     },
@@ -79,7 +79,7 @@
     },
     {
       "block": 7,
-      "text": "Raster graphics: Graphic that are built from a grid of pixels and their color values.",
+      "text": "Raster graphics: Graphics that are built from a grid of pixels and their color values.",
       "start": 59.68,
       "end": 64.4
     },
@@ -259,7 +259,7 @@
     },
     {
       "block": 22,
-      "text": "Typically all requests form the RFB Client will have Incremental set to True.",
+      "text": "Typically all requests from the RFB Client will have Incremental set to True.",
       "start": 223.08,
       "end": 227.64
     },
@@ -289,7 +289,7 @@
     },
     {
       "block": 26,
-      "text": "Just about everyone on the internet now days has a NAT.",
+      "text": "Just about everyone on the internet nowadays has a NAT.",
       "start": 252.06,
       "end": 255.34
     },
@@ -367,7 +367,7 @@
     },
     {
       "block": 32,
-      "text": "The problem is that just about everyone on the internet now days has a NAT.",
+      "text": "The problem is that just about everyone on the internet nowadays has a NAT.",
       "start": 339.28,
       "end": 343.36
     },
@@ -439,13 +439,13 @@
     },
     {
       "block": 38,
-      "text": "A single user can login multiple times and belong to multiple sessions.",
+      "text": "A single user can log in multiple times and belong to multiple sessions.",
       "start": 390.96,
       "end": 395.36
     },
     {
       "block": 38,
-      "text": "Each session can have one or more Desktop\u2019s.",
+      "text": "Each session can have one or more Desktops.",
       "start": 395.54,
       "end": 398.18
     },
@@ -457,7 +457,7 @@
     },
     {
       "block": 38,
-      "text": "Both your screensaver and what you are looking at now belong to the same session, but have a different Desktops.",
+      "text": "Both your screensaver and what you are looking at now belong to the same session, but have different Desktops.",
       "start": 403.58,
       "end": 409.26
     },

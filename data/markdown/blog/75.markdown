@@ -147,7 +147,7 @@ Braille gives the blind the ability to read and do mathematics.
 
 ## How Braille works
 
-Braille consists of a series of raised dots. A braille cell consists of a '3 row x 2 column' grid. Anyone of these 6 dots can be raised to form different combinations. These combinations are interpreted to mean different characters, numbers, or groups of characters. There are 2^6 - 1 different possible symbols. This is only 63, however some braille codes can be used in combination to form others making the possibilities endless.
+Braille consists of a series of raised dots. A braille cell consists of a '3 row x 2 column' grid. Any one of these 6 dots can be raised to form different combinations. These combinations are interpreted to mean different characters, numbers, or groups of characters. There are 2^6 - 1 different possible symbols. This is only 63, however some braille codes can be used in combination to form others making the possibilities endless.
 
 One of my favorite composers Ray Charles, was blind at the age of 7.
 
@@ -159,7 +159,7 @@ For example, in my projects section I have a project on steganography (encoding 
 
 ## Braille Alphabet
 
-In level 1 braille every letter has it's own braille code.
+In level 1 braille every letter has its own braille code.
 
 <table id="Braille-Alphabet" width="100%" align="left" valign="top" style="padding-bottom:15px;">
 

@@ -2,13 +2,13 @@
 
 
 I thought it would be interesting to calculate the average age of users on each StackExchange site, and even more interesting to see each tag within those sites.
-I did a caculation using the April 2011 data dump and came up with the following data.
+I did a calculation using the April 2011 data dump and came up with the following data.
 I call the statistic the `Expected age of a tag` because it is calculated using the [Expected Value][expected_value].
 
 ## Observations:
 
 - The expected age of the whole StackOverflow site is ~30 years old.
-- On StackOverlow the tag with the youngest expected age is 26 years old, the tag with the oldest is 36.  I was surprised they were so close together.
+- On StackOverflow the tag with the youngest expected age is 26 years old, the tag with the oldest is 36.  I was surprised they were so close together.
 - The site with the youngest users of the StackExchange network is: Gaming, then surprisingly Game dev, and Ask Ubuntu.
 - The site with the oldest users of the StackExchange network is: Do It Yourself, followed by Photography, and then by Geographic Information Systems.
 - A funny one, on ServerFault one of the tags with the oldest expected age is `old-hardware`.  Apparently older people know more about `old-hardware` than anything else.
@@ -34,7 +34,7 @@ And as for the other sites, the expected age is:
 - [Stack Overflow][17]: 30.48 years old.
 - [Statistical Analysis][18]: 33.67 years old.
 - [Super User][19]: 30.09 years old.
-- [TeX - LaTeX][20]: 30.86 5years old.
+- [TeX - LaTeX][20]: 30.86 years old.
 - [Theoretical Computer Science][21]: 30.58 years old.
 - [Unix][22]: 29.97 years old.
 - [Web Applications][23]: 29.85 years old.
@@ -71,7 +71,7 @@ The problem was that the data was weighted heavily to only include the top 1% or
 
 - Several users don't enter their age in their profile, so no answers from a user without an age specified counts.
 - Users that are very young and users that are very old may be more unlikely to enter their age.
-- Each user may be counted more than once, since I only count +1 for each age that answers a questions.
+- Each user may be counted more than once, since I only count +1 for each age that answers a question.
 - Some users may be entering fake age values, although I ignored age values out of an acceptable range.
 - We are talking about averages here, so this doesn't mean there aren't a lot of younger and older contributors.  
   For example if an average is 20 years old, there could be an equal amount of 10 and 30 year olds answering, or there could be only 20 year olds answering.

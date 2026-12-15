@@ -1,6 +1,6 @@
 Vectors, strings, and maps are all part of the C++ standard template library (STL).  You can use them in any C++ program.  It doesn't matter what operating system you're programming on, if it has C++ support, then it has STL support.
 
-Before using this tutorial you should have a good grasp at C++ templates,  as well as everyting that you should know before templates.  A great tutorial for beginners is at [cplusplus.com][1]
+Before using this tutorial you should have a good grasp at C++ templates,  as well as everything that you should know before templates.  A great tutorial for beginners is at [cplusplus.com][1]
 
 To use STL you need the following includes:
 
@@ -28,7 +28,7 @@ And you will need to always prefix string, vector and map with `std::` unless yo
 
 All character arrays, when holding strings, have a 0 at the end, this is very important.  They don’t have the character “0” at the end, but they have an ascii value of 0 at the end.  This zero is used to indicate the end of the char array.  When you call the string's c_str() method, it will append a 0 for you at the end of the char array that it returns.  You could have also used s.data(), which means the exact same thing as s.c_str().
 
-Many people don't know this, but strings can also store binary data.  By binary data I just mean any data that is non text.  I.e. there may be zero's intermixed througout the string.  
+Many people don't know this, but strings can also store binary data.  By binary data I just mean any data that is non text.  I.e. there may be zeros intermixed throughout the string.  
 
 So for example:
 
@@ -38,7 +38,7 @@ So for example:
     s.append(pMoreBinaryData, uiLen2);
     assert(s.size() == uiLen1 + uiLen2);
 
-In the example above s.c_str() will now hold the binary data from both calls. You no longer have to worry about forgetting to delete binary data that you allocate.  If you created pBinaryData and pMoreBinaryData on the heap, you can delete[] them after the call to append.  Anything that you put in a string will have it's own memory, you don't need to worry about freeing it.
+In the example above s.c_str() will now hold the binary data from both calls. You no longer have to worry about forgetting to delete binary data that you allocate.  If you created pBinaryData and pMoreBinaryData on the heap, you can delete[] them after the call to append.  Anything that you put in a string will have its own memory, you don't need to worry about freeing it.
 
 ## Here is an example on how to use STL vectors:
 
@@ -60,7 +60,7 @@ You use a vector to store a list of values.  A value can be a number, string, or
     // When I go s+= "Brian" it won’t modify the vector contents in any way.  Because when you access each element v[a], it will create a copy of the string.
     // After the for loop, the vector is left unchanged.
 
-Notice how I wrote vector<string>, that means a vector that holds strings.  You could have also wrote vector<int>, or vector<AnyOtherType>.
+Notice how I wrote vector<string>, that means a vector that holds strings.  You could have also written vector<int>, or vector<AnyOtherType>.
 
 ## Vector of your own class objects:
 
@@ -96,7 +96,7 @@ You use a map to store a lookup table.  i.e. to associate something with somethi
     string strFirstName = myMap[“firstName”];
     assert(strFirstName == "brian");
 
-You can use a map with other things then a string:  map<FROM, TO> myMap;
+You can use a map with other things than a string:  map<FROM, TO> myMap;
 
 FROM can be any type, for example int, Cat, string,  
 TO can be any type, for example int, Cat, string

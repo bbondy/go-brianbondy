@@ -22,7 +22,7 @@ After installing we show automatically into the tablet interface as a new tile.
 <img src='/static/img/blogpost_123/firefoxwin_8_2.webp'>
 
 But when you click on the Firefox icon in the tablet interface, it takes you directly to the old Desktop environment and loads the Firefox process as normal.
-I think it'll be possible for integration like IE does into the tablet interface direclty.  Although the solution may have to be 'creative'.
+I think it'll be possible for integration like IE does into the tablet interface directly.  Although the solution may have to be 'creative'.
 
 <img src='/static/img/blogpost_123/firefoxwin_8.webp'>
 

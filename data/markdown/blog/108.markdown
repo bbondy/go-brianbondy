@@ -8,7 +8,7 @@ Since the November 2010 data dump, four new sites have been added:
 4. [Theoretical Computer Science][4]
 
 
-There are around 400 new twitter users added to the StackOverflow data dump alone since the last data dump.  I would imagine that some of these users seen the first list and then updated their profiles.    Also there are new users.  
+There are around 400 new twitter users added to the StackOverflow data dump alone since the last data dump.  I would imagine that some of these users saw the first list and then updated their profiles.    Also there are new users.  
 
 Here is the full StackExchange social network user lists:
 

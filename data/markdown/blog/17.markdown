@@ -6,10 +6,10 @@ You would think that a company like Microsoft would have support for emerging st
 
 Today I see firefox and others with built in support. Microsoft decided that this extremely important technology should not be included.
 
-Had IE7 included SVG support, the internet would be a different, better place. Microsoft has ruined that, and as usual they have shown us just how little they care bout web standards.
+Had IE7 included SVG support, the internet would be a different, better place. Microsoft has ruined that, and as usual they have shown us just how little they care about web standards.
 
 Does your browser support SVG?
-If you can't see [this][1] than go get firefox [here][2]
+If you can't see [this][1] then go get firefox [here][2]
 
 Note that you can get SVG plug-ins from Corel Corporation and Adobe, but IE should have included built in support for it. Maybe adobe paid them off so that SVG wouldn't be a competitor to Flash and Microsoft's newer crappier similar product to flash.
 

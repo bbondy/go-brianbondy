@@ -140,8 +140,8 @@ In Python all functions/methods are virtual.
 
 This is to say pure virtual function support is defined in Python simply by convention instead of language constructs.
 
-Therefore unlike C++ and C#, you can create objects of a class that have some of it's functions/methods as abstract.
-In that sence you can have pure virtual function errors (via NotImplementedError exceptions)
+Therefore unlike C++ and C#, you can create objects of a class that have some of its functions/methods as abstract.
+In that sense you can have pure virtual function errors (via NotImplementedError exceptions)
 
 But Python works like C# in the sense that even before the derived type is constructed, it will call into it.
 The end result is that it throws an exception that can be caught.

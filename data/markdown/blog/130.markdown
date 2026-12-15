@@ -41,7 +41,7 @@ Firefox on Metro will not simply be Firefox desktop copied into the Metro enviro
 
 ---
 
-## How to get the development environment setup yourself
+## How to get the development environment set up yourself
 
 The code for this project is happening in the elm branch, you can [see the changelog and checkout the project using hg here][2].  The metro subfolder contains our research but most of the new code is going in `widget/windows/winrt`.
 

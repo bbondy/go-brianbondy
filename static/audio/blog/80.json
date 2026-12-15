@@ -7,7 +7,7 @@
   "sentences": [
     {
       "block": 0,
-      "text": "The PyISAPIe help files currently claim you have to use Python 2.5 and uses Django pre 1.0.",
+      "text": "The PyISAPIe help files currently claim you have to use Python 2.5 and use Django pre 1.0.",
       "start": 0.0,
       "end": 6.72
     },

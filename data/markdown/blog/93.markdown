@@ -12,7 +12,7 @@ In C++ there is no default type for `enum` like there is in C# (int).  In C++ yo
 
 What does that mean?
 
-It means that your `enum`'s underlying type cannot be fully determined until you have all of the values of the `enum` defined.  Which mans you cannot separate the declaration and definition of your `enum`.  And therefore you cannot forward declare an `enum` in C++.
+It means that your `enum`'s underlying type cannot be fully determined until you have all of the values of the `enum` defined.  Which means you cannot separate the declaration and definition of your `enum`.  And therefore you cannot forward declare an `enum` in C++.
 
 The ISO C++ standard S7.2.5:
 

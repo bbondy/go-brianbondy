@@ -70,7 +70,7 @@ The first 32 miles is the longest, hardest, and has the most elevation with 3335
 
 <img style='width:90vw' src='/static/img/blogpost_187/img21.webp'>
 
-Pretty early on I got my new Leke poles out, which have gloves that attach in. I scratched my face lifting the poles only to trip on a rock and get a pole right to the upper lip. I learnt to hold my poles at an angle in the future if I scratched my face.
+Pretty early on I got my new Leki poles out, which have gloves that attach in. I scratched my face lifting the poles only to trip on a rock and get a pole right to the upper lip. I learnt to hold my poles at an angle in the future if I scratched my face.
 
 I felt this meme in a very literal way:
 <img style='width:90vw' src='/static/img/blogpost_187/meme.webp'>
@@ -87,7 +87,7 @@ By the time I finally reached the final 1L fill station of this section at mile 
 
 <img style='width:90vw' src='/static/img/blogpost_187/img5.webp'>
 
-I was nearly out of water after that aid station so I rationed the water a lot.  It was very hot so I decided I should go slow so as to not over exert myself. I poured the possibly contaminated water on my head to cool me down as I realized I wouldn't need to use it.  When I arrived at the aid station, despite this slowing down in pace, I still arrived an hour earlier than last year. The first thing I did at the aid station was ask for my water bottles to be filled. As I reached in my back to remove an empty water bottle, I produced a full 500ml bottle.  Not the one with a filter. I overlooked that I had 500ml extra.  Huge failure.
+I was nearly out of water after that aid station so I rationed the water a lot.  It was very hot so I decided I should go slow so as to not overexert myself. I poured the possibly contaminated water on my head to cool me down as I realized I wouldn't need to use it.  When I arrived at the aid station, despite this slowing down in pace, I still arrived an hour earlier than last year. The first thing I did at the aid station was ask for my water bottles to be filled. As I reached in my back to remove an empty water bottle, I produced a full 500ml bottle.  Not the one with a filter. I overlooked that I had 500ml extra.  Huge failure.
 
 # Crown King Saloon - first crew access
 
@@ -175,7 +175,7 @@ My wife wrote a temporary message on the Cocodona Runner's page to try to get me
 
 My breathing was extremely labored and I would cough up gooey stuff from my lungs frequently. I later learned it was because of the prescribed burns and smoke from wildfires to the south-west.
 
-Starting to have Viktoria pace me at Dead Horse Ranch was a big relief for worried family members. My mom and sister and family had been calling me through the nights to make sure I was ok.  It was day break within 2 hours of her starting to pace me.
+Starting to have Viktoria pace me at Dead Horse Ranch was a big relief for worried family members. My mom and sister and family had been calling me through the nights to make sure I was ok.  It was daybreak within 2 hours of her starting to pace me.
 
 You go through highs and lows on these runs and family is a source of rejuvenation. My wife, kids, mom, brothers, and sister all showed support. 
 
@@ -306,7 +306,7 @@ After talking to my family that stayed up to watch the livestream, I quickly fou
 Some fun stats from this run:
 
 - Time: 91 hours, 9 minutes
-- Distance: 426.01 km (However, I suspect it's actually slightly lower than that because when you sleep the GPS can slowly go up due to inacuracy)
+- Distance: 426.01 km (However, I suspect it's actually slightly lower than that because when you sleep the GPS can slowly go up due to inaccuracy)
 - Average heart rate: 106 bpm
 - Max heart rate: 179 bpm
 - Total calories: 31,378

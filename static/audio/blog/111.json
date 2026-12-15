@@ -19,7 +19,7 @@
     },
     {
       "block": 1,
-      "text": "indows 1.0:",
+      "text": "Windows 1.0:",
       "start": 9.08,
       "end": 11.24
     },
@@ -457,13 +457,13 @@
     },
     {
       "block": 55,
-      "text": "The recent items is calculated for you automatically as long as your application is the default handler for the associated document type.",
+      "text": "The recent items are calculated for you automatically as long as your application is the default handler for the associated document type.",
       "start": 402.54,
       "end": 409.5
     },
     {
       "block": 55,
-      "text": "If you want to add somethign to the list you can use the Win32 API SHAddToRecentDocs.",
+      "text": "If you want to add something to the list you can use the Win32 API SHAddToRecentDocs.",
       "start": 409.68,
       "end": 414.8
     },
