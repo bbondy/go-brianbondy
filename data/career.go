@@ -82,11 +82,9 @@ func CareerProfileData() CareerProfile {
 	return CareerProfile{
 		Name:             "Brian R. Bondy",
 		Headline:         "Co-founder & CTO, Brave Software",
-		ExecutiveSummary: "Co-founder and CTO of Brave Software and a member of its board. Since 2015, I have helped build Brave from its first browser prototypes into a privacy-focused browser and product company serving more than 120 million monthly active users. My work combines company and engineering leadership with hands-on architecture and development across browsers, security, operating systems, networking, privacy, AI, and web applications. Before Brave, I built Firefox platform technology at Mozilla, worked as a development lead at Khan Academy, and co-founded software businesses.",
-		// Brave's official About page is the source for this deliberately rounded
-		// threshold. It reported 120+ million MAU when reviewed in August 2026.
+		ExecutiveSummary: "Co-founder and CTO of Brave Software and a member of its board. Since 2015, I have helped build Brave from its first browser prototypes into a privacy-focused browser and product company serving 133 million monthly active users. My work combines company and engineering leadership with hands-on architecture and development across browsers, security, operating systems, networking, privacy, AI, and web applications. Before Brave, I built Firefox platform technology at Mozilla, worked as a development lead at Khan Academy, and co-founded software businesses.",
 		ScaleProof: CareerScaleProof{
-			Value:       "120M+",
+			Value:       "133M",
 			Label:       "monthly active Brave users worldwide",
 			SourceLabel: "Brave company data",
 			SourceURL:   "https://brave.com/about/",
@@ -112,7 +110,7 @@ func CareerProfileData() CareerProfile {
 				ResumeHighlights: []CareerHighlight{
 					{Text: "Co-founded the company with Brendan Eich and helped define and build the original product: privacy-first browsers for desktop, iOS, and Android, with blocking and privacy-preserving advertising built in."},
 					{Text: "Led architecture and hands-on development through three major desktop foundations: the early Gecko/Graphene prototype, the shipped Muon/Electron implementation, and Brave Core, a maintainable Chromium fork that improved extension support, upgrade velocity, reliability, retention, and growth."},
-					{Text: "Built and led engineering teams as the company scaled; managed as many as 60 employees and contractors, approximately one-third of the company, while recruiting and mentoring engineers."},
+					{Text: "Built and led an engineering organization of up to 80 employees and contractors. Recruited and mentored engineers as Brave grew."},
 					{Text: "Led architecture and development across the browser, Brave Wallet, and Brave Leo. The broader platform grew to include Shields, native ad blocking, Tor windows, WebTorrent, IPFS, component updates, privacy-preserving ads, and desktop/mobile code sharing."},
 					{Text: "Remain hands-on in the codebase across product architecture, technical investigations, features, fixes, developer infrastructure, and autonomous coding-agent tooling."},
 				},
@@ -124,7 +122,7 @@ func CareerProfileData() CareerProfile {
 					{Text: "Led the transition from Muon to Brave Core, structured as a maintainable Chromium fork. It replaced six-week, two-engineer Chromium upgrades, enabled broad extension compatibility, increased code sharing with Android, and materially improved browser retention and growth."},
 					{Text: "Led architecture and development of major products and capabilities including Brave Browser, Brave Wallet, and the privacy-preserving Leo AI assistant, while continuing to contribute smaller enhancements and fixes."},
 					{Text: "The platform added Brave Shields, a high-performance ad-blocking engine, privacy-preserving ads and Rewards, Tor windows, WebTorrent, IPFS with an embedded node, and a native multi-chain wallet. These were company and team efforts, not individual projects."},
-					{Text: "Built and mentored engineering teams and managed as many as 60 employees and contractors, roughly one-third of the company. Brave had grown from two people to more than 100 teammates by the 1.0 launch in 2019."},
+					{Text: "Built and mentored engineering teams and led an organization of up to 80 employees and contractors. Brave had grown from two people to more than 100 teammates by the 1.0 launch in 2019."},
 					{Text: "Remain hands-on in Brave code and developer tooling, including browser work, the Go component-update service, and Brave Dev Loop, a Ralph Wiggum loop-inspired coding agent that implements stories, opens pull requests, responds to review, and manages CI loops."},
 				},
 			},
