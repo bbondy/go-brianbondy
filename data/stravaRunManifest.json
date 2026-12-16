@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-15",
+    "title": "Morning Run",
+    "distance_km": 7.19,
+    "time": "45m",
+    "pace": "6:17 min/km",
+    "activity_id": "21355033269",
+    "type": "Run",
+    "elevation": "29m"
+  },
+  {
     "date": "2026-12-14",
     "title": "Morning Stair-Stepper",
     "distance_km": 0.0,
