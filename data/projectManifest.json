@@ -20,8 +20,8 @@
     "github": "https://github.com/brave/bravebot",
     "description": "Open-source, general-purpose AI agent for the terminal, editors, and scripts, with support for hosted and local models. Designed to resist indirect prompt injection by keeping untrusted content out of its planner and processing it in isolated, tool-free agents.",
     "githubStats": {
-      "commitCount": 2898,
-      "prCount": 2369
+      "commitCount": 2904,
+      "prCount": 2376
     }
   },
   {
@@ -225,7 +225,7 @@
     "github": "https://github.com/brave/go-update",
     "description": "Brave component update server written in Go and designed as a Chromium-compatible drop-in replacement. It handles both GET and POST /extensions update checks, serves Brave-managed components, redirects unsupported single-extension requests to Google's updater, and supports extension blacklisting. I sniffed Chromium's extension/component update HTTP API and flow and built this server implementation from that behavior.",
     "githubStats": {
-      "commitCount": 39,
+      "commitCount": 0,
       "prCount": 5
     }
   },
