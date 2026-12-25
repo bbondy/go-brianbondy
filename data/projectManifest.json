@@ -20,8 +20,8 @@
     "github": "https://github.com/brave/bravebot",
     "description": "Open-source, general-purpose AI agent for the terminal, editors, and scripts, with support for hosted and local models. Designed to resist indirect prompt injection by keeping untrusted content out of its planner and processing it in isolated, tool-free agents.",
     "githubStats": {
-      "commitCount": 2918,
-      "prCount": 2392
+      "commitCount": 2922,
+      "prCount": 2395
     }
   },
   {
@@ -270,7 +270,7 @@
     "github": "https://github.com/bbondy/image-flow",
     "description": "An image manipulation library that supports opening/obtaining info and modifying many different image file formats. Also has support for 'layers' in images and many different methods of blending.",
     "githubStats": {
-      "commitCount": 114,
+      "commitCount": 157,
       "prCount": 0
     }
   },
