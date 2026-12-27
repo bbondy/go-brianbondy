@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-26",
+    "title": "Afternoon Walk",
+    "distance_km": 2.61,
+    "time": "32m",
+    "pace": "",
+    "activity_id": "21478527849",
+    "type": "Walk",
+    "elevation": "20m"
+  },
+  {
+    "date": "2026-12-26",
+    "title": "Morning Run",
+    "distance_km": 6.87,
+    "time": "59m",
+    "pace": "8:42 min/km",
+    "activity_id": "21475101286",
+    "type": "Run",
+    "elevation": "275m"
+  },
+  {
     "date": "2026-12-24",
     "title": "Morning Run",
     "distance_km": 6.82,
