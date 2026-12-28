@@ -20,8 +20,8 @@
     "github": "https://github.com/brave/bravebot",
     "description": "Open-source, general-purpose AI agent for the terminal, editors, and scripts, with support for hosted and local models. Designed to resist indirect prompt injection by keeping untrusted content out of its planner and processing it in isolated, tool-free agents.",
     "githubStats": {
-      "commitCount": 2937,
-      "prCount": 2421
+      "commitCount": 2947,
+      "prCount": 2427
     }
   },
   {
@@ -157,7 +157,7 @@
     "website": "https://www.brianbondy.com",
     "description": "The current website for brianbondy.com. This website is written in Go. The version before that was written in Node, Hapi, Redis React, and ES6 transpiled with Babel. Before that the previous versions were written in Google App Engine, Django, ASP .NET (C#), Flash / ActionScript, and the original one was generated from C++ code.",
     "githubStats": {
-      "commitCount": 345,
+      "commitCount": 347,
       "prCount": 4
     }
   },
@@ -270,7 +270,7 @@
     "github": "https://github.com/bbondy/image-flow",
     "description": "An image manipulation library that supports opening/obtaining info and modifying many different image file formats. Also has support for 'layers' in images and many different methods of blending.",
     "githubStats": {
-      "commitCount": 196,
+      "commitCount": 202,
       "prCount": 0
     }
   },
