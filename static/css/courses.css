@@ -341,6 +341,9 @@
   & .fold {
     padding: 14px 18px;
   }
+  & #hint :is(button, #review) {
+    margin-top: 14px;
+  }
   & .exam article {
     margin-top: 36px;
   }

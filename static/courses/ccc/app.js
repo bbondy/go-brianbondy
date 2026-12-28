@@ -153,15 +153,28 @@ function fold(label, body) {
 function cppExample(d) {
   if (!d.example) return '';
   return fold(
-    'C++ example · ' + fmt(d.topic),
+    'C++ background knowledge · ' + fmt(d.topic),
     `<p>${fmt(d.tutorial)}</p>
       <h3>Try it in C++17</h3>
-      ${d.number === 1 ? '<p>Save this program as <code>example.cpp</code>. Compile with <code>c++ -std=c++17 example.cpp -o example</code>, run <code>./example</code> and enter the example input below. This program prints an extra line to show how it works.</p>' : ''}
-      <div class="row"><small>Practice example · separate from the graded problem</small><button class="copy" data-copy>Copy program</button></div>
+      ${d.number === 1 ? '<p>Save this program as <code>example.cpp</code>. Compile with <code>c++ -std=c++17 example.cpp -o example</code>, run <code>./example</code> and enter the example input below.</p>' : ''}
+      <div class="row"><small>Standalone example</small><button class="copy" data-copy>Copy program</button></div>
       <pre>${esc(d.example)}</pre>
       <div class="samples">${sample('input', d.exampleInput, 'Example')}${sample('output', d.exampleOutput, 'Example')}</div>
       <h3>How it works</h3><p>${fmt(d.trace)}</p>`,
   );
+}
+function lessonHelp(d) {
+  if (!d.starter) return '';
+  return `
+    ${fold('Starter code · C++17', '<div class="row"><small>Complete this program in your editor.</small><button class="copy" data-copy>Copy code</button></div><pre>' + esc(d.starter) + '</pre>')}
+    <button class="btn" type="button" id="show-hint" data-hide="Hide hint" aria-expanded="false" aria-controls="hint">Reveal hint</button>
+    <section class="panel" id="hint" hidden>
+      <h3>Hint</h3>
+      <p>${fmt(d.hint)}</p>
+      <button class="link" type="button" id="show-review" data-hide="Hide explanation" aria-expanded="false" aria-controls="review">Why the solution works</button>
+      <p id="review" hidden>${fmt(d.review)}</p>
+    </section>
+    ${fold('After you solve it', '<p>' + fmt(d.reflection) + '</p>')}`;
 }
 function lesson(n) {
   const d = lessons[n - 1],
@@ -186,12 +199,21 @@ function lesson(n) {
 ${d.tutorial ? '' : '<a href="#exam"><u>View all five contest problems</u></a>'}
 ${task(d)}
 ${cppExample(d)}
-<div id="checker"></div>${d.starter ? fold('Starter code · C++17', '<div class="row"><small>Complete this program in your editor.</small><button class="copy" data-copy>Copy code</button></div><pre>' + esc(d.starter) + '</pre>') + fold('Hint', '<p>' + fmt(d.hint) + '</p>') + fold('Why the solution works', '<p>' + fmt(d.review) + '</p>') + fold('After you solve it', '<p>' + fmt(d.reflection) + '</p>') : ''}
+<div id="checker"></div>
+${lessonHelp(d)}
 ${n % 5 === 0 && n < 36 ? '<h3>Set review</h3><p>' + u.exit + '</p>' : ''}
 <div class="bar"><a href="#${n === 1 ? 'home' : n - 1}">${n === 1 ? 'Outline' : 'Previous'}</a><a class="btn" href="#${n === 40 ? 'home' : n === 35 ? 'exam' : n + 1}">${n === 40 ? 'Back to outline' : n === 35 ? 'Practice contest' : pad(n + 1) + ' · ' + lessons[n].title}</a></div>`;
 }
 function closeMenu() {
   $('#index').close();
+}
+function toggleHelp(button) {
+  const content = document.getElementById(button.getAttribute('aria-controls'));
+  const opening = content.hidden;
+  content.hidden = !opening;
+  button.setAttribute('aria-expanded', String(opening));
+  if (opening) button.dataset.show = button.textContent;
+  button.textContent = opening ? button.dataset.hide : button.dataset.show;
 }
 function render() {
   let id = location.hash.slice(1) || 'home';
@@ -213,6 +235,11 @@ $('#menu').onclick = () => $('#index').showModal();
 $('#close').onclick = closeMenu;
 document.addEventListener('click', async (e) => {
   if (e.target.closest('a')) closeMenu();
+  if (e.target.id === 'show-hint') {
+    if (!$('#review').hidden) toggleHelp($('#show-review'));
+    toggleHelp(e.target);
+  }
+  if (e.target.id === 'show-review') toggleHelp(e.target);
   const b = e.target.closest('[data-copy]');
   if (!b) return;
   const pre = b.parentNode.nextElementSibling,
