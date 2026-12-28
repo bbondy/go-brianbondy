@@ -1,0 +1,167 @@
+// The page and the downloadable runner use the same fixtures. Source and practice output stay local.
+const CourseCheck = (() => {
+  const done = CourseProgress.done;
+
+  async function load(course) {
+    const tests = await fetch('/static/courses/' + course + '/checks.gz');
+    if (!tests.ok) throw new Error('Checker unavailable');
+    return new Response(tests.body.pipeThrough(new DecompressionStream('gzip'))).json();
+  }
+
+  function matches(actual, expected) {
+    if (typeof expected === 'number') {
+      return (
+        typeof actual === 'number' &&
+        (Number.isInteger(expected)
+          ? actual === expected
+          : Math.abs(actual - expected) <= 1e-6 + 1e-5 * Math.abs(expected))
+      );
+    }
+    return (
+      actual !== null &&
+      typeof actual === 'object' &&
+      Array.isArray(actual) === Array.isArray(expected) &&
+      Object.keys(actual).length === Object.keys(expected).length &&
+      Object.keys(expected).every((k) => matches(actual[k], expected[k]))
+    );
+  }
+
+  async function correct(test, output) {
+    if (!test.hash) return matches(JSON.parse(output), test.expected);
+    const text = output.replaceAll('\r\n', '\n').replace(/\n$/, '');
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return (
+      Array.from(new Uint8Array(bytes), (x) => x.toString(16).padStart(2, '0')).join('') === test.hash
+    );
+  }
+
+  let assets;
+  async function mount(course, number, refresh = () => {}) {
+    const root = document.getElementById('checker');
+    root.innerHTML = '<p role="status">Loading code checks…</p>';
+    assets ??= load(course);
+    let suite;
+    try {
+      suite = await assets;
+    } catch {
+      assets = null;
+      root.innerHTML =
+        '<p role="alert">Could not load the checker. Reload in a current browser to try again.</p>';
+      return;
+    }
+    if (!root.isConnected) return;
+    const problem = suite[number];
+    const lab = course === 'lab';
+    const cases = problem.cases;
+    const query = (selector) => root.querySelector(selector);
+    const file = course + '.py';
+    const command = 'python3 ' + file + ' ' + number + ' ';
+    root.innerHTML = `
+      <div class="row"><h2>Check your code</h2><strong class="completion"></strong></div>
+      <p>Use any language. Run your program with the input below and paste what it prints. Your code and output stay on this device.</p>
+      ${lab ? '<p><code class="signature"></code> <span class="instructions"></span></p><p>Read a JSON array of arguments in the order above. Print the result as JSON. For example, a pair of values would look like <code>[2, 3]</code>. Use nested arrays for tensors. Small rounding differences are fine.</p>' : ''}
+      <div class="row"><h3>Try one case</h3><select aria-label="Test case"></select></div>
+      <div class="row"><strong>Input</strong><button class="copy-input">Copy input</button></div>
+      <pre class="case-input"></pre>
+      <label for="actual">Your output</label>
+      <textarea id="actual" spellcheck="false" rows="2" placeholder="Paste program output"></textarea>
+      <div class="row"><button class="btn test">Check output</button><span class="count"></span></div>
+      <p class="feedback" role="status"></p>
+      <details>
+        <summary>Run all ${cases.length} tests on your computer</summary>
+        <p>Your program should read one case from standard input and print only the answer. Download <a class="download" download="${file}">${file}</a> once for this course. Save it beside your solution. Open a terminal there and run one of these examples with Python 3. Compile C++ first.</p>
+        <pre>c++ -std=c++17 solution.cpp -o solution
+${command}./solution
+
+${command}python3 solution.py
+${command}node solution.js</pre>
+        <p>Replace everything after <code>${number}</code> with your usual run command. On Windows, use <code>py</code> and <code>.\\solution.exe</code>. Each case has a 10-second limit.</p>
+        <label for="receipt">Completion code from a passing run</label>
+        <div class="row"><input id="receipt" autocomplete="off" spellcheck="false"><button class="btn save">Save progress</button></div>
+        <p class="saved" role="status"></p>
+      </details>`;
+    query('.download').href = '/courses/' + file;
+    if (lab) {
+      query('.signature').textContent = problem.signature;
+      query('.instructions').textContent = problem.description;
+    }
+    const completion = query('.completion');
+    if (done(course, number)) completion.textContent = '✓ Code checks passed';
+    const select = query('select');
+    const output = query('#actual');
+    const feedback = query('.feedback');
+    const passed = new Set();
+    cases.forEach((test, i) =>
+      select.add(
+        new Option('Case ' + (i + 1) + (problem.points?.length ? ' · Group ' + test.group : ''), i),
+      ),
+    );
+
+    function show() {
+      const input = cases[select.selectedIndex].input;
+      query('.case-input').textContent =
+        input.length > 1500 ? input.slice(0, 1500) + '\n… Copy input for the full case.' : input;
+      output.value = feedback.textContent = '';
+      query('.copy-input').textContent = 'Copy input';
+    }
+    function finish() {
+      completion.textContent = '✓ Code checks passed';
+      if (!CourseProgress.saveCheck(course, number)) {
+        return 'All cases passed. Browser storage is unavailable.';
+      }
+      refresh();
+      return CourseProgress.finalReady()
+        ? 'Saved. Your final check is ready at the top of this page.'
+        : 'All cases passed. Progress saved in this browser.';
+    }
+    select.onchange = show;
+    show();
+    query('.copy-input').onclick = async (event) => {
+      const input = cases[select.selectedIndex].input;
+      try {
+        await navigator.clipboard.writeText(input + '\n');
+        event.target.textContent = 'Copied';
+      } catch {
+        query('.case-input').textContent = input;
+        feedback.textContent = 'Select the input above and copy it manually.';
+      }
+    };
+    output.oninput = () => {
+      feedback.textContent = '';
+    };
+    query('.test').onclick = async () => {
+      const i = select.selectedIndex,
+        value = output.value;
+      let ok;
+      try {
+        ok = await correct(cases[i], value);
+      } catch {
+        feedback.textContent = lab
+          ? 'Enter a valid JSON value.'
+          : 'Use HTTPS or localhost for output checks.';
+        return;
+      }
+      if (i !== select.selectedIndex || value !== output.value) return;
+      if (!ok) {
+        feedback.textContent = lab
+          ? 'Check the result, including its shape and values.'
+          : 'Output differs. Check the calculation, capitalization, spaces and line breaks.';
+        return;
+      }
+      if (!passed.has(i)) select.options[i].textContent += ' ✓';
+      passed.add(i);
+      query('.count').textContent = passed.size + ' / ' + cases.length + ' passed';
+      feedback.textContent =
+        passed.size === cases.length
+          ? finish()
+          : 'Correct. Choose another case or run the full checker below.';
+    };
+    query('.save').onclick = () => {
+      query('.saved').textContent =
+        query('#receipt').value.trim().toLowerCase() === problem.code
+          ? finish()
+          : 'Use the code printed after passing every case for this lesson.';
+    };
+  }
+  return { done, mount };
+})();

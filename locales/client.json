@@ -1,8 +1,11 @@
 [
   "%d activities on %s",
   "%d activity on %s",
+  "%d/40 problems solved",
+  "%d/40 quizzes · %d/12 code checks",
   "Alpine Ski",
   "Best:",
+  "Browser storage is unavailable.",
   "Blog post image",
   "Color palette: %s. Click for %s",
   "Combat:",
@@ -19,6 +22,7 @@
   "Elliptical",
   "Ember",
   "Final Score:",
+  "Final check ready",
   "Forest",
   "Fri",
   "GAME OVER",
@@ -75,5 +79,6 @@
   "elevation",
   "last 365 days",
   "or",
-  "type"
+  "type",
+  "✓ Completed %s"
 ]

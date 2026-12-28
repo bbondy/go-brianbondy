@@ -109,6 +109,17 @@ func initializeRoutes(router *mux.Router) {
 		negroni.HandlerFunc(directToHttps),
 		negroni.Wrap(http.HandlerFunc(interviewsHandler)),
 	))
+	courseRoute := func(path string, handler http.HandlerFunc) {
+		router.Handle(path, negroni.New(
+			negroni.HandlerFunc(directToHttps),
+			negroni.Wrap(handler),
+		)).Methods("GET", "HEAD")
+	}
+	courseRoute("/courses", coursePage("courses", "Courses", "Practice competitive programming or build a language model from scratch."))
+	courseRoute("/courses/ccc", coursePage("course", "C++ to the CCC", "35 practice problems and a five-question mock Canadian Computing Competition."))
+	courseRoute("/courses/token-lab", coursePage("course", "Token Lab", "Build a language model from scratch in 40 challenges."))
+	courseRoute("/courses/ccc.py", courseChecker("ccc"))
+	courseRoute("/courses/lab.py", courseChecker("lab"))
 	router.Handle("/advice", handleAdvice)
 	router.Handle("/books", negroni.New(
 		negroni.HandlerFunc(directToHttps),

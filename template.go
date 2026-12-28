@@ -21,6 +21,8 @@ var templateFiles = map[string]string{
 	"books":          "templates/books.html",
 	"cheatsheets":    "templates/cheatsheets.html",
 	"contact":        "templates/contact.html",
+	"course":         "templates/course.html",
+	"courses":        "templates/courses.html",
 	"error":          "templates/error.html",
 	"filters":        "templates/filters.html",
 	"home":           "templates/home.html",

@@ -37,6 +37,14 @@ The site will be available at `http://localhost:8080`
 If that port is occupied, use `PORT=8081 go run .` and open
 `http://localhost:8081` instead.
 
+### Courses
+
+Open [Courses](http://localhost:8080/courses) to use either workbook. The
+browser saves passed quizzes, code checks, the current final exercise and
+completion dates in local storage for this site. Clearing site data resets
+progress. Learners can also download the Python checker, run their solution
+locally in any language and paste its passing code into the lesson.
+
 ### Testing
 
 ```bash

@@ -1,0 +1,46 @@
+{{define "mountPoint"}}
+<article class="workbook collection-page editorial-page" lang="en">
+  <header class="course-nav">
+    <a href="/courses" lang="{{lang}}">{{t "Courses"}}</a>
+    <span aria-hidden="true">/</span>
+    <a class="course-title" href="#home">{{.Title}}</a>
+    {{if eq .ShareUrl "/courses/ccc"}}
+      <nav aria-label="Workbook">
+        <a href="#home">Outline</a>
+        <a href="#guide">Guide</a>
+        <a href="#exam">Mock contest</a>
+        <button id="menu" type="button">Find a problem</button>
+      </nav>
+    {{else}}
+      <nav class="tabs" aria-label="Token Lab">
+        <a href="#home">Course</a>
+        <a href="#lab">Playground</a>
+        <a href="#kit">Python kit</a>
+        <button id="progress" type="button" aria-label="Open challenge list">0 / 40</button>
+      </nav>
+    {{end}}
+  </header>
+  {{template "courseProgress" .}}
+  <noscript>Enable JavaScript to use this workbook and check your work.</noscript>
+  <script src="/static/courses/check.js" defer></script>
+  {{if eq .ShareUrl "/courses/ccc"}}
+    <dialog id="index" aria-labelledby="index-title">
+      <div class="row"><h2 id="index-title">Challenge sets</h2><button id="close">Close</button></div>
+      <input id="search" type="search" placeholder="Find a problem" aria-label="Search problems" autofocus>
+      <div id="list"></div>
+    </dialog>
+    <main id="page"></main>
+    <script src="/static/courses/ccc/course.js?v=2" defer></script>
+    <script src="/static/courses/ccc/app.js?v=2" defer></script>
+  {{else}}
+    <dialog id="index" aria-labelledby="index-title">
+      <div class="row"><h2 id="index-title">Challenges</h2><button id="close">Close</button></div>
+      <div id="toc"></div>
+    </dialog>
+    <main id="main"></main>
+    <script src="/static/courses/lab/engine.js" defer></script>
+    <script src="/static/courses/lab/course.js" defer></script>
+    <script src="/static/courses/lab/app.js" defer></script>
+  {{end}}
+</article>
+{{end}}
