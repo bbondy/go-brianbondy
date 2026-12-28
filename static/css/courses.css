@@ -344,6 +344,22 @@
   & #hint :is(button, #review) {
     margin-top: 14px;
   }
+  & .solution-button {
+    border: 1px solid var(--accent-color);
+    padding: 9px 14px;
+    border-radius: 8px;
+  }
+  & .solution-button:hover {
+    background: var(--accent-soft);
+  }
+  & #solution .row {
+    margin-top: 16px;
+  }
+  & #alternate {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--panel-border);
+  }
   & .exam article {
     margin-top: 36px;
   }

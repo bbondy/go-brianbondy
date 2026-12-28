@@ -9,7 +9,7 @@ const C = {
     ],
     [
       "When you get stuck",
-      "Trace one tiny input in a table. Give each variable a column and each loop iteration a row. If you need syntax, open C++ background knowledge and try the separate example. If you need a nudge on the problem, select Reveal hint. Try the problem again before opening Why the solution works."
+      "Trace one tiny input in a table. Give each variable a column and each loop iteration a row. If you need syntax, open C++ background knowledge and try the separate example. If you need a nudge on the problem, select Reveal hint. Try the problem again before opening Why the solution works. When you’re ready to compare your code, select Reveal solution. Some problems also have a Reveal alternate solution button below the first program."
     ],
     [
       "How to set your pace",

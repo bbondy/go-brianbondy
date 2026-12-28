@@ -45,6 +45,10 @@ completion dates in local storage for this site. Clearing site data resets
 progress. Learners can also download the Python checker, run their solution
 locally in any language and paste its passing code into the lesson.
 
+Run `python3 scripts/check_ccc_solutions.py` to compile the worked solutions
+and check each sample and test case. This requires Node.js and a C++17 compiler.
+The script runs the repository’s C++ programs on your machine.
+
 ### Testing
 
 ```bash

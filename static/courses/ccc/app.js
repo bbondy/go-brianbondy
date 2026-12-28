@@ -163,18 +163,66 @@ function cppExample(d) {
       <h3>How it works</h3><p>${fmt(d.trace)}</p>`,
   );
 }
+function revealButton(id, show, hide, style = 'link') {
+  return `<button type="button" class="${style}" data-show="${show}" data-hide="${hide}"
+    aria-expanded="false" aria-controls="${id}">${show}</button>`;
+}
+
+function solutionCode(solution) {
+  return `<h3>${esc(solution.title)}</h3>
+    <p>${fmt(solution.note)}</p>
+    <div class="row"><small>C++17 · ${esc(solution.cost)}</small><button class="copy" data-copy>Copy code</button></div>
+    <pre>${esc(solution.code)}</pre>`;
+}
+
+async function loadSolution(panel, number) {
+  panel.textContent = 'Loading solution…';
+  try {
+    const { solutions } = await import('./solutions.js');
+    if (!panel.isConnected) return;
+    const [first, alternate] = solutions[number];
+    panel.innerHTML = solutionCode(first);
+    if (alternate) {
+      panel.insertAdjacentHTML(
+        'beforeend',
+        `
+        ${revealButton('alternate', 'Reveal alternate solution', 'Hide alternate solution', 'solution-button')}
+        <div id="alternate" hidden>${solutionCode(alternate)}</div>`,
+      );
+    }
+  } catch {
+    panel.textContent = 'Could not load the solution. Reload the page to try again.';
+  }
+}
+
 function lessonHelp(d) {
-  if (!d.starter) return '';
-  return `
-    ${fold('Starter code · C++17', '<div class="row"><small>Complete this program in your editor.</small><button class="copy" data-copy>Copy code</button></div><pre>' + esc(d.starter) + '</pre>')}
-    <button class="btn" type="button" id="show-hint" data-hide="Hide hint" aria-expanded="false" aria-controls="hint">Reveal hint</button>
+  const starter = d.starter
+    ? fold(
+        'Starter code · C++17',
+        '<div class="row"><small>Complete this program in your editor.</small><button class="copy" data-copy>Copy code</button></div><pre>' +
+          esc(d.starter) +
+          '</pre>',
+      )
+    : '';
+  const hint = d.hint
+    ? `
     <section class="panel" id="hint" hidden>
       <h3>Hint</h3>
       <p>${fmt(d.hint)}</p>
-      <button class="link" type="button" id="show-review" data-hide="Hide explanation" aria-expanded="false" aria-controls="review">Why the solution works</button>
+      ${revealButton('review', 'Why the solution works', 'Hide explanation')}
       <p id="review" hidden>${fmt(d.review)}</p>
-    </section>
-    ${fold('After you solve it', '<p>' + fmt(d.reflection) + '</p>')}`;
+    </section>`
+    : '';
+  return `${starter}
+    <div class="lesson-help">
+      <div class="actions">
+        ${hint ? revealButton('hint', 'Reveal hint', 'Hide hint', 'btn') : ''}
+        ${revealButton('solution', 'Reveal solution', 'Hide solution', 'solution-button')}
+      </div>
+      ${hint}
+      <section class="sheet" id="solution" data-number="${d.number}" aria-live="polite" hidden></section>
+    </div>
+    ${d.reflection ? fold('After you solve it', '<p>' + fmt(d.reflection) + '</p>') : ''}`;
 }
 function lesson(n) {
   const d = lessons[n - 1],
@@ -208,12 +256,19 @@ function closeMenu() {
   $('#index').close();
 }
 function toggleHelp(button) {
-  const content = document.getElementById(button.getAttribute('aria-controls'));
-  const opening = content.hidden;
-  content.hidden = !opening;
+  const panel = document.getElementById(button.getAttribute('aria-controls'));
+  const opening = panel.hidden;
+  if (!opening) {
+    // Reopening the hint or solution should never expose a second reveal.
+    const child = panel.querySelector('button[data-show][aria-expanded="true"]');
+    if (child) toggleHelp(child);
+  }
+  panel.hidden = !opening;
   button.setAttribute('aria-expanded', String(opening));
-  if (opening) button.dataset.show = button.textContent;
   button.textContent = opening ? button.dataset.hide : button.dataset.show;
+  if (opening && panel.id === 'solution' && !panel.hasChildNodes()) {
+    loadSolution(panel, panel.dataset.number);
+  }
 }
 function render() {
   let id = location.hash.slice(1) || 'home';
@@ -235,11 +290,8 @@ $('#menu').onclick = () => $('#index').showModal();
 $('#close').onclick = closeMenu;
 document.addEventListener('click', async (e) => {
   if (e.target.closest('a')) closeMenu();
-  if (e.target.id === 'show-hint') {
-    if (!$('#review').hidden) toggleHelp($('#show-review'));
-    toggleHelp(e.target);
-  }
-  if (e.target.id === 'show-review') toggleHelp(e.target);
+  const reveal = e.target.closest('.lesson-help button[data-show]');
+  if (reveal) return toggleHelp(reveal);
   const b = e.target.closest('[data-copy]');
   if (!b) return;
   const pre = b.parentNode.nextElementSibling,
