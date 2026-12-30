@@ -227,23 +227,9 @@ function lessonHelp(d) {
 function lesson(n) {
   const d = lessons[n - 1],
     u = C.units[d.unit - 1];
-  return `<div class="row"><div class="eyebrow">Set ${pad(u.id)} &nbsp; / &nbsp; ${u.title} &nbsp; / &nbsp; Problem ${pad(n)}</div>${d.label ? '<span class="pill">' + d.label + '</span>' : ''}</div><h1>${d.title}</h1><div class="setnav" aria-label="Problems in this set">${lessons
-    .slice((u.id - 1) * 5, u.id * 5)
-    .map(
-      (o) =>
-        '<a href="#' +
-        o.number +
-        '" class="' +
-        (n === o.number ? 'here' : '') +
-        '" aria-label="' +
-        pad(o.number) +
-        ' ' +
-        o.title +
-        '">' +
-        pad(o.number) +
-        '</a>',
-    )
-    .join('')}</div>
+  return `<div class="row"><div class="eyebrow">Problem ${n} of ${lessons.length} · Set ${pad(u.id)} · ${u.title}</div>${d.label ? '<span class="pill">' + d.label + '</span>' : ''}</div>
+<h1>${d.title}</h1>
+${coursePager(lessons, n, 'Problem')}
 ${d.tutorial ? '' : '<a href="#exam"><u>View all five contest problems</u></a>'}
 ${task(d)}
 ${cppExample(d)}

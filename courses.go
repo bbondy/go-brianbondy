@@ -47,7 +47,10 @@ type courseView struct {
 // reused with a newer workbook. Read the files once per process.
 var courseScripts = sync.OnceValue(func() map[string]string {
 	urls := make(map[string]string)
-	for _, path := range []string{"js/course-progress.js", "courses/check.js", "courses/workbook.js"} {
+	for _, path := range []string{
+		"js/course-progress.js", "courses/check.js", "courses/workbook.js",
+		"courses/pager.js", "courses/ccc/app.js",
+	} {
 		url := "/static/" + path
 		body, err := os.ReadFile("static/" + path)
 		if err != nil {

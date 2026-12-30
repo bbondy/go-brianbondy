@@ -41,6 +41,7 @@ func TestProjectPages(t *testing.T) {
 		require.Contains(t, html, fmt.Sprintf(`data-course="%s" data-lessons="%d"`, info.ID, info.Lessons))
 		requireCourseScript(t, html, "js/course-progress.js")
 		requireCourseScript(t, html, "courses/check.js")
+		requireCourseScript(t, html, "courses/pager.js")
 		requireCourseScript(t, html, "courses/workbook.js")
 		require.Contains(t, html, `href="/static/courses/`+info.ID+`/lab.css"`)
 		require.NotContains(t, html, "accounts.google.com")

@@ -538,12 +538,9 @@
     const n = d.number;
     const u = units[d.unit - 1];
     const end = n === lessons.length;
-    return `<div class="eyebrow">Unit ${pad(d.unit)} · ${escape(u.title)} · Lesson ${pad(n)}</div>
+    return `<div class="eyebrow">Lesson ${n} of ${lessons.length} · Unit ${pad(d.unit)} · ${escape(u.title)}</div>
       <h1>${escape(d.title)}</h1>${paragraphs(d.goal)}
-      <nav class="setnav" aria-label="Lessons in this unit">
-        ${u.lessons.map((item) => `<a href="#${item.number}" aria-label="${pad(item.number)} ${escape(item.title)}"
-          ${item === d ? 'class="here" aria-current="page"' : ''}>${pad(item.number)}</a>`).join('')}
-      </nav>
+      ${coursePager(lessons, n, 'Lesson')}
       <details class="fold"${n === 1 ? ' open' : ''}><summary>Setup and downloads</summary>${setup()}</details>
       ${d.sections.map(section).join('')}
       ${d.trace ? `<p class="actions"><a class="link" href="#trace-${d.trace}">Step through an example from this lesson</a></p>` : ''}

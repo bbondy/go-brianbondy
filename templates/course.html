@@ -30,6 +30,9 @@
   {{template "courseProgress" .}}
   <noscript>Enable JavaScript to use this workbook and check your work.</noscript>
   <script src="{{index .Scripts "courses/check.js"}}" defer></script>
+  {{if ne .Course.ID "lab"}}
+    <script src="{{index .Scripts "courses/pager.js"}}" defer></script>
+  {{end}}
   {{if eq .ShareUrl "/courses/ccc"}}
     <dialog id="index" aria-labelledby="index-title">
       <div class="row"><h2 id="index-title">Challenge sets</h2><button id="close">Close</button></div>
@@ -38,7 +41,7 @@
     </dialog>
     <main id="page"></main>
     <script src="/static/courses/ccc/course.js?v=4" defer></script>
-    <script src="/static/courses/ccc/app.js?v=4" defer></script>
+    <script src="{{index .Scripts "courses/ccc/app.js"}}" defer></script>
   {{else if .Course.Project}}
     <link rel="stylesheet" href="/static/courses/{{.Course.ID}}/lab.css">
     <dialog id="index" aria-labelledby="index-title">

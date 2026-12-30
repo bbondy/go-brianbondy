@@ -54,6 +54,10 @@ func TestCoursePages(t *testing.T) {
 			require.Contains(t, body, `href="/courses/token-lab"`)
 		} else {
 			requireCourseScript(t, body, "courses/check.js")
+			if path == "/courses/ccc" {
+				requireCourseScript(t, body, "courses/pager.js")
+				requireCourseScript(t, body, "courses/ccc/app.js")
+			}
 			require.Contains(t, body, `class="course-nav"`)
 		}
 	}
