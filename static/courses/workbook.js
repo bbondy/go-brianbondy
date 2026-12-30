@@ -269,6 +269,20 @@
       </div>`;
   }
 
+  function practice(n) {
+    const run = 'python3 practice.py ' + n;
+    return `<details class="fold"><summary>Extra practice · generate new inputs</summary>
+      <p>Extract the <a class="link" href="${base}kit.zip" download="${id}-kit.zip">project kit</a> or the offline workbook. In that folder, put your program next to <code>practice.py</code> and <code>extra_cases.py</code>. Use Python 3.9 or later.</p>
+      <p>A seed is a case number. Try predicting the output before checking it. Use the same seed with the same kit to replay a case. Some exercises have only a few possible inputs, so different seeds can repeat.</p>
+      ${code(run + ' --seed 42', 'Print one input')}
+      ${code(run + ' --seed 42 --answer', 'Print the expected output')}
+      <p>To check a program automatically, replace everything after <code>--</code> with your run command. The first mismatch shows the seed, input and first difference. Fix it and replay that seed with <code>--count 1</code>.</p>
+      ${code(run + ' --seed 42 --count 25 -- ' + course.command, 'Test seeds 42 through 66')}
+      ${lessons[0].cpp ? code(run + ' --seed 42 --count 25 -- ./solution', 'For compiled C++17') : ''}
+      <p>Practice runs stay on your computer. Use the regular checker to save your progress.</p>
+    </details>`;
+  }
+
   function guide() {
     return `<div class="eyebrow">${escape(course.title)}</div><h1>Guide &amp; kit</h1>
       <section class="sheet"><h2>Set up your workspace</h2>${setup()}
@@ -280,6 +294,7 @@
         <p>Replace <code>1</code> with the lesson number and everything that follows with your own run command. The checker starts a fresh process for each case. Each input ends with a newline. Output is compared exactly, allowing Windows line endings and an optional final newline.</p>
         <p>After all cases pass, paste the completion code in that lesson under <strong>Run all tests</strong>. You can also paste each case’s output in the lesson. Both methods save progress only in this browser. Complete every exercise to unlock a new case for your final program.</p>
       </section>
+      ${practice(1)}
       ${course.guide.map(section).join('')}
       ${course.references?.length ? `<section class="reading"><h2>Further reading</h2><ul>${course.references.map((r) =>
         '<li><a class="link" href="' + escape(r.url) + '">' + escape(r.title) + '</a></li>').join('')}</ul></section>` : ''}
@@ -417,7 +432,7 @@
       ${d.warmup ? question(d) : ''}
       <section class="sheet">
         <div class="eyebrow">Exercise ${pad(n)}</div><h2>Your task</h2>${paragraphs(d.task)}
-        <h3>Input</h3>${paragraphs(d.input)}<p>Input is guaranteed to be valid. You don’t need to check the format or reject out-of-range values.</p>
+        <h3>Input</h3>${paragraphs(d.input)}<p>You can rely on the input guarantees above. Only check for errors the exercise asks you to detect.</p>
         <h3>Output</h3>${paragraphs(d.output)}
         <div class="samples">${code(d.sample.input, 'Sample input')}${code(d.sample.output, 'Sample output')}</div>
         <h3>Walk through the sample</h3>${paragraphs(d.sample.explanation)}
@@ -425,7 +440,7 @@
       ${d.starter ? '<details class="fold"><summary>Starter code · ' + escape(course.language) + '</summary>' + code(d.starter, 'Starter') + '</details>' : ''}
       ${d.cpp ? '<details class="fold"><summary>Starter code · C++17</summary>' + code(d.cpp.starter, 'C++17 starter') + '</details>' : ''}
       ${id === 'assembly' ? '<details class="fold" id="editor"><summary>Write and run assembly in the debugger</summary><div class="course-lab"></div></details>' : ''}
-      <div id="checker"></div>${help(d)}
+      <div id="checker"></div>${practice(n)}${help(d)}
       <section class="reading"><h2>Build on it</h2>${paragraphs(d.build)}
       ${n === u.lessons.at(-1).number ? '<h3>Unit project</h3>' + paragraphs(u.review) + unitLinks(d.unit) : ''}
       <div class="actions">

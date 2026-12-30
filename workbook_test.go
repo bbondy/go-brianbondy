@@ -280,6 +280,12 @@ func TestWorkbookDownloads(t *testing.T) {
 			require.NoError(t, err)
 			_, err = kit.Open("README.md")
 			require.NoError(t, err)
+			practice, err := fs.ReadFile(kit, "practice.py")
+			require.NoError(t, err)
+			require.Contains(t, string(practice), fmt.Sprintf("    main(%d)\n", book.info.Lessons))
+			generator, err := fs.ReadFile(kit, "extra_cases.py")
+			require.NoError(t, err)
+			require.Contains(t, string(generator), "def generate(")
 			if id == "emulator" {
 				var lab struct{ Cartridges map[string]string }
 				require.NoError(t, json.Unmarshal(files["course.json"], &lab))
@@ -344,6 +350,7 @@ func TestOfflineWorkbooks(t *testing.T) {
 				require.True(t, seen[entry.Name])
 			}
 			doc := read("START-HERE.html")
+			require.Contains(t, doc, "python3 practice.py 1 --seed 42")
 			require.False(t, strings.Contains(doc, "<script"))
 			require.False(t, strings.Contains(doc, "#ZgotmplZ"))
 			require.Equal(t, book.info.Lessons, strings.Count(doc, `<article id="lesson-`))

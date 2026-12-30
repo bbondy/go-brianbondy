@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -173,7 +174,7 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 			return nil, err
 		}
 	}
-	files["kit.zip"], err = projectKit(source)
+	files["kit.zip"], err = projectKit(source, info.Lessons)
 	return files, err
 }
 
@@ -204,7 +205,10 @@ func readCourseJSON(source fs.FS, file string, dest any) error {
 	return nil
 }
 
-func projectKit(source fs.FS) ([]byte, error) {
+//go:embed data/courses/practice.py
+var practiceScript string
+
+func projectKit(source fs.FS, lessons int) ([]byte, error) {
 	var buffer bytes.Buffer
 	archive := zip.NewWriter(&buffer)
 	err := fs.WalkDir(source, "kit", func(file string, entry fs.DirEntry, err error) error {
@@ -233,6 +237,13 @@ func projectKit(source fs.FS) ([]byte, error) {
 		return err
 	})
 	if err != nil {
+		return nil, err
+	}
+	script, err := archive.Create("practice.py")
+	if err != nil {
+		return nil, err
+	}
+	if _, err = fmt.Fprintf(script, "%s\nif __name__ == \"__main__\":\n    main(%d)\n", practiceScript, lessons); err != nil {
 		return nil, err
 	}
 	if err := archive.Close(); err != nil {
