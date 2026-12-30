@@ -73,6 +73,7 @@ footer { margin-top:1.5rem; font-size:.9rem; color:var(--muted) }
     {{range .Lessons}}<li><a href="#lesson-{{.Number}}">{{.Title}}</a></li>{{end}}
   </ol>
   <a href="#debug-{{next $i}}">Debugging workshop · {{.Debug.Title}}</a>
+  <br><a href="#tests-{{next $i}}">Design tests · {{.Probe.Title}}</a>
   {{end}}
 </nav>
 <section id="setup">
@@ -167,6 +168,27 @@ python3 {{$.ID}}.py {{.Number}} ./solution</pre>
   </details>
   {{end}}
   <h3>Unit project</h3>{{template "body" .Review}}
+  <footer><a href="#top">Contents</a> · <a href="#tests-{{next $i}}">Design tests</a></footer>
+</section>
+<section id="tests-{{next $i}}">
+  <small>Unit {{next $i}} · Design tests</small>
+  {{with .Probe}}
+  <h2>{{.Title}}</h2>{{template "body" .Contract}}
+  <p>Three versions each have one bug. Choose the smallest set of inputs below that exposes all three. For each test you pick, predict what each version will print.</p>
+  <ol>{{range .Faults}}<li>{{template "inline" .}}</li>{{end}}</ol>
+  <div class="scroll"><table>
+    <tr><th>Input</th><th>Expected</th><th>Bug 1</th><th>Bug 2</th><th>Bug 3</th></tr>
+    {{range .Tests}}<tr><td><code>{{index . 0}}</code></td><td><code>{{index . 1}}</code></td><td></td><td></td><td></td></tr>{{end}}
+  </table></div>
+  <details><summary>Hint</summary>{{template "body" .Hint}}</details>
+  <details><summary>Compare the outputs and see one solution</summary>
+    <div class="scroll"><table>
+      <tr><th>Input</th><th>Expected</th><th>Bug 1</th><th>Bug 2</th><th>Bug 3</th></tr>
+      {{range .Tests}}<tr>{{range .}}<td><code>{{.}}</code></td>{{end}}</tr>{{end}}
+    </table></div>
+    {{template "body" .Explanation}}
+  </details>
+  {{end}}
   <footer><a href="#top">Contents</a> · <a href="#guide">Project guide</a></footer>
 </section>
 {{end}}

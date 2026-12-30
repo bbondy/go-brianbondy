@@ -1,0 +1,319 @@
+[
+  {
+    "title": "Read the packet header",
+    "contract": "The input is eight hex digits representing four bytes in file order. The first two bytes hold the key and the next two hold stock. Both fields are unsigned and little-endian. All keys are valid. Print key and stock in decimal separated by a space. An empty packet is still present.",
+    "faults": [
+      "Reads the key with its most significant byte first.",
+      "Uses only the first of the two stock bytes.",
+      "Prints `missing` whenever stock is zero."
+    ],
+    "tests": [
+      [
+        "ffff1234",
+        "65535 13330",
+        "65535 13330",
+        "65535 18",
+        "65535 13330"
+      ],
+      [
+        "02020301",
+        "514 259",
+        "514 259",
+        "514 3",
+        "514 259"
+      ],
+      [
+        "01020500",
+        "513 5",
+        "258 5",
+        "513 5",
+        "513 5"
+      ],
+      [
+        "00010001",
+        "256 256",
+        "1 256",
+        "256 0",
+        "256 256"
+      ],
+      [
+        "01010500",
+        "257 5",
+        "257 5",
+        "257 5",
+        "257 5"
+      ],
+      [
+        "01010000",
+        "257 0",
+        "257 0",
+        "257 0",
+        "missing"
+      ],
+      [
+        "07000000",
+        "7 0",
+        "1792 0",
+        "7 0",
+        "missing"
+      ]
+    ],
+    "hint": "Equal bytes hide a reversal. Stock needs two distinct trials because zero and a nonzero high byte cannot occur together.",
+    "explanation": "In `00010001` both fields should be 256. Reversing the key gives 1 and dropping the high stock byte gives 0. In `01010000` the packet still exists despite being empty. Its missing-row result catches the third bug. No single stock value can expose both stock faults, making two trials minimal."
+  },
+  {
+    "title": "Reserve space before writing",
+    "contract": "A line lists the body length of each existing slot in a 64-byte page. Zero means a hole. The header takes 4 bytes and every slot takes 2 directory bytes, including holes. Choose the first hole or append a slot. Print the zero-based chosen slot and the remaining body capacity after reserving its directory space, with a minimum capacity of zero.",
+    "faults": [
+      "Chooses the last available hole when several are open.",
+      "Reserves another two directory bytes even when reusing a hole.",
+      "Reserves no new directory space when appending a slot."
+    ],
+    "tests": [
+      [
+        "12 0 0 15",
+        "1 25",
+        "2 25",
+        "1 23",
+        "1 25"
+      ],
+      [
+        "18 18 18",
+        "3 0",
+        "3 0",
+        "3 0",
+        "3 0"
+      ],
+      [
+        "20 0 10",
+        "1 24",
+        "1 24",
+        "1 22",
+        "1 24"
+      ],
+      [
+        "9 8",
+        "2 37",
+        "2 37",
+        "2 37",
+        "2 39"
+      ],
+      [
+        "25 0 25 0 0",
+        "1 0",
+        "4 0",
+        "1 0",
+        "1 0"
+      ],
+      [
+        "25 0 0 25",
+        "1 2",
+        "2 2",
+        "1 0",
+        "1 2"
+      ],
+      [
+        "17 18 18",
+        "3 0",
+        "3 0",
+        "3 0",
+        "3 1"
+      ]
+    ],
+    "hint": "A page with several holes lets you ask two questions at once. Leave at least two body bytes free so an unnecessary reservation is visible.",
+    "explanation": "The page `12 0 0 15` has 60 − 8 − 27 = 25 free bytes. Slot 1 wins over slot 2 and already has directory space. Both the last-hole and double-reservation errors show up. The page `9 8` needs an extra slot, reducing 39 to 37. No page can both reuse a hole and append, so this pair is minimal."
+  },
+  {
+    "title": "Cross the leaf boundary",
+    "contract": "A sorted index has leaves `[4,7,12]`, `[15,22,28]` and `[31,40,49]`. Input gives low and high. Start at the first leaf whose maximum is at least low. Print all keys from low through high inclusive in increasing order, separated by spaces, or `none` if empty.",
+    "faults": [
+      "Starts at the first leaf whose maximum is strictly greater than low.",
+      "Excludes a key equal to high.",
+      "Scans only the first selected leaf."
+    ],
+    "tests": [
+      [
+        "3 11",
+        "4 7",
+        "4 7",
+        "4 7",
+        "4 7"
+      ],
+      [
+        "28 29",
+        "28",
+        "none",
+        "28",
+        "28"
+      ],
+      [
+        "1 29",
+        "4 7 12 15 22 28",
+        "4 7 12 15 22 28",
+        "4 7 12 15 22 28",
+        "4 7 12"
+      ],
+      [
+        "16 31",
+        "22 28 31",
+        "22 28 31",
+        "22 28",
+        "22 28"
+      ],
+      [
+        "12 12",
+        "12",
+        "none",
+        "none",
+        "12"
+      ],
+      [
+        "12 19",
+        "12 15",
+        "15",
+        "12 15",
+        "12"
+      ],
+      [
+        "14 28",
+        "15 22 28",
+        "15 22 28",
+        "15 22",
+        "15 22 28"
+      ]
+    ],
+    "hint": "A leaf maximum is both a routing value and a real key. Place it at an endpoint and ask which other leaf the scan would have to visit.",
+    "explanation": "The one-key interval `12 12` disappears when either endpoint rule is too strict. A reader that stops after the first leaf still finds 12. The interval `1 29` then needs the second leaf and exposes that early stop. The listed intervals starting on a leaf maximum either end in the same leaf or end between keys. None exposes all three faults alone."
+  },
+  {
+    "title": "Keep the journal small",
+    "contract": "Initially packet A has stock 7 and B is absent. Each token is a packet letter followed by its new one-digit stock or a dash to delete it. Apply edits in order. Print only the final changes from the original shelf, using the same tokens in A then B order separated by spaces. Print `none` for no changes. A zero stock is a real value.",
+    "faults": [
+      "Keeps only the first edit for each packet before comparing with the original.",
+      "Includes a final put even when its stock equals the original stock.",
+      "Includes a final deletion even when the packet was absent at the start."
+    ],
+    "tests": [
+      [
+        "A5 A7",
+        "none",
+        "A5",
+        "A7",
+        "none"
+      ],
+      [
+        "A7",
+        "none",
+        "none",
+        "A7",
+        "none"
+      ],
+      [
+        "A- B0",
+        "A- B0",
+        "A- B0",
+        "A- B0",
+        "A- B0"
+      ],
+      [
+        "B-",
+        "none",
+        "none",
+        "none",
+        "B-"
+      ],
+      [
+        "A7 B-",
+        "none",
+        "none",
+        "A7",
+        "B-"
+      ],
+      [
+        "B4 B3",
+        "B3",
+        "B4",
+        "B3",
+        "B3"
+      ],
+      [
+        "B2 B-",
+        "none",
+        "B2",
+        "none",
+        "B-"
+      ],
+      [
+        "A6 B3",
+        "A6 B3",
+        "A6 B3",
+        "A6 B3",
+        "A6 B3"
+      ]
+    ],
+    "hint": "One packet can leave and come back to its original state. What does coming back mean for the packet that was absent?",
+    "explanation": "In `A5 A7` the second edit restores the original stock. Printing A5 reveals the first-edit rule and A7 reveals a redundant put. In `B-` there is nothing to remove, so printing a deletion wastes journal space. These two probes expose all three errors. Every single offered probe lets at least one error pass."
+  },
+  {
+    "title": "Reopen a short log",
+    "contract": "A checkpoint at sequence 8 has stock 3. Each token `sequence=stock` is a complete replacement for that packet. A trailing `?` marks a final commit missing its newline. Ignore entries already in the checkpoint and any unfinished entry. Print the last committed sequence and stock separated by a space. All sequences are consecutive.",
+    "faults": [
+      "Stops scanning on the first entry covered by the checkpoint.",
+      "Treats a final commit without its newline as complete.",
+      "Advances the sequence for a committed zero stock but leaves the previous stock in place."
+    ],
+    "tests": [
+      [
+        "8=3 9=6",
+        "9 6",
+        "8 3",
+        "9 6",
+        "9 6"
+      ],
+      [
+        "9=0",
+        "9 0",
+        "9 0",
+        "9 0",
+        "9 3"
+      ],
+      [
+        "8=3",
+        "8 3",
+        "8 3",
+        "8 3",
+        "8 3"
+      ],
+      [
+        "8=3 9=0",
+        "9 0",
+        "8 3",
+        "9 0",
+        "9 3"
+      ],
+      [
+        "9=0 10=4?",
+        "9 0",
+        "9 0",
+        "10 4",
+        "9 3"
+      ],
+      [
+        "9=6",
+        "9 6",
+        "9 6",
+        "9 6",
+        "9 6"
+      ],
+      [
+        "9=6 10=9?",
+        "9 6",
+        "9 6",
+        "10 9",
+        "9 6"
+      ]
+    ],
+    "hint": "A log can begin with old history or end with a partial commit. Include a complete zero-stock update and watch both fields in the reply.",
+    "explanation": "For `8=3 9=0`, stopping on old history leaves sequence 8. Skipping the zero write reaches sequence 9 with the wrong stock. Only `9 0` is correct. In `9=6 10=9?` the answer must stay `9 6` until the final newline arrives. Together these inputs suffice, and no single option covers all three faults."
+  }
+]

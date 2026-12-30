@@ -32,6 +32,13 @@ type unitText struct {
 	Title, Goal, Review string
 	Lessons             []*sourceLesson
 	Debug               debugWorkshop
+	Probe               testChallenge
+}
+
+type testChallenge struct {
+	Title, Contract, Hint, Explanation string
+	Faults                             []string
+	Tests                              [][]string // Input, expected, then actual output per fault.
 }
 
 type debugWorkshop struct {
@@ -116,6 +123,9 @@ func studyPack(info courseInfo, files map[string][]byte) ([]byte, error) {
 	for i := range course.Units {
 		unit := &course.Units[i]
 		if err := json.Unmarshal(files[fmt.Sprintf("debug-%d.json", i+1)], &unit.Debug); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(files[fmt.Sprintf("tests-%d.json", i+1)], &unit.Probe); err != nil {
 			return nil, err
 		}
 		name := fmt.Sprintf("debug/unit-%02d.%s", i+1, ext)

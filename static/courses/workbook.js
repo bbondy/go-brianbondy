@@ -58,8 +58,87 @@
   function unitLinks(number) {
     return `<div class="actions">
       <a class="link" href="#review-${number}">Review this unit</a>
+      <a class="link" href="#tests-${number}">Design tests</a>
       <a class="link" href="#debug-${number}">Debug a program</a>
     </div>`;
+  }
+
+  // A test exposes a bug when that version's output differs from the contract.
+  // Keep the answer matrix out of the initial workbook download.
+  async function designTests(group) {
+    const number = group.lessons[0].unit;
+    page.innerHTML = `<div class="eyebrow">Unit ${pad(number)} · Test design</div>
+      <div id="test-design"><p role="status">Loading exercise…</p></div>`;
+    const root = page.querySelector('#test-design');
+    try {
+      const p = await read('tests-' + number + '.json');
+      if (!root.isConnected) return;
+      document.title = p.title + ' | ' + course.title;
+      root.innerHTML = `<h1>${escape(p.title)}</h1>
+        ${paragraphs(p.contract)}
+        <section class="reading">
+          <h2>Catch three bugs</h2>
+          <p>Three versions each have one bug. Each follows the rules above except for the change listed here.</p>
+          <ol>${p.faults.map(s => '<li>' + inline(s) + '</li>').join('')}</ol>
+        </section>
+        <form class="sheet">
+          <h2>Choose your tests</h2>
+          <p>Each input is paired with the correct output. Pick as few inputs as possible to catch all three bugs. You catch a bug when that version prints a different answer.</p>
+          <div class="test-grid">
+            ${p.tests.map(([input, expected], i) => `<label>
+              <input type="checkbox" value="${i}">
+              <span><small>Input</small><code>${escape(input)}</code></span>
+              <span><small>Expected</small><code>${escape(expected)}</code></span>
+            </label>`).join('')}
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit">Run selected tests</button>
+            <button type="reset">Clear selection</button>
+          </div>
+          <p role="status"></p>
+          <div class="test-results"></div>
+        </form>
+        <section class="reading">
+          <div class="actions">${button('clue', 'hint')}${button('pair', 'one solution')}</div>
+          <div id="clue" hidden>${paragraphs(p.hint)}</div>
+          <div id="pair" hidden>${paragraphs(p.explanation)}</div>
+          <p class="small">Optional practice. Your program checks and saved progress stay the same.</p>
+        </section>
+        <nav class="bar"><a href="#home">Outline</a><a href="#review-${number}">Review unit</a>
+          <a href="#debug-${number}">Debug a program</a></nav>`;
+      const form = root.querySelector('form');
+      const status = form.querySelector('[role=status]');
+      const output = form.querySelector('.test-results');
+      const clear = () => {
+        status.textContent = '';
+        output.replaceChildren();
+      };
+      form.onchange = clear;
+      form.onreset = clear;
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        const rows = Array.from(form.querySelectorAll('input:checked'), el => p.tests[Number(el.value)]);
+        if (!rows.length) {
+          status.textContent = 'Pick at least one input first.';
+          return;
+        }
+        const missed = [];
+        output.innerHTML = p.faults.map((_, i) => {
+          const found = rows.some(row => row[i + 2] !== row[1]);
+          if (!found) missed.push(i + 1);
+          const tests = rows.map(row => `<li><code>${escape(row[0])}</code> gives <code>${escape(row[i + 2])}</code> · ${
+            row[i + 2] === row[1] ? 'matches' : 'expected <code>' + escape(row[1]) + '</code>'}</li>`);
+          return `<h3>Bug ${i + 1} · ${found ? 'Caught' : 'Missed'}</h3><ul>${tests.join('')}</ul>`;
+        }).join('');
+        status.textContent = missed.length
+          ? 'Caught ' + (3 - missed.length) + ' of 3. Look for a case that changes the output for bug ' + missed[0] + '.'
+          : rows.length === 2 ? 'Caught all three with two tests. No single input here can catch all three.'
+            : 'Caught all three with ' + rows.length + ' tests. Can you do it with fewer?';
+      };
+    } catch (error) {
+      console.error(error);
+      root.innerHTML = '<p role="alert">Could not load this exercise. Reload the page to try again.</p>';
+    }
   }
 
   async function workshop(group) {
@@ -262,7 +341,8 @@
         <button type="button" class="link" data-restart-review="${number}">Try this unit again</button>
       </div>
       <section class="reading"><h2>Unit project</h2>${paragraphs(group.review)}
-        <a class="link" href="#debug-${number}">Debug a program</a>
+        <div class="actions"><a class="link" href="#tests-${number}">Design tests</a>
+          <a class="link" href="#debug-${number}">Debug a program</a></div>
       </section>
       <div class="bar"><a href="#home">Outline</a>
         <a class="btn" href="#${group.lessons[0].number}">Open lesson ${group.lessons[0].number}</a>
@@ -411,7 +491,8 @@
     const d = lessons.find((item) => String(item.number) === key);
     const review = units.find((u, i) => key === 'review-' + (i + 1));
     const debug = units.find((u, i) => key === 'debug-' + (i + 1));
-    const tab = d || review || debug ? key : ['guide', 'lab'].includes(key) ? key : 'home';
+    const tests = units.find((u, i) => key === 'tests-' + (i + 1));
+    const tab = d || review || debug || tests ? key : ['guide', 'lab'].includes(key) ? key : 'home';
     if (typeof cleanup === 'function') cleanup();
     cleanup = null;
     menu.close();
@@ -440,6 +521,8 @@
           lab(editor.querySelector('.course-lab'), d, check);
         };
       }
+    } else if (tests) {
+      designTests(tests);
     } else if (debug) {
       workshop(debug);
     } else if (review) {
@@ -452,7 +535,7 @@
     } else {
       page.innerHTML = tab === 'guide' ? guide() : outline();
     }
-    const title = (debug || review || d)?.title || (tab === 'lab' ? course.lab : tab === 'guide' ? 'Guide' : 'Outline');
+    const title = (tests || debug || review || d)?.title || (tab === 'lab' ? course.lab : tab === 'guide' ? 'Guide' : 'Outline');
     document.title = title + ' | ' + course.title;
     if (event) page.focus({ preventScroll: true });
     window.scrollTo(0, 0);

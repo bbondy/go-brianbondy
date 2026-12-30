@@ -56,8 +56,16 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 	if !ok || len(workshops) != len(units) {
 		return nil, fmt.Errorf("expected one debugging workshop per unit for %s", info.ID)
 	}
+	var probes []json.RawMessage
+	if err := readCourseJSON(source, "probes.json", &probes); err != nil {
+		return nil, err
+	}
+	if len(probes) != len(units) {
+		return nil, fmt.Errorf("expected one test design challenge per unit for %s", info.ID)
+	}
 	for i, workshop := range workshops {
 		files[fmt.Sprintf("debug-%d.json", i+1)] = workshop
+		files[fmt.Sprintf("tests-%d.json", i+1)] = probes[i]
 	}
 	checks := make(map[int]practiceChecks)
 	var lessons []map[string]json.RawMessage

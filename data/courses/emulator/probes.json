@@ -1,0 +1,374 @@
+[
+  {
+    "title": "A byte for the shipping label",
+    "contract": "Add two decimal bytes, keep the low eight bits and write exactly two uppercase hex digits. For example, `16 17` produces `21`.",
+    "faults": [
+      "Prints the entire sum in hex, even on overflow.",
+      "Uses lowercase hex letters.",
+      "Omits a leading zero."
+    ],
+    "tests": [
+      [
+        "5 7",
+        "0C",
+        "0C",
+        "0c",
+        "C"
+      ],
+      [
+        "255 1",
+        "00",
+        "100",
+        "00",
+        "0"
+      ],
+      [
+        "190 66",
+        "00",
+        "100",
+        "00",
+        "0"
+      ],
+      [
+        "128 11",
+        "8B",
+        "8B",
+        "8b",
+        "8B"
+      ],
+      [
+        "15 17",
+        "20",
+        "20",
+        "20",
+        "20"
+      ],
+      [
+        "220 24",
+        "F4",
+        "F4",
+        "f4",
+        "F4"
+      ],
+      [
+        "3 1",
+        "04",
+        "04",
+        "04",
+        "4"
+      ]
+    ],
+    "hint": "Which sums require a letter? A sum can need both a letter and a leading zero.",
+    "explanation": "`5 7` gives `0C`. This single case distinguishes both `0c` and `C`. Then `255 1` gives `00`, exposing the program that keeps `100`. No overflowing example here needs a letter in its wrapped value, so one test cannot expose all three faults."
+  },
+  {
+    "title": "The first carry",
+    "contract": "The input is A and the operand of ADD, both decimal bytes. Print the new A modulo 256 and the carry bit separated by a space. Carry is one when the exact sum exceeds 255.",
+    "faults": [
+      "Sets carry only when the sum is greater than 256.",
+      "Clamps A to 255 when the sum exceeds 255.",
+      "Sets carry when the sum reaches 255."
+    ],
+    "tests": [
+      [
+        "10 245",
+        "255 0",
+        "255 0",
+        "255 0",
+        "255 1"
+      ],
+      [
+        "200 56",
+        "0 1",
+        "0 0",
+        "255 1",
+        "0 1"
+      ],
+      [
+        "0 0",
+        "0 0",
+        "0 0",
+        "0 0",
+        "0 0"
+      ],
+      [
+        "254 1",
+        "255 0",
+        "255 0",
+        "255 0",
+        "255 1"
+      ],
+      [
+        "1 255",
+        "0 1",
+        "0 0",
+        "255 1",
+        "0 1"
+      ],
+      [
+        "129 129",
+        "2 1",
+        "2 1",
+        "255 1",
+        "2 1"
+      ],
+      [
+        "42 212",
+        "254 0",
+        "254 0",
+        "254 0",
+        "254 0"
+      ]
+    ],
+    "hint": "Try the last sum that fits and the first sum that wraps. Ignore how the sum is split between the operands.",
+    "explanation": "`254 1` produces `255 0`. It catches the early carry. `200 56` produces `0 1`, which catches both the late carry and saturation. You cannot reach both thresholds with one sum."
+  },
+  {
+    "title": "A row that remembers a hit",
+    "contract": "Input is the left and right display bytes in hex and a decimal column from 0 to 15. Toggle that pixel. Column zero uses the high bit of the left byte. Print both new bytes as uppercase hex and the old bit as a decimal flag.",
+    "faults": [
+      "Always writes the left byte, keeping the column modulo eight.",
+      "Sets the pixel using OR instead of toggling it.",
+      "Always reports an old bit of zero."
+    ],
+    "tests": [
+      [
+        "F0 00 7",
+        "F1 00 0",
+        "F1 00 0",
+        "F1 00 0",
+        "F1 00 0"
+      ],
+      [
+        "11 00 15",
+        "11 01 0",
+        "10 00 1",
+        "11 01 0",
+        "11 01 0"
+      ],
+      [
+        "00 00 8",
+        "00 80 0",
+        "80 00 0",
+        "00 80 0",
+        "00 80 0"
+      ],
+      [
+        "01 42 7",
+        "00 42 1",
+        "00 42 1",
+        "01 42 1",
+        "00 42 0"
+      ],
+      [
+        "80 04 0",
+        "00 04 1",
+        "00 04 1",
+        "80 04 1",
+        "00 04 0"
+      ],
+      [
+        "80 42 3",
+        "90 42 0",
+        "90 42 0",
+        "90 42 0",
+        "90 42 0"
+      ],
+      [
+        "00 00 0",
+        "80 00 0",
+        "80 00 0",
+        "80 00 0",
+        "80 00 0"
+      ]
+    ],
+    "hint": "Find a case that starts on a lit lamp. Then ask which half of the display this case leaves untested.",
+    "explanation": "`80 04 0` clears the first lamp and reports one. Both a stuck pixel and the lost flag are visible. `00 00 8` should light the first pixel on the right. Every supplied test on the right starts on an unlit pixel. You could make a stronger single test of your own with `00 80 8`."
+  },
+  {
+    "title": "A branch that almost always behaves",
+    "contract": "Fetch JZ at byte address 10. The input gives decimal A and the even target byte address K. Print the next PC in decimal. A zero jumps to K. Otherwise the PC advances two bytes.",
+    "faults": [
+      "Jumps only for A equal to one.",
+      "Treats the target as a word index and doubles it on a taken jump.",
+      "Jumps for both 0 and 255."
+    ],
+    "tests": [
+      [
+        "0 24",
+        "24",
+        "12",
+        "48",
+        "24"
+      ],
+      [
+        "2 8",
+        "12",
+        "12",
+        "12",
+        "12"
+      ],
+      [
+        "1 16",
+        "12",
+        "16",
+        "12",
+        "12"
+      ],
+      [
+        "0 12",
+        "12",
+        "12",
+        "24",
+        "12"
+      ],
+      [
+        "255 12",
+        "12",
+        "12",
+        "12",
+        "12"
+      ],
+      [
+        "0 0",
+        "0",
+        "12",
+        "0",
+        "0"
+      ],
+      [
+        "255 20",
+        "12",
+        "12",
+        "12",
+        "20"
+      ]
+    ],
+    "hint": "A jump to the instruction immediately after JZ hides some errors. Find the two different register values needed to reveal the address and condition bugs.",
+    "explanation": "`0 24` must jump to byte 24. Choosing the wrong condition yields 12 and confusing words with bytes yields 48. `255 20` must fall through to 12, so treating 255 as zero fails too. A taken jump for A equal to zero cannot simultaneously test A equal to 255."
+  },
+  {
+    "title": "Exactly enough time",
+    "contract": "The input is a short program and a step budget. Each character costs one step. `R` continues running, `W` ends the frame with WAIT and `S` stops with STOP. Print LIMIT only if the budget expires while still running. Every program here has enough instructions to cover the budget.",
+    "faults": [
+      "Allows one fewer attempt than the stated budget.",
+      "Treats W like R and keeps running.",
+      "Reports LIMIT when S is exactly the final allowed attempt."
+    ],
+    "tests": [
+      [
+        "RWS 2",
+        "WAIT",
+        "LIMIT",
+        "LIMIT",
+        "WAIT"
+      ],
+      [
+        "RRS 3",
+        "STOP",
+        "LIMIT",
+        "STOP",
+        "LIMIT"
+      ],
+      [
+        "SS 2",
+        "STOP",
+        "STOP",
+        "STOP",
+        "STOP"
+      ],
+      [
+        "WRR 3",
+        "WAIT",
+        "WAIT",
+        "LIMIT",
+        "WAIT"
+      ],
+      [
+        "RSR 3",
+        "STOP",
+        "STOP",
+        "STOP",
+        "STOP"
+      ],
+      [
+        "W 1",
+        "WAIT",
+        "LIMIT",
+        "LIMIT",
+        "WAIT"
+      ],
+      [
+        "RRR 2",
+        "LIMIT",
+        "LIMIT",
+        "LIMIT",
+        "LIMIT"
+      ]
+    ],
+    "hint": "Program endings and budget exhaustion can coincide. Compare what happens when the last allowed instruction is W versus S.",
+    "explanation": "`RWS 2` reaches WAIT on the second step, catching both a short budget and an ignored W. `RRS 3` reaches STOP exactly at the limit and catches the final-step error. The correct execution ends at either W or S, so one input cannot test both boundary events here."
+  },
+  {
+    "title": "One frame before landing",
+    "contract": "Beacon reads the catcher column, the landing column and a button mask, all in decimal. A mask of 1 moves left and 2 moves right. Both buttons (3) and neither (0) keep the catcher still. Move with wraparound on columns 0 through 15, then print the new column and `CATCH` or `MISS`.",
+    "faults": [
+      "Stops at the display edges instead of wrapping.",
+      "Moves right when both buttons are held.",
+      "Checks for the catch before moving but still prints the new column."
+    ],
+    "tests": [
+      [
+        "7 8 2",
+        "8 CATCH",
+        "8 CATCH",
+        "8 CATCH",
+        "8 MISS"
+      ],
+      [
+        "3 4 3",
+        "3 MISS",
+        "3 MISS",
+        "4 CATCH",
+        "3 MISS"
+      ],
+      [
+        "8 8 1",
+        "7 MISS",
+        "7 MISS",
+        "7 MISS",
+        "7 CATCH"
+      ],
+      [
+        "15 0 2",
+        "0 CATCH",
+        "15 MISS",
+        "0 CATCH",
+        "0 MISS"
+      ],
+      [
+        "5 8 2",
+        "6 MISS",
+        "6 MISS",
+        "6 MISS",
+        "6 MISS"
+      ],
+      [
+        "0 10 1",
+        "15 MISS",
+        "0 MISS",
+        "15 MISS",
+        "15 MISS"
+      ],
+      [
+        "7 9 0",
+        "7 MISS",
+        "7 MISS",
+        "7 MISS",
+        "7 MISS"
+      ]
+    ],
+    "hint": "Which landing depends on crossing an edge? The two-button case can be checked separately.",
+    "explanation": "`15 0 2` should give `0 CATCH`. It exposes both the edge clamp and the early comparison. `3 4 3` should give `3 MISS`, so a program that moves right also fails. The two-button case cannot test wrapping in the correctly implemented game because the catcher stays still."
+  }
+]

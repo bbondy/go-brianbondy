@@ -1,0 +1,360 @@
+[
+  {
+    "title": "Addresses on a square sign",
+    "contract": "An 8 by 8 sign stores one byte per light. Read `x y`, two integers from 0 to 7. Rows are consecutive and start at the upper left with address 0. Moving one light right adds 1. Moving one row down adds 8. Print the decimal address.",
+    "faults": [
+      "Uses a row stride of 7 bytes.",
+      "Exchanges the two coordinates before computing the address.",
+      "Treats the last column as outside the display and returns −1 for x equal to 7."
+    ],
+    "tests": [
+      [
+        "7 7",
+        "63",
+        "56",
+        "63",
+        "-1"
+      ],
+      [
+        "7 0",
+        "7",
+        "7",
+        "56",
+        "-1"
+      ],
+      [
+        "4 0",
+        "4",
+        "4",
+        "32",
+        "4"
+      ],
+      [
+        "0 0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2 2",
+        "18",
+        "16",
+        "18",
+        "18"
+      ],
+      [
+        "0 3",
+        "24",
+        "21",
+        "3",
+        "24"
+      ]
+    ],
+    "hint": "What kind of coordinate makes a swap invisible? Where could you use that property to isolate a boundary check?",
+    "explanation": "At `7 7` a shorter row stride gives 56 and the boundary check returns −1. Swapping equal coordinates leaves 63 unchanged. At `4 0` the swap moves the light from address 4 to 32. Together the cases expose all three faults. Every candidate leaves at least one fault invisible, so two is the minimum."
+  },
+  {
+    "title": "A dimmer with a signed adjustment",
+    "contract": "Read one decimal byte from 0 to 255. Its high four bits give unsigned brightness. Its low four bits give a signed trim in two’s complement. For a low field of 8 through 15, subtract 16. Print `brightness trim` in decimal.",
+    "faults": [
+      "Sign-extends the high field too, so brightness 8 through 15 becomes negative.",
+      "Always prints the low field as an unsigned number.",
+      "Starts trim with the entire byte and subtracts 16 once if bit 3 is set."
+    ],
+    "tests": [
+      [
+        "35",
+        "2 3",
+        "2 3",
+        "2 3",
+        "2 35"
+      ],
+      [
+        "5",
+        "0 5",
+        "0 5",
+        "0 5",
+        "0 5"
+      ],
+      [
+        "60",
+        "3 -4",
+        "3 -4",
+        "3 12",
+        "3 44"
+      ],
+      [
+        "240",
+        "15 0",
+        "-1 0",
+        "15 0",
+        "15 240"
+      ],
+      [
+        "9",
+        "0 -7",
+        "0 -7",
+        "0 9",
+        "0 -7"
+      ],
+      [
+        "128",
+        "8 0",
+        "-8 0",
+        "8 0",
+        "8 128"
+      ]
+    ],
+    "hint": "Try setting only one of the two sign positions at a time. Can a zero high field hide a missing mask?",
+    "explanation": "Byte `128` has brightness 8 and trim 0. The first faulty version reports brightness −8. The third leaks 128 into the trim. Byte `9` has a zero high field and trim −7, revealing the version that prints 9 instead. Two inputs are necessary here because no candidate sets both bit 7 and bit 3."
+  },
+  {
+    "title": "The longest trail of lights",
+    "contract": "Read one decimal byte from 0 to 255 and scan its eight bits from bit 7 to bit 0. Print the length of the longest uninterrupted run of ones. The ends are separate. An all-zero row has length 0.",
+    "faults": [
+      "Updates the best length only when it sees a zero, losing any unfinished run at the right edge.",
+      "Counts all the lit pixels even when gaps separate them.",
+      "Skips bit 7 and measures the longest run in the remaining seven bits."
+    ],
+    "tests": [
+      [
+        "255",
+        "8",
+        "0",
+        "8",
+        "7"
+      ],
+      [
+        "128",
+        "1",
+        "1",
+        "1",
+        "0"
+      ],
+      [
+        "131",
+        "2",
+        "1",
+        "3",
+        "2"
+      ],
+      [
+        "7",
+        "3",
+        "0",
+        "3",
+        "3"
+      ],
+      [
+        "129",
+        "1",
+        "1",
+        "2",
+        "1"
+      ],
+      [
+        "241",
+        "4",
+        "4",
+        "5",
+        "3"
+      ],
+      [
+        "6",
+        "2",
+        "2",
+        "2",
+        "2"
+      ]
+    ],
+    "hint": "Draw the eight positions, including leading zeros. Which end contains the only longest run? Does any other light contribute to a population count?",
+    "explanation": "Byte `131` spells `10000011`. Losing the unfinished run gives 1 and counting all ones gives 3, while the correct length is 2. With `128` the only light is the skipped first bit. A test that loses a right-edge maximum and also loses a left-edge maximum would need one continuous run spanning the byte. Counting all lights works on that row, so one test cannot suffice."
+  },
+  {
+    "title": "Read a byte from a stored word",
+    "contract": "Read five decimal integers `a b c d i`. The first four are bytes from 0 to 255, listed from the least significant byte of a word to the most significant. Store the word at address 256 using little-endian order. Print the unsigned byte at address `256 + i`, where i ranges from 0 to 3.",
+    "faults": [
+      "Reads byte index `3 − i`.",
+      "Uses a signed byte load, so values from 128 through 255 print as negative numbers.",
+      "Keeps only the low bit of i before adding the offset."
+    ],
+    "tests": [
+      [
+        "7 8 9 1 1",
+        "8",
+        "9",
+        "8",
+        "8"
+      ],
+      [
+        "6 200 200 0 2",
+        "200",
+        "200",
+        "-56",
+        "6"
+      ],
+      [
+        "128 1 2 128 0",
+        "128",
+        "128",
+        "-128",
+        "128"
+      ],
+      [
+        "1 2 3 4 3",
+        "4",
+        "1",
+        "4",
+        "2"
+      ],
+      [
+        "4 3 3 2 2",
+        "3",
+        "3",
+        "3",
+        "4"
+      ],
+      [
+        "12 7 9 12 0",
+        "12",
+        "12",
+        "12",
+        "12"
+      ],
+      [
+        "2 199 4 5 1",
+        "199",
+        "4",
+        "-57",
+        "199"
+      ]
+    ],
+    "hint": "A mirrored address can still return the right value when two bytes match. Which offsets reveal the loss of the second offset bit?",
+    "explanation": "At `1 2 3 4 3` the expected byte is 4. Reading backward gives 1 and truncating the offset gives 2. At `128 1 2 128 0` both ends match, so only the signed load gives a wrong value, −128. These two tests cover the faults. Each available test leaves at least one version behaving correctly."
+  },
+  {
+    "title": "A stroke over an existing drawing",
+    "contract": "Read `row x length`. The row is a decimal byte, column x is 0 through 7 and the length is 1 through 8. Set a horizontal stroke starting at x and going right, including x. Clip at the right edge and preserve every other light. Column 0 is bit 7. Print the resulting unsigned byte.",
+    "faults": [
+      "Wraps any excess stroke pixels to the left edge.",
+      "The helper overwrites the saved row and returns only the stroke on a blank background.",
+      "Toggles each pixel in the clipped stroke."
+    ],
+    "tests": [
+      [
+        "1 7 2",
+        "1",
+        "129",
+        "1",
+        "0"
+      ],
+      [
+        "128 4 2",
+        "140",
+        "140",
+        "12",
+        "140"
+      ],
+      [
+        "0 6 4",
+        "3",
+        "195",
+        "3",
+        "3"
+      ],
+      [
+        "0 2 2",
+        "48",
+        "48",
+        "48",
+        "48"
+      ],
+      [
+        "32 2 1",
+        "32",
+        "32",
+        "32",
+        "0"
+      ],
+      [
+        "80 6 3",
+        "83",
+        "211",
+        "3",
+        "83"
+      ],
+      [
+        "9 4 1",
+        "9",
+        "9",
+        "8",
+        "1"
+      ]
+    ],
+    "hint": "Watch three kinds of pixels separately. Which ones are outside the stroke, already lit inside it, or past the edge?",
+    "explanation": "For `80 6 3` the last two lights turn on. A wrapped stroke adds 128, while losing the original drawing leaves only 3. For `32 2 1` the single target is already lit, so toggling it produces 0. Checking both catches all three bugs. No offered row combines a detectable wrap, a lit target and a preserved outside light."
+  },
+  {
+    "title": "Two commands, one row",
+    "contract": "Begin with a blank row. Execute two space-separated commands from left to right. `Wn` replaces the whole row with decimal byte n. `Tx` toggles column x, from 0 at bit 7 through 7 at bit 0. Print the final unsigned row value.",
+    "faults": [
+      "Executes the second command before the first.",
+      "Treats each W as bitwise OR with the current row.",
+      "Treats each T as turning on a light that then stays on until another write."
+    ],
+    "tests": [
+      [
+        "W128 T0",
+        "0",
+        "128",
+        "0",
+        "128"
+      ],
+      [
+        "W5 W9",
+        "9",
+        "5",
+        "13",
+        "9"
+      ],
+      [
+        "W12 T3",
+        "28",
+        "12",
+        "28",
+        "28"
+      ],
+      [
+        "T7 T7",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "T3 T5",
+        "20",
+        "20",
+        "20",
+        "20"
+      ],
+      [
+        "T7 W4",
+        "4",
+        "5",
+        "5",
+        "4"
+      ],
+      [
+        "W5 W5",
+        "5",
+        "5",
+        "5",
+        "5"
+      ]
+    ],
+    "hint": "Test the command order with two operations that can erase one another. Then consider what a second visit to the same column should do.",
+    "explanation": "For `W5 W9` the final write wins. Reversing the commands gives 5 and combining them gives 13. For `T7 T7` two flips cancel, while two set operations leave 1. A write bug needs a write after some existing light. A toggle bug needs a toggle after a lit target. With just two commands they require different final operations, so the pair is minimal."
+  }
+]

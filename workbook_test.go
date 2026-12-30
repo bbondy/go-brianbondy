@@ -204,9 +204,45 @@ func TestWorkbookContent(t *testing.T) {
 				}
 				require.NotEqual(t, workshop.Actual, workshop.Expected)
 				require.NotEqual(t, workshop.Broken, workshop.Fixed)
+				checkTestChallenge(t, files[fmt.Sprintf("tests-%d.json", index+1)])
 			}
 		})
 	}
+}
+
+func checkTestChallenge(t *testing.T, raw []byte) {
+	t.Helper()
+	var p testChallenge
+	require.NoError(t, json.Unmarshal(raw, &p))
+	require.Len(t, p.Faults, 3)
+	for _, s := range append(p.Faults, p.Title, p.Contract, p.Hint, p.Explanation) {
+		require.NotEmpty(t, strings.TrimSpace(s))
+	}
+	require.GreaterOrEqual(t, len(p.Tests), 6)
+	inputs := make(map[string]bool)
+	masks := make(map[int]bool)
+	for _, row := range p.Tests {
+		require.Len(t, row, 5)
+		require.False(t, inputs[row[0]], "duplicate input %q", row[0])
+		inputs[row[0]] = true
+		mask := 0
+		for i, out := range row[2:] {
+			if out != row[1] {
+				mask |= 1 << i
+			}
+		}
+		masks[mask] = true
+	}
+	require.True(t, masks[0], "expected a control example for %s", p.Title)
+	require.False(t, masks[7], "one test catches all bugs for %s", p.Title)
+	for a := range masks {
+		for b := range masks {
+			if a|b == 7 {
+				return
+			}
+		}
+	}
+	t.Fatalf("no pair of inputs catches all three bugs for %s", p.Title)
 }
 
 func checkCPP(t *testing.T, source fs.FS, n int, part, answer []byte) {

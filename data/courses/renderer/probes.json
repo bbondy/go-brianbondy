@@ -1,0 +1,381 @@
+[
+  {
+    "title": "A dot at the edge",
+    "contract": "Read `width height x y` as integers. Dimensions are 1–8, and coordinates are between −2 and 9. The origin is the top left. Print the zero-based row-major offset of pixel (x,y) with rows extending to the right. Print `-1` when either coordinate lies outside the frame.",
+    "faults": [
+      "Uses the height as the stride after checking the coordinates.",
+      "Checks only that the computed offset lies between zero and the pixel count minus one.",
+      "Counts rows from the bottom after checking the coordinates."
+    ],
+    "tests": [
+      [
+        "5 3 5 0",
+        "-1",
+        "-1",
+        "5",
+        "-1"
+      ],
+      [
+        "3 3 1 1",
+        "4",
+        "4",
+        "4",
+        "4"
+      ],
+      [
+        "5 3 1 1",
+        "6",
+        "4",
+        "6",
+        "6"
+      ],
+      [
+        "4 4 2 0",
+        "2",
+        "2",
+        "2",
+        "14"
+      ],
+      [
+        "3 4 0 4",
+        "-1",
+        "-1",
+        "-1",
+        "-1"
+      ],
+      [
+        "3 4 -1 2",
+        "-1",
+        "-1",
+        "5",
+        "-1"
+      ],
+      [
+        "5 3 2 2",
+        "12",
+        "8",
+        "12",
+        "2"
+      ]
+    ],
+    "hint": "Make width and height disagree and choose a row that moves when the frame flips. What invalid coordinate could still give a plausible offset?",
+    "explanation": "With `5 3 2 2` the bottom row begins at offset 10. A height stride gives 8 and counting from the bottom gives 2. Add `5 3 5 0` where column 5 is outside even though offset 5 exists. The first and third faults require valid coordinates, while the offset-only check fails on invalid ones. A pair is minimal."
+  },
+  {
+    "title": "Which side of the lens?",
+    "contract": "Read six integers `ex ez x z fx fz`. The eye is (ex,ez), the point is (x,z), and the unit forward vector (fx,fz) is one of (1,0), (−1,0), (0,1) or (0,−1). Coordinates are between −9 and 9. Print the signed distance along the forward axis, the dot product of point minus eye with forward.",
+    "faults": [
+      "Projects the point directly without subtracting the eye.",
+      "Takes the absolute value of the resulting depth.",
+      "Always reports z minus ez regardless of the chosen direction."
+    ],
+    "tests": [
+      [
+        "0 0 2 -4 0 1",
+        "-4",
+        "-4",
+        "4",
+        "-4"
+      ],
+      [
+        "0 2 0 6 0 1",
+        "4",
+        "6",
+        "4",
+        "4"
+      ],
+      [
+        "0 0 2 3 0 1",
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "2 0 2 5 0 -1",
+        "-5",
+        "-5",
+        "5",
+        "5"
+      ],
+      [
+        "1 3 4 8 1 0",
+        "3",
+        "4",
+        "3",
+        "5"
+      ],
+      [
+        "1 3 4 1 0 1",
+        "-2",
+        "1",
+        "2",
+        "-2"
+      ],
+      [
+        "0 0 -2 3 1 0",
+        "-2",
+        "-2",
+        "2",
+        "3"
+      ]
+    ],
+    "hint": "An eye at the origin conceals a missing translation. A point in front conceals a lost sign. Try separating those two effects.",
+    "explanation": "With `1 3 4 8 1 0` looking along x gives depth 3. Projecting the point directly gives 4 and the fixed z rule gives 5. With `0 0 2 -4 0 1` the true depth is −4, which exposes the lost sign. None of the listed examples combines an eye offset along the forward axis, a negative result and a wrong fixed-axis reading."
+  },
+  {
+    "title": "A clipped triangle’s outline",
+    "contract": "Read three integer corner depths `A B C` between 0 and 6. Clip a triangle against z ≥ 2. Count every original corner on or above the plane once. Add one new corner for each of the three edges with endpoints strictly on opposite sides. Print the resulting count, even if fewer than three corners remain.",
+    "faults": [
+      "Tests only AB and BC for new corners and skips CA.",
+      "Adds an intersection whenever exactly one endpoint is kept, even if that endpoint is on the plane.",
+      "Discards the entire triangle if any corner lies below the plane."
+    ],
+    "tests": [
+      [
+        "3 4 5",
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "1 0 1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2 1 4",
+        "3",
+        "3",
+        "4",
+        "0"
+      ],
+      [
+        "2 2 1",
+        "2",
+        "2",
+        "4",
+        "0"
+      ],
+      [
+        "3 1 5",
+        "4",
+        "4",
+        "4",
+        "0"
+      ],
+      [
+        "1 4 5",
+        "4",
+        "3",
+        "4",
+        "0"
+      ],
+      [
+        "1 2 1",
+        "1",
+        "1",
+        "3",
+        "0"
+      ]
+    ],
+    "hint": "Draw the closing edge between C and A. A boundary endpoint and a strict crossing contribute different kinds of corners.",
+    "explanation": "At `1 4 5` the closing edge crosses from 5 to 1. Omitting it loses one of four corners, and discarding the triangle loses all four. In `2 2 1` both retained corners already lie on the boundary. Counting two additional intersections incorrectly produces four. No listed case has both a strict CA crossing and a duplicated boundary corner."
+  },
+  {
+    "title": "One owner for a shared edge",
+    "contract": "Read six integer coordinates `ax ay bx by px py` from 0 to 8. A and B differ. Screen y grows downward. For the directed edge AB compute `E=(bx−ax)(py−ay)−(by−ay)(px−ax)`. Print `IN` for positive E and `OUT` for negative E. At zero accept rising edges and rightward horizontal edges only.",
+    "faults": [
+      "Includes every sample with E equal to zero.",
+      "Excludes every sample with E equal to zero.",
+      "On a tie accepts descending edges and rightward horizontal edges."
+    ],
+    "tests": [
+      [
+        "1 2 6 2 3 2",
+        "IN",
+        "IN",
+        "OUT",
+        "IN"
+      ],
+      [
+        "5 1 1 5 3 3",
+        "OUT",
+        "IN",
+        "OUT",
+        "IN"
+      ],
+      [
+        "1 2 6 2 3 5",
+        "IN",
+        "IN",
+        "IN",
+        "IN"
+      ],
+      [
+        "6 2 1 2 3 2",
+        "OUT",
+        "IN",
+        "OUT",
+        "OUT"
+      ],
+      [
+        "1 5 5 1 3 3",
+        "IN",
+        "IN",
+        "OUT",
+        "OUT"
+      ],
+      [
+        "1 2 6 2 3 0",
+        "OUT",
+        "OUT",
+        "OUT",
+        "OUT"
+      ],
+      [
+        "2 0 2 6 2 3",
+        "OUT",
+        "IN",
+        "OUT",
+        "IN"
+      ]
+    ],
+    "hint": "Use one point on the line twice. How does reversing the direction of the edge change the tie?",
+    "explanation": "With `1 5 5 1 3 3` the edge rises, so the midpoint belongs to it. Excluding ties or using the opposite vertical convention rejects it. Reverse to `5 1 1 5 3 3` and the midpoint must be excluded. A single equality cannot catch both unconditional acceptance and unconditional rejection."
+  },
+  {
+    "title": "Three fragments at one pixel",
+    "contract": "Read three scaled reciprocal depths, integers 0–9 in drawing order. A zero means the fragment misses this sample. Among positive entries the largest reciprocal depth wins and the first entry wins a tie. Print the winning position from 1 to 3, or `-` if none covers the pixel.",
+    "faults": [
+      "Chooses the smallest positive depth and keeps the first tie.",
+      "Chooses the last occurrence of the largest positive depth.",
+      "Updates the color on every covered fragment, leaving the last positive entry visible."
+    ],
+    "tests": [
+      [
+        "3 0 8",
+        "3",
+        "1",
+        "3",
+        "3"
+      ],
+      [
+        "0 5 0",
+        "2",
+        "2",
+        "2",
+        "2"
+      ],
+      [
+        "4 9 2",
+        "2",
+        "3",
+        "2",
+        "3"
+      ],
+      [
+        "0 0 0",
+        "-",
+        "-",
+        "-",
+        "-"
+      ],
+      [
+        "0 8 3",
+        "2",
+        "3",
+        "2",
+        "3"
+      ],
+      [
+        "7 7 0",
+        "1",
+        "1",
+        "2",
+        "2"
+      ],
+      [
+        "9 0 9",
+        "1",
+        "1",
+        "3",
+        "3"
+      ]
+    ],
+    "hint": "A farther fragment can arrive after the real winner. Which input can also distinguish two equal winning depths?",
+    "explanation": "At `4 9 2` the middle fragment wins. The smallest-positive rule and an unconditional color write both leave 3 visible. At `7 7 0` the earliest 7 must keep position 1, exposing a last-tie rule. Each tied maximum in these candidates has equal positive depths throughout, so the smallest-positive rule survives every tie case."
+  },
+  {
+    "title": "A tile fading into haze",
+    "contract": "Read two integers `U z`. The surface coordinate is U/10, with U between −30 and 30. The cell is its floor. Even cells start at brightness 100 and odd cells at 50. For integer depth z between 7 and 19, blend linearly from the cell brightness at 7 to haze brightness 90 at 19. Print the result rounded once to nearest with halves up.",
+    "faults": [
+      "Truncates the surface coordinate toward zero to choose its cell.",
+      "Rounds the final nonnegative result down.",
+      "Blends 100 toward 90 first, then halves the entire mixture for an odd cell before rounding."
+    ],
+    "tests": [
+      [
+        "0 13",
+        "95",
+        "95",
+        "95",
+        "95"
+      ],
+      [
+        "1 8",
+        "99",
+        "99",
+        "99",
+        "99"
+      ],
+      [
+        "-10 10",
+        "60",
+        "60",
+        "60",
+        "49"
+      ],
+      [
+        "-1 13",
+        "70",
+        "95",
+        "70",
+        "48"
+      ],
+      [
+        "-1 7",
+        "50",
+        "100",
+        "50",
+        "50"
+      ],
+      [
+        "0 10",
+        "98",
+        "98",
+        "97",
+        "98"
+      ],
+      [
+        "13 9",
+        "57",
+        "57",
+        "56",
+        "49"
+      ],
+      [
+        "10 19",
+        "90",
+        "90",
+        "90",
+        "45"
+      ]
+    ],
+    "hint": "A small negative coordinate tests the grid boundary. A fractional channel value tests the rounding policy. Check which of those can be combined with an odd tile in haze.",
+    "explanation": "At `-1 13` the cell is −1 and the halfway blend gives 70. Truncating selects cell zero and gives 95. Halving the haze too gives 47.5, rounded to 48. Add `0 10` to test the exact half at 97.5. Both listed inputs that change cell under truncation have integral correct brightness, so one cannot expose the rounding bug as well."
+  }
+]

@@ -1,0 +1,505 @@
+[
+  {
+    "title": "The last train on the board",
+    "contract": "Read three departure minutes in nondecreasing order, then a rider’s ready minute. All four are integers from 0 to 30. Print the one-based position of the first departure at or after the ready minute. Print `-1` if none qualifies.",
+    "faults": [
+      "Requires the departure to be strictly later than the ready minute.",
+      "Chooses the last occurrence of the earliest qualifying minute.",
+      "Returns position 4 when the rider misses every departure."
+    ],
+    "tests": [
+      [
+        "3 7 7 2",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "3 7 7 3",
+        "1",
+        "2",
+        "1",
+        "1"
+      ],
+      [
+        "3 7 7 5",
+        "2",
+        "2",
+        "3",
+        "2"
+      ],
+      [
+        "2 2 5 2",
+        "1",
+        "3",
+        "2",
+        "1"
+      ],
+      [
+        "1 3 9 4",
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "3 7 7 8",
+        "-1",
+        "-1",
+        "-1",
+        "4"
+      ],
+      [
+        "3 7 7 7",
+        "2",
+        "-1",
+        "3",
+        "2"
+      ]
+    ],
+    "hint": "Find a minute that tests both equality and the choice between repeated departures. Then look beyond the board.",
+    "explanation": "At `3 7 7 7` the rider can take departure 2. Strict comparison misses both 7s and the duplicate rule selects 3. Only a rider who misses every service can reveal position 4, so add `3 7 7 8`. The two situations cannot share one ready minute."
+  },
+  {
+    "title": "Editing a destination sign",
+    "contract": "Read one string of 1–10 commands. `A`, `B` and `C` append that letter and clear pending redos. `U` undoes the latest applied append. `R` reapplies the most recently undone letter at the right end. Ignore unavailable undo or redo operations. Start empty and print the final sign, or `-` for empty.",
+    "faults": [
+      "Undo removes the oldest displayed letter at the left end. Redo still appends at the right.",
+      "Redo reapplies the earliest undone letter still pending.",
+      "A new append keeps all pending redos."
+    ],
+    "tests": [
+      [
+        "ABCUR",
+        "ABC",
+        "BCA",
+        "ABC",
+        "ABC"
+      ],
+      [
+        "CUBU",
+        "-",
+        "-",
+        "-",
+        "-"
+      ],
+      [
+        "ABC",
+        "ABC",
+        "ABC",
+        "ABC",
+        "ABC"
+      ],
+      [
+        "ABU",
+        "A",
+        "B",
+        "A",
+        "A"
+      ],
+      [
+        "AUBR",
+        "B",
+        "B",
+        "B",
+        "BA"
+      ],
+      [
+        "BCUURR",
+        "BC",
+        "CB",
+        "CB",
+        "BC"
+      ],
+      [
+        "UARU",
+        "-",
+        "-",
+        "-",
+        "-"
+      ],
+      [
+        "ABUUR",
+        "A",
+        "B",
+        "B",
+        "A"
+      ]
+    ],
+    "hint": "To observe the order of pending redos, first put two different letters in the redo history.",
+    "explanation": "With `ABUUR`, undo should remove B then A, and redo should restore A. Removing from the left or replaying the wrong pending letter leaves B. In `AUBR` the fresh B must discard the undone A. Only the second pattern in this pair exposes stale history. None of the other candidates exposes that fault, so two tests are necessary."
+  },
+  {
+    "title": "A repair schedule with ties",
+    "contract": "Read six nonnegative integers up to 20 as three start and end pairs, each start below its end. IDs are 1, 2 and 3 in input order. Choose the job with earliest end, then earliest start, then lowest ID. Repeat among remaining jobs starting at or after the chosen end. Print the selected IDs together without spaces.",
+    "faults": [
+      "Prioritizes earliest start, then earliest end, then lowest ID.",
+      "After the first job, requires the next start to be strictly later than the previous end.",
+      "Chooses the highest ID when both times tie."
+    ],
+    "tests": [
+      [
+        "0 1 1 2 2 3",
+        "123",
+        "123",
+        "13",
+        "123"
+      ],
+      [
+        "0 3 4 6 8 9",
+        "123",
+        "123",
+        "123",
+        "123"
+      ],
+      [
+        "0 9 1 3 3 5",
+        "23",
+        "1",
+        "2",
+        "23"
+      ],
+      [
+        "7 8 1 3 4 6",
+        "231",
+        "231",
+        "231",
+        "231"
+      ],
+      [
+        "0 9 1 4 5 7",
+        "23",
+        "1",
+        "23",
+        "23"
+      ],
+      [
+        "1 4 4 7 4 7",
+        "12",
+        "12",
+        "1",
+        "13"
+      ],
+      [
+        "1 4 1 4 6 9",
+        "13",
+        "13",
+        "13",
+        "23"
+      ]
+    ],
+    "hint": "Try hiding two touching short jobs inside one long booking. Which detail still needs an exact duplicate?",
+    "explanation": "In `0 9 1 3 3 5`, job 1 starts first but blocks both shorter jobs. The correct schedule 23 also relies on accepting the handoff at 3. Add `1 4 1 4 6 9` to separate the identical bookings by ID. Neither candidate with a contested ID also exposes the start-first rule, so a pair is minimal."
+  },
+  {
+    "title": "Names behind the same letter",
+    "contract": "Read three station names and a query, all lowercase English words of 1–8 letters. Print two space-separated counts. The first counts names beginning with the query, including exact matches. The second counts exact matches alone. Every record contributes separately.",
+    "faults": [
+      "Counts each distinct name only once in both totals.",
+      "Counts only strictly longer matches in the first total.",
+      "Uses only the first query letter for the first total. The exact total still uses the whole query."
+    ],
+    "tests": [
+      [
+        "red sun sky red",
+        "1 1",
+        "1 1",
+        "0 1",
+        "1 1"
+      ],
+      [
+        "elm fir oak el",
+        "1 0",
+        "1 0",
+        "1 0",
+        "1 0"
+      ],
+      [
+        "east east elm ea",
+        "2 0",
+        "1 0",
+        "2 0",
+        "3 0"
+      ],
+      [
+        "ore oval ivy ore",
+        "1 1",
+        "1 1",
+        "0 1",
+        "2 1"
+      ],
+      [
+        "bay bay bog b",
+        "3 0",
+        "2 0",
+        "3 0",
+        "3 0"
+      ],
+      [
+        "ant art ice az",
+        "0 0",
+        "0 0",
+        "0 0",
+        "2 0"
+      ],
+      [
+        "bay bay ivy bay",
+        "2 2",
+        "1 1",
+        "0 2",
+        "2 2"
+      ]
+    ],
+    "hint": "Duplicate a name and ask for a shared prefix. To test endings, let the query itself be a full station name.",
+    "explanation": "With `east east elm ea` the two east records both match, while elm survives only the one-letter shortcut. This exposes deduplication and the shortened query. Add `red sun sky red` to show that an exact name must count in both totals. Among these candidates every duplicated full match has a clean first-letter group, keeping two tests necessary."
+  },
+  {
+    "title": "A shortcut on the wrong side",
+    "contract": "Read five two-digit tokens. Each digit is a stop from 1 through 4. A token `uv` permits travel from u to v in one ride. Loops and repeated links are valid. Print the shortest path from 1 to 4 as consecutive digits, comparing tied paths by their first differing digit and preferring the smaller one. Print `-` if unreachable.",
+    "faults": [
+      "Treats each link as two-way and otherwise uses the correct path rule.",
+      "Chooses the lexicographically smallest simple path, ignoring ride count. A simple path never repeats a stop.",
+      "Prefers the lexicographically largest path among shortest paths."
+    ],
+    "tests": [
+      [
+        "12 24 14 22 44",
+        "14",
+        "14",
+        "124",
+        "14"
+      ],
+      [
+        "21 24 34 43 11",
+        "-",
+        "124",
+        "-",
+        "-"
+      ],
+      [
+        "11 12 21 33 44",
+        "-",
+        "-",
+        "-",
+        "-"
+      ],
+      [
+        "12 24 13 34 22",
+        "124",
+        "124",
+        "124",
+        "134"
+      ],
+      [
+        "12 23 34 13 41",
+        "134",
+        "14",
+        "1234",
+        "134"
+      ],
+      [
+        "12 23 34 33 44",
+        "1234",
+        "1234",
+        "1234",
+        "1234"
+      ],
+      [
+        "13 32 24 14 44",
+        "14",
+        "14",
+        "1324",
+        "14"
+      ]
+    ],
+    "hint": "Look for a reverse link into the source and an attractive detour through stop 2. A tie between short routes requires a different layout.",
+    "explanation": "On `12 23 34 13 41`, reversing 41 invents a direct ride. Preferring a small second digit instead sends the rider through 1234. The correct path is 134. Only `12 24 13 34 22` offers two equally short winners in this set, distinguishing 124 from 134. The tie case misses the first two bugs, so both tests are needed."
+  },
+  {
+    "title": "One transfer or a direct ride",
+    "contract": "Read six integers `x y d a b p`. A two-leg journey takes x and y minutes on lines a and b. Add p minutes only when a and b differ. A separate direct ride takes d minutes. Print the smaller total. Durations and penalty are 0–20, line IDs are 1 or 2. Either d is positive or both x and y are positive, possibly both.",
+    "faults": [
+      "Never adds the transfer penalty.",
+      "Adds the penalty between the two legs even when they share a line.",
+      "Discards any route containing a zero-minute ride."
+    ],
+    "tests": [
+      [
+        "2 3 1 1 2 8",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "1 0 7 2 2 3",
+        "1",
+        "1",
+        "4",
+        "7"
+      ],
+      [
+        "2 2 0 1 1 3",
+        "0",
+        "0",
+        "0",
+        "4"
+      ],
+      [
+        "4 1 8 2 1 0",
+        "5",
+        "5",
+        "5",
+        "5"
+      ],
+      [
+        "1 2 9 2 1 4",
+        "7",
+        "3",
+        "7",
+        "7"
+      ],
+      [
+        "0 2 5 1 2 2",
+        "4",
+        "2",
+        "4",
+        "5"
+      ],
+      [
+        "2 3 9 1 1 3",
+        "5",
+        "5",
+        "8",
+        "5"
+      ]
+    ],
+    "hint": "Pair a useful free leg with a line change. Could the same pair of line IDs also expose a spurious transfer?",
+    "explanation": "For `0 2 5 1 2 2` the free first leg is usable and the transfer is real, so the answer is 4. Ignoring the fee gives 2 and dropping the free ride gives 5. With `2 3 9 1 1 3`, imposing a same-line penalty changes 5 to 8. The first two faults require opposite line relationships, proving two tests are necessary."
+  },
+  {
+    "title": "Two physical repair kits",
+    "contract": "Read five integers `capacity w1 score1 w2 score2`, each from 1 to 9. Carry either, both or neither of two distinct kits. Each may be taken once and the total weight may equal capacity. Print the maximum total score.",
+    "faults": [
+      "Allows unlimited copies of each kit.",
+      "Requires total weight to be strictly below capacity.",
+      "Collapses two rows with identical weight and score into one available kit."
+    ],
+    "tests": [
+      [
+        "6 2 4 4 6",
+        "10",
+        "12",
+        "6",
+        "10"
+      ],
+      [
+        "1 2 3 3 4",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "5 2 4 4 5",
+        "5",
+        "8",
+        "5",
+        "5"
+      ],
+      [
+        "4 4 9 3 1",
+        "9",
+        "9",
+        "1",
+        "9"
+      ],
+      [
+        "5 3 4 4 8",
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      [
+        "7 3 5 3 5",
+        "10",
+        "10",
+        "10",
+        "5"
+      ],
+      [
+        "6 3 5 3 5",
+        "10",
+        "10",
+        "5",
+        "5"
+      ]
+    ],
+    "hint": "Equal kits are most revealing when both just fit. Can you also make an extra copy of a better kit attractive?",
+    "explanation": "With `6 3 5 3 5` both kits exactly fill the vehicle. Strict capacity or deduplication cuts 10 down to 5. Add `5 2 4 4 5` where illegally repeating the light kit scores 8 instead of 5. In both candidate duplicate rows the capacity admits only two copies, so neither can also reveal unlimited reuse."
+  },
+  {
+    "title": "A connection during a closure",
+    "contract": "Read eight integers `ready d1 a1 d2 a2 d3 a3 closed`. Trips 1 and 2 connect 1→2→3. Trip 3 runs directly 1→3. Each pair gives departure and strictly later arrival in minutes 0–30. The last value is the closed trip ID (1, 2 or 3), or 0 for none. From stop 1 at the ready minute, waiting and exact-time transfers are allowed. Print the earliest arrival at 3 or `-1` if impossible.",
+    "faults": [
+      "Requires a positive wait between trips 1 and 2. Initial boarding still permits equality.",
+      "Uses every trip even when one is closed.",
+      "Allows boarding the first ride of either route before the ready minute. Transfers still respect time."
+    ],
+    "tests": [
+      [
+        "2 2 6 4 8 3 9 0",
+        "9",
+        "9",
+        "9",
+        "9"
+      ],
+      [
+        "6 1 3 4 8 7 9 0",
+        "9",
+        "9",
+        "9",
+        "8"
+      ],
+      [
+        "5 5 8 8 10 2 9 0",
+        "10",
+        "-1",
+        "10",
+        "9"
+      ],
+      [
+        "0 1 4 5 7 2 9 0",
+        "7",
+        "7",
+        "7",
+        "7"
+      ],
+      [
+        "5 1 2 3 6 5 8 3",
+        "-1",
+        "-1",
+        "8",
+        "6"
+      ],
+      [
+        "0 1 4 5 7 2 9 2",
+        "9",
+        "9",
+        "7",
+        "9"
+      ],
+      [
+        "1 2 6 6 9 3 12 0",
+        "9",
+        "12",
+        "9",
+        "9"
+      ]
+    ],
+    "hint": "Try a direct service that would have been useful before the rider arrived. What should happen at a transfer with no wait?",
+    "explanation": "In `5 5 8 8 10 2 9 0`, the direct ride has left, and the transfer at 8 is legal. A required wait loses the journey and ignoring readiness invents an arrival at 9. In `0 1 4 5 7 2 9 2`, reopening trip 2 would improve 9 to 7. Neither closed-trip example has a tight transfer, so two tests suffice and one cannot."
+  }
+]

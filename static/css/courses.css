@@ -741,6 +741,45 @@
     font-weight: 750;
     color: var(--accent-color);
   }
+  & .test-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 10px;
+    margin: 20px 0;
+  }
+  & .test-grid label {
+    display: grid;
+    grid-template-columns: auto 1.4fr 1fr;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 0;
+  }
+  & .test-grid label:is(:hover, :has(:checked)) {
+    border-color: var(--accent-color);
+    box-shadow: inset 3px 0 var(--accent-color);
+  }
+  & .test-grid input {
+    width: 18px;
+    height: 18px;
+  }
+  & .test-grid small {
+    display: block;
+  }
+  & .test-grid code {
+    white-space: pre-wrap;
+    font-size: .94rem;
+  }
+  & #test-design :is([role=status]:not(:empty), h3, .small, #clue, #pair) {
+    margin-top: 18px;
+  }
+  & #test-design [role=status] {
+    font-weight: 650;
+  }
 }
 
 .course-paths {

@@ -1,0 +1,395 @@
+[
+  {
+    "title": "Count the pieces of a source line",
+    "contract": "Read one line and print its token count. A word is one or more lowercase letters followed by any trailing digits. A word counts once. Each `=` or `==` is one token, taking the longest match. Ignore spaces. A `#` starts a comment that lasts to the end of the line.",
+    "faults": [
+      "Counts adjacent equals signs one at a time.",
+      "Splits the trailing digit run off a word as a separate token.",
+      "Skips only the comment marker and scans the remaining text normally."
+    ],
+    "tests": [
+      [
+        "x # y",
+        "1",
+        "1",
+        "1",
+        "2"
+      ],
+      [
+        "a==b",
+        "3",
+        "4",
+        "3",
+        "3"
+      ],
+      [
+        "n2 # y",
+        "1",
+        "1",
+        "2",
+        "2"
+      ],
+      [
+        "let x",
+        "2",
+        "2",
+        "2",
+        "2"
+      ],
+      [
+        "n2",
+        "1",
+        "1",
+        "2",
+        "1"
+      ],
+      [
+        "n2==x",
+        "3",
+        "4",
+        "4",
+        "3"
+      ],
+      [
+        "a==b # c",
+        "3",
+        "4",
+        "3",
+        "4"
+      ]
+    ],
+    "hint": "Word boundaries and symbol boundaries obey different rules. A single short line can test both decisions.",
+    "explanation": "The three tokens in `n2==x` are `n2`, `==` and `x`. Splitting either of the first two pieces raises the count to 4. The line `x # y` should count only x, so it catches the remaining comment error. No candidate includes all three complications, which makes two tests the smallest covering set."
+  },
+  {
+    "title": "Which operation happens first?",
+    "contract": "Read three single-digit decimal operands joined by two binary operators from `+`, `-` and `*`. Evaluate multiplication first. Group operators of equal priority from the left. Print the signed decimal result.",
+    "faults": [
+      "Performs both operations strictly left to right, giving them equal precedence.",
+      "Groups operators of equal precedence from the right, keeping the usual priority of multiplication.",
+      "Treats each minus as a plus and then uses normal precedence and grouping."
+    ],
+    "tests": [
+      [
+        "2+3*4",
+        "14",
+        "20",
+        "14",
+        "14"
+      ],
+      [
+        "8-0+3",
+        "11",
+        "11",
+        "5",
+        "11"
+      ],
+      [
+        "9-2-3",
+        "4",
+        "4",
+        "10",
+        "14"
+      ],
+      [
+        "7-1+2",
+        "8",
+        "8",
+        "4",
+        "10"
+      ],
+      [
+        "6*3-2",
+        "16",
+        "16",
+        "16",
+        "20"
+      ],
+      [
+        "4+1+2",
+        "7",
+        "7",
+        "7",
+        "7"
+      ],
+      [
+        "9-3*2",
+        "3",
+        "12",
+        "3",
+        "15"
+      ]
+    ],
+    "hint": "Try a chain with two priority levels and another with only one. At equal priority, would regrouping two additions ever change the result?",
+    "explanation": "In `9-2-3`, left grouping gives 4, right grouping gives 10 and replacing both minuses gives 14. In `2+3*4`, multiplying first gives 14 and strict left-to-right execution gives 20. One three-operand chain cannot simultaneously need a precedence decision between different levels and a grouping decision within the same level."
+  },
+  {
+    "title": "Audit a sequence of name events",
+    "contract": "Read space-separated events using names a and b. `Da` declares a fresh name, `Ra` reads an existing name and `Wa` updates an existing name. The same forms apply to b. Begin with no names. Count every duplicate declaration or undeclared read or update as one error. An invalid event leaves the table unchanged. Print the total error count.",
+    "faults": [
+      "Accepts repeated declarations without an error.",
+      "Accepts a read if its name has a declaration anywhere in the line, including later events.",
+      "An update of an unknown name silently declares it."
+    ],
+    "tests": [
+      [
+        "Wa Da",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "Da Ra Wa",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "Wa Ra",
+        "2",
+        "2",
+        "2",
+        "0"
+      ],
+      [
+        "Da Da Wb Rb",
+        "3",
+        "2",
+        "3",
+        "1"
+      ],
+      [
+        "Wb Ra Da",
+        "2",
+        "2",
+        "1",
+        "1"
+      ],
+      [
+        "Rb Db",
+        "1",
+        "1",
+        "0",
+        "1"
+      ],
+      [
+        "Da Da",
+        "1",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "Da Da Rb Db",
+        "2",
+        "1",
+        "1",
+        "2"
+      ]
+    ],
+    "hint": "Keep a tally after every event. A wrong implementation can move an error from one event to another and still get the right total.",
+    "explanation": "The duplicate and early read in `Da Da Rb Db` each contribute one error. The first two faulty implementations each lose one. In `Wa Ra` the update and read must both fail, while a silent declaration makes both succeed. Each test alone misses at least one fault. Notice how `Wa Da` hides the update bug by trading an early error for a later duplicate."
+  },
+  {
+    "title": "A compact expression listing",
+    "contract": "Read a single operand or two operands separated by binary minus. Each operand is a letter or digit with an optional leading minus. Emit `Lx` to load x and `P3` to push 3, substituting the given letter or digit. Emit `NEG` after its operand for unary minus. For subtraction emit left, then right, then `SUB`. Print instructions separated by one space.",
+    "faults": [
+      "Emits the right operand before the left for binary subtraction.",
+      "Emits NEG before its operand.",
+      "Uses a load instead of a push for each digit, for example `L3`."
+    ],
+    "tests": [
+      [
+        "1-x",
+        "P1 Lx SUB",
+        "Lx P1 SUB",
+        "P1 Lx SUB",
+        "L1 Lx SUB"
+      ],
+      [
+        "-7",
+        "P7 NEG",
+        "P7 NEG",
+        "NEG P7",
+        "L7 NEG"
+      ],
+      [
+        "7",
+        "P7",
+        "P7",
+        "P7",
+        "L7"
+      ],
+      [
+        "-x",
+        "Lx NEG",
+        "Lx NEG",
+        "NEG Lx",
+        "Lx NEG"
+      ],
+      [
+        "-x-y",
+        "Lx NEG Ly SUB",
+        "Ly Lx NEG SUB",
+        "NEG Lx Ly SUB",
+        "Lx NEG Ly SUB"
+      ],
+      [
+        "x",
+        "Lx",
+        "Lx",
+        "Lx",
+        "Lx"
+      ],
+      [
+        "a-b",
+        "La Lb SUB",
+        "Lb La SUB",
+        "La Lb SUB",
+        "La Lb SUB"
+      ]
+    ],
+    "hint": "Mark the role of every minus sign. Which cases need two different operand instructions? Which need one instruction wrapped around another?",
+    "explanation": "For `-x-y` the negative x belongs entirely before y. The left expression must also load x before emitting its own NEG. That one listing catches both ordering errors. The input `7` then distinguishes a constant push from a name load. Every candidate lacks at least one of the three features, so a single test cannot cover all the bugs."
+  },
+  {
+    "title": "The top of the stack",
+    "contract": "Read a space-separated postfix program. Integers push their signed decimal values. `NEG` negates the top value. `SUB` and `LT` pop the right value and then the left. For `SUB` push left minus right. For `LT` push 1 if left is strictly smaller and 0 otherwise. Every program leaves one value. Print it.",
+    "faults": [
+      "Subtracts the left operand from the right for SUB.",
+      "Negates the bottom of the stack for NEG.",
+      "Returns 1 when the left value is smaller than or equal to the right for LT."
+    ],
+    "tests": [
+      [
+        "3 3 LT",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "2 1 SUB 1 LT",
+        "0",
+        "1",
+        "0",
+        "1"
+      ],
+      [
+        "5 3 SUB",
+        "2",
+        "-2",
+        "2",
+        "2"
+      ],
+      [
+        "1 2 NEG SUB",
+        "3",
+        "-3",
+        "-3",
+        "3"
+      ],
+      [
+        "2 1 NEG LT",
+        "0",
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "1 3 2 NEG SUB SUB",
+        "-4",
+        "-6",
+        "-2",
+        "-4"
+      ],
+      [
+        "1 4 LT",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "1 NEG",
+        "-1",
+        "-1",
+        "-1",
+        "-1"
+      ]
+    ],
+    "hint": "Keep the oldest value on the left of your stack sketch. A comparison exposes an equality mistake only when its two inputs meet exactly.",
+    "explanation": "For `1 3 2 NEG SUB SUB` the first difference is 5, so the result is −4. Reversing subtraction gives −6. Negating the oldest value gives −2. For `3 3 LT` a strict comparison returns zero, catching the equality mistake. Since none of the candidates uses all three operators, two tests are necessary."
+  },
+  {
+    "title": "Find the line behind a fault",
+    "contract": "Read an instruction index from 0 through 7. A source map starts a new run at each listed index. Instruction 0 starts line 3, index 2 starts line 6, index 3 starts line 2, and index 6 starts line 5. A run covers its first instruction and continues up to the next start. Print the active source line.",
+    "faults": [
+      "Changes to the next run one instruction late, using the previous run at each nonzero start.",
+      "Returns the largest line number seen among all runs started so far.",
+      "Looks up the following instruction instead, staying at 7 when already at the end."
+    ],
+    "tests": [
+      [
+        "0",
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "1",
+        "3",
+        "3",
+        "3",
+        "6"
+      ],
+      [
+        "2",
+        "6",
+        "3",
+        "6",
+        "2"
+      ],
+      [
+        "3",
+        "2",
+        "6",
+        "6",
+        "2"
+      ],
+      [
+        "4",
+        "2",
+        "2",
+        "6",
+        "2"
+      ],
+      [
+        "5",
+        "2",
+        "2",
+        "6",
+        "5"
+      ],
+      [
+        "6",
+        "5",
+        "2",
+        "6",
+        "5"
+      ],
+      [
+        "7",
+        "5",
+        "5",
+        "6",
+        "5"
+      ]
+    ],
+    "hint": "Draw all eight instruction slots. Find a run containing only one instruction. Which lookup mistakes would land on either side of it?",
+    "explanation": "At `2` the correct line is 6. A late change stays on line 3 and looking ahead reaches line 2. At `4` the correct line is 2, while the largest line seen remains 6. The first input catches two boundary mistakes and the second catches the ordering mistake. Only index 2 exposes both boundary bugs together, and the largest-line shortcut works there, so the pair is minimal."
+  }
+]

@@ -1,0 +1,312 @@
+[
+  {
+    "title": "How many strokes for a fin?",
+    "contract": "A sprite row uses letters for paint colours and dots for transparent pixels. One stroke paints a consecutive run of one letter. A gap or colour change ends a stroke. Print the minimum number of strokes.",
+    "faults": [
+      "Paints adjacent letters in one stroke even when the colour changes.",
+      "Removes all dots before counting the runs of equal letters.",
+      "Counts a stroke only when a gap or new colour ends it. A stroke still open at the right edge goes uncounted."
+    ],
+    "tests": [
+      [
+        "AB.",
+        "2",
+        "1",
+        "2",
+        "2"
+      ],
+      [
+        "A.A.",
+        "2",
+        "2",
+        "1",
+        "2"
+      ],
+      [
+        "BAC",
+        "3",
+        "1",
+        "3",
+        "2"
+      ],
+      [
+        "AB.B.",
+        "3",
+        "2",
+        "2",
+        "3"
+      ],
+      [
+        "..B",
+        "1",
+        "1",
+        "1",
+        "0"
+      ],
+      [
+        ".AA..",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "BB.B",
+        "2",
+        "2",
+        "1",
+        "1"
+      ]
+    ],
+    "hint": "Compare two equal letters with and without a dot between them. Then ask what event tells the painter that the last stroke has finished.",
+    "explanation": "On `AB.B.` the colour change and the gap each demand another stroke. Both faulty merging rules return two, losing one stroke. The trailing dot finishes the last stroke, so try `..B` to expose the missing final stroke. These two rows cover all three faults. No offered row exposes all three by itself."
+  },
+  {
+    "title": "Budget a late callback",
+    "contract": "The two integers are saved milliseconds and newly elapsed milliseconds. Cap the new time at 100 ms. Combine it with the saved time and spend one tick per full 20 ms. Print the number of ticks and remaining milliseconds, separated by a space.",
+    "faults": [
+      "Processes the entire new interval without a 100 ms cap.",
+      "Discards the saved milliseconds before adding the new interval.",
+      "Spends at most one tick per callback and carries all unspent milliseconds forward."
+    ],
+    "tests": [
+      [
+        "9 10",
+        "0 19",
+        "0 19",
+        "0 10",
+        "0 19"
+      ],
+      [
+        "0 41",
+        "2 1",
+        "2 1",
+        "2 1",
+        "1 21"
+      ],
+      [
+        "3 44",
+        "2 7",
+        "2 7",
+        "2 4",
+        "1 27"
+      ],
+      [
+        "4 16",
+        "1 0",
+        "1 0",
+        "0 16",
+        "1 0"
+      ],
+      [
+        "0 12",
+        "0 12",
+        "0 12",
+        "0 12",
+        "0 12"
+      ],
+      [
+        "0 20",
+        "1 0",
+        "1 0",
+        "1 0",
+        "1 0"
+      ],
+      [
+        "0 123",
+        "5 0",
+        "6 3",
+        "5 0",
+        "1 80"
+      ]
+    ],
+    "hint": "Separate a long delay from a short delay that reaches a tick only because of earlier work.",
+    "explanation": "The stall `0 123` should pay out five ticks. Six ticks reveal the absent cap, and one reveals the early exit. No saved time was at risk. In `4 16` all four saved milliseconds are needed to earn the first tick. A single input would need both a stall and saved time. None of the listed stalls has saved time."
+  },
+  {
+    "title": "Two embers on the radar",
+    "contract": "The ferry is at the origin. Input gives `xA yA xB yB` for embers A and B. Print the letter of the nearest ember at Euclidean distance at most 5. Prefer A on an exact tie and print `none` if neither qualifies.",
+    "faults": [
+      "Requires distance strictly less than 5.",
+      "Chooses B whenever both eligible embers are equally distant.",
+      "Uses the sum of absolute coordinate differences for both distance and eligibility."
+    ],
+    "tests": [
+      [
+        "1 1 4 2",
+        "A",
+        "A",
+        "A",
+        "A"
+      ],
+      [
+        "5 0 0 5",
+        "A",
+        "none",
+        "B",
+        "A"
+      ],
+      [
+        "3 4 6 0",
+        "A",
+        "none",
+        "A",
+        "none"
+      ],
+      [
+        "0 2 2 0",
+        "A",
+        "A",
+        "B",
+        "A"
+      ],
+      [
+        "4 4 5 5",
+        "none",
+        "none",
+        "none",
+        "none"
+      ],
+      [
+        "5 0 7 0",
+        "A",
+        "none",
+        "A",
+        "A"
+      ],
+      [
+        "3 3 0 5",
+        "A",
+        "A",
+        "A",
+        "B"
+      ]
+    ],
+    "hint": "A point on an axis has the same distance under both formulas. A point away from both axes can separate them.",
+    "explanation": "The input `5 0 0 5` puts both embers on the circle. A strict check loses both and a reversed tie picks B. In `3 3 0 5` the squared distances are 18 and 25, yet the coordinate sums are 6 and 5. That change picks B. No single option catches all three faults, so this pair is minimal."
+  },
+  {
+    "title": "Settle the crossing bonus",
+    "contract": "Read trip ticks, surviving hulls and a final-delivery flag of 0 or 1. Print the points added. Every delivery earns 100 plus a time bonus starting at 50, reduced by 5 per complete 50 ticks and floored at zero. Add 25 per hull only when the flag is 1.",
+    "faults": [
+      "Charges a time penalty for each started group of 50 ticks, including a partial group.",
+      "Keeps subtracting from the time bonus after it reaches zero.",
+      "Adds the surviving hull reward even on a nonfinal delivery."
+    ],
+    "tests": [
+      [
+        "49 1 1",
+        "175",
+        "170",
+        "175",
+        "175"
+      ],
+      [
+        "50 2 1",
+        "195",
+        "195",
+        "195",
+        "195"
+      ],
+      [
+        "100 3 0",
+        "140",
+        "140",
+        "140",
+        "215"
+      ],
+      [
+        "550 2 1",
+        "150",
+        "150",
+        "145",
+        "150"
+      ],
+      [
+        "500 1 1",
+        "125",
+        "125",
+        "125",
+        "125"
+      ],
+      [
+        "51 2 0",
+        "145",
+        "140",
+        "145",
+        "195"
+      ],
+      [
+        "600 3 0",
+        "100",
+        "100",
+        "90",
+        "175"
+      ]
+    ],
+    "hint": "Try a trip just into a new penalty interval, then a trip long enough to exhaust the time bonus. Which one can also test the final flag?",
+    "explanation": "On `51 2 0` only one complete interval has passed. An extra penalty cuts the reward to 140, while paying both hulls raises it to 195. In `550 2 1` eleven intervals would take the time bonus to −5. The floor protects those five points. Rounding up changes the bonus only before it runs out. The missing floor shows up later. That forces two tests."
+  },
+  {
+    "title": "A shortcut through the harbour",
+    "contract": "Input gives two equal-width map rows separated by `/`. For this geometry check ignore gate spacing. An empty ferry starts at D and must reach `*`. Move one cell up, down, left or right per step within the map. Dots and B gates are open. Rocks `#` and A gates are closed. Print the minimum steps or −1 if unreachable.",
+    "faults": [
+      "Lets the ferry pass through rocks.",
+      "Also permits a one-step diagonal move to any open neighbour, even past a blocked corner.",
+      "Uses the loaded gate rules. A opens and B closes."
+    ],
+    "tests": [
+      [
+        "D.*/...",
+        "2",
+        "2",
+        "2",
+        "2"
+      ],
+      [
+        "DB*/...",
+        "2",
+        "2",
+        "2",
+        "4"
+      ],
+      [
+        "D#*/...",
+        "4",
+        "2",
+        "2",
+        "4"
+      ],
+      [
+        "D../..*",
+        "3",
+        "3",
+        "2",
+        "3"
+      ],
+      [
+        "DA*/.A.",
+        "-1",
+        "-1",
+        "-1",
+        "2"
+      ],
+      [
+        "DA*/...",
+        "4",
+        "4",
+        "2",
+        "2"
+      ],
+      [
+        "D#*/.#.",
+        "-1",
+        "2",
+        "-1",
+        "-1"
+      ]
+    ],
+    "hint": "When a rock blocks the direct trip, can a diagonal route be as short as flying straight through? Change just the blocker and watch which shortcuts remain.",
+    "explanation": "In `D#*/...` the legal detour costs four steps. Ignoring the rock or taking two diagonals cuts it to two. In `DB*/...` the direct trip is legal and costs two. Only the wrong cargo state closes B and forces the detour. Each offered map contains at most one kind of blocker, so testing rocks and gates requires two maps."
+  }
+]
