@@ -81,8 +81,12 @@
     {
       "title": "Bonus project · A timetable with moving hazards",
       "body": "Use your shortest-path search to program the pilot of Ember Ferry in Build a Retro Arcade Game. Try the Test pilot panel below its game. A move like `R3` travels three tiles to the right, accelerating and braking. `W7` waits seven ticks. On First light, the route `R11 L11` delivers an ember on tick 183. On Cinder bridge, `R12` hits a drone on tick 75.\n\nCreate a graph whose vertices remember where you are, which cargo you carry and where the drones are in their repeating cycles. Compare two visits to the same tile at different times. Where is waiting dangerous? How would you prove it is safe to discard a visit? The arcade kit includes `PILOT.md` with the exact model. You can test routes directly on the website without completing the arcade kit."
+    },
+    {
+      "title": "Advanced project · Four ways to the harbor",
+      "body": "A direct bus reaches the dock at 09:00. A combination of four buses arrives at 08:33. A traveler with a suitcase might accept a later arrival to avoid changing vehicles. Which journeys should a planner offer?\n\nIn the lab, select Four ways to the harbor. Use PLAN and open Compare journeys. Increase the time needed for a transfer from zero to three minutes. Look for a journey that survives one increase and disappears on the next.\n\nUse `CHOICES.md` in the project kit to build a planner that keeps several useful journeys. Compare two designs, one layer per ride count and one event per departure or transfer. Test them against exhaustive search on small timetables. This project is optional."
     }
   ],
   "lab": "Route tracer",
-  "kit": "Unzip the kit and read README.md. Open `field_notes.md` for seven integration projects that connect the exercises to a shared stop directory. The kit also contains a starter for the planner, small timetables, expected journeys, an itinerary replay tool and an independent search for checking small examples. Python 3 is enough. You can use the text files with any language."
+  "kit": "Unzip the kit and read README.md. Open `field_notes.md` for seven integration projects that connect the exercises to a shared stop directory. The kit also contains a starter for the planner, small timetables, expected journeys, an itinerary replay tool and an independent search for checking small examples. Use Python 3.9 or newer. From the kit directory, run `python3 check_arrivals.py` to check the forward scan after lesson 37. You can use the text files with any language. After lesson 40, open `CHOICES.md` to calculate how much time each extra transfer saves."
 }

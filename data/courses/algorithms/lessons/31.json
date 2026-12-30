@@ -44,7 +44,7 @@
       "body": "Before updating a column, its old value belongs to the previous row. The value immediately to its left has already been updated and belongs to the current row. This timing lets one array play two roles. A blocked cell must overwrite the old count with zero, or paths could leak through a closure."
     }
   ],
-  "task": "Count the walking routes from the upper-left crossing to the lower-right crossing of a rectangular grid. A step moves one cell right or one cell down. `.` means open and `#` means blocked. Both endpoints must be open. On a single open cell the empty route counts once.",
+  "task": "Count the walking routes from the upper-left crossing to the lower-right crossing of a rectangular grid. A step moves one cell right or one cell down. `.` means open and `#` means blocked. A blocked start or finish gives zero routes. On a single open cell the empty route counts once.",
   "input": "Line 1 gives `h w`, both from 1 to 1000. Then `h` lines each contain exactly `w` grid characters without spaces.",
   "output": "Print the number of valid routes modulo `1000000007`. Print zero if an endpoint is blocked or if no route exists.",
   "sample": {

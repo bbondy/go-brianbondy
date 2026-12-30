@@ -4,14 +4,22 @@ import sys
 from timetable import read_timetable
 
 
+def arrivals(n, trips, active, source, ready, parent=None):
+    """Lesson 37. Return one minute per stop, with slot 0 unused and None for unreachable."""
+    times = [None] * (n + 1)
+    times[source] = ready
+    # trips is in scan order. Each ride has .id, .origin, .destination,
+    # .depart and .arrive. Check active[ride.id] before using it.
+    # In lesson 39 also record each improvement when parent is supplied.
+    return times
+
+
 def plan(n, trips, active, source, target, ready):
     """Return (arrival, trip_ids) or None."""
     if source == target:
         return ready, []
-    # First get arrival times working (lesson 37). trips is in scan order.
-    # Each ride has .id, .origin, .destination, .depart and .arrive.
-    # active[ride.id] says whether that service is running.
-    # Add parent records and reconstruct the trip IDs (lesson 39).
+    # Lesson 39. Pass a fresh parent list to arrivals, then follow the
+    # recorded rides back from the target if it was reached.
     return None
 
 

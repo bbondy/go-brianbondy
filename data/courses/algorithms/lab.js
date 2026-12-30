@@ -17,6 +17,25 @@ const examples = [
     experiment: 'Close trip 2. Can you still reach stop 5 by minute 527? Try the deadline search.',
   },
   {
+    name: 'Four ways to the harbor',
+    stops: 6,
+    to: 6,
+    ready: 480,
+    deadline: 540,
+    rows: `1 6 480 540
+1 2 480 496
+2 6 497 526
+1 3 482 490
+3 4 492 503
+4 6 505 518
+1 5 480 484
+5 3 484 487
+3 2 488 494
+2 6 494 513
+2 6 498 531`,
+    experiment: 'Open Compare journeys in PLAN mode. Allow one minute to change rides. Which two transfers rule out the fastest path?',
+  },
+  {
     name: 'Lesson 37 · A missed ride',
     stops: 5,
     to: 4,
@@ -80,6 +99,30 @@ function parseNetwork(n, raw) {
   });
   rides.sort((a, b) => a.depart - b.depart || a.id - b.id);
   return { n, rides };
+}
+
+// One layer per exact ride count. The next layer reads only the previous one.
+function choices({ n, rides }, { from, to, time }, closed, change) {
+  const start = { value: time, path: [] };
+  if (from === to) return [start];
+  const options = [];
+  let layer = new Map([[from, start]]);
+  for (let k = 1; k < n && layer.size; ++k) {
+    const next = new Map();
+    for (const ride of rides) {
+      const previous = layer.get(ride.u);
+      if (!previous || closed.has(ride.id)) continue;
+      if (previous.value + (k > 1 ? change : 0) > ride.depart) continue;
+      const old = next.get(ride.v);
+      if (old && (old.value < ride.arrive ||
+          (old.value === ride.arrive && old.path.at(-1).id < ride.id))) continue;
+      next.set(ride.v, { value: ride.arrive, path: [...previous.path, ride] });
+    }
+    layer = next;
+    const journey = layer.get(to);
+    if (journey && (!options.length || journey.value < options.at(-1).value)) options.push(journey);
+  }
+  return options;
 }
 
 function trace({ n, rides }, { from, to, time, backward }, closed) {
@@ -220,6 +263,23 @@ export function mount(root) {
         <div class="route-labels" aria-label="Stop times"></div>
         <div class="route-summary"></div>
       </div>
+      <details class="fold" data-choices>
+        <summary>Compare journeys · arrival time and transfers</summary>
+        <p>Would you take another bus to arrive five minutes sooner? These are the choices after all open trips have been inspected. A journey earns a row only when it beats every option with fewer rides.</p>
+        <label>Minutes needed to change rides
+          <select name="change">
+            ${[0, 1, 2, 3, 5, 10, 15, 30].map(n => `<option>${n}</option>`).join('')}
+          </select>
+        </label>
+        <p class="small">The first boarding needs no extra time. This setting affects only this comparison. The scan above always allows immediate transfers.</p>
+        <p class="small">When arrival and ride count tie, this table favors the smaller final trip ID. PLAN keeps the first equal arrival it found in departure order. The two panels can show different trips even with zero transfer time.</p>
+        <div data-results role="status"></div>
+        <details><summary>Try the route choices project</summary>
+          <p>Open <code>CHOICES.md</code> in the project kit. Use this input with its starter. The first line lists stops, open trips, start, goal, ready minute and transfer time. Each ride begins with its original trip ID.</p>
+          <pre data-choice-input tabindex="0"></pre>
+          <p>Expected output</p><pre data-choice-output tabindex="0"></pre>
+        </details>
+      </details>
       <h2>Experiment with service</h2>
       <p data-experiment></p>
       <details class="fold">
@@ -239,7 +299,7 @@ export function mount(root) {
       <p class="small">Choose a trip number to inspect that step. Use the service buttons to close or restore a trip and recompute the trace.</p>
       <div class="table"><table>
         <thead><tr><th>Trip</th><th>Stops</th><th>Minutes</th><th>Decision</th><th>Service</th></tr></thead>
-        <tbody></tbody>
+        <tbody data-scan></tbody>
       </table></div>
       <details class="fold">
         <summary>Try this query in your own planner</summary>
@@ -256,7 +316,7 @@ export function mount(root) {
   const to = field('to');
   const time = field('time');
   const range = field('step');
-  const body = get('tbody');
+  const body = get('[data-scan]');
   const editor = get('form');
   const details = editor.closest('details');
   let minutes;
@@ -308,6 +368,28 @@ export function mount(root) {
     });
   }
 
+  function compareJourneys() {
+    get('[data-choices]').hidden = query.backward;
+    if (query.backward) return;
+    const change = +field('change').value;
+    const routes = choices(network, query, closed, change);
+    const rows = routes.map(({ value, path }, i) => `<tr>
+      <td>${path.length}</td><td>${clock(value)} · ${value}</td>
+      <td>${path.map(r => r.id).join(' → ') || 'Stay here'}</td>
+      <td>${i ? (routes[i - 1].value - value) + ' min' : '—'}</td>
+    </tr>`).join('');
+    get('[data-results]').innerHTML = !rows ? '<p>No feasible journey with this transfer time.</p>' :
+      `<div class="table"><table><thead><tr><th>Rides</th><th>Arrival</th>
+       <th>Trip IDs</th><th>Saved vs. previous</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    const open = network.rides.filter(r => !closed.has(r.id)).sort((a, b) => a.id - b.id);
+    get('[data-choice-input]').textContent = [
+      [network.n, open.length, query.from, query.to, query.time, change].join(' '),
+      ...open.map(r => [r.id, r.u, r.v, r.depart, r.arrive].join(' ')),
+    ].join('\n');
+    get('[data-choice-output]').textContent = [routes.length, ...routes.map(({ value, path }) =>
+      [path.length, value, ...path.map(r => r.id)].join(' '))].join('\n');
+  }
+
   function refresh(index, rebuild = false) {
     if (!time.checkValidity()) {
       get('[data-error]').textContent = 'Use a whole minute between 0 and 1000000000 to update this trace.';
@@ -330,6 +412,7 @@ export function mount(root) {
       ...Array.from(closed, (id) => `CLOSE ${id}`),
       `${mode.value.toUpperCase()} ${query.from} ${query.to} ${query.time}`,
     ].join('\n');
+    compareJourneys();
     show(index);
   }
 
@@ -362,6 +445,7 @@ export function mount(root) {
 
   function loadExample() {
     const ex = examples[field('example').value];
+    field('change').value = '0';
     minutes = { plan: ex.ready, by: ex.deadline };
     setNetwork(parseNetwork(ex.stops, ex.rows), 1, ex.to, ex.experiment);
   }
@@ -372,6 +456,7 @@ export function mount(root) {
   get('[data-end]').onclick = () => show(frames.length - 1);
   range.oninput = () => show(range.valueAsNumber);
   field('example').onchange = loadExample;
+  field('change').onchange = compareJourneys;
   mode.onchange = setMode;
   from.onchange = to.onchange = () => refresh(0);
   time.oninput = () => refresh(0);

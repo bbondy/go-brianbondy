@@ -37,7 +37,7 @@
     },
     {
       "title": "Sort by departure, compare by arrival",
-      "body": "A slow trip may create an offer far in the future. A later express can improve it. Do not stop just because a target appears in an early record. Keep the earlier of its recorded time and the new offer. A stop can even hold a future arrival while a trip departing there sooner is scanned. The explicit boarding test handles this case.\n\nStrictly positive ride times are essential to this single-pass version. A zero-duration transfer could enable a second trip in the same departure group after that trip had already been skipped."
+      "body": "A slow trip may create an offer far in the future. A later express can improve it. Do not stop just because a target appears in an early record. Keep the earlier of its recorded time and the new offer. A stop can even hold a future arrival while a trip departing there sooner is scanned. The explicit boarding test handles this case.\n\nStrictly positive ride times are essential to this single-pass version. A ride with zero duration could enable another ride in the same departure group after that trip had already been skipped."
     }
   ],
   "task": "Given a directed timetable, a starting stop and a ready minute, find the earliest time the rider can be at every stop. The rider may wait freely and change trips instantly. A trip is usable when the rider reaches its origin no later than its departure. All times refer to a single service timeline.",
@@ -58,7 +58,7 @@
       "code": "from math import inf\n\nn, m, source, ready = map(int, input().split())\ntrips = []\nfor trip_id in range(1, m + 1):\n    u, v, depart, arrive = map(int, input().split())\n    trips.append((depart, trip_id, u, v, arrive))\n\nearliest = [inf] * (n + 1)\nearliest[source] = ready\nfor depart, trip_id, u, v, arrive in sorted(trips):\n    if earliest[u] <= depart and arrive < earliest[v]:\n        earliest[v] = arrive\nprint(*(t if t != inf else -1 for t in earliest[1:]))"
     }
   ],
-  "build": "Open Route tracer and select `Lesson 37 · A missed ride`. The sample starts at stop 1 with target 4 and ready minute 2. Step through the two updates at stop 2 and the missed connection at 3. Change the express arrival from 6 to 7. Predict which stops become unreachable before replaying.",
+  "build": "Open Route tracer and select `Lesson 37 · A missed ride`. The sample starts at stop 1 with target 4 and ready minute 2. Step through the two updates at stop 2 and the missed connection at 3. Change the express arrival from 6 to 7. Predict which stops become unreachable before replaying.\n\nIn the project kit implement `arrivals` in `planner.py`. Run `python3 check_arrivals.py` from the kit directory. It tests the morning schedule with the express open and closed. An unreachable stop is `None` inside this helper. The standalone exercise still prints `-1`. Leave `plan` for lesson 39, when you will have the trip IDs to return alongside the arrival.",
   "cases": [
     [
       "1 0 1 0",

@@ -11,7 +11,7 @@
     },
     {
       "title": "Design the interfaces before joining the pieces",
-      "body": "Give the forward planner a source, target and ready time. It returns either no journey or an arrival with the trip IDs that prove it. Give the backward planner the same endpoints and an arrival deadline. It returns the latest feasible start. Both read the same active timetable and must leave it unchanged.\n\nThe fixed ordering from lesson 39 remains important for printed trip IDs. The backward search needs only a time. Reversing the forward ordering is safe for it, since no two trips with equal departures can be consecutive legs under positive durations. Choose one fixed sort and reuse it. A closure toggles a flag by original ID, independent of sorted position.",
+      "body": "Give the forward planner a source, target and ready time. It returns either no journey or an arrival with the trip IDs that prove it. Give the backward planner the same endpoints and an arrival deadline. It returns the latest feasible start. Both read the same active timetable and must leave it unchanged.\n\nThe fixed ordering from lesson 39 remains important for printed trip IDs. The backward search needs only a time. Reversing the forward ordering is safe for it, since no two trips with equal departures can be consecutive legs under positive durations. Choose one fixed sort and reuse it. Use the original ID to index each service flag. `CLOSE` sets that flag to false and `OPEN` sets it to true. If two cancellation notices arrive for trip 4, the second notice leaves trip 4 closed. Flipping the flag on every notice would accidentally restore service.",
       "table": [
         [
           "Command",

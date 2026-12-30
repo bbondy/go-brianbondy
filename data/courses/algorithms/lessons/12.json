@@ -4,6 +4,44 @@
   "goal": "Use divide and conquer to count out-of-order pairs without visiting every pair.",
   "sections": [
     {
+      "title": "Pause a call and come back to it",
+      "body": "A recursive function calls itself on a smaller problem. Imagine finding the coldest and warmest readings in a nonempty list. One reading answers both questions immediately. For a longer list, split it in two. Ask the same function for the extremes of each half, then combine those two pairs. Each half is strictly shorter, so even an odd length eventually leads to a one-reading call. A case that needs no further calls is a base case.\n\nEach call has its own local variables. At the first call to `extremes` inside the function, the caller pauses. When that smaller call returns, Python unpacks its two results into `left_low` and `left_high`. These values wait in the caller while the other half is processed. Read the rows below in the order the calls finish.",
+      "table": [
+        [
+          "Readings in the call",
+          "What has just happened",
+          "Pair returned"
+        ],
+        [
+          "[6]",
+          "The left half is a single reading.",
+          "(6, 6)"
+        ],
+        [
+          "[−2]",
+          "The right half has split again.",
+          "(−2, −2)"
+        ],
+        [
+          "[9]",
+          "Its second reading stands alone.",
+          "(9, 9)"
+        ],
+        [
+          "[−2, 9]",
+          "Both smaller calls have returned.",
+          "(−2, 9)"
+        ],
+        [
+          "[6, −2, 9]",
+          "The original call resumes with both pairs.",
+          "(−2, 9)"
+        ]
+      ],
+      "code": "def extremes(readings):\n    if len(readings) == 1:\n        return readings[0], readings[0]\n\n    mid = len(readings) // 2\n    left_low, left_high = extremes(readings[:mid])\n    right_low, right_high = extremes(readings[mid:])\n    return min(left_low, right_low), max(left_high, right_high)\n\n\nprint(extremes([6, -2, 9]))",
+      "caption": "The program prints `(-2, 9)`. Which call remembers the 6 while the pair on the right is being computed? The original call keeps both left values. The call for `[-2, 9]` has its own left values, both −2. In merge sort the same pattern lets each call wait for two sorted halves."
+    },
+    {
       "title": "Merge two sorted streams",
       "body": "Suppose two weather stations send sorted readings. To merge them, compare their first unused readings. The smaller of those two is also the smallest remaining value overall. Take it and advance only that stream. On a tie choose the left one first. When one list runs out, append the other tail.\n\nA merge touches each reading a constant number of times. If a list is unsorted, split it into two smaller lists, sort them recursively and merge. The base case of zero or one item needs no sorting.",
       "code": "left, right = [2, 5, 8], [1, 5, 7]\ni = j = 0\nout = []\nwhile i < len(left) and j < len(right):\n    if left[i] <= right[j]:\n        out.append(left[i])\n        i += 1\n    else:\n        out.append(right[j])\n        j += 1\nout.extend(left[i:])\nout.extend(right[j:])\nprint(out)",

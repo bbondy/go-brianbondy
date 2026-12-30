@@ -19,12 +19,22 @@ The overnight example uses a single continuous timeline. Minute 1450 means 00:10
 
 1. Use `field_notes.md` for a short integration project after each of the first seven units. These projects share a stop directory and small records. Work independently of the checker and keep your own tests.
 2. In lesson 36, index direct trips on a single corridor. Try the two morning rides from stop 1 to stop 2. Why can the later trip help?
-3. In lesson 37, fill in arrival times in `plan` inside `planner.py`. Run the program from this folder so `timetable.py` is available. The starter already parses the file, keeps IDs stable, handles changes and formats results. It returns no route for distinct stops until you write the searches.
+3. In lesson 37, implement `arrivals` inside `planner.py`. Leave `plan` alone until lesson 39. Run `python3 check_arrivals.py` from this folder to test the scan on its own.
 4. In lesson 38, implement `by`. An absent answer should return `None`. A latest departure of minute zero is valid.
-5. In lesson 39, extend `plan` to return an arrival and a list of original trip IDs. Use a strict improvement test. The file contains a working example of the empty journey for identical endpoints.
+5. In lesson 39, pass a fresh list of parent records from `plan` to `arrivals`. Whenever a ride strictly improves a stop's time, save the ride there if the caller supplied a parent list. Follow those records to return an arrival and a list of original trip IDs. Leave the empty journey for identical endpoints in place.
 6. In lesson 40, test cancellations and restorations. Every query gets a fresh set of search labels. Preserve the service flags. Run your planner on both files and compare your answers with the supplied ones.
 
-In a POSIX shell you can run the following commands. With another language, substitute your own executable for `python3 planner.py`. Windows users can run the redirection examples in Command Prompt.
+### Check your first scan
+
+For lesson 37 the kit has already sorted the trips by departure and ID. Read each ride's fields by name, for example `ride.origin`. Use `active[ride.id]` to check whether it runs. The helper returns a list indexed by stop number. Keep slot zero unused, store `None` for unreachable stops and leave `parent` at its default for now. The separate stdin exercise prints `-1` for an unreachable stop.
+
+On `morning.txt`, start at stop 1 at minute 485. The first five stop times should be `485 505 512 520 527`. With trip 2 closed, the local arrives at stop 2 at 510, missing the departure to stop 3. It still catches the ride to stop 4 at 510. Predict the remaining arrivals before checking. The script also tests a rider ready at 495 and another at 496. A single minute makes the difference between catching the express and missing every departure.
+
+To try the all-open case with a standalone lesson 37 program in any language, replace the first line of `morning.txt` in a copy with `5 8 1 485`. Keep the eight ride rows and remove the command lines. Compare the printed times with the five numbers above.
+
+### Run the complete planner
+
+The starter parses the file, keeps IDs stable, applies closures and formats results. Until you implement `plan` and `by`, it reports no journey for distinct stops. In a POSIX shell you can run the following commands. With another language, substitute your own executable for `python3 planner.py`. Windows users can run the redirection examples in Command Prompt.
 
 ```sh
 python3 planner.py < morning.txt > my-morning.txt
@@ -33,7 +43,7 @@ python3 planner.py < overnight.txt > my-overnight.txt
 python3 replay.py overnight.txt my-overnight.txt
 ```
 
-The course checker is a separate download from the lesson page. Once you finish, place `algorithms.py` next to your planner and run `python3 algorithms.py 40 python3 planner.py`. For a compiled planner, use `python3 algorithms.py 40 ./planner` on macOS or Linux. Each input starts a fresh program. Only your printed answer is checked.
+The offline workbook includes `algorithms.py`. If you downloaded just the kit, get the checker from the lesson page and place it next to your planner. Run `python3 algorithms.py 40 python3 planner.py`. For a compiled planner, use `python3 algorithms.py 40 ./planner` on macOS or Linux. Each input starts a fresh program. Only your printed answer is checked.
 
 ## Input and output
 
@@ -71,5 +81,10 @@ If you want to understand the oracle, inspect how it compares journeys backward.
 
 - Increase trip 2’s morning arrival by one minute. The connection to trip 3 should fail. Determine what remains possible.
 - Swap two rows with the same departure and arrival. Update any commands referring to their IDs. The numeric arrival should remain the same, although the selected ID may change.
-- Record a case with an empty network, a zero-minute ready time, a repeated closure and a destination that has only outgoing trips.
+- Try two stops with no trips and ready minute zero. Compare a journey from 1 to 2 with staying at 1.
+- In a separate timetable give stop 2 just one outgoing ride to 1 and no incoming rides. Try both directions while it runs. Close the ride twice and ask again. The second closure should leave both journeys impossible.
 - Run `python3 -m unittest -v test_kit` to check the examples, parser and replay tool. These kit tests do not grade your planner.
+
+## Advanced project · Four ways to the harbor
+
+After lesson 40, open `CHOICES.md`. Decide how much time a transfer saves, implement a planner that keeps several useful journeys, and compare two algorithms with an exhaustive checker. Try `choices.txt` in the timetable lab by selecting **Four ways to the harbor** and opening **Compare journeys** in PLAN mode.
