@@ -7,7 +7,7 @@
   "command": "python3 solution.py",
   "project": "Build a command-line compiler and a virtual machine. Your compiler will translate variables, arithmetic, conditions and counted loops into a list of instructions. Your machine will run that list with its own stack, memory and output.\n\nThe six units produce a scanner, an expression parser, a complete syntax tree with checked names, a bytecode generator, an execution engine and finally a working language tool. Save the parts as you go. The last exercise takes an entire program as input. Use your result to generate a sequence of numbers and compare its graph with the playground.",
   "lab": "Playground",
-  "kit": "A Python project with stage interfaces, a working command-line driver, smoke tests for individual stages, sample Chalk programs, a bytecode example and a drawing tool for numeric output. Start with README.md. The stage implementations are yours to build.",
+  "kit": "A Python project with stage interfaces, a working command-line driver, smoke tests for individual stages, sample Chalk programs, a bytecode example and a drawing tool for numeric output. Start with README.md. The stage implementations are yours to build. The optional `CARTRIDGE.md` workshop translates your bytecode into Lumen-8 assembly. It has five milestones, a working reference and its own small console model.",
   "units": [
     {
       "title": "From characters to tokens",
@@ -178,6 +178,47 @@
     {
       "title": "Move code into the kit",
       "body": "Exercises read one input and print one output. The kit works with functions that take data and return data. Keep input and output in the driver. Copy the useful function, remove the exercise-specific printing and use the kit tests to check that the returned value has the intended shape.\n\nFor a tiny end-to-end test, save `print 2 + 3 * 4;` in a file. Expect the instructions PUSH 2, PUSH 3, PUSH 4, MUL, ADD, PRINT and HALT. Expect 14 after execution. If the result differs, compare stages from the beginning until you find the first discrepancy."
+    },
+    {
+      "title": "Bonus project · Print a row of lights",
+      "body": "The playground can also target the Lumen-8 console from Build an Emulator. Load Lumen-8 lantern and click Build and test cartridge. Every print scrolls an eight-pixel row onto the bottom of the screen. Try drawing an outline and a reflection. Write down the decimal values before compiling.\n\nThe leftmost pixel is worth 128. Each next pixel is worth half as much, down to one. The three statements below draw a small arch. Copy the assembly into the Console lab to see which instruction writes the bottom row.",
+      "code": "print 60;\nprint 66;\nprint 129;",
+      "caption": "60 is 00111100 in binary. The two outer lights in the next row move one step farther apart. In the final row the lights reach the edges."
+    },
+    {
+      "title": "One program, two machines",
+      "body": "A compiler backend turns a program into instructions for a particular machine. The standard Chalk machine uses a stack. Lumen-8 has no arithmetic stack, so the second backend allocates one byte for each live temporary. After an addition the two original operands are no longer needed. The lower address can hold the result and the higher address becomes available for the next temporary.\n\nTry `print 8 + 3;`. No variables need storage, so the stack starts at address zero. Find the two stores for PUSH and the three instructions that implement ADD. Step through the resulting code and watch RAM[0] change from 8 to 11.",
+      "table": [
+        [
+          "Chalk",
+          "Lumen-8 effect",
+          "Live slots afterward"
+        ],
+        [
+          "PUSH 8",
+          "Write 8 at address 0",
+          "0"
+        ],
+        [
+          "PUSH 3",
+          "Write 3 at address 1",
+          "0 and 1"
+        ],
+        [
+          "ADD",
+          "Load 0, add contents of 1, store at 0",
+          "0"
+        ],
+        [
+          "PRINT",
+          "Call the drawing routine with A = 11",
+          "None"
+        ]
+      ]
+    },
+    {
+      "title": "Check what fits before emitting code",
+      "body": "Try `print 255 + 1;`. Chalk runs normally, while the cartridge builder reports the intermediate value that cannot fit in one byte. All literals and executed results for this target must be between 0 and 255. The generated program and display routine must fit in 128 words. Branches use labels because a single Chalk instruction can expand to several CPU instructions.\n\nThe playground executes both machines locally. It compares every value printed by Chalk against the bottom display byte whenever the console reaches WAIT. It checks the number of outputs at STOP. The final image alone could hide a problem with the first row after nine prints. The project kit also tests the rest of the screen at every frame."
     }
   ],
   "references": [

@@ -147,6 +147,8 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 
 	assets := map[string]string{"lab.js": "lab.js", "lab.css": "lab.css"}
 	switch info.ID {
+	case "compiler":
+		assets["lumen.js"] = "lumen.js"
 	case "assembly":
 		assets["runner.py"] = "kit/runner.py"
 	case "arcade":

@@ -265,12 +265,8 @@ class Machine {
 
 // This is also used for parity tests with the downloadable project.
 export function run(source) {
-  const tokens = [];
   try {
-    scan(source, tokens);
-    const tree = parse(tokens, source.length);
-    resolve(tree, new Set());
-    const vm = new Machine(generate(tree));
+    const vm = machineFor(source);
     while (!vm.halted) vm.step();
     return vm.result();
   } catch (err) {
@@ -279,6 +275,14 @@ export function run(source) {
   }
 }
 
+
+export function machineFor(source) {
+  const tokens = [];
+  scan(source, tokens);
+  const tree = parse(tokens, source.length);
+  resolve(tree, new Set());
+  return new Machine(generate(tree));
+}
 
 const samples = [
   ['Staircase', `let step = 1;
@@ -305,6 +309,13 @@ repeat 3 {
   }
   set y = y + 1;
 }`],
+  ['Lumen-8 lantern', `print 24;
+print 60;
+print 126;
+print 129;
+repeat 2 { print 165; }
+print 129;
+print 126;`],
   ['Negative values', `let t = -3;
 repeat 7 {
   print t * t - 4;
@@ -409,6 +420,25 @@ export function mount(root) {
     <pre class="chalk-output" tabindex="0"></pre>
     <div class="chalk-plot"></div>
     <small class="chalk-legend"></small>
+    <section class="sheet chalk-console">
+      <h2>Build a Lumen-8 cartridge</h2>
+      <p>Send the same program through a second compiler backend. Each print scrolls one row of eight lights onto the display. Try the Lumen-8 lantern example. Can you change its center without changing the outline?</p>
+      <p class="small">Use whole numbers from 0 to 255, including intermediate results, and fit your program into 128 instructions. The normal Chalk machine still accepts signed numbers.</p>
+      <button type="button" class="btn chalk-emit">Build and test cartridge</button>
+      <p class="chalk-check" role="status"></p>
+      <div class="chalk-result" hidden>
+        <div class="chalk-preview">
+          <pre class="chalk-pixels" aria-label="Last eight printed rows in binary"></pre>
+          <p>Each lit square contributes one bit. The leftmost bit is worth 128. Read the latest value at the bottom. The right half of the console stays dark.</p>
+        </div>
+        <div class="row">
+          <h3>Generated Lumen-8 source</h3>
+          <button type="button" class="chalk-save">Copy assembly</button>
+        </div>
+        <pre class="chalk-asm" tabindex="0"></pre>
+        <p>Paste this in Lumen-8 source in the <a class="link" href="/courses/emulator#lab" target="_blank" rel="noopener">Console lab (new tab)</a> and choose Assemble and load. Press Frame to advance to a print. A long calculation may pause after 128 steps. Press Frame again to continue.</p>
+      </div>
+    </section>
     <details class="fold">
       <summary>Try these experiments</summary>
       <ol>
@@ -564,7 +594,15 @@ export function mount(root) {
     status.textContent = 'ERROR ' + error.stage + ' · ' + error.message;
   }
 
+  const result = $('.chalk-result'), check = $('.chalk-check'), asm = $('.chalk-asm');
+  function clearCartridge() {
+    result.hidden = true;
+    check.textContent = '';
+    asm.textContent = '';
+  }
+
   function build() {
+    clearCartridge();
     dirty = false;
     tokens = [];
     tree = vm = failure = null;
@@ -624,6 +662,7 @@ export function mount(root) {
     build();
   };
   source.oninput = () => {
+    clearCartridge();
     dirty = true;
     draft = source.value;
     $('.chalk-size').textContent = sourceSize(source.value) + ' / 512 characters';
@@ -637,18 +676,39 @@ export function mount(root) {
   step.onclick = () => advance('step');
   back.onclick = () => rewind(vm.steps - 1);
   reset.onclick = () => rewind(0);
-  copy.onclick = async () => {
+  $('.chalk-emit').onclick = async () => {
+    clearCartridge();
+    check.textContent = 'Building…';
+    const program = source.value;
     try {
-      await navigator.clipboard.writeText(output.textContent);
-      status.textContent = 'Output copied.';
+      const { cartridge } = await import('./lumen.js');
+      if (source.value !== program || !root.isConnected) return;
+      const { source: text, rows, words, ram, count: n, ticks } = cartridge(machineFor(program));
+      check.textContent = 'Both machines agree on ' + count(n, 'row') + ' · ' + words +
+        ' of 128 words · ' + ram + ' data bytes · ' + count(ticks, 'CPU step');
+      $('.chalk-pixels').textContent = rows.map(v =>
+        v.toString(2).padStart(8, '0').replaceAll('0', '·').replaceAll('1', '■') +
+          '  ' + String(v).padStart(3)).join('\n');
+      asm.textContent = text;
+      result.hidden = false;
+    } catch (error) {
+      check.textContent = error instanceof ChalkError ? 'Chalk error · ' + error.message : error.message;
+    }
+  };
+  async function copyText(element, notice, name) {
+    try {
+      await navigator.clipboard.writeText(element.textContent);
+      notice.textContent = name + ' copied.';
     } catch {
       const range = document.createRange();
-      range.selectNodeContents(output);
+      range.selectNodeContents(element);
       const sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
-      status.textContent = 'Output selected. Copy it with your device’s copy command.';
+      notice.textContent = name + ' selected. Copy it with your device’s copy command.';
     }
-  };
+  }
+  copy.onclick = () => copyText(output, status, 'Output');
+  $('.chalk-save').onclick = () => copyText(asm, check, 'Assembly');
   build();
 }

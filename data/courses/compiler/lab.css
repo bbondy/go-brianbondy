@@ -191,3 +191,34 @@
     font-size: 16px;
   }
 }
+
+.course-lab.chalk {
+  & .chalk-console {
+    margin-block: 24px;
+  }
+  & .chalk-emit {
+    margin-block: 14px;
+  }
+  & .chalk-check {
+    color: var(--accent-color);
+  }
+  & .chalk-asm {
+    max-height: 20rem;
+    overflow: auto;
+    margin-block: 12px;
+  }
+  & .chalk-preview {
+    display: flex;
+    align-items: center;
+    gap: .25rem 1.25rem;
+    flex-wrap: wrap;
+  }
+  & .chalk-pixels {
+    color: var(--accent-color);
+    letter-spacing: .1em;
+    line-height: 1.1;
+  }
+  & .chalk-preview p {
+    flex: 1 1 14rem;
+  }
+}

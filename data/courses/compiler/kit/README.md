@@ -78,3 +78,7 @@ For an earlier standalone exercise use its number and your usual program, for ex
 - Failure codes, by stage, are LEX, SYNTAX, NAME, then the first runtime failure among RANGE, COUNT and STEPS. HALT counts toward the 10000-instruction budget. The driver additionally rejects files outside the supplied source size and ASCII limits.
 
 See the [course guide](https://brianbondy.com/courses/compiler#guide) for the complete grammar and instruction templates, or compare your work with the [playground](https://brianbondy.com/courses/compiler#lab).
+
+## Bonus project · Run your compiler on a console
+
+Open [CARTRIDGE.md](CARTRIDGE.md) to build a second backend in five milestones. Turn a bytecode listing into a Lumen-8 program, with each print becoming a row of lights. Try `python3 build_l8.py --answer programs/price.code` before you finish the main compiler. Edit `backend.py` and run `python3 test_backend.py 1` to start. The full suite checks 46 cartridges including jumps, arithmetic, repeated prints and the scrolling display.
