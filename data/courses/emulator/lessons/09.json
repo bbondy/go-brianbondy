@@ -1,0 +1,65 @@
+{
+  "unit": 2,
+  "title": "Shift without losing the evidence",
+  "goal": "Implement logical operations and one-bit shifts while preserving carry exactly when the specification requires.",
+  "sections": [
+    {
+      "title": "Moving a pattern",
+      "body": "Write decimal 165 as 10100101. A logical shift left changes it to 01001010. The high one fell off and a zero entered at the right. A logical shift right of the original instead gives 01010010. The low one fell off and a zero entered at the left. Lumen-8 records the bit that fell off in C. SHL (15 hex) and SHR (16 hex) always move exactly one place. Their operand byte is padding.\n\nIn Python, positive integers have room to grow. The expression `v << 1` includes any ninth bit. Mask the result for storage. In languages with signed byte types, use an unsigned temporary for a logical right shift to keep zeroes coming in from the left."
+    },
+    {
+      "title": "What an instruction leaves alone",
+      "body": "XOR (12), AND (13) and OR (14) apply the operand as a bit mask to A. Review lesson 3 if the three masks feel similar. None of these instructions updates C. In an emulator, an unconditional flag update after the decoder can silently break a program many steps later.\n\nA small trace can expose the problem. A drummer’s four-beat pattern is stored in the low nibble. Swapping the first and last pair of beats can be done with shifts and masks.",
+      "code": "pattern = 0b1101\nfront = pattern >> 2\nback = pattern & 0b0011\nprint(f\"{(back << 2) | front:04b}\")",
+      "caption": "The answer is 0111. Saving both halves before writing the result protects the information you still need."
+    }
+  ],
+  "task": "Apply a sequence of logical instructions and shifts. The trace starts from an arbitrary carry so you can test instructions that should preserve it.",
+  "input": "First line, initial decimal A (0–255) and C (0 or 1). Second line, 1–64 four-digit uppercase hex words. Opcodes range from 12 to 16 hex inclusive.",
+  "output": "Print final A and C as two decimal integers separated by a space.",
+  "sample": {
+    "input": "129 0\n1500 1404 1202",
+    "output": "4 1",
+    "explanation": "SHL drops the leading one, leaving A = 2 and C = 1. OR with 4 gives 6. XOR with 2 clears bit 1. Neither logical operation changes C."
+  },
+  "hint": "Use a table with one row per opcode and columns for writes to A and C. A blank in the C column means keep the previous value.",
+  "why": "Every mask instruction transforms the eight positions independently and leaves C unchanged. For shifts, the outgoing bit is in position 7 or 0 of the original A. Computing it first and inserting a zero at the opposite end gives exactly one logical shift.",
+  "build": "Add all five opcodes. For every input byte, run SHL followed by SHR. Show that the result is the initial byte with its top bit cleared. Explain why looking at the final C cannot recover that top bit.",
+  "solutions": [
+    {
+      "title": "Handle only explicit flag writes",
+      "note": "The last two branches assign C and A together. Python evaluates both right-hand expressions before either assignment.",
+      "code": "a, c = map(int, input().split())\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    if op == 0x12:\n        a ^= k\n    elif op == 0x13:\n        a &= k\n    elif op == 0x14:\n        a |= k\n    elif op == 0x15:\n        c, a = a >> 7, (a << 1) & 255\n    else:\n        c, a = a & 1, a >> 1\nprint(a, c)"
+    }
+  ],
+  "cases": [
+    [
+      "0 1\n1300",
+      "0 1"
+    ],
+    [
+      "255 0\n1600",
+      "127 1"
+    ],
+    [
+      "8 1\n16FF",
+      "4 0"
+    ],
+    [
+      "128 1\n1500 1500",
+      "0 0"
+    ],
+    [
+      "1 1\n12FF 130F 1480",
+      "142 1"
+    ],
+    [
+      "64 0\n1501 1601",
+      "64 0"
+    ],
+    [
+      "3 0\n1600 1300",
+      "0 1"
+    ]
+  ]
+}

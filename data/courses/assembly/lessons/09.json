@@ -1,0 +1,112 @@
+{
+  "unit": 2,
+  "title": "Recover a signed field",
+  "goal": "Use an arithmetic right shift to extend a smaller signed value to a full register.",
+  "sections": [
+    {
+      "title": "What fills the gap?",
+      "body": "A logical right shift fills empty positions with zeros. For signed values this can turn a negative quantity into a large positive one. An arithmetic right shift, `srai`, copies the original bit 31 into the newly opened positions. For negative numbers that bit is 1.\n\nTry both versions with −5. The logical shift sees 4294967291 in the word and discards the low bit. The arithmetic shift keeps the leading ones. Its signed result is −3. Arithmetic shifting right by one rounds down, so be careful if you need a language’s division rule that rounds toward zero.",
+      "code": "li a7, 5\necall\nsrli t0, a0, 1\nsrai t1, a0, 1\nli a7, 1\nmv a0, t0\necall\nmv a0, t1\necall\nli a7, 10\necall",
+      "caption": "For `-5` the printed lines are 2147483645 and −3. With input 5 they are both 2. The two shifts only disagree when the original sign bit is set and the count is positive."
+    },
+    {
+      "title": "Move the sign bit to position 31",
+      "body": "Imagine a five-bit temperature in the lowest five bits of a sensor report. A signed five-bit quantity ranges from −16 to 15. The pattern `11101` means 29 unsigned and −3 signed. A mask of 31 alone would produce 29.\n\nTo preserve the sign, first shift the field left so that its own top bit becomes bit 31. Anything above the field drops out of the register. Then shift back with `srai`. The upper bits now match the sign, as though the sensor had supplied a 32-bit value all along. This operation is called sign extension.",
+      "code": "li a7, 5\necall\nslli t0, a0, 27\nsrai a0, t0, 27\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Try `61`. Its low five bits are `11101`, with another 1 just above them. The extra bit falls off the top during the left shift. The output is −3.",
+      "table": [
+        [
+          "Low five bits",
+          "Unsigned",
+          "Signed"
+        ],
+        [
+          "01111",
+          "15",
+          "15"
+        ],
+        [
+          "10000",
+          "16",
+          "−16"
+        ],
+        [
+          "11101",
+          "29",
+          "−3"
+        ],
+        [
+          "11111",
+          "31",
+          "−1"
+        ]
+      ]
+    }
+  ],
+  "task": "A controller stores a signed six-bit horizontal movement in bits 9 through 4 of a 16-bit report. The other bits describe unrelated buttons. Recover only the signed movement. A negative value means left.",
+  "input": "One decimal integer from 0 through 65535 inclusive.",
+  "output": "Print one signed integer from −32 through 31.",
+  "sample": {
+    "input": "1951",
+    "output": "-7",
+    "explanation": "1951 is `0x079f`. The six movement bits are `111001`, equal to 57 unsigned. As a signed six-bit value this is 57 − 64 = −7."
+  },
+  "starter": "li a7, 5\necall\n# Move bit 9 into position 31, discarding bits above it.\n# Bring the movement down while preserving its sign.\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "The field starts four positions above the low bit. Your left shift and right shift need different counts.",
+  "why": "A left shift by 22 sends bit 9 to bit 31 and bit 4 to bit 26. A signed shift by 26 sends bit 4 to bit 0 and copies the field’s sign above the six result bits. The original low four bits vanish. In an alternative arithmetic interpretation, flipping the sign bit converts the signed ordering into unsigned ordering, after which subtracting 32 recentres it.",
+  "solutions": [
+    {
+      "title": "Align the sign before shifting down",
+      "note": "Two immediate shifts handle button bits on both sides of the field.",
+      "code": "li a7, 5\necall\nslli t0, a0, 22\nsrai a0, t0, 26\nli a7, 1\necall\nli a7, 10\necall"
+    },
+    {
+      "title": "Rebase around the midpoint",
+      "note": "This approach works with a small nonnegative field. Flipping bit 5 maps the two ranges 0–31 and 32–63 into the opposite halves before the subtraction.",
+      "code": "li a7, 5\necall\nsrli t0, a0, 4\nandi t0, t0, 63\nxori t0, t0, 32\naddi a0, t0, -32\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Decode vertical movement from a signed four-bit field in bits 15 through 12. Combine both decoders in one program. For input `61440` the horizontal component should be zero and the vertical component should be −1.",
+  "cases": [
+    [
+      "0",
+      "0"
+    ],
+    [
+      "15",
+      "0"
+    ],
+    [
+      "16",
+      "1"
+    ],
+    [
+      "496",
+      "31"
+    ],
+    [
+      "512",
+      "-32"
+    ],
+    [
+      "1008",
+      "-1"
+    ],
+    [
+      "65535",
+      "-1"
+    ],
+    [
+      "1024",
+      "0"
+    ],
+    [
+      "32799",
+      "1"
+    ],
+    [
+      "63903",
+      "25"
+    ]
+  ]
+}

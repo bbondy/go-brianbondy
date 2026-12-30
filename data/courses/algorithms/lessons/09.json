@@ -1,0 +1,93 @@
+{
+  "unit": 2,
+  "title": "Splice a service order",
+  "goal": "Insert and remove vehicles in constant time once you know their IDs, using a doubly linked list.",
+  "sections": [
+    {
+      "title": "Identity and position",
+      "body": "In a playlist, a song’s position changes when you insert a track ahead of it. The track’s ID can stay fixed. A linked list stores a reference to the next item at each item. Following those references reveals the order. A second reference to the previous item lets you travel backward too.\n\nAn implementation does not require objects or pointers. With small integer IDs, use arrays indexed by ID. In the playlist below, ID 0 means “end”. A traversal starts at the first track and repeatedly takes one link. Physical storage order has no bearing on playback order.",
+      "code": "# The next track after ID i is following[i].\nfollowing = [0, 3, 1, 0]\ntrack = 2\nwhile track != 0:\n    print(track)\n    track = following[track]",
+      "caption": "The playlist is `2 1 3`. Access to the successor of track 2 takes one lookup. Access to the third track from the start takes two hops. Random access by rank is a weakness of this structure."
+    },
+    {
+      "title": "Work on a pair of neighbours",
+      "body": "If the order contains `a → b`, inserting `x` between them creates `a → x → b`. Save `b` before overwriting the old link. In a doubly linked list the reverse arrows must change too. A useful invariant for every live ID `i` is `previous[following[i]] == i`.\n\nUse a permanent extra node, a sentinel, with ID 0. Its next link leads to the first real item, and the last item links back to 0. Its previous link therefore names the last item. An empty list has both sentinel links pointing to itself. Inserting at the head and removing the tail can now use ordinary neighbour updates.",
+      "table": [
+        [
+          "Operation",
+          "Forward links starting at 0",
+          "Backward links starting at 0"
+        ],
+        [
+          "Empty",
+          "0 → 0",
+          "0 → 0"
+        ],
+        [
+          "Insert 4 after 0",
+          "0 → 4 → 0",
+          "0 → 4 → 0"
+        ],
+        [
+          "Insert 2 after 4",
+          "0 → 4 → 2 → 0",
+          "0 → 2 → 4 → 0"
+        ],
+        [
+          "Remove 4",
+          "0 → 2 → 0",
+          "0 → 2 → 0"
+        ]
+      ]
+    },
+    {
+      "title": "When is a splice really constant time?",
+      "body": "If a command gives the existing node or an ID you can map directly to it, a splice changes only a few links. If the command says “insert after the 500th item,” you must first walk 500 steps or maintain another index. Count that lookup cost when deciding between arrays and lists."
+    }
+  ],
+  "task": "Build a service order, initially empty. `ADD x a` inserts vehicle `x` immediately after vehicle `a`. If `a` is zero, insert at the front. `REMOVE x` takes that vehicle out. Use forward and backward links. Render the result by following the links once.",
+  "input": "First `q` from 1 to 200000, then `q` commands. Vehicle IDs are 1 through `q`. Each added ID is absent at insertion time and may return after removal. Each nonzero anchor and each removed ID is currently present.",
+  "output": "Print the final IDs in order on one line separated by single spaces, or `EMPTY` for an empty list.",
+  "sample": {
+    "input": "7\nADD 3 0\nADD 4 3\nADD 1 0\nADD 2 3\nREMOVE 3\nREMOVE 4\nADD 3 1",
+    "output": "1 3 2",
+    "explanation": "Before the removals the list is 1, 3, 2, 4. It becomes 1, 2. Reinserting 3 after 1 gives 1, 3, 2."
+  },
+  "starter": "q = int(input())\nprevious = [0] * (q + 1)\nfollowing = [0] * (q + 1)\nfor _ in range(q):\n    parts = input().split()\n    x = int(parts[1])\n    # Update both directions. ID zero stays in the ring.\n# Traverse starting at following[0].",
+  "hint": "For a removal, save the IDs directly before and after the departing vehicle. Those vehicles must now point to each other, even when one is the sentinel.",
+  "why": "An insertion replaces a single adjacent pair by two adjacent pairs in both directions. Removal makes the reverse change. Nothing outside those pairs changes. Starting with a ring containing only the sentinel therefore leaves one ring of live vehicles in the correct order. A returning ID receives both new links before any traversal.",
+  "solutions": [
+    {
+      "title": "Two link arrays",
+      "note": "Each edit takes constant time. Including initialization and the final traversal, time and space are both `O(q)`.",
+      "code": "q = int(input())\nprevious = [0] * (q + 1)\nfollowing = [0] * (q + 1)\nfor _ in range(q):\n    parts = input().split()\n    x = int(parts[1])\n    if parts[0] == \"ADD\":\n        a = int(parts[2])\n        b = following[a]\n        previous[x], following[x] = a, b\n        following[a], previous[b] = x, x\n    else:\n        a, b = previous[x], following[x]\n        following[a], previous[b] = b, a\n        previous[x] = following[x] = 0\n\norder = []\nx = following[0]\nwhile x:\n    order.append(x)\n    x = following[x]\nprint(\" \".join(map(str, order)) if order else \"EMPTY\")"
+    }
+  ],
+  "build": "Add `MOVE x a`, where `x` and `a` differ. Detach `x` before reading the successor of `a`. Test moving an item after its existing predecessor and moving the head after the tail. Traverse backward to verify the reverse order after each edit.",
+  "cases": [
+    [
+      "1\nADD 1 0",
+      "1"
+    ],
+    [
+      "2\nADD 2 0\nREMOVE 2",
+      "EMPTY"
+    ],
+    [
+      "4\nADD 1 0\nADD 2 0\nADD 3 0\nADD 4 0",
+      "4 3 2 1"
+    ],
+    [
+      "5\nADD 5 0\nADD 4 5\nADD 3 4\nREMOVE 4\nADD 1 5",
+      "5 1 3"
+    ],
+    [
+      "6\nADD 2 0\nADD 1 2\nREMOVE 2\nREMOVE 1\nADD 1 0\nADD 2 1",
+      "1 2"
+    ],
+    [
+      "6\nADD 3 0\nADD 4 3\nADD 1 3\nADD 2 3\nREMOVE 1\nREMOVE 3",
+      "2 4"
+    ]
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "unit": 5,
+  "title": "Build a map pencil with one dock",
+  "goal": "Apply a single tile edit without mutating the previous map or accidentally removing the only home.",
+  "sections": [
+    {
+      "title": "Give the designer a reversible tool",
+      "body": "Open the Chart workshop. A map is still an array of strings, one string per row. The editor stores a draft. Playtesting copies that draft into a temporary chart, leaving the four main charts untouched. If a layout is awkward you can revise it without rewriting the flight rules.\n\nA pencil click identifies a cell and a symbol. Painting a rock over a star is a replacement. Painting the dock is a move. Remove the old dock and place it in the chosen cell in the same edit. A normal pencil cannot erase the dock. This keeps every painted chart anchored while the designer works."
+    },
+    {
+      "title": "Convert a pointer to a tile",
+      "body": "The workbench image stretches to fit the page. Its coordinate system stays 16 columns wide and 8 rows tall. Subtract the displayed rectangle’s left edge from the pointer’s horizontal position, then divide by its displayed width. The resulting fraction locates the pointer across any copy of the image. Scale by the number of columns and use floor. Repeat vertically for the rows.\n\nTry the same calculation for eight keys in a music keyboard diagram. An exact right edge needs care. It yields index 8, one past the final key, so the caller rejects it.",
+      "code": "function keyUnder(pointerX, left, width) {\n  const fraction = (pointerX - left) / width;\n  return Math.floor(fraction * 8);\n}\nconsole.log(keyUnder(270, 100, 320));",
+      "caption": "The index is 4, the fifth key. The map editor passes already checked coordinates to your rule."
+    },
+    {
+      "title": "Preserve a snapshot",
+      "body": "JavaScript strings are immutable. Build a replacement string using the prefix before the changed character, the new character and the suffix after it. A shallow copy of the outer array suffices when the rows are immutable strings. This gives a simple foundation for Undo because the previous version survives.\n\nA ticket code illustrates the technique. `slice(start,end)` excludes the end position, and omitting an end keeps the rest of the string.",
+      "code": "const original = [\"R01\", \"B02\"];\nconst changed = original.slice();\nconst code = changed[1];\nchanged[1] = \"G\" + code.slice(1);\nconsole.log(original[1], changed[1]);",
+      "caption": "This prints `B02 G02`. Assigning `changed = original` alone would have given the same array two names."
+    }
+  ],
+  "task": "Write `paint`. Return the edited rows without changing the input. Painting `D` clears the previous dock to `.` and places a dock at the chosen cell. Painting any other symbol over the dock leaves the map unchanged. Elsewhere replace the existing tile.",
+  "input": "One JSON array `[rows,x,y,mark]`. Rows has 1 to 32 strings of equal width, 1 to 64 characters, with exactly one dock. Rows and mark use `. # D * A B` without spaces. Mark is a single character. The zero-based column x and row y are in range.",
+  "output": "Print the resulting rows as a compact JSON array of strings. Preserve every unaffected position and dimension.",
+  "sample": {
+    "input": "[[\".D.\",\"..*\"],2,1,\"D\"]",
+    "output": "[\"...\",\"..D\"]",
+    "explanation": "Moving the dock onto the star clears its old cell in the top row and replaces the star in the bottom row."
+  },
+  "starter": "function paint(rows, x, y, mark) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(paint(...args)));\n});",
+  "hint": "For a dock move, clear the old location first, even if the new location is in the same row. Build the destination from the edited row.",
+  "why": "There is initially one dock. Ordinary painting cannot touch it. Moving it clears exactly one existing D and writes exactly one new D, even when both refer to the same location. Editing a copy of the row list protects the previous version and supports Undo.",
+  "solutions": [
+    {
+      "title": "Copy the rows and edit a slice",
+      "note": "Only changed strings need rebuilding. Searching for an old dock can take a pass over the map.",
+      "code": "function paint(rows, x, y, mark) {\n  const result = rows.slice();\n  if (mark === \"D\") {\n    const old = result.findIndex(row => row.includes(\"D\"));\n    result[old] = result[old].replace(\"D\", \".\");\n  } else if (result[y][x] === \"D\") {\n    return result;\n  }\n  const line = result[y];\n  result[y] = line.slice(0, x) + mark + line.slice(x + 1);\n  return result;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(paint(...args)));\n});"
+    },
+    {
+      "title": "Treat every tile as a tiny transform",
+      "note": "A complete rebuild is easy to adapt for larger brush patterns. It visits all tiles, including untouched ones.",
+      "code": "function paint(rows, x, y, mark) {\n  return rows.map((row, r) =>\n    [...row].map((tile, c) => {\n      if (r === y && c === x) {\n        return tile === \"D\" ? \"D\" : mark;\n      }\n      if (mark === \"D\" && tile === \"D\") return \".\";\n      return tile;\n    }).join(\"\")\n  );\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(paint(...args)));\n});"
+    }
+  ],
+  "build": "Install `paint` and open the workshop. Move the dock across one row, try erasing it, then use Undo. Verify the eight text rows and the map preview agree. Use the text editor and keyboard as an alternative to painting.",
+  "cases": [
+    [
+      "[[\"D\"],0,0,\"D\"]",
+      "[\"D\"]"
+    ],
+    [
+      "[[\"D\"],0,0,\".\"]",
+      "[\"D\"]"
+    ],
+    [
+      "[[\"D.\"],0,0,\"A\"]",
+      "[\"D.\"]"
+    ],
+    [
+      "[[\"D.#\"],2,0,\"D\"]",
+      "[\"..D\"]"
+    ],
+    [
+      "[[\".D.\"],0,0,\"*\"]",
+      "[\"*D.\"]"
+    ],
+    [
+      "[[\".D\",\"A.\"],1,1,\"B\"]",
+      "[\".D\",\"AB\"]"
+    ],
+    [
+      "[[\"A#\",\"D*\"],0,0,\".\"]",
+      "[\".#\",\"D*\"]"
+    ],
+    [
+      "[[\"D.*\"],2,0,\"*\"]",
+      "[\"D.*\"]"
+    ]
+  ]
+}

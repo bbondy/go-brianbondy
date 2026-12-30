@@ -1,0 +1,65 @@
+{
+  "unit": 3,
+  "title": "Draw a pixel and detect a collision",
+  "goal": "Translate wrapped coordinates to a bit position, then update the pixel and its collision flag together.",
+  "sections": [
+    {
+      "title": "Use the old bit as a sensor",
+      "body": "PLOT (32 hex) uses A as a column and X as a row, with the origin in the top left. Wrap A to the display width of 16 and X to the height of 8. This normalization is temporary. PLOT leaves both registers unchanged. It toggles the selected pixel and sets C to that pixel’s previous value.\n\nWhy toggle? A game can draw a catcher and then a falling light without storing a separate map of occupied cells. If the second draw erases the catcher, C is one and the program can react. The program can draw a third time to make the collision visible. With more complicated scenes, decoration might cause false hits. Think carefully about what is already on the screen."
+    },
+    {
+      "title": "Split the coordinate twice",
+      "body": "First wrap into the rectangle. Then divide the column by eight to choose the left or right byte. The remainder is the position within that byte. Because the first visible pixel uses the highest bit, increasing the position moves the mask to the right.\n\nThe same idea works on a four-seat bench with the left seat at bit 3. Two guests who reserve the same seat must see different previous states.",
+      "code": "bench = 0\nfor seat in [1, 3, 1]:\n    mask = 8 >> seat\n    occupied = bool(bench & mask)\n    bench ^= mask\n    print(occupied, f\"{bench:04b}\")",
+      "caption": "The bench successively reads 0100, 0101 and 0001. Only the third reservation saw an occupied seat. No other seat changed when it was removed."
+    }
+  ],
+  "task": "Starting with a blank screen, execute one PLOT per supplied register pair. For every operation report the affected RAM address, its new byte and the old pixel value C.",
+  "input": "Line one contains N (1–500). The next N lines each contain decimal A and X (0–255). Registers are supplied anew for each plot. The screen persists.",
+  "output": "Print N lines with decimal address, new byte and C separated by single spaces.",
+  "sample": {
+    "input": "3\n1 4\n7 4\n17 12",
+    "output": "248 64 0\n248 65 0\n248 1 1",
+    "explanation": "Row 4 starts at byte 248. Column 1 sets bit 6 and column 7 sets bit 0. The last pair wraps to column 1 of row 4 and removes its original pixel."
+  },
+  "hint": "Reuse the display address calculation and the single-bit toggle from lesson 3. Convert the old masked byte into a flag before overwriting it.",
+  "why": "Each wrapped coordinate selects a unique bit among 128 possible positions. AND reads whether that bit was set. XOR changes only that bit. Recording C before the XOR captures a collision even if the new byte still has other lit pixels.",
+  "build": "Add PLOT and CLEAR to step. A useful test plots the same coordinate twice with a different pixel between them. Verify that the first pixel is erased, the middle one survives and C is one. The kit’s display test will also need WAIT and frame support later.",
+  "solutions": [
+    {
+      "title": "Toggle a packed byte",
+      "note": "Wrapping the column and row independently prevents a coordinate outside the right edge from leaking into a different row.",
+      "code": "ram = bytearray(256)\nfor _ in range(int(input())):\n    a, x = map(int, input().split())\n    col, row = a % 16, x % 8\n    addr = 240 + 2 * row + col // 8\n    mask = 128 >> (col % 8)\n    carry = int(bool(ram[addr] & mask))\n    ram[addr] ^= mask\n    print(addr, ram[addr], carry)"
+    }
+  ],
+  "cases": [
+    [
+      "1\n0 0",
+      "240 128 0"
+    ],
+    [
+      "2\n15 7\n255 255",
+      "255 1 0\n255 0 1"
+    ],
+    [
+      "2\n7 1\n8 1",
+      "242 1 0\n243 128 0"
+    ],
+    [
+      "3\n0 8\n16 0\n32 16",
+      "240 128 0\n240 0 1\n240 128 0"
+    ],
+    [
+      "1\n254 254",
+      "253 2 0"
+    ],
+    [
+      "3\n9 2\n10 2\n25 2",
+      "245 64 0\n245 96 0\n245 32 1"
+    ],
+    [
+      "2\n3 3\n3 4",
+      "246 16 0\n248 16 0"
+    ]
+  ]
+}

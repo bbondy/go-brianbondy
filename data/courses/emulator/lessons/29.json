@@ -1,0 +1,69 @@
+{
+  "unit": 6,
+  "title": "Build a cartridge test bench",
+  "goal": "Run a batch of diagnostic cartridges with independent resets, then report the first terminal event in each.",
+  "sections": [
+    {
+      "title": "Small failures make good tests",
+      "body": "A bug that appears in a 94-byte game may have a four-byte explanation. To test a carry branch, add one to 255 and jump over a STOP. To test underflow, execute RET on an empty stack. To test the fetch guard, jump to an odd address. Make the setup small enough to know the answer without running a second emulator.\n\nFor each test, write down the state that proves the requirement. The status alone cannot tell a bad fetch from a bad opcode. PC exposes which stage failed. Stack depth shows whether a CALL partly succeeded. A and C distinguish a branch bug from the arithmetic that supplied its condition."
+    },
+    {
+      "title": "Give every test a clean reset",
+      "body": "A batch runner creates a fresh machine for every cartridge. Reusing one instance without clearing all state lets the first test accidentally prepare a passing state for the second. Run your tests once in the original order and once in reverse. Each cartridge should return the same result in both runs.\n\nIn Python, avoid allocating a mutable stack as a function’s default argument. That list would be shared by calls to the function. Allocate inside the function, as in this independent queue example.",
+      "code": "def serve(names):\n    waiting = []\n    for name in names:\n        waiting.append(name)\n    return len(waiting)\n\nprint(serve([\"Sam\", \"Lee\"]), serve([\"Jo\"]))",
+      "caption": "The result is 2 1. The second queue starts empty even though the first invocation placed two items in its queue."
+    },
+    {
+      "title": "Pin down failure order",
+      "body": "This bench accepts just STOP, LDI, ADD, JC, CALL and RET. Any other opcode is deliberately unsupported. An unsupported word still consumes its two bytes. An unsuccessful fetch consumes none. The fall-through address is calculated before checking stack capacity, so overflowing a CALL at zero leaves PC at two. The failed call does not append a ninth value."
+    }
+  ],
+  "task": "Run each diagnostic from zeroed PC, A and C and an empty eight-entry stack. Support STOP (00), LDI (01), ADD (10), JC (23), CALL (24) and RET (25) only. Any other opcode, invalid fetch, stack overflow or underflow ends that test with FAULT. Exhausting the budget after an ordinary step returns LIMIT.",
+  "input": "First line contains the test count T (1–100). Each of the next T lines gives a decimal attempt budget (1–1000) followed by 1–128 four-digit uppercase hex words.",
+  "output": "For each test print the status (STOP, FAULT or LIMIT), PC, A, C and current stack depth in decimal, separated by single spaces.",
+  "sample": {
+    "input": "3\n6 01FF 1001 2308 2500 0000\n2 2401\n1 2500",
+    "output": "STOP 10 0 1 0\nFAULT 1 0 0 1\nFAULT 2 0 0 0",
+    "explanation": "The first carry branch skips the invalid return. The second case pushes 2, then faults fetching at address 1. The last case faults immediately after fetching RET from an empty stack."
+  },
+  "hint": "Write a function that handles one line and owns all mutable state. Advance PC only after fetch succeeds. Return the state even on errors.",
+  "why": "A fresh call for each line prevents prior register and stack values from affecting a test. Checking the fetch before advancing distinguishes a missing word from a rejected word. Once a valid word has advanced the PC, the decoder either completes exactly one permitted action or stops without partial side effects.",
+  "build": "Save a tiny ROM for each status and each fault reason in your kit. Run tests in both orders. For the full machine, replace unsupported-subset probes with an actually unknown opcode such as FF. Leave the alignment and stack probes unchanged.",
+  "solutions": [
+    {
+      "title": "Keep each run isolated",
+      "note": "One helper returns the complete observable state for the bench. Memory use depends on the largest single cartridge, with a fixed eight-slot stack.",
+      "code": "def run(line):\n    fields = line.split()\n    budget = int(fields[0])\n    rom = bytes.fromhex(\"\".join(fields[1:]))\n    pc = a = c = 0\n    stack = []\n    status = \"LIMIT\"\n    for _ in range(budget):\n        if pc % 2 or pc + 1 >= len(rom):\n            status = \"FAULT\"\n            break\n        op, k = rom[pc:pc + 2]\n        pc = (pc + 2) % 256\n        if op == 0:\n            status = \"STOP\"\n            break\n        elif op == 1:\n            a = k\n        elif op == 0x10:\n            c, a = divmod(a + k, 256)\n        elif op == 0x23:\n            if c:\n                pc = k\n        elif op == 0x24 and len(stack) < 8:\n            stack.append(pc)\n            pc = k\n        elif op == 0x25 and stack:\n            pc = stack.pop()\n        else:\n            status = \"FAULT\"\n            break\n    return status, pc, a, c, len(stack)\n\nfor _ in range(int(input())):\n    print(*run(input()))"
+    }
+  ],
+  "cases": [
+    [
+      "1\n1 0000",
+      "STOP 2 0 0 0"
+    ],
+    [
+      "1\n9 2400",
+      "FAULT 2 0 0 8"
+    ],
+    [
+      "2\n2 01FF 1001\n1 2300",
+      "LIMIT 4 0 1 0\nLIMIT 2 0 0 0"
+    ],
+    [
+      "1\n5 2404 0000 01F0 2500",
+      "STOP 4 240 0 0"
+    ],
+    [
+      "2\n5 012A\n4 FFFF",
+      "FAULT 2 42 0 0\nFAULT 2 0 0 0"
+    ],
+    [
+      "2\n1 2400\n1 2500",
+      "LIMIT 0 0 0 1\nFAULT 2 0 0 0"
+    ],
+    [
+      "1\n4 01FF 1001 0107 2301",
+      "LIMIT 1 7 1 0"
+    ]
+  ]
+}

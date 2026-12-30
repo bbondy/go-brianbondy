@@ -1,0 +1,99 @@
+{
+  "unit": 5,
+  "title": "Return safely from a nested call",
+  "goal": "Make a stack frame to preserve a return address and a saved register during another call.",
+  "sections": [
+    {
+      "title": "Why a second call can strand the first",
+      "body": "Suppose main calls a routine named invoice and invoice calls a routine named fee. On entry to invoice, `ra` points back to main. The next `jal ra, fee` replaces it with a pointer into invoice. The return from fee works, but invoice has lost its original way home.\n\nThe solution is to save the incoming return address before the nested call. The stack is a region of memory used for these temporary per-call values. Our runner initially sets `sp` to 4096, just past the last data byte. The usual calling convention grows the stack toward lower addresses and keeps the stack pointer on a multiple of 16. Subtract 16 to reserve a small frame covering 4080 through 4095.\n\nUse positive offsets inside the frame. Storing a word at `12(sp)` fills the top four bytes. Restore any saved values before adding 16 back to sp. A deeper call can make its own frame below yours and release it in the opposite order.",
+      "code": "li a7, 5\necall\njal ra, invoice\nli a7, 1\necall\nli a7, 10\necall\n\ninvoice:\n    addi sp, sp, -16\n    sw ra, 12(sp)\n    jal ra, fee\n    addi a0, a0, 1\n    lw ra, 12(sp)\n    addi sp, sp, 16\n    ret\n\nfee:\n    addi a0, a0, 3\n    ret",
+      "caption": "With input 10, fee returns 13 and invoice returns 14. Stop on the second jal. Select Stack to inspect the saved address. Watch ra change during the call and regain its old value during lw.",
+      "table": [
+        [
+          "Frame offset",
+          "Address at first call",
+          "Use"
+        ],
+        [
+          "12…15",
+          "4092…4095",
+          "Saved ra"
+        ],
+        [
+          "8…11",
+          "4088…4091",
+          "Space for a saved register"
+        ],
+        [
+          "0…7",
+          "4080…4087",
+          "Spare space"
+        ]
+      ]
+    },
+    {
+      "title": "A saved register has two owners over time",
+      "body": "A routine may borrow `s0` to hold a value that must survive an inner call. The incoming value of s0 still belongs to its caller. Save it in your frame before putting your own value there. When finished, restore the previous s0, release the frame and return.\n\nThe example below gives s0 an obvious value in main. The routine triples an input by saving one copy and asking a helper to double another. The original s0 is printed after the result so any failure to restore it becomes visible.",
+      "code": "li a7, 5\necall\nli s0, 91\njal ra, triple\nli a7, 1\necall\nmv a0, s0\nli a7, 1\necall\nli a7, 10\necall\n\ntriple:\n    addi sp, sp, -16\n    sw ra, 12(sp)\n    sw s0, 8(sp)\n    mv s0, a0\n    jal ra, twice\n    add a0, a0, s0\n    lw s0, 8(sp)\n    lw ra, 12(sp)\n    addi sp, sp, 16\n    ret\n\ntwice:\n    slli a0, a0, 1\n    ret",
+      "caption": "Input 7 should produce 21 followed by 91. If you skip the restore of s0, the arithmetic still works but the second output changes. A function’s obligations include its effects on the caller’s state."
+    }
+  ],
+  "task": "A display reports total brightness for two equal-length flashes. Write a non-leaf routine `pair_light` that accepts the two bytes in a0 and a1, calls `count_bits` once for each byte, and returns the combined brightness. Main has already placed 73 in s0. Print the brightness, then print s0 so you can test the calling convention.",
+  "input": "Two decimal integers `first second`, each from 0 through 255.",
+  "output": "Print the combined number of ones on the first line and the caller’s preserved value 73 on the second.",
+  "sample": {
+    "input": "129 31",
+    "output": "7\n73",
+    "explanation": "The first flash has two lit positions, the second has five. The total is 7. After pair_light returns, main still sees 73."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\nli s0, 73\njal ra, pair_light\nli a7, 1\necall\nmv a0, s0\necall\nli a7, 10\necall\n\npair_light:\n    # Save the incoming return address and any borrowed saved registers.\n    # Keep the second byte and first result safe across calls.\n    # Restore the frame before returning.\n    ret\n\ncount_bits:\n    li t0, 0\ncount_loop:\n    beq a0, zero, count_done\n    addi t1, a0, -1\n    and a0, a0, t1\n    addi t0, t0, 1\n    j count_loop\ncount_done:\n    mv a0, t0\n    ret",
+  "hint": "A 16-byte frame has space for four words. Besides ra and the incoming s0, consider using a separate word for the second byte until you need it.",
+  "why": "The caller’s return address must survive both nested calls. The second input is live across the first call and the first result across the second. Placing these in distinct protected locations prevents a helper’s temporary writes from changing the calculation. Restoring the saved registers and sp leaves the caller’s environment intact.",
+  "solutions": [
+    {
+      "title": "Borrow one saved register",
+      "note": "A word in the frame holds the second input. The borrowed s0 then protects the first brightness while the second is computed.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\nli s0, 73\njal ra, pair_light\nli a7, 1\necall\nmv a0, s0\necall\nli a7, 10\necall\n\npair_light:\n    addi sp, sp, -16\n    sw ra, 12(sp)\n    sw s0, 8(sp)\n    sw a1, 4(sp)\n    jal ra, count_bits\n    mv s0, a0\n    lw a0, 4(sp)\n    jal ra, count_bits\n    add a0, s0, a0\n    lw s0, 8(sp)\n    lw ra, 12(sp)\n    addi sp, sp, 16\n    ret\n\ncount_bits:\n    li t0, 0\ncount_loop:\n    beq a0, zero, count_done\n    addi t1, a0, -1\n    and a0, a0, t1\n    addi t0, t0, 1\n    j count_loop\ncount_done:\n    mv a0, t0\n    ret"
+    },
+    {
+      "title": "Reuse a stack slot when its value expires",
+      "note": "Leave all saved registers alone. Once you reload the second byte, its stack slot is free to hold the first result. The caller receives the same interface.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\nli s0, 73\njal ra, pair_light\nli a7, 1\necall\nmv a0, s0\necall\nli a7, 10\necall\n\npair_light:\n    addi sp, sp, -16\n    sw ra, 12(sp)\n    sw a1, 8(sp)\n    jal ra, count_bits\n    lw t0, 8(sp)\n    sw a0, 8(sp)\n    mv a0, t0\n    jal ra, count_bits\n    lw t0, 8(sp)\n    add a0, t0, a0\n    lw ra, 12(sp)\n    addi sp, sp, 16\n    ret\n\ncount_bits:\n    li t0, 0\ncount_loop:\n    beq a0, zero, count_done\n    addi t1, a0, -1\n    and a0, a0, t1\n    addi t0, t0, 1\n    j count_loop\ncount_done:\n    mv a0, t0\n    ret"
+    }
+  ],
+  "build": "Call pair_light twice in a row. Put known values in s0 and s1 before both calls and inspect them afterward. Check that sp returns to 4096 after each outer return. Try slowing down at the two saves to identify the address each one protects.",
+  "cases": [
+    [
+      "0 0",
+      "0\n73"
+    ],
+    [
+      "255 255",
+      "16\n73"
+    ],
+    [
+      "1 128",
+      "2\n73"
+    ],
+    [
+      "254 3",
+      "9\n73"
+    ],
+    [
+      "85 170",
+      "8\n73"
+    ],
+    [
+      "0 255",
+      "8\n73"
+    ],
+    [
+      "7 0",
+      "3\n73"
+    ],
+    [
+      "128 128",
+      "2\n73"
+    ]
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "unit": 4,
+  "title": "Scroll without erasing your source",
+  "goal": "Move overlapping data safely and rotate a whole image in place.",
+  "sections": [
+    {
+      "title": "When a destination is also a source",
+      "body": "Suppose bytes 40, 41 and 42 contain 2, 5 and 9. You need to copy the first two bytes one place to the right. Reading byte 40 and storing it at 41 first destroys the original 5 before the second read. You end up copying 2 twice.\n\nWhen an overlapping destination begins at a higher address, copying from the high end first protects unread source bytes. If the destination begins at a lower address, copying from the low end first has the analogous effect. Always check which values will be needed after a store.",
+      "code": "li t0, 2\nli t1, 5\nli t2, 9\nsb t0, 40(zero)\nsb t1, 41(zero)\nsb t2, 42(zero)\n\nlbu t0, 41(zero)\nsb t0, 42(zero)\nlbu t0, 40(zero)\nsb t0, 41(zero)\nlbu a0, 42(zero)\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Step past the two later stores. The final bytes are 2, 2 and 5. Swap the order of the two load-store pairs and notice how the last value changes.",
+      "table": [
+        [
+          "Stage",
+          "40",
+          "41",
+          "42"
+        ],
+        [
+          "Start",
+          "2",
+          "5",
+          "9"
+        ],
+        [
+          "Move high byte first",
+          "2",
+          "5",
+          "5"
+        ],
+        [
+          "Move low byte next",
+          "2",
+          "2",
+          "5"
+        ]
+      ]
+    },
+    {
+      "title": "Cut a cycle at one saved value",
+      "body": "A rotation sends one end of a range around to the other end. Every original value must survive somewhere. Find the value about to be displaced first and save it in a register. Then the remaining moves can follow the safe direction for an ordinary copy. Finally put the saved value in the open position.\n\nFor a rotation to the left on three registers, (A, B, C) becomes (B, C, A). Unlike a memory copy, these moves need no loads, but the order of reads and writes obeys exactly the same rule. Trace the values before trying the larger display.",
+      "code": "li t0, 4\nli t1, 6\nli t2, 8\nmv t3, t0\nmv t0, t1\nmv t1, t2\nmv t2, t3\nmv a0, t2\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "The program prints 4. Inspect t0, t1 and t2 to see 6, 8 and 4. The saved value t3 is free for another use as soon as the final move completes."
+    }
+  ],
+  "task": "Read a full image and rotate its rows downward once. The old bottom row becomes the new top row. Each other row moves down one position. Keep the result in the same display bytes and print the final picture from top to bottom.",
+  "input": "Eight decimal row values between 0 and 255 inclusive, beginning with the top row.",
+  "output": "Print eight row values in decimal, one per line, beginning with the new top row.",
+  "sample": {
+    "input": "128 64 32 16 8 4 2 1",
+    "output": "1\n128\n64\n32\n16\n8\n4\n2",
+    "explanation": "The 1 at the bottom wraps to the top. Beneath it come 128, 64, 32, 16, 8, 4 and 2. No bit moves sideways."
+  },
+  "starter": "li t0, 256\nli t1, 264\nli a7, 5\nload:\n    ecall\n    sb a0, 0(t0)\n    addi t0, t0, 1\n    bltu t0, t1, load\n\n# Rotate the bytes from address 256 through 263 in place.\n\nli t0, 256\nli t1, 264\nli a7, 1\nemit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    bltu t0, t1, emit\nli a7, 10\necall",
+  "hint": "Watch the first destination you write. Which original row must be saved before that store? The other seven rows can move in descending address order.",
+  "why": "Saving byte 263 protects the only value that needs to wrap around. For each destination from 263 down to 257, its source one byte earlier has not yet been overwritten. The last copy gives byte 257 the original byte 256. Storing the saved value into 256 completes the cycle. An alternative carries each overwritten byte forward instead.",
+  "solutions": [
+    {
+      "title": "Copy downward, starting at the bottom",
+      "note": "Work from high addresses to low. One register holds the wraparound row while another transfers the remaining rows.",
+      "code": "li t0, 256\nli t1, 264\nli a7, 5\nload:\n    ecall\n    sb a0, 0(t0)\n    addi t0, t0, 1\n    bltu t0, t1, load\nlbu t2, 263(zero)\nli t0, 263\nli t1, 256\nmove:\n    lbu t3, -1(t0)\n    sb t3, 0(t0)\n    addi t0, t0, -1\n    bltu t1, t0, move\nsb t2, 256(zero)\nli t0, 256\nli t1, 264\nli a7, 1\nemit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    bltu t0, t1, emit\nli a7, 10\necall"
+    },
+    {
+      "title": "Carry each displaced byte forward",
+      "note": "This version visits addresses in ascending order. It reads every destination before overwriting it and carries the old contents to the next iteration.",
+      "code": "li t0, 256\nli t1, 264\nli a7, 5\nload:\n    ecall\n    sb a0, 0(t0)\n    addi t0, t0, 1\n    bltu t0, t1, load\nlbu t2, 263(zero)\nli t0, 256\nmove:\n    lbu t3, 0(t0)\n    sb t2, 0(t0)\n    mv t2, t3\n    addi t0, t0, 1\n    bltu t0, t1, move\nli t0, 256\nli t1, 264\nli a7, 1\nemit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    bltu t0, t1, emit\nli a7, 10\necall"
+    }
+  ],
+  "build": "Read a rotation count after the image. For a count of 8 the result should equal the starting picture. For a count of 9 it should match one downward step. Check whether the low three bits of the count are enough to choose the final image.",
+  "cases": [
+    [
+      "60 66 165 129 165 153 66 60",
+      "60\n60\n66\n165\n129\n165\n153\n66"
+    ],
+    [
+      "0 1 2 3 4 5 6 7",
+      "7\n0\n1\n2\n3\n4\n5\n6"
+    ],
+    [
+      "0 0 0 0 0 0 0 0",
+      "0\n0\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "255 255 255 255 255 255 255 255",
+      "255\n255\n255\n255\n255\n255\n255\n255"
+    ],
+    [
+      "128 0 0 0 0 0 0 0",
+      "0\n128\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "0 0 0 0 0 0 0 128",
+      "128\n0\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "255 2 5 10 20 40 80 127",
+      "127\n255\n2\n5\n10\n20\n40\n80"
+    ]
+  ]
+}

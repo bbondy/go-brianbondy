@@ -1,0 +1,65 @@
+{
+  "unit": 5,
+  "title": "Find the first divergent step",
+  "goal": "Compare instruction traces and isolate the earliest differing field, including a missing tail.",
+  "sections": [
+    {
+      "title": "A final picture is a poor error report",
+      "body": "When your emulator and the reference machine disagree after hundreds of steps, looking at the last frame may send you to the wrong subsystem. A bad address can change a counter, which changes a branch, which eventually removes a pixel. Trace both machines from the same reset state with the same inputs.\n\nRecord one row after each attempted instruction. A row holds PC, A, X and C. The rows identify differences in these fields only. Matching rows do not prove the whole machines identical. To catch a store error, extend the trace with the address and new value written."
+    },
+    {
+      "title": "Agree on the boundary",
+      "body": "An otherwise correct implementation logged before fetch will disagree with a trace logged after execution. Write the boundary into your trace format. Then compare corresponding rows and scan their fields in a documented order. Stop at the earliest difference, while the history is still short.\n\nPython’s `zip` pairs items up to the shorter input. If one side ends early, zip alone silently loses the evidence.",
+      "code": "expected = [\"open\", \"move\", \"close\"]\nactual = [\"open\", \"move\"]\nprint(list(zip(expected, actual)))\nprint(len(expected) == len(actual))",
+      "caption": "The two pairs are equal but the lengths differ. The first missing event has one-based index 3."
+    }
+  ],
+  "task": "Compare two traces. For matching row numbers, compare PC, A, X and C in that order. Report the earliest row and first field that differ. If a shorter trace is an exact prefix, report the first missing row.",
+  "input": "Line one has counts N and M (0–500). The next N lines contain the reference rows and the next M lines the observed rows. Each row contains decimal PC, A, X (0–255) and C (0 or 1).",
+  "output": "Print SAME if all rows match. Otherwise print the one-based row number followed by a space and PC, A, X or C for a differing field, or END if either trace ran out first.",
+  "sample": {
+    "input": "2 2\n2 7 0 0\n4 7 7 0\n2 7 0 0\n4 7 6 1",
+    "output": "2 X",
+    "explanation": "The first row agrees. In row 2 both X and C differ. X occurs first in the comparison order."
+  },
+  "hint": "Inspect the common prefix before comparing lengths. The two traces may already disagree before one of them ends.",
+  "why": "Row-major order, then field order, is the required priority. Stopping at the first unequal pair therefore returns the earliest difference. Once the common length has been exhausted, unequal lengths imply that the very next row is missing.",
+  "build": "Write a trace adapter around Machine.step. Inject an error by advancing PC twice on a jump. Save both traces and confirm the tool points to the jump itself. Then introduce a store error and extend your trace until the first wrong write is visible.",
+  "solutions": [
+    {
+      "title": "Compare the shared range",
+      "note": "The first trace is stored. The observed trace can be read one line at a time. The additional memory is proportional to the reference length.",
+      "code": "n, m = map(int, input().split())\nreference = [list(map(int, input().split())) for _ in range(n)]\nfor i in range(min(n, m)):\n    row = list(map(int, input().split()))\n    for j, name in enumerate([\"PC\", \"A\", \"X\", \"C\"]):\n        if row[j] != reference[i][j]:\n            print(i + 1, name)\n            raise SystemExit\nprint(\"SAME\" if n == m else f\"{min(n, m) + 1} END\")"
+    }
+  ],
+  "cases": [
+    [
+      "0 0",
+      "SAME"
+    ],
+    [
+      "1 0\n2 0 0 0",
+      "1 END"
+    ],
+    [
+      "1 1\n2 1 1 0\n4 2 2 1",
+      "1 PC"
+    ],
+    [
+      "1 1\n2 7 8 0\n2 7 8 1",
+      "1 C"
+    ],
+    [
+      "1 2\n2 7 8 0\n2 7 8 0\n4 7 8 0",
+      "2 END"
+    ],
+    [
+      "2 1\n0 0 0 0\n2 0 0 0\n0 3 0 0",
+      "1 A"
+    ],
+    [
+      "1 1\n2 3 4 1\n2 3 4 1",
+      "SAME"
+    ]
+  ]
+}

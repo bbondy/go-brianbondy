@@ -1,0 +1,231 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"html"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/gorilla/mux"
+	"github.com/stretchr/testify/require"
+)
+
+func TestProjectPages(t *testing.T) {
+	index := courseRequest(t, "/courses").Body.String()
+	french := courseRequest(t, "/courses?lang=fr").Body.String()
+	ids := make(map[string]bool)
+	for _, info := range catalog {
+		require.False(t, ids[info.ID])
+		ids[info.ID] = true
+		require.Contains(t, index, `href="`+info.Path()+`"`)
+		require.Contains(t, index, `data-progress="`+info.ID+`"`)
+		require.Contains(t, html.UnescapeString(index), info.Title)
+		require.NotContains(t, french, info.Description)
+		if !info.Project() {
+			continue
+		}
+		html := courseRequest(t, info.Path()).Body.String()
+		require.Contains(t, html, `href="`+siteURL+info.Path()+`"`)
+		require.Contains(t, html, fmt.Sprintf(`data-course="%s" data-lessons="%d"`, info.ID, info.Lessons))
+		require.Contains(t, html, `src="/static/courses/workbook.js"`)
+		require.Contains(t, html, `href="/static/courses/`+info.ID+`/lab.css"`)
+		require.NotContains(t, html, "accounts.google.com")
+	}
+}
+
+type unitText struct{ Title, Goal, Review string }
+type sectionText struct {
+	Title, Body string
+	Table       [][]string
+}
+type sourceLesson struct {
+	Unit                                               int
+	Title, Goal, Task, Input, Output, Hint, Why, Build string
+	Sample                                             struct{ Input, Output, Explanation string }
+	Sections                                           []sectionText
+	Solutions                                          []struct {
+		Title string `json:"title"`
+		Note  string `json:"note"`
+		Code  string `json:"code"`
+	}
+	Cases [][]string
+}
+
+func checkSection(t *testing.T, section sectionText) {
+	t.Helper()
+	require.NotEmpty(t, section.Title)
+	require.NotEmpty(t, section.Body)
+	for _, row := range section.Table {
+		require.Len(t, row, len(section.Table[0]))
+	}
+}
+
+func checkLesson(t *testing.T, lesson sourceLesson, set practiceChecks, final *practiceCase) {
+	t.Helper()
+	for _, field := range []string{lesson.Title, lesson.Goal, lesson.Task, lesson.Input, lesson.Output, lesson.Hint, lesson.Why, lesson.Build, lesson.Sample.Input, lesson.Sample.Output, lesson.Sample.Explanation} {
+		require.NotEmpty(t, strings.TrimSpace(field))
+	}
+	require.GreaterOrEqual(t, len(lesson.Sections), 2)
+	for _, section := range lesson.Sections {
+		checkSection(t, section)
+	}
+	require.Contains(t, []int{1, 2}, len(lesson.Solutions))
+	for _, sol := range lesson.Solutions {
+		require.NotEmpty(t, sol.Title)
+		require.NotEmpty(t, sol.Note)
+		require.NotEmpty(t, sol.Code)
+	}
+	require.GreaterOrEqual(t, len(set.Cases), 5)
+	seen := map[string]bool{lesson.Sample.Input: true}
+	if final != nil {
+		set.Cases = append(set.Cases, *final)
+	}
+	require.Len(t, set.Cases, len(lesson.Cases))
+	for i, pair := range lesson.Cases {
+		require.Len(t, pair, 2)
+		require.False(t, seen[pair[0]], "repeated input for case %d", i+1)
+		seen[pair[0]] = true
+		for _, text := range pair {
+			require.NotEmpty(t, text)
+			require.Equal(t, strings.TrimRight(text, " \r\n\t"), text)
+		}
+		require.Equal(t, pair[0], set.Cases[i].Input)
+		require.Equal(t, fmt.Sprintf("%x", sha256.Sum256([]byte(pair[1]))), set.Cases[i].Hash)
+	}
+}
+
+func TestWorkbookContent(t *testing.T) {
+	for id, book := range workbooks {
+		t.Run(id, func(t *testing.T) {
+			files, err := book.load()
+			require.NoError(t, err)
+			var course struct {
+				Title, Intro, Project, Setup, Kit, Lab, Language, Command, Prerequisites string
+				Lessons                                                                  []map[string]json.RawMessage
+				Units                                                                    []unitText
+				Guide                                                                    []sectionText
+				References                                                               []struct{ Title, URL string }
+				Final                                                                    practiceCase
+			}
+			require.NoError(t, json.Unmarshal(files["course.json"], &course))
+			for _, field := range []string{course.Title, course.Intro, course.Project, course.Setup, course.Kit, course.Lab, course.Language, course.Command, course.Prerequisites} {
+				require.NotEmpty(t, field)
+			}
+			require.NotEmpty(t, course.Guide)
+			for _, s := range course.Guide {
+				checkSection(t, s)
+			}
+			for _, ref := range course.References {
+				link, err := url.Parse(ref.URL)
+				require.NoError(t, err)
+				require.Equal(t, "https", link.Scheme)
+				require.NotEmpty(t, link.Host)
+				require.NotEmpty(t, ref.Title)
+			}
+			count := book.info.Lessons
+			require.Len(t, course.Lessons, count)
+			source := os.DirFS("data/courses/" + id)
+			list, err := os.ReadDir("data/courses/" + id + "/lessons")
+			require.NoError(t, err)
+			lessonFiles := 0
+			for _, entry := range list {
+				if strings.HasSuffix(entry.Name(), ".json") {
+					lessonFiles++
+				}
+			}
+			require.Equal(t, count, lessonFiles)
+			var sets map[int]practiceChecks
+			reader, err := gzip.NewReader(bytes.NewReader(files["checks.gz"]))
+			require.NoError(t, err)
+			require.NoError(t, json.NewDecoder(reader).Decode(&sets))
+			require.NoError(t, reader.Close())
+			require.Len(t, sets, count)
+			lastUnit := 0
+			codes := make(map[string]bool)
+			for i, entry := range course.Lessons {
+				n := i + 1
+				var lesson sourceLesson
+				require.NoError(t, readCourseJSON(source, fmt.Sprintf("lessons/%02d.json", n), &lesson))
+				require.Positive(t, lesson.Unit)
+				require.Contains(t, []int{lastUnit, lastUnit + 1}, lesson.Unit)
+				lastUnit = lesson.Unit
+				require.NotContains(t, entry, "solutions")
+				require.NotContains(t, entry, "cases")
+				require.NotEmpty(t, entry["title"])
+				code := sets[n].Code
+				require.NotEmpty(t, code)
+				require.False(t, codes[code], "duplicate completion code")
+				codes[code] = true
+				t.Run(fmt.Sprintf("%02d", n), func(t *testing.T) {
+					var final *practiceCase
+					if n == count {
+						final = &course.Final
+					}
+					checkLesson(t, lesson, sets[n], final)
+					require.JSONEq(t, string(mustJSON(t, lesson.Solutions)), string(files[fmt.Sprintf("solution-%d.json", n)]))
+				})
+			}
+			require.Len(t, course.Units, lastUnit)
+			for _, u := range course.Units {
+				require.NotEmpty(t, u.Title)
+				require.NotEmpty(t, u.Goal)
+				require.NotEmpty(t, u.Review)
+			}
+		})
+	}
+}
+
+func mustJSON(t *testing.T, v any) []byte {
+	t.Helper()
+	b, err := json.Marshal(v)
+	require.NoError(t, err)
+	return b
+}
+
+func TestWorkbookDownloads(t *testing.T) {
+	router := mux.NewRouter()
+	initializeRoutes(router)
+	for id, book := range workbooks {
+		t.Run(id, func(t *testing.T) {
+			files, err := book.load()
+			require.NoError(t, err)
+			w := courseRequest(t, "/courses/"+id+".py")
+			require.Equal(t, "attachment; filename="+id+".py", w.Header().Get("Content-Disposition"))
+			require.Contains(t, w.Body.String(), base64.StdEncoding.EncodeToString(files["checks.gz"]))
+			kit, err := zip.NewReader(bytes.NewReader(files["kit.zip"]), int64(len(files["kit.zip"])))
+			require.NoError(t, err)
+			_, err = kit.Open("README.md")
+			require.NoError(t, err)
+			for _, file := range kit.File {
+				require.NotContains(t, file.Name, "__pycache__")
+				f, err := file.Open()
+				require.NoError(t, err)
+				_, err = io.Copy(io.Discard, f)
+				require.NoError(t, err)
+				require.NoError(t, f.Close())
+			}
+			for name, b := range files {
+				require.NotEmpty(t, b, name)
+				req := httptest.NewRequest(http.MethodGet, siteURL+"/static/courses/"+id+"/"+name, nil)
+				w := httptest.NewRecorder()
+				router.ServeHTTP(w, req)
+				require.Equal(t, 200, w.Code, name)
+				require.True(t, bytes.Equal(b, w.Body.Bytes()), name)
+				if strings.HasSuffix(name, ".js") {
+					require.Contains(t, w.Header().Get("Content-Type"), "javascript")
+				}
+			}
+		})
+	}
+}

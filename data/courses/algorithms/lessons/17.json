@@ -1,0 +1,103 @@
+{
+  "unit": 4,
+  "title": "Autocomplete with a trie",
+  "goal": "Build a prefix tree that counts matching stop names and distinguishes a complete name from a partial one.",
+  "sections": [
+    {
+      "title": "One character per edge",
+      "body": "A trie stores strings by following edges labeled with characters. The root represents the empty prefix. The path `c → a → t` represents the word `cat`. Adding `car` reuses the first two edges, and adding `cart` extends the existing node for `car`. A node may represent a complete word and still have children.\n\nThe example represents each node by a dictionary of child nodes. A special marker records a complete word. Choose a marker outside the allowed alphabet so a valid letter cannot be confused with it.",
+      "code": "tree = {}\nfor word in [\"cat\", \"car\", \"cart\"]:\n    node = tree\n    for letter in word:\n        node = node.setdefault(letter, {})\n    node[\"!\"] = True\nprint(\"!\" in tree[\"c\"][\"a\"])\nprint(\"!\" in tree[\"c\"][\"a\"][\"r\"])\nprint(sorted(tree[\"c\"][\"a\"]))",
+      "caption": "`ca` is a prefix but is not a complete word. `car` is complete. The two choices after `ca` are `r` and `t`."
+    },
+    {
+      "title": "Store counts along the path",
+      "body": "To count prefix matches without exploring every descendant, attach a counter to each node. Increment it once for each record passing through the node. Keep a second counter for records ending there. Multiple physical stops may have the same name, so a boolean end flag would lose information.\n\nFor an iterative implementation, assign the root index zero and append each newly allocated node to an array. A dictionary at a node maps letters to child indices. This separates the child map from the two counters and makes every node easy to inspect.",
+      "table": [
+        [
+          "Stored records",
+          "Prefix",
+          "Passing through",
+          "Ending here"
+        ],
+        [
+          "car, car, cart, cat",
+          "ca",
+          "4",
+          "0"
+        ],
+        [
+          "car, car, cart, cat",
+          "car",
+          "3",
+          "2"
+        ],
+        [
+          "car, car, cart, cat",
+          "cart",
+          "1",
+          "1"
+        ],
+        [
+          "car, car, cart, cat",
+          "can",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "title": "Where the memory goes",
+      "body": "A separate dictionary per character can be costly when names share very little. For a static directory, a sorted array and two binary searches are another reasonable index. A trie earns its keep when you want to update prefix counters or walk from one typed character to the next without restarting a full search."
+    }
+  ],
+  "task": "Index station names. For each typed query, report the number of records whose name starts with it and the number whose entire name equals it. Count duplicate records separately. Use a trie for the first implementation.",
+  "input": "First `n q`, each from 1 to 50000. Next `n` lines each contain a name, then `q` lines each contain a query. All strings contain 1 to 40 lowercase English letters. Combined length across names and queries is at most 200000.",
+  "output": "Print two space-separated counts per query, prefix matches first and exact matches second.",
+  "sample": {
+    "input": "5 4\nbay\nbay\nbayside\nbank\npier\nba\nbay\nbayside\nbe",
+    "output": "4 0\n3 2\n1 1\n0 0",
+    "explanation": "Four records begin with ba. Three begin with bay, but only two end there. The shared b node has no e child."
+  },
+  "starter": "n, q = map(int, input().split())\nchildren = [{}]\nthrough = [0]\nends = [0]\nfor _ in range(n):\n    name = input()\n    node = 0\n    # Add missing edges and update counters.\nfor _ in range(q):\n    prefix = input()\n    # Walk existing edges without creating them.",
+  "hint": "For each name, count every nonempty prefix once. Increment a different counter only after consuming the final letter. A missing edge during a lookup means no longer prefix can match.",
+  "why": "The path to a node spells a unique prefix. A record visits that node exactly when it starts with this prefix, and finishes there exactly when it equals the prefix. Counting on each visit and again in the separate end counter gives the two required totals. If the path fails, both totals are zero.",
+  "solutions": [
+    {
+      "title": "Parallel arrays of trie nodes",
+      "note": "For `L` characters across all inputs, expected time is `O(L)` with dictionary lookups. Storage is proportional to the number of distinct name prefixes, at most the total stored name length plus one. The `else` aligned with a Python `for` loop runs only if no `break` ended that loop. Here it prints the counters only when the whole prefix matched.",
+      "code": "n, q = map(int, input().split())\nchildren = [{}]\nthrough = [0]\nends = [0]\nfor _ in range(n):\n    node = 0\n    for letter in input():\n        if letter not in children[node]:\n            children[node][letter] = len(children)\n            children.append({})\n            through.append(0)\n            ends.append(0)\n        node = children[node][letter]\n        through[node] += 1\n    ends[node] += 1\n\nfor _ in range(q):\n    node = 0\n    for letter in input():\n        if letter not in children[node]:\n            print(0, 0)\n            break\n        node = children[node][letter]\n    else:\n        print(through[node], ends[node])"
+    },
+    {
+      "title": "Sort names and bracket the matching range",
+      "note": "In the restricted lowercase alphabet, appending `{` creates an upper bound above every continuation of this prefix. Three binary searches give both counts. Sorting costs `O(n log(n + 1))` string comparisons. Each query uses `O(log(n + 1))` comparisons, each examining up to the string length.",
+      "code": "from bisect import bisect_left, bisect_right\n\nn, q = map(int, input().split())\nnames = sorted(input() for _ in range(n))\nfor _ in range(q):\n    prefix = input()\n    first = bisect_left(names, prefix)\n    end = bisect_left(names, prefix + \"{\")\n    exact_end = bisect_right(names, prefix)\n    print(end - first, exact_end - first)"
+    }
+  ],
+  "build": "Return up to three distinct suggestions in lexicographic order. Visit a terminal node before its children and visit child letters in sorted order. With the sample data, typing `ba` should suggest `bank`, `bay` and `bayside`. Ensure a duplicate name appears only once in the suggestions.",
+  "cases": [
+    [
+      "1 2\na\na\nab",
+      "1 1\n0 0"
+    ],
+    [
+      "3 3\nz\nzz\nzzz\nz\nzz\nzzz",
+      "3 1\n2 1\n1 1"
+    ],
+    [
+      "3 2\nabc\nabc\nabc\na\nabc",
+      "3 0\n3 3"
+    ],
+    [
+      "4 2\nred\nread\nre\nroad\nrea\nre",
+      "1 0\n3 1"
+    ],
+    [
+      "2 3\nx\ny\nz\nx\ny",
+      "0 0\n1 1\n1 1"
+    ],
+    [
+      "3 3\na\nba\ncba\na\nb\nba",
+      "1 1\n1 0\n1 1"
+    ]
+  ]
+}

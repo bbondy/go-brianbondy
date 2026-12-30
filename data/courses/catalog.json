@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ccc",
+    "title": "C++ to the CCC",
+    "icon": "code",
+    "description": "Prepare for the Canadian Computing Competition with 35 practice problems and a five-question mock contest. Use any language and check your solutions locally.",
+    "lessons": 40
+  },
+  {
+    "id": "algorithms",
+    "title": "Algorithms and Data Structures",
+    "icon": "route",
+    "description": "Build a transit planner. Start with arrays and queues, then search graphs, compare routes and handle missed connections.",
+    "lessons": 40
+  },
+  {
+    "id": "assembly",
+    "title": "Learn Assembly",
+    "icon": "microchip",
+    "description": "Write RISC-V programs, inspect registers one instruction at a time and drive an 8 × 8 LED display in a browser debugger.",
+    "lessons": 30
+  },
+  {
+    "id": "emulator",
+    "title": "Build an Emulator",
+    "icon": "memory",
+    "description": "Bring an 8-bit console to life. Implement its CPU, memory, buttons and display, then run and debug a game cartridge.",
+    "lessons": 30
+  },
+  {
+    "id": "arcade",
+    "title": "Build a Retro Arcade Game",
+    "icon": "gamepad",
+    "description": "Program Ember Ferry, a pixel-art courier game. Build the controls, collisions and enemy patrols, then play through four levels.",
+    "lessons": 30
+  },
+  {
+    "id": "lab",
+    "title": "Token Lab",
+    "icon": "project-diagram",
+    "description": "Build a tokenizer, train a small transformer and generate text. Work through 40 challenges with Python examples and a working model.",
+    "lessons": 40
+  }
+]

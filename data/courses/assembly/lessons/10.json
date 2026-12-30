@@ -1,0 +1,111 @@
+{
+  "unit": 2,
+  "title": "Toggle a pixel by column number",
+  "goal": "Turn a coordinate into a one-bit mask using a register shift.",
+  "sections": [
+    {
+      "title": "Let the input choose the shift",
+      "body": "A shift immediate is part of the instruction. If the count comes from a user, use a register form instead. `sll d, a, b` moves left by the count in b. `srl` moves right with zero fill and `sra` moves right with sign fill. On RV32I only the low five bits of b count, so a shift by a register containing 32 behaves like a shift by 0.\n\nImagine 16 storage bins labelled from right to left. A one in a register marks the bin in use. Start with the pattern 1 and move that one to the chosen position. One shift produces a mask with a single selected bit.",
+      "code": "li a7, 5\necall\nli t0, 1\nsll a0, t0, a0\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Enter 5. The result 32 is `0b100000`, with its only one in position 5. Try 0 and then 32 in the debugger to observe the low-five-bit rule."
+    },
+    {
+      "title": "Choose a screen convention",
+      "body": "Display columns usually increase toward the right. Written binary positions increase toward the left. Pick a convention and keep it consistent across every operation. In this course the high bit of each row is the leftmost light. The rightmost light uses the low bit.\n\nTo see whether a light is on when you already know its mask, AND the row with that mask. The result is either zero or the mask itself. If you need a flag, `sltu t0, zero, t0` changes any nonzero word into 1. The example below inspects the second column from the left.",
+      "code": "li a7, 5\necall\nandi t0, a0, 64\nsltu a0, zero, t0\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "With input 65 the result is 1. Input 129 lights both outer columns and produces 0 here. Exercise the two edges separately before trusting a coordinate calculation.",
+      "table": [
+        [
+          "Column x",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        [
+          "Bit index",
+          "7",
+          "6",
+          "5",
+          "4",
+          "3",
+          "2",
+          "1",
+          "0"
+        ],
+        [
+          "Value",
+          "128",
+          "64",
+          "32",
+          "16",
+          "8",
+          "4",
+          "2",
+          "1"
+        ]
+      ]
+    }
+  ],
+  "task": "A row of eight lights is packed into one byte. Flip the light at the given column, preserving every other light. Column zero is the leftmost pixel.",
+  "input": "Two decimal integers `row x`. The row is between 0 and 255 and x is between 0 and 7 inclusive.",
+  "output": "Print the updated row as a decimal integer from 0 through 255.",
+  "sample": {
+    "input": "145 3",
+    "output": "129",
+    "explanation": "The initial row is `10010001`. Column 3 has value 16 and is lit. Toggling it leaves `10000001`, or 129."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\n# t0 is the current row. a0 is the column.\n# Create a one-bit mask with a register shift.\n# Apply the mask to the row.\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "What happens to the value 128 when you move it right once for each column? Which operation is its own inverse?",
+  "why": "The value 128 has its only set bit in position 7. Shifting it right by x moves the one to position 7 − x, exactly the desired column. XOR changes the selected bit and preserves every position where the mask holds zero. Shifting by the largest allowed x still leaves a one.",
+  "solutions": [
+    {
+      "title": "Move the leftmost mask right",
+      "note": "Starting from the left edge avoids computing the bit index as a separate subtraction.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nli t1, 128\nsrl t1, t1, a0\nxor a0, t0, t1\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Extend your program to read a second column. Flip both requested pixels in sequence. With row 0 and columns 0 and 7 the result is 129. Give the same column twice and verify that the row returns unchanged.",
+  "cases": [
+    [
+      "0 0",
+      "128"
+    ],
+    [
+      "0 7",
+      "1"
+    ],
+    [
+      "255 0",
+      "127"
+    ],
+    [
+      "255 7",
+      "254"
+    ],
+    [
+      "85 1",
+      "21"
+    ],
+    [
+      "170 2",
+      "138"
+    ],
+    [
+      "1 6",
+      "3"
+    ],
+    [
+      "33 5",
+      "37"
+    ],
+    [
+      "16 3",
+      "0"
+    ]
+  ]
+}

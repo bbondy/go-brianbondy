@@ -1,0 +1,28 @@
+# Lumen-8 emulator workshop
+
+Build the console that runs Beacon. Everything here works with standard Python 3.9 or later. The cartridge format and language were invented for this course. All ROMs are short text programs you can read and edit.
+
+## First light
+
+1. Unzip the kit. Open a terminal in the directory that contains this file.
+2. Run `python3 assemble.py sweep.l8`. Copy the resulting words into the workbook’s Console lab. Select **Load program**, then **Frame**. One pixel should appear at (0, 3). The next frame moves it to (1, 3).
+3. Write stand-alone lesson exercises in `solution.py`. Copy reusable parts into `machine.py` as you go. The supplied machine methods deliberately raise errors until you implement them.
+4. Use `python3 test_machine.py` to check the milestones. The first failing test indicates a piece of the console that still needs work. Each test can run by itself, for example `python3 test_machine.py Tests.test_fetch`.
+5. Run `python3 console.py sweep.l8`, then `python3 console.py beacon.l8`. Each Enter key advances one frame. For Beacon, enter `d` twice and press Enter six more times. You should catch the light at column 9. There is no real-time deadline in this player.
+6. Use `python3 replay.py < catch.txt` to check a saved run. The expected output is in `catch.expected`. Run the lesson 30 checker with `python3 emulator.py 30 python3 replay.py` after downloading the separate checker from the workbook.
+
+On Windows, use `py` for `python3` and run redirection commands in Command Prompt. Alternatively paste the three lines of catch.txt into the program. The lab accepts assembled hex words, while console.py reads assembly source.
+
+## Files and conventions
+
+* assemble.py translates labels to even byte addresses. Write one instruction per line. Use uppercase or lowercase mnemonics, decimal or 0x-prefixed hexadecimal operands, and # for comments. Labels are case sensitive. The operand byte of an instruction without an argument is zero. The interpreter ignores this unused byte.
+* machine.py is your implementation. The console, tests and replay adapter use it. Preserve the method and field names. The state at reset is zero with an empty stack. Each call to step attempts one instruction and returns a status string. The host stops after FAULT, LIMIT or STOP. A WAIT ends only the current frame.
+* sweep.l8 and beacon.l8 are original cartridges. Modify the program, rerun the assembler, and compare your machine with the browser before and after your change.
+* Read the online Guide for the complete instruction reference, bit order and worked traces. A copy of the reference is included as reference.txt.
+
+## Design experiments
+
+* Write a cartridge that draws a border. Verify RAM F0 and F1 are FF, and the next row reads 80 01. Try drawing it twice.
+* Change the step of the falling light from five to four. List the target columns until the pattern repeats. Explain why it visits fewer columns.
+* Add a pause key in the host by skipping a frame. Compare this with running the same frame with zero buttons. Which one keeps the falling light still?
+* Introduce a bug that reads each pixel from the low end of its byte first. Write the smallest cartridge that exposes the bug. Save it next to your implementation as a regression test.

@@ -1,0 +1,86 @@
+{
+  "unit": 3,
+  "title": "Sort a manifest without breaking ties",
+  "goal": "Implement insertion sort, count shifted records and keep equal priorities in their original order.",
+  "sections": [
+    {
+      "title": "A sorted prefix and one new record",
+      "body": "Sort a hand of cards from left to right. A hand of one is already ordered. To include the next card, hold it aside, slide larger cards one place right, then put the saved card into the gap. The invariant before iteration `i` is that positions `0` through `i - 1` contain the original first `i` cards in sorted order.\n\nTry a student named Bea joining a list sorted by score. The example compares only the first field. Comparing entire tuples would accidentally introduce alphabetical order as a second rule.",
+      "code": "rows = [(2, \"Ira\"), (4, \"Zoe\"), (6, \"Sam\")]\nnew = (4, \"Bea\")\nrows.append(None)\ngap = len(rows) - 1\nwhile gap > 0 and rows[gap - 1][0] > new[0]:\n    rows[gap] = rows[gap - 1]\n    gap -= 1\nrows[gap] = new\nprint(rows)",
+      "caption": "Only Sam moves. Zoe stays before Bea because the comparison stops on equality. A sort preserving the original order of equal keys is called stable."
+    },
+    {
+      "title": "The cost is in the moves",
+      "body": "The new card crosses one predecessor for every preceding value strictly greater than it. For `[3, 1, 2]`, inserting 1 shifts 3 right once. Inserting 2 shifts 3 right again. Each such out-of-order pair is an inversion. Count the assignment that moves an old item to the right. Placing the held card back in the gap is a different operation.\n\nWith sorted input there are no shifts and only a linear number of boundary checks. In reverse order with distinct keys the moves add to `n(n - 1) / 2`. Binary search could locate the gap faster, but the array still has to move the intervening records.",
+      "table": [
+        [
+          "Insert",
+          "Prefix before",
+          "Prefix after",
+          "Shifts"
+        ],
+        [
+          "1",
+          "3",
+          "1 3",
+          "1"
+        ],
+        [
+          "2",
+          "1 3",
+          "1 2 3",
+          "1"
+        ]
+      ]
+    },
+    {
+      "title": "Turn stability into a test",
+      "body": "Equal numbers alone cannot tell you whether a sort preserved identity. Label each record with its original position, sort by the numeric key only, then inspect the labels within each tied block. The labels must still increase. In Python, `sorted(rows, key=lambda row: row[0])` provides a stable reference ordering for this check."
+    }
+  ],
+  "task": "A dispatcher receives vehicle priorities. Lower numbers go first. Use stable insertion sort to generate the order and count how many times an already-present vehicle shifts one slot to the right. Each vehicle’s ID is its original one-based position.",
+  "input": "First `n`, from 1 to 3000. Then one line of `n` integer priorities from 0 to 1000000.",
+  "output": "Print the number of right shifts on line 1. On line 2 print all vehicle IDs in sorted order, with single spaces. Preserve input order among equal priorities.",
+  "sample": {
+    "input": "5\n4 2 4 1 2",
+    "output": "6\n4 2 5 1 3",
+    "explanation": "The successive shift counts are 0, 1, 0, 3 and 2. The vehicles at priority 2 appear as IDs 2 then 5. At priority 4, ID 1 precedes 3."
+  },
+  "starter": "n = int(input())\npriorities = list(map(int, input().split()))\nrows = [(priority, i) for i, priority in enumerate(priorities, 1)]\nshifts = 0\nfor i in range(1, n):\n    current = rows[i]\n    # Insert this row into the ordered prefix and track movement.",
+  "hint": "Hold a full record outside the array before writing over its position. Slide only predecessors with a strictly greater priority number.",
+  "why": "All records shifted to the right are strictly greater than the held record, and every unshifted predecessor is at most its priority. Filling the gap therefore preserves sorted order. Equal keys never cross. A pair contributes exactly one shift when the later record is inserted ahead of a greater predecessor.",
+  "solutions": [
+    {
+      "title": "Slide larger priorities",
+      "note": "With `I` inversions, the loop costs `O(n + I)` time. Worst case is `O(n²)`. The sort uses constant additional working space once the records are built.",
+      "code": "n = int(input())\npriorities = list(map(int, input().split()))\nrows = [(priority, i) for i, priority in enumerate(priorities, 1)]\nshifts = 0\nfor i in range(1, n):\n    current = rows[i]\n    gap = i\n    while gap and rows[gap - 1][0] > current[0]:\n        rows[gap] = rows[gap - 1]\n        shifts += 1\n        gap -= 1\n    rows[gap] = current\nprint(shifts)\nprint(*(vehicle for priority, vehicle in rows))"
+    }
+  ],
+  "build": "Feed the dispatcher three manifests of 100 vehicles with increasing, decreasing and equal priorities. Predict the shift counts before running. For a monitoring tool, save the shift count as a measure of how far each manifest differs from departure order.",
+  "cases": [
+    [
+      "1\n0",
+      "0\n1"
+    ],
+    [
+      "4\n2 2 2 2",
+      "0\n1 2 3 4"
+    ],
+    [
+      "5\n5 4 3 2 1",
+      "10\n5 4 3 2 1"
+    ],
+    [
+      "4\n0 1 2 3",
+      "0\n1 2 3 4"
+    ],
+    [
+      "6\n2 1 2 1 2 1",
+      "6\n2 4 6 1 3 5"
+    ],
+    [
+      "4\n3 1 1 2",
+      "3\n2 3 4 1"
+    ]
+  ]
+}

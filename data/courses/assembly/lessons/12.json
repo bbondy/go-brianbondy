@@ -1,0 +1,85 @@
+{
+  "unit": 3,
+  "title": "Choose a row operation",
+  "goal": "Build a multi-way decision with labels, equality branches and a shared exit.",
+  "sections": [
+    {
+      "title": "Give each action a path",
+      "body": "A small command interpreter needs a rule for choosing one operation among several. The instruction `beq a, b, label` branches if the bit patterns match. `bne` branches if they differ. Equality has the same result under signed and unsigned interpretations.\n\nImagine a vending machine that receives a count and a button number. Button 0 adds one to the count and button 1 doubles it. The two actions must meet afterward without one accidentally running into the other. The pseudoinstruction `j label` always jumps to the chosen label. Use it when a path finishes before the next action starts.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nbeq a0, zero, single\nadd a0, t0, t0\nj report\nsingle:\naddi a0, t0, 1\nreport:\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "For input `6 0`, the branch selects 7. For `6 1` the double produces 12 and the jump skips the increment. Temporarily delete the jump and trace the wrong answer."
+    },
+    {
+      "title": "Track what every path promises",
+      "body": "Joining paths is easier if you agree on where the result will be. In the example above both actions leave an answer in `a0`. The report code can print it without knowing which operation ran.\n\nFor several choices, test a sequence of known values. An input guarantee can let the last untested path serve as the final choice. Comment that assumption beside the default path. Keep shared work on one side of the decision. If every path needs the same conversion, doing it once also reduces the number of places where a mistake could occur.",
+      "code": "li a7, 5\necall\n# Assume input is one of 0, 1, 2.\nli t0, 1\nbeq a0, t0, normal\nbne a0, zero, express  # only 2 remains\nli a0, 20\nj report\nnormal:\nli a0, 10\nj report\nexpress:\nli a0, 5\nreport:\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "The input selects a delivery time. Trace all three legal inputs. Every path reaches report with precisely one delivery time in a0."
+    }
+  ],
+  "task": "Add three operations to your row editor. Command 0 switches a chosen pixel off, command 1 switches it on and command 2 toggles it. The input uses the same left-to-right columns as the previous unit.",
+  "input": "Three integers `row x command`. The row is 0 through 255, x is 0 through 7 and command is 0, 1 or 2.",
+  "output": "Print the updated byte as one nonnegative decimal integer.",
+  "sample": {
+    "input": "96 2 0",
+    "output": "64",
+    "explanation": "96 has columns 1 and 2 lit. Switching off column 2 removes 32 and leaves 64."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\n# t0 is the original row. Build a mask from column a0.\necall                # read the command\n# Dispatch to exactly one operation.\nreport:\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "Create the column mask before reading the command. Arrange for every path to leave its result in a0 before it reaches report.",
+  "why": "The mask contains exactly one set bit. OR forces that bit on, AND with the inverted mask forces it off and XOR toggles it. Branches pick exactly one transformation. Explicit jumps stop an earlier choice from falling into a later one. Since the starting row is one byte, high ones in an inverted mask cannot turn any high bits on.",
+  "solutions": [
+    {
+      "title": "Share a mask and a print path",
+      "note": "Only the clear operation needs to invert the mask. All three paths operate on the original row.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nli t1, 128\nsrl t1, t1, a0\necall\nbeq a0, zero, clear\nli t2, 1\nbeq a0, t2, set\nxor a0, t0, t1       # command 2\nj report\nclear:\nxori t1, t1, -1\nand a0, t0, t1\nj report\nset:\nor a0, t0, t1\nreport:\nli a7, 1\necall\nli a7, 10\necall"
+    },
+    {
+      "title": "Convert the command to a change flag",
+      "note": "Inspect the current pixel. For a set or clear, toggle only when the current and desired states differ. A toggle command always changes the bit.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nli t1, 128\nsrl t1, t1, a0\necall\nand t2, t0, t1\nsltu t2, zero, t2    # current state is 0 or 1\nbeq a0, t2, keep     # command 2 never matches\nxor t0, t0, t1\nkeep:\nmv a0, t0\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Design a fourth command that inspects the chosen light and prints 0 or 1 without affecting the stored row. For row 129, both edges should read 1 and every interior column should read 0.",
+  "cases": [
+    [
+      "0 0 0",
+      "0"
+    ],
+    [
+      "0 0 1",
+      "128"
+    ],
+    [
+      "0 7 2",
+      "1"
+    ],
+    [
+      "255 7 0",
+      "254"
+    ],
+    [
+      "255 7 1",
+      "255"
+    ],
+    [
+      "255 0 2",
+      "127"
+    ],
+    [
+      "85 4 0",
+      "85"
+    ],
+    [
+      "85 2 1",
+      "117"
+    ],
+    [
+      "85 1 2",
+      "21"
+    ],
+    [
+      "128 7 1",
+      "129"
+    ]
+  ]
+}

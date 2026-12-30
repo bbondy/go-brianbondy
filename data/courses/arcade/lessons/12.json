@@ -1,0 +1,159 @@
+{
+  "unit": 2,
+  "title": "Use one switch for launch and pause",
+  "goal": "Define the legal transitions of a small state machine and test interruptions.",
+  "sections": [
+    {
+      "title": "Name one mode at a time",
+      "body": "Imagine a game with independent flags for playing, paused and complete. After a restart it accidentally keeps both paused and complete. Which button should appear? A single mode value rules out those contradictions. A state machine lists the possible modes and the events that can change them.\n\nA turnstile is a tiny state machine. Paying unlocks it. Walking through relocks it. Pressing on a locked gate leaves it locked. You can test that behaviour without drawing a turnstile.",
+      "code": "function turnstile(state, event) {\n  if (event === \"pay\") return \"open\";\n  if (event === \"walk\" && state === \"open\") return \"locked\";\n  return state;\n}\nconsole.log(turnstile(\"locked\", \"walk\"));",
+      "caption": "Every event has an answer. An unhandled transition leaves the previous state intact."
+    },
+    {
+      "title": "Write the flight contract",
+      "body": "The cabinet has one main button. When the pilot is flying it pauses the trip. Otherwise it launches or resumes a flight. A cleared chart needs the next map, and a finished campaign needs a fresh run. The surrounding cabinet prepares that data using the old mode. Your rule chooses only the new mode.\n\nLosing focus pauses active play. When the player returns, wait for an explicit resume. Reset always returns to the ready screen. The chart or campaign choice belongs to the cabinet.",
+      "table": [
+        [
+          "Old mode",
+          "Meaning",
+          "Press",
+          "Blur"
+        ],
+        [
+          "ready",
+          "At the dock",
+          "fly",
+          "ready"
+        ],
+        [
+          "fly",
+          "Simulating",
+          "pause",
+          "pause"
+        ],
+        [
+          "pause",
+          "Frozen",
+          "fly",
+          "pause"
+        ],
+        [
+          "clear",
+          "Chart delivered",
+          "fly",
+          "clear"
+        ],
+        [
+          "lost",
+          "No hulls",
+          "fly",
+          "lost"
+        ],
+        [
+          "won",
+          "Campaign delivered",
+          "fly",
+          "won"
+        ]
+      ]
+    },
+    {
+      "title": "Separate a press from a hold",
+      "body": "A direction is a continuous control. Pause is an event. If the game toggled pause every tick while a key was held, ten ticks of input could leave it exactly where it started. In the cabinet look for checks on `event.repeat` and for the handler of `visibilitychange`.\n\nWhen a tab hides, clear held directions and the saved clock remainder as well as changing mode. A key released in another window might never deliver a release event here. Put the controls into a known state before the next trip."
+    }
+  ],
+  "task": "Write `controlMode` for the table above. Handle `\"reset\"` from any state by returning `\"ready\"`. The other actions are `\"press\"` and `\"blur\"`.",
+  "input": "One JSON array `[mode,action]`. Mode is one of `\"ready\"`, `\"fly\"`, `\"pause\"`, `\"clear\"`, `\"lost\"` or `\"won\"`. Action is one of the three strings in the task.",
+  "output": "Print one JSON string containing the new mode, including its double quotes.",
+  "sample": {
+    "input": "[\"fly\",\"blur\"]",
+    "output": "\"pause\"",
+    "explanation": "An interrupted flight must wait for the pilot to resume. The new mode is \"pause\"."
+  },
+  "starter": "function controlMode(mode, action) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(controlMode(...args)));\n});",
+  "hint": "Handle actions shared by every mode first. Only one mode needs to react to an interruption.",
+  "why": "The three action names are exhaustive. Reset always wins. Blur changes only an active flight. A press pauses an active flight and enters flight from every other mode. Each pair selects one result, so the caller never needs to resolve contradictory flags.",
+  "solutions": [
+    {
+      "title": "Branch on the action",
+      "note": "This small state machine needs only three decisions.",
+      "code": "function controlMode(mode, action) {\n  if (action === \"reset\") return \"ready\";\n  if (action === \"blur\") return mode === \"fly\" ? \"pause\" : mode;\n  return mode === \"fly\" ? \"pause\" : \"fly\";\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(controlMode(...args)));\n});"
+    },
+    {
+      "title": "List the transitions",
+      "note": "A table makes per-mode exceptions easy to add if new controls appear.",
+      "code": "function controlMode(mode, action) {\n  const transitions = {\n    ready: [\"fly\",   \"ready\", \"ready\"],\n    fly:   [\"pause\", \"pause\", \"ready\"],\n    pause: [\"fly\",   \"pause\", \"ready\"],\n    clear: [\"fly\",   \"clear\", \"ready\"],\n    lost:  [\"fly\",   \"lost\",  \"ready\"],\n    won:   [\"fly\",   \"won\",   \"ready\"]\n  };\n  return transitions[mode][[\"press\", \"blur\", \"reset\"].indexOf(action)];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(controlMode(...args)));\n});"
+    }
+  ],
+  "build": "Install `controlMode`. Start a flight, hold a direction and switch tabs. Release it in the other tab. When you return, the ferry should be paused. Resume and confirm it coasts to a stop. Then press Reset and check the ready screen.",
+  "cases": [
+    [
+      "[\"ready\",\"press\"]",
+      "\"fly\""
+    ],
+    [
+      "[\"ready\",\"blur\"]",
+      "\"ready\""
+    ],
+    [
+      "[\"ready\",\"reset\"]",
+      "\"ready\""
+    ],
+    [
+      "[\"fly\",\"press\"]",
+      "\"pause\""
+    ],
+    [
+      "[\"fly\",\"reset\"]",
+      "\"ready\""
+    ],
+    [
+      "[\"pause\",\"press\"]",
+      "\"fly\""
+    ],
+    [
+      "[\"pause\",\"blur\"]",
+      "\"pause\""
+    ],
+    [
+      "[\"pause\",\"reset\"]",
+      "\"ready\""
+    ],
+    [
+      "[\"clear\",\"press\"]",
+      "\"fly\""
+    ],
+    [
+      "[\"clear\",\"blur\"]",
+      "\"clear\""
+    ],
+    [
+      "[\"clear\",\"reset\"]",
+      "\"ready\""
+    ],
+    [
+      "[\"lost\",\"press\"]",
+      "\"fly\""
+    ],
+    [
+      "[\"lost\",\"blur\"]",
+      "\"lost\""
+    ],
+    [
+      "[\"lost\",\"reset\"]",
+      "\"ready\""
+    ],
+    [
+      "[\"won\",\"press\"]",
+      "\"fly\""
+    ],
+    [
+      "[\"won\",\"blur\"]",
+      "\"won\""
+    ],
+    [
+      "[\"won\",\"reset\"]",
+      "\"ready\""
+    ]
+  ]
+}

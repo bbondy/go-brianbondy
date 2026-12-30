@@ -1,0 +1,136 @@
+{
+  "unit": 6,
+  "title": "Boot Beacon and replay a catch",
+  "goal": "Integrate the full Lumen-8 contract and reproduce the exact guest state and image for a recorded input stream.",
+  "sections": [
+    {
+      "title": "Put the host around the machine",
+      "body": "The full console has three boundaries. A step attempts one instruction. A frame repeats steps using one stable button mask and one fresh budget. A replay feeds frames until the recording ends or the machine stops, faults or reaches its limit. Keep the cartridge bytes and mutable state alive between frames.\n\nUse the complete instruction reference in Guide & kit or reference.txt. Every listed opcode now works, including ADDM, both indexed modes, calls, KEY, PLOT and CLEAR. The game can rely on any specified detail. A change that seems harmless, like making LDI clear C, can break a completely different cartridge."
+    },
+    {
+      "title": "Trace a real cartridge",
+      "body": "Assemble sweep.l8 from the kit. The first instruction sets X to 3. CLEAR erases only the framebuffer. LDA reads the next column from RAM[0]. PLOT toggles that pixel. An addition and a mask prepare the next column, which STA saves before WAIT. The first frame needs eight attempts. Later frames replace the initial LDX with a jump back to CLEAR, so they also need eight.\n\nOn frame 16, column 15 is drawn but the value in RAM[0] is already zero. This is why checking only the rendered image is insufficient. The machine must be ready to generate the next frame correctly.",
+      "table": [
+        [
+          "Frame",
+          "Column drawn",
+          "RAM[0] after WAIT",
+          "PC after WAIT (hex)"
+        ],
+        [
+          "1",
+          "0",
+          "1",
+          "10"
+        ],
+        [
+          "2",
+          "1",
+          "2",
+          "10"
+        ],
+        [
+          "16",
+          "15",
+          "0",
+          "10"
+        ],
+        [
+          "17",
+          "0",
+          "1",
+          "10"
+        ]
+      ]
+    },
+    {
+      "title": "Prove a catch two ways",
+      "body": "Run the kit’s catch.txt through your replay adapter and compare with catch.expected. Then read the score at RAM[3] before printing the required result. Send diagnostics to standard error so the checker sees only the requested output. Compare the score to lesson 28’s high-level model.\n\nIn Beacon the light and the catcher share a pixel on a catch. The second PLOT erases it and sets C. JC enters the catch routine. A third PLOT restores the pixel. Looking only at the final visible frame you could miss both transitions. Pause just before JC in the lab, then step and undo to see them."
+    },
+    {
+      "title": "Finish with a portable test",
+      "body": "You can keep your own Machine class and use the supplied replay.py as an adapter. Or write a single program in another language. The verifier only sees a text recording and the final report. The same input should give the same answer on a fast desktop, a slow laptop or a debugger that spends a minute on each step.\n\nA replay is a useful bug report. Include the precise cartridge, frame budget and button sequence. If a failure happens on frame eight, first confirm that the first seven agree. This isolates the first frame that can contain the bug."
+    }
+  ],
+  "task": "Implement the full Lumen-8 machine as specified in the guide. Start from reset. Execute up to F frames, each with its supplied key mask and a fresh budget B. Continue to the next frame only on WAIT. Preserve all effects before a STOP, FAULT or LIMIT and render the resulting screen even if the last frame was incomplete.",
+  "input": "Line one contains F (1–500) and B (1–1000). Line two contains 1–128 space-separated four-digit uppercase hex words. The third line has F decimal masks (0–3). Unknown opcodes and invalid targets are intentional machine tests. All fields of the recording itself are valid.",
+  "output": "Print status (WAIT, STOP, FAULT or LIMIT), number of frames started, PC, A, X and C on one line, in that order with single spaces and decimal numbers. Next print eight rows of sixteen characters each. Use # for on and . for off, top to bottom and left to right.",
+  "sample": {
+    "input": "2 9\n0203 3300 0300 3200 1001 130F 0400 3100 2002\n0 0",
+    "output": "WAIT 2 16 2 3 0\n................\n................\n................\n.#..............\n................\n................\n................\n................",
+    "explanation": "The first WAIT leaves column 0 lit and A = 1. The second frame jumps to CLEAR and draws column 1 instead. WAIT at byte 14 leaves PC = 16 with the next column, 2, in A."
+  },
+  "hint": "First make every test in test_machine.py pass. If Sweep works but Beacon fails, inspect the old bit returned by PLOT, the carry consumed by JC and whether every KEY in one frame sees the same mask.",
+  "why": "At each successful fetch the step routine applies exactly one instruction after advancing PC. Its status determines whether the current frame can continue. An induction over attempts gives the correct state at each frame boundary. Reusing that state and replacing only the key sample and budget extends the argument over all supplied frames. Directly reading the final sixteen RAM bytes then gives the unique displayed picture.",
+  "build": "Run `python3 console.py beacon.l8`. Play long enough to catch two lights. Now design your own cartridge with a different movement rule, one subroutine and a visible success condition. Save one winning and one losing recording, predict both reports by hand and make them permanent tests.",
+  "solutions": [
+    {
+      "title": "A complete Lumen-8 interpreter",
+      "note": "The guest state fits in 256 bytes of RAM, 256 bytes of ROM and an eight-entry return stack plus registers. Simulation takes at most F × B instruction attempts. The input recording needs O(F) space.",
+      "code": "class Machine:\n    def __init__(self, rom):\n        self.rom = rom\n        self.ram = bytearray(256)\n        self.a = self.x = self.pc = self.c = 0\n        self.stack = []\n\n    def step(self, keys):\n        if self.pc % 2 or self.pc + 1 >= len(self.rom):\n            return \"FAULT\"\n        op, k = self.rom[self.pc:self.pc + 2]\n        self.pc = (self.pc + 2) % 256\n        m = self.ram\n        if op == 0x00:\n            return \"STOP\"\n        elif op == 0x01:\n            self.a = k\n        elif op == 0x02:\n            self.x = k\n        elif op == 0x03:\n            self.a = m[k]\n        elif op == 0x04:\n            m[k] = self.a\n        elif op == 0x05:\n            self.a = m[(k + self.x) % 256]\n        elif op == 0x06:\n            m[(k + self.x) % 256] = self.a\n        elif op == 0x07:\n            self.x = self.a\n        elif op == 0x08:\n            self.a = self.x\n        elif op in (0x10, 0x11, 0x17):\n            if op == 0x11:\n                self.c = int(self.a >= k)\n                self.a = (self.a - k) % 256\n            else:\n                total = self.a + (k if op == 0x10 else m[k])\n                self.a = total % 256\n                self.c = int(total > 255)\n        elif op == 0x12:\n            self.a ^= k\n        elif op == 0x13:\n            self.a &= k\n        elif op == 0x14:\n            self.a |= k\n        elif op == 0x15:\n            self.c = self.a >> 7\n            self.a = (self.a * 2) % 256\n        elif op == 0x16:\n            self.c = self.a & 1\n            self.a //= 2\n        elif 0x20 <= op <= 0x23:\n            if [True, self.a == 0, self.a != 0, self.c == 1][op - 0x20]:\n                self.pc = k\n        elif op == 0x24:\n            if len(self.stack) == 8:\n                return \"FAULT\"\n            self.stack.append(self.pc)\n            self.pc = k\n        elif op == 0x25:\n            if not self.stack:\n                return \"FAULT\"\n            self.pc = self.stack.pop()\n        elif op == 0x30:\n            self.a = keys\n        elif op == 0x31:\n            return \"WAIT\"\n        elif op == 0x32:\n            x, y = self.a % 16, self.x % 8\n            address = 240 + 2 * y + x // 8\n            mask = 128 >> (x % 8)\n            self.c = int(bool(m[address] & mask))\n            m[address] ^= mask\n        elif op == 0x33:\n            m[240:] = bytes(16)\n        else:\n            return \"FAULT\"\n        return \"RUN\"\n\n    def frame(self, keys, budget):\n        for _ in range(budget):\n            status = self.step(keys)\n            if status != \"RUN\":\n                return status\n        return \"LIMIT\"\n\n    def screen(self):\n        bits = \"\".join(f\"{b:08b}\" for b in self.ram[240:])\n        return [bits[i:i+16].replace(\"0\", \".\").replace(\"1\", \"#\")\n                for i in range(0, 128, 16)]\n\n\nframes, budget = map(int, input().split())\nmachine = Machine(bytes.fromhex(input()))\nbuttons = list(map(int, input().split()))\nfor index, keys in enumerate(buttons, 1):\n    status = machine.frame(keys, budget)\n    if status != \"WAIT\":\n        break\n\nprint(status, index, machine.pc, machine.a, machine.x, machine.c)\nprint(*machine.screen(), sep=\"\\n\")"
+    }
+  ],
+  "cases": [
+    [
+      "1 1\n0000\n0",
+      "STOP 1 2 0 0 0\n................\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "1 12\n01FF 1001 2308 0000 0207 3200 0000\n0",
+      "STOP 1 14 0 7 0\n................\n................\n................\n................\n................\n................\n................\n#..............."
+    ],
+    [
+      "1 3\n0108 0200 3200 0000\n1",
+      "LIMIT 1 6 8 0 0\n........#.......\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "2 7\n0203 3300 0300 3200 1001 130F 0400 3100 2002\n0 3",
+      "LIMIT 1 14 1 3 0\n................\n................\n................\n#...............\n................\n................\n................\n................"
+    ],
+    [
+      "1 100\n2400\n0",
+      "FAULT 1 2 0 0 0\n................\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "2 4\n3000 3200 3100 2000\n3 3",
+      "WAIT 2 6 3 0 1\n................\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "1 3\n2401\n0",
+      "FAULT 1 1 0 0 0\n................\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "1 32\n0101 0402 0203 01FF 06FF 05FF 1702 1101 04F0 0000\n2",
+      "STOP 1 20 253 3 1\n######.#........\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "2 30\n2406 3100 0000 3000 0700 0800 1500 1401 1203 1600 3200 2500\n3 0",
+      "STOP 2 6 2 3 0\n................\n................\n................\n..#.............\n................\n................\n................\n................"
+    ],
+    [
+      "1 50\n0104 1101 2202 210A FF00 0000\n0",
+      "STOP 1 12 0 0 1\n................\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "1 1\nFE12\n0",
+      "FAULT 1 2 0 0 0\n................\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "8 128\n0107 0400 0109 0401 3000 1303 1101 211A 1101 2222 0300 1001 201E 0300 1101 130F 0400 3300 0207 0300 3200 0302 0700 0301 3200 2344 0800 1107 215C 0302 1001 0402 3100 2008 3200 0100 0402 0301 1005 130F 0401 0303 1001 0403 3100 2008 0000\n2 2 0 0 0 0 0 0",
+      "WAIT 8 90 1 7 0\n................\n................\n................\n................\n................\n................\n................\n.........#......"
+    ],
+    [
+      "8 128\n0107 0400 0109 0401 3000 1303 1101 211A 1101 2222 0300 1001 201E 0300 1101 130F 0400 3300 0207 0300 3200 0302 0700 0301 3200 2344 0800 1107 215C 0302 1001 0402 3100 2008 3200 0100 0402 0301 1005 130F 0401 0303 1001 0403 3100 2008 0000\n0 0 0 0 0 0 0 0",
+      "STOP 8 94 0 7 1\n................\n................\n................\n................\n................\n................\n................\n.......#.#......"
+    ],
+    [
+      "17 12\n0203 3300 0300 3200 1001 130F 0400 3100 2002\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0",
+      "WAIT 17 16 1 3 0\n................\n................\n................\n#...............\n................\n................\n................\n................"
+    ],
+    [
+      "16 128\n0107 0400 0109 0401 3000 1303 1101 211A 1101 2222 0300 1001 201E 0300 1101 130F 0400 3300 0207 0300 3200 0302 0700 0301 3200 2344 0800 1107 215C 0302 1001 0402 3100 2008 3200 0100 0402 0301 1005 130F 0401 0303 1001 0403 3100 2008 0000\n2 2 0 0 0 0 0 0 2 2 2 2 2 0 0 0",
+      "WAIT 16 90 2 7 0\n................\n................\n................\n................\n................\n................\n................\n..............#."
+    ]
+  ],
+  "starter": "\"\"\"Lesson 30 stdin adapter. Complete machine.py first.\"\"\"\nfrom machine import Machine\n\nframes, budget = map(int, input().split())\nmachine = Machine(bytes.fromhex(input()))\nbuttons = list(map(int, input().split()))\nfor index, keys in enumerate(buttons, 1):\n    status = machine.frame(keys, budget)\n    if status != \"WAIT\":\n        break\n\nprint(status, index, machine.pc, machine.a, machine.x, machine.c)\nprint(*machine.screen(), sep=\"\\n\")"
+}

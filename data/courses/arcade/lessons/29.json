@@ -1,0 +1,76 @@
+{
+  "unit": 5,
+  "title": "Turn breadcrumbs into flight instructions",
+  "goal": "Compress a tile path into a polyline that preserves every turn, including a reversal.",
+  "sections": [
+    {
+      "title": "Give the map room to breathe",
+      "body": "A distance field can give dozens of coordinates for a simple trip across an empty harbour. A pilot wants to know where to change direction. Keep the departure point, the corners and the destination. Between them draw a line through the centres of the intervening tiles. Ordered points joined by line segments form a polyline.\n\nFor a path with step directions right, right, down, down, down, the second right step ends at the only corner. The pilot needs three points to reconstruct all five moves.",
+      "code": "full path          selected points\nD o + .            D - + .\n. . o .            . . | .\n. . o .            . . | .\n. . * .            . . * .",
+      "caption": "Compression removes interior points of straight runs. It must never let the drawn route cut a diagonal across a rock."
+    },
+    {
+      "title": "Direction includes a sign",
+      "body": "Look at a middle point. Subtract the previous point to obtain the incoming direction. Subtract the current point from the next point to obtain the outgoing direction. Each direction is one of the four signed unit steps.\n\nChecking just whether a line is vertical or horizontal fails on a U-turn. Moving right then left uses the same axis, yet removing the middle point would erase a genuine excursion. Keep the middle whenever either signed component changes.",
+      "code": "const readings = [12, 14, 16, 14];\nfor (let i = 1; i + 1 < readings.length; i++) {\n  const before = readings[i] - readings[i - 1];\n  const after = readings[i + 1] - readings[i];\n  if (before !== after) console.log(i);\n}",
+      "caption": "This one-dimensional version reports index 2, where a rise becomes a fall."
+    },
+    {
+      "title": "Check the inverse",
+      "body": "A useful test for a compressor is to undo its work. Start at the first retained point. Walk by one tile toward each next point until reaching it. The expanded path should match the original point for point. Count the total distance by summing absolute differences in x and y between consecutive retained points.\n\nThis test catches a subtle bug in some drawing tools. Deduplicating positions with a set collapses repeated visits even if the pilot returns to the dock after several turns. Keep the travel order, including repeated endpoints."
+    }
+  ],
+  "task": "Write `turns` for a route. Keep each endpoint and every interior point where the signed step direction changes. Preserve their order and coordinates. A reversal counts as a change.",
+  "input": "One JSON array `[path]`. Path holds 0 to 4096 pairs `[x,y]` with integer coordinates from 0 to 4095. Each move changes exactly one coordinate by 1 or −1. Repeated visits can occur, but consecutive points differ.",
+  "output": "Print the retained pairs as a compact JSON array. Return an empty path or a one-point path unchanged.",
+  "sample": {
+    "input": "[[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2]]]",
+    "output": "[[0,0],[2,0],[2,2],[1,2]]",
+    "explanation": "The horizontal run ends at (2,0). The next run ends at (2,2). Those two turns plus the endpoints describe the trip."
+  },
+  "starter": "function turns(path) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(turns(...args)));\n});",
+  "hint": "For each interior point, compare the two adjacent unit steps. Include the current point if they differ.",
+  "why": "A point with equal incoming and outgoing steps lies strictly inside a straight run. Removing it leaves that run reconstructible. Every change, including a sign change on the same axis, requires an instruction. Preserving all such instructions and the endpoints therefore preserves the complete route.",
+  "solutions": [
+    {
+      "title": "Compare adjacent steps",
+      "note": "The scan uses constant extra space beyond the answer. Two or fewer points already form the smallest description.",
+      "code": "function turns(path) {\n  if (path.length < 3) return path.slice();\n  const result = [path[0]];\n  for (let i = 1; i < path.length - 1; i++) {\n    const [px, py] = path[i - 1];\n    const [x, y] = path[i];\n    const [nx, ny] = path[i + 1];\n    if (x - px !== nx - x || y - py !== ny - y) result.push(path[i]);\n  }\n  result.push(path[path.length - 1]);\n  return result;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(turns(...args)));\n});"
+    }
+  ],
+  "build": "Install `turns`. In the workshop, draw a winding corridor and inspect the route overlay after wiring the itinerary in lesson 30. Count the steering changes and compare them with the retained middle points. Sketch a different route of the same length with fewer turns.",
+  "cases": [
+    [
+      "[[]]",
+      "[]"
+    ],
+    [
+      "[[[3,2]]]",
+      "[[3,2]]"
+    ],
+    [
+      "[[[1,1],[1,0]]]",
+      "[[1,1],[1,0]]"
+    ],
+    [
+      "[[[1,0],[2,0],[1,0]]]",
+      "[[1,0],[2,0],[1,0]]"
+    ],
+    [
+      "[[[3,2],[3,1],[3,0]]]",
+      "[[3,2],[3,0]]"
+    ],
+    [
+      "[[[0,0],[0,1],[1,1],[1,0],[0,0]]]",
+      "[[0,0],[0,1],[1,1],[1,0],[0,0]]"
+    ],
+    [
+      "[[[1,1],[2,1],[3,1],[2,1],[1,1],[1,2]]]",
+      "[[1,1],[3,1],[1,1],[1,2]]"
+    ],
+    [
+      "[[[0,1],[0,2],[0,3],[1,3],[1,2],[1,1],[1,0]]]",
+      "[[0,1],[0,3],[1,3],[1,0]]"
+    ]
+  ]
+}

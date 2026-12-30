@@ -1,0 +1,68 @@
+{
+  "unit": 2,
+  "title": "Queue vehicles in a ring",
+  "goal": "Implement first-in, first-out service with a bounded array and constant-time operations.",
+  "sections": [
+    {
+      "title": "Opposite ends",
+      "body": "A queue adds new arrivals at the back and serves the oldest arrival at the front. A plain array can maintain that order by moving everything left after each service. Emptying a long queue then takes quadratic work. Instead, move the index that identifies the front.\n\nFor an unbounded queue in Python, `collections.deque` gives efficient operations at both ends. This printer completes the oldest job first. Its pending jobs retain their relative order even when another job arrives.",
+      "code": "from collections import deque\n\njobs = deque([\"map\", \"poster\", \"ticket\"])\nprint(jobs.popleft())\njobs.append(\"label\")\nprint(*jobs)",
+      "caption": "It prints `map`, then `poster ticket label`. Using `pop()` instead of `popleft()` would serve the last job first."
+    },
+    {
+      "title": "Reuse the empty prefix",
+      "body": "A ring buffer views the last slot as adjacent to the first. Taking the remainder modulo a positive capacity converts any nonnegative logical position to a physical index. If a five-slot buffer starts at physical slot 4, the next three positions are 0, 1 and 2.\n\nLet `head` be the front index and `size` the number of live items. The element `k` positions from the front sits at `(head + k) % capacity`. This formula maps a logical queue into at most two physical runs. After a removal, change the head and size without shifting the other elements.",
+      "code": "slots = [\"B\", \"C\", None, None, \"A\"]\nhead, size = 4, 3\nfor k in range(size):\n    print(slots[(head + k) % len(slots)])",
+      "caption": "Physical slot 4 holds the oldest item. The loop visits 4, then 0, then 1. A physical scan from slot zero would print the wrong order."
+    },
+    {
+      "title": "Full and empty can look identical",
+      "body": "The index just after the live elements equals the front both at size zero and at full capacity. Tracking the count distinguishes these states. Some implementations leave one unused slot instead. A bounded queue also needs an explicit overflow policy. Rejecting a new item, overwriting the oldest item and waiting for space are different contracts."
+    }
+  ],
+  "task": "A loading platform holds at most `c` vehicles. `JOIN x` puts a vehicle at the back if space remains. A full platform rejects the join and keeps its current order. `GO` dispatches the oldest vehicle. Build a fixed-size ring using indices.",
+  "input": "First `c q`, each between 1 and 200000. Then `q` commands, one per line. IDs `x` range from 1 to 1000000000 and may recur.",
+  "output": "For every `JOIN` print `OK` or `FULL`. For every `GO` print the dispatched ID or `EMPTY`. Use one line per command.",
+  "sample": {
+    "input": "2 7\nJOIN 7\nJOIN 4\nJOIN 6\nGO\nJOIN 9\nGO\nGO",
+    "output": "OK\nOK\nFULL\n7\nOK\n4\n9",
+    "explanation": "The rejected 6 never enters. Serving 7 frees physical slot zero. Vehicle 9 reuses it but still leaves after vehicle 4."
+  },
+  "starter": "capacity, q = map(int, input().split())\nslots = [None] * capacity\nhead = size = 0\nfor _ in range(q):\n    command = input().split()\n    # Check the count before touching a slot.",
+  "hint": "Write the logical offsets of all live vehicles. What is the next offset after `size - 1`? Convert it to a physical slot only after ruling out a full queue.",
+  "why": "The logical live offsets are `0` through `size - 1`. When space remains, the next offset maps to a free slot. Advancing the head after service maps every surviving vehicle to the offset one less than before while its physical slot stays fixed. Rejecting operations at the two limits preserves this invariant.",
+  "solutions": [
+    {
+      "title": "Head plus count",
+      "note": "Initialization takes `O(c)` time and space. Each command does constant work, so total time is `O(c + q)`.",
+      "code": "capacity, q = map(int, input().split())\nslots = [None] * capacity\nhead = size = 0\nfor _ in range(q):\n    command = input().split()\n    if command[0] == \"JOIN\":\n        if size == capacity:\n            print(\"FULL\")\n        else:\n            slots[(head + size) % capacity] = int(command[1])\n            size += 1\n            print(\"OK\")\n    elif size == 0:\n        print(\"EMPTY\")\n    else:\n        print(slots[head])\n        slots[head] = None\n        head = (head + 1) % capacity\n        size -= 1"
+    }
+  ],
+  "build": "Add a diagnostic that prints the queue in logical order after every change. Compare it against an ordinary deque with the same rejection policy for twenty commands at capacity three. Include several full cycles and an attempted dispatch from empty.",
+  "cases": [
+    [
+      "1 5\nGO\nJOIN 8\nJOIN 9\nGO\nGO",
+      "EMPTY\nOK\nFULL\n8\nEMPTY"
+    ],
+    [
+      "3 2\nGO\nGO",
+      "EMPTY\nEMPTY"
+    ],
+    [
+      "2 3\nJOIN 6\nJOIN 6\nGO",
+      "OK\nOK\n6"
+    ],
+    [
+      "2 8\nJOIN 1\nGO\nJOIN 2\nGO\nJOIN 3\nJOIN 4\nGO\nGO",
+      "OK\n1\nOK\n2\nOK\nOK\n3\n4"
+    ],
+    [
+      "3 8\nJOIN 2\nJOIN 3\nJOIN 4\nGO\nJOIN 5\nJOIN 6\nGO\nGO",
+      "OK\nOK\nOK\n2\nOK\nFULL\n3\n4"
+    ],
+    [
+      "1 4\nJOIN 5\nGO\nJOIN 7\nGO",
+      "OK\n5\nOK\n7"
+    ]
+  ]
+}

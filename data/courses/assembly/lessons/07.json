@@ -1,0 +1,108 @@
+{
+  "unit": 2,
+  "title": "Pack and unpack fields",
+  "goal": "Place small integers in separate bit ranges and recover them with logical shifts.",
+  "sections": [
+    {
+      "title": "Move a pattern without changing its order",
+      "body": "A byte contains eight bits. A nibble is a group of four. A pair of quantities from 0 to 15 can share a byte if one occupies bits 7 through 4 and the other occupies bits 3 through 0. The two groups must not overlap.\n\nUse `slli d, a, k` to shift a word to the left by k positions, filling newly opened low positions with zeros. It multiplies an unsigned value by 2ᵏ if all the bits still fit. Any bits pushed past the left edge disappear. The immediate count can be 0 through 31.\n\nHere is a way to store two four-bit colour levels in a byte. The first level moves left four positions. The second one can now be combined with OR, since its ones all fit into those open positions.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nslli t0, t0, 4\nor a0, t0, a0\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "For input `9 6`, the high nibble becomes `10010000` and the low nibble is `00000110`. Together they give `10010110`, or 150. Each of the original values must be small enough for its field."
+    },
+    {
+      "title": "Line up the field before masking",
+      "body": "A logical right shift, `srli`, moves the bits the other way and inserts zeros from the left. If you want a field whose lowest position is k, shifting right by k puts the field at the bottom of the word. A mask of w low ones then keeps a width of w bits. Its decimal value is two raised to the power w, minus one.\n\nTry reading bits 5 through 3 of a status byte. Count positions from zero, so the lowest bit in that field is number 3. The highest two bits in the byte are unrelated. Shifting alone leaves them in the result.",
+      "code": "li a7, 5\necall\nsrli t0, a0, 3\nandi a0, t0, 0b111\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "For decimal 214, start with `11010110`. After the shift you have `11010`. The mask keeps `010`, giving 2. For a field that already starts at bit zero, skip the shift.",
+      "table": [
+        [
+          "Width",
+          "Possible values",
+          "Keep mask"
+        ],
+        [
+          "1",
+          "0–1",
+          "1"
+        ],
+        [
+          "2",
+          "0–3",
+          "3"
+        ],
+        [
+          "3",
+          "0–7",
+          "7"
+        ],
+        [
+          "4",
+          "0–15",
+          "15"
+        ],
+        [
+          "8",
+          "0–255",
+          "255"
+        ]
+      ]
+    }
+  ],
+  "task": "A byte contains a two-bit mode in positions 7 and 6, a three-bit channel in positions 5 through 3 and a three-bit level in positions 2 through 0. Print the three fields separately, highest field first.",
+  "input": "One decimal integer `packet` between 0 and 255 inclusive.",
+  "output": "Print three decimal integers on separate lines in this order, mode, channel, level.",
+  "sample": {
+    "input": "173",
+    "output": "2\n5\n5",
+    "explanation": "The byte is `10101101`. Split it into `10 101 101`, giving 2, 5 and 5."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0         # keep the packet for all fields\nli a7, 1\n# Put mode in a0.\necall\n# Put channel in a0.\necall\n# Put level in a0.\necall\nli a7, 10\necall",
+  "hint": "The three fields start at bit positions 6, 3 and 0. After moving a field down, ask if any unrelated bits remain above it.",
+  "why": "The top field has no higher bits, so a logical shift by six suffices. The channel needs both a shift and a three-bit mask. The level sits at the bottom already. Keeping the original packet in t0 ensures that printing one field cannot destroy another.",
+  "solutions": [
+    {
+      "title": "Read three slices of one byte",
+      "note": "Three output operations reuse service 1. The original byte remains in t0 throughout.",
+      "code": "li a7, 5\necall\nmv t0, a0\nli a7, 1\nsrli a0, t0, 6\necall\nsrli a0, t0, 3\nandi a0, a0, 7\necall\nandi a0, t0, 7\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Write the inverse program. Read mode, channel and level, then pack them into one byte. Start with `3 0 7` and expect 199. Feed the result to your original program and look for the same three values.",
+  "cases": [
+    [
+      "0",
+      "0\n0\n0"
+    ],
+    [
+      "255",
+      "3\n7\n7"
+    ],
+    [
+      "192",
+      "3\n0\n0"
+    ],
+    [
+      "56",
+      "0\n7\n0"
+    ],
+    [
+      "7",
+      "0\n0\n7"
+    ],
+    [
+      "1",
+      "0\n0\n1"
+    ],
+    [
+      "64",
+      "1\n0\n0"
+    ],
+    [
+      "82",
+      "1\n2\n2"
+    ],
+    [
+      "218",
+      "3\n3\n2"
+    ]
+  ]
+}

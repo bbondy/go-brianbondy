@@ -1,0 +1,175 @@
+{
+  "title": "Build an Emulator",
+  "intro": "A light drops toward the bottom of a tiny screen. You move a catcher underneath it. Which instruction sees the button? Which bit lights the pixel? By the end you will be able to stop the game on the exact instruction that decides whether you caught it.",
+  "prerequisites": "Bring a language in which you can use loops, functions and lists. The examples run on Python 3.9 or later with no extra packages. You can learn the byte and assembly notation here. No electronics, prior assembly or game files required.",
+  "language": "Python 3",
+  "command": "python3 solution.py",
+  "setup": "Make a folder and extract the project kit. For each checked exercise, save a stand-alone program called `solution.py`. Run `python3 solution.py` in that folder and paste the sample input. For multi-line input you can save a file and use `python3 solution.py < sample.txt` in a POSIX shell. On Windows, use `py` in Command Prompt. Print only the requested output.\n\nFor the longer project, keep a second file called `machine.py`. The kit includes a skeleton. Add the parts you learn without pasting the one-off input and output code. The lab takes program words such as `0104 0000`, not Python. Press Load program after pasting them.",
+  "project": "Lumen-8 is a small 8-bit console designed for this workbook. You will build its CPU, addressing logic, return stack, input latch and 16 × 8 display. Its two original cartridges come with source code. Try Beacon in the Console lab now. Select Right, press Frame twice, choose Still and press Frame six more times. The catches counter should reach one.\n\nThe exercises start as small stand-alone tests. Their Build on it sections tell you what to transplant into the machine. The last exercise accepts an entire program and a recording of button presses. Your emulator should reproduce a game exactly, even on a computer that runs it a thousand times faster.",
+  "lab": "Console lab",
+  "kit": "The kit contains a commented machine skeleton, two source cartridges, a two-pass assembler, a turn-based terminal player, a replay adapter, a saved catch, the machine reference and seven milestone tests. Start with `python3 assemble.py sweep.l8`. Load its output in the lab and predict the first two frames. The command `python3 test_machine.py` will initially report missing methods. Work toward passing one test at a time.",
+  "units": [
+    {
+      "title": "Bytes and cartridges",
+      "goal": "Build a cartridge inspector. Learn to wrap bytes, read bit patterns and distinguish a byte address from an instruction index.",
+      "review": "Read sweep.l8, assemble it and write the address next to every word. Compare your inspector with the lab. Draw arrows for the jump and mark which instruction runs after each WAIT."
+    },
+    {
+      "title": "A processor in slow motion",
+      "goal": "Fetch instructions and implement a register machine. Observe exactly when state changes and when a program stops.",
+      "review": "Add the first version of step to machine.py. Run the fetch and arithmetic tests separately. Trace an overflowing addition followed by a load. Check which value changes and which flag survives."
+    },
+    {
+      "title": "Memory and pictures",
+      "goal": "Store bytes, follow indexed addresses and turn sixteen memory cells into 128 visible pixels.",
+      "review": "Connect your memory instructions, CLEAR, PLOT and screen methods. Turn on all four corner pixels and inspect the four nonzero bytes. Clear the screen and prove a game counter in RAM[3] survives."
+    },
+    {
+      "title": "Branches and subroutines",
+      "goal": "Make programs repeat, call drawing routines, return safely and stop in a bounded number of attempts.",
+      "review": "Use the Nested calls preset. Name the next PC and full return stack before each step, then add a recursive call. Compare your fault PC with the lab. Run the kit’s call and fuel tests."
+    },
+    {
+      "title": "Time and tools",
+      "goal": "Sample input once per frame. Write an assembler, build a trace and restore complete snapshots.",
+      "review": "Add frame to your kit, test Sweep through 17 frames and capture a snapshot before the wrap. Restore it and choose the same input. Compare every byte of RAM and the next PC after the replay."
+    },
+    {
+      "title": "A playable machine",
+      "goal": "Join hardware and host code, test the edges of the instruction set and replay a full game cartridge.",
+      "review": "Run the whole kit test suite. Play Beacon in the terminal. Record a miss and a catch, replay both, and keep their exact outputs as regression tests. Edit the falling speed or direction in the source cartridge and rerun the experiment."
+    }
+  ],
+  "guide": [
+    {
+      "title": "An emulator has two clocks",
+      "body": "The guest is the machine described here. The host is the computer running your code. Only calls to step change guest state. Your host may display a frame, take a screenshot, undo a step or wait for a human without secretly advancing the guest.\n\nThe lab shows hexadecimal in the cartridge list and memory. The large register values are hex, with decimal below. A tap on Frame runs through a WAIT, STOP or fault, pausing after 128 attempts if necessary. A breakpoint pauses before fetch. Use Step to cross it. RAM and the stack survive a WAIT."
+    },
+    {
+      "title": "Complete Lumen-8 contract",
+      "body": "ROM and RAM each have their own byte addresses. ROM contains 1 to 128 words starting at byte zero. The first two hex digits of each word are the opcode, the last two its operand K. A code address is a byte offset. The assembler writes a zero operand when none is needed and hardware ignores unused operand bytes.\n\nReset zeros A, X, PC, C and all 256 RAM bytes. The return stack starts empty. Each attempt first checks that PC is even and both bytes exist. A failed fetch returns FAULT with no state change. Otherwise read both bytes, set PC to `(PC + 2) % 256`, then execute. Bad opcodes, an empty return or a ninth call give FAULT with only that PC advance. Bad jump targets fail only on the next fetch.\n\nA and X are unsigned bytes. All writes to them wrap modulo 256. C is a single bit and changes only on addition, subtraction, shifts or PLOT. The branches test A or C directly. A successful instruction returns RUN unless its row says otherwise."
+    },
+    {
+      "title": "Transfer and arithmetic",
+      "body": "Addresses and opcodes in the left column are hexadecimal. Brackets mean read or write one RAM byte. Effective indexed addresses wrap before the access. Right shift fills the high bit with zero.",
+      "table": [
+        [
+          "Hex",
+          "Mnemonic",
+          "Effect"
+        ],
+        [
+          "00",
+          "STOP",
+          "End the program with STOP"
+        ],
+        [
+          "01 / 02",
+          "LDI K / LDX K",
+          "Copy K into A or X, respectively"
+        ],
+        [
+          "03 / 04",
+          "LDA K / STA K",
+          "A ← [K] or [K] ← A"
+        ],
+        [
+          "05 / 06",
+          "LDA_X K / STA_X K",
+          "Same transfers at (K + X) mod 256"
+        ],
+        [
+          "07 / 08",
+          "TAX / TXA",
+          "X ← A or A ← X"
+        ],
+        [
+          "10 / 17",
+          "ADD K / ADDM K",
+          "Add K or [K] to A. C = 1 on overflow, else 0"
+        ],
+        [
+          "11",
+          "SUB K",
+          "Subtract K from A. C = 1 if old A ≥ K, else 0"
+        ],
+        [
+          "12 / 13 / 14",
+          "XOR K / AND K / OR K",
+          "Apply the bitwise operation to A and K, storing in A"
+        ],
+        [
+          "15 / 16",
+          "SHL / SHR",
+          "Shift A left or right one bit. C takes the bit shifted out"
+        ]
+      ]
+    },
+    {
+      "title": "Control flow and devices",
+      "body": "A frame samples a button mask (0–3) once. Each KEY in that frame reads the same mask. Bit 0 means left and bit 1 means right. Frame execution returns on WAIT, STOP or FAULT. After the final allowed attempt, return LIMIT only if that attempt returned RUN. A replay continues only on WAIT.",
+      "table": [
+        [
+          "Hex",
+          "Mnemonic",
+          "Effect"
+        ],
+        [
+          "20",
+          "JMP K",
+          "Set PC to K"
+        ],
+        [
+          "21 / 22",
+          "JZ K / JNZ K",
+          "Set PC to K if A equals zero or differs from zero, respectively"
+        ],
+        [
+          "23",
+          "JC K",
+          "Set PC to K if C is 1"
+        ],
+        [
+          "24",
+          "CALL K",
+          "Push the advanced PC onto the eight-entry stack. Jump to K"
+        ],
+        [
+          "25",
+          "RET",
+          "Pop the newest return address into PC"
+        ],
+        [
+          "30",
+          "KEY",
+          "A ← current button mask"
+        ],
+        [
+          "31",
+          "WAIT",
+          "End this frame with WAIT"
+        ],
+        [
+          "32",
+          "PLOT",
+          "Toggle the pixel at (A mod 16, X mod 8). C becomes its old bit"
+        ],
+        [
+          "33",
+          "CLEAR",
+          "Zero RAM bytes 240 through 255 only"
+        ]
+      ]
+    },
+    {
+      "title": "Finding a pixel",
+      "body": "The first screen byte is F0 hex, or 240 decimal. Rows run from top to bottom, columns from left to right. For column x and row y in range, use address `240 + 2*y + x//8` and mask `128 >> (x%8)`. A set bit prints as #, an unset bit as a dot. Neither the framebuffer nor display code stores a separate copy of the picture.",
+      "code": "column    0       7 8      15\nrow 0     10000001 01000000   F0=81  F1=40\nrow 1     00000000 00000000   F2=00  F3=00",
+      "caption": "This top row lights columns 0, 7 and 9. PLOT with A = 25 and X = 8 wraps to (9, 0), clears the third light and sets C to one."
+    },
+    {
+      "title": "Debug by the first difference",
+      "body": "Run the smallest failing cartridge in your emulator and the lab. Compare PC before fetch, opcode and operand, A, X, C, stack and any changed byte. A mismatch in the address before the opcode usually implicates the preceding instruction. If all values match until the first WAIT, check whether your host preserved RAM and advanced to the next input.\n\nA blank screen after a fast run may be correct. Two PLOT instructions at the same location cancel. Step up to the second and look at the display between them. For the Beacon catch, inspect C immediately after the second PLOT, before another instruction changes it."
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "unit": 6,
+  "title": "Add horizontal strokes",
+  "goal": "Connect a decoded command to a separate line routine without losing the destination row.",
+  "sections": [
+    {
+      "title": "Choose what has to survive a call",
+      "body": "Operation 1 draws a horizontal line toward the right. Its value is a length from 1 through 8. The start pixel counts as the first pixel. Any portion outside the picture is clipped away. A horizontal line turns lights on and leaves any other lights alone. That makes a line an edit like a brush stroke, unlike a row replacement.\n\nReuse your segment routine from lesson 25. Its interface takes x in a0 and length in a1 and returns a mask in a0. Your main program also needs to know which byte to update when this call returns. Both the row address and the remaining command count are live across the call. Choose two saved registers for them. Extract all the needed fields before overwriting the command in a0.",
+      "table": [
+        [
+          "Value",
+          "When needed",
+          "Possible home"
+        ],
+        [
+          "Commands left",
+          "After return",
+          "s0"
+        ],
+        [
+          "Row address",
+          "After return",
+          "s1"
+        ],
+        [
+          "Start column",
+          "At entry",
+          "a0"
+        ],
+        [
+          "Length",
+          "At entry",
+          "a1"
+        ],
+        [
+          "Returned mask",
+          "After return",
+          "a0"
+        ]
+      ]
+    },
+    {
+      "title": "Place the new pattern on top",
+      "body": "Treat an OR with a mask as adding ink. A zero in the mask preserves the old state of the light. A one turns it on, even if another line had already done so. Overlapping two strokes therefore gives the same result on the overlap as drawing either one.\n\nHere is an example of a different operation that adds a fixed border at the left and right of one supplied row. The caller keeps its destination address while a helper computes the border mask. Trace the call and compare the register convention with your segment interface.",
+      "code": "li a7, 5\necall\nli s1, 259\nsb a0, 0(s1)\njal ra, border\nlbu t0, 0(s1)\nor a0, a0, t0\nsb a0, 0(s1)\nli a7, 1\necall\nli a7, 10\necall\n\nborder:\n    li a0, 129\n    ret",
+      "caption": "With input 24 the row becomes 153, lighting columns 0, 3, 4 and 7 on row 3. With input 129 the result stays 129. Addition would produce a carry in that case."
+    },
+    {
+      "title": "Test a line that barely fits",
+      "body": "For x = 5 and length = 3, the requested positions 5, 6 and 7 are all valid. Increasing the length to four must leave the display identical. If it changes another row, you have allowed the bit position to turn into a new address. If the far left lights up, check your shift direction.\n\nThis lesson isolates horizontal commands. Once they work, keep your previous two-action interpreter. In the final program, a dispatch branch will send only horizontal commands through this path."
+    }
+  ],
+  "task": "Starting from a blank display, process a stream containing only horizontal commands, op 1. Each command turns on value pixels beginning at (x, y) and moving right, clipping at column 7. Preserve all previously lit pixels. Use your `segment` routine or write a fresh one.",
+  "input": "An integer n from 0 through 64 and then n packed commands. Bits 15–14 are 1, bits 13–11 are y, bits 10–8 are x and bits 7–0 are the length from 1 through 8.",
+  "output": "Print the eight final rows from top to bottom, one decimal byte per line.",
+  "sample": {
+    "input": "3\n20739 21251 32261",
+    "output": "0\n0\n124\n0\n0\n0\n0\n3",
+    "explanation": "The first stroke covers columns 1–3 on row 2. The second overlaps it at 3 and extends to 5. Together they give `01111100`, or 124. The clipped bottom stroke gives 3."
+  },
+  "starter": "li a7, 5\necall\nmv s0, a0          # commands remaining\nnext_command:\n    beq s0, zero, report\n    li a7, 5\n    ecall\n    # Decode the row address, x and length.\n    # Call segment and merge its mask into the row.\nadvance:\n    addi s0, s0, -1\n    j next_command\nreport:\nli t0, 256\nli t1, 264\nli a7, 1\nemit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    bltu t0, t1, emit\nli a7, 10\necall\n\nsegment:\n    # Add your function from lesson 25.\n    ret",
+  "hint": "Keep the row pointer in a saved register. If you reuse a0 for the starting column too early, what happens to the low byte that carries the length?",
+  "why": "For every word, the segment contract returns ones exactly for the visible part of that horizontal stroke. ORing the mask into the saved row keeps earlier work, including any overlap, with no effect on the other rows. Because the call preserves the row address and count, each return reaches the right destination and the loop terminates after n words.",
+  "solutions": [
+    {
+      "title": "Call the tested segment routine",
+      "note": "The caller handles field extraction and storage. The helper is independent of the packet format and the display address.",
+      "code": "li a7, 5\necall\nmv s0, a0          # commands remaining\nnext_command:\n    beq s0, zero, report\n    li a7, 5\n    ecall\n    srli s1, a0, 11\n    andi s1, s1, 7\n    addi s1, s1, 256\n    andi a1, a0, 255\n    srli a0, a0, 8\n    andi a0, a0, 7\n    jal ra, segment\n    lbu t0, 0(s1)\n    or t0, t0, a0\n    sb t0, 0(s1)\nadvance:\n    addi s0, s0, -1\n    j next_command\nreport:\nli t0, 256\nli t1, 264\nli a7, 1\nemit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    bltu t0, t1, emit\nli a7, 10\necall\n\nsegment:\n    li t0, 128\n    srl t0, t0, a0    # first pixel\n    li a0, 0\nsegment_next:\n    or a0, a0, t0\n    srli t0, t0, 1\n    addi a1, a1, -1\n    bne a1, zero, segment_next\n    ret"
+    }
+  ],
+  "build": "Draw a widening triangle with eight commands. For row y start at x = 0 and request y + 1 pixels. Verify that the top row is 128 and the bottom is 255. Reverse the order of these commands and explain why the picture stays the same.",
+  "cases": [
+    [
+      "0",
+      "0\n0\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "1\n16385",
+      "128\n0\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "1\n32520",
+      "0\n0\n0\n0\n0\n0\n0\n1"
+    ],
+    [
+      "1\n22536",
+      "0\n0\n0\n255\n0\n0\n0\n0"
+    ],
+    [
+      "2\n16388 16388",
+      "240\n0\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "2\n16385 18177",
+      "129\n0\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "2\n18949 19460",
+      "0\n63\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "8\n16385 18434 20483 22532 24581 26630 28679 30728",
+      "128\n192\n224\n240\n248\n252\n254\n255"
+    ],
+    [
+      "64\n16385 16641 16897 17153 17409 17665 17921 18177 18433 18689 18945 19201 19457 19713 19969 20225 20481 20737 20993 21249 21505 21761 22017 22273 22529 22785 23041 23297 23553 23809 24065 24321 24577 24833 25089 25345 25601 25857 26113 26369 26625 26881 27137 27393 27649 27905 28161 28417 28673 28929 29185 29441 29697 29953 30209 30465 30721 30977 31233 31489 31745 32001 32257 32513",
+      "255\n255\n255\n255\n255\n255\n255\n255"
+    ]
+  ]
+}

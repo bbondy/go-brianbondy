@@ -1,0 +1,111 @@
+{
+  "unit": 4,
+  "title": "Trace nested subroutines",
+  "goal": "Combine calls, returns and jumps into a bounded runner and measure its maximum live stack depth.",
+  "sections": [
+    {
+      "title": "A call graph can be misleading",
+      "body": "A drawing routine might call a helper three times in sequence. It might instead call another routine that calls another helper. Those two programs could execute the same number of CALL instructions but require different amounts of stack space. Count the deepest set of calls that have started and have yet to return.\n\nA recursive procedure calls itself. Even a single two-byte word can consume all eight slots. The ninth attempt must fault. If you use your host language’s own recursion for this, its stack limit and error behavior may replace the guest’s rules. An explicit list gives you control."
+    },
+    {
+      "title": "Trace calls in byte addresses",
+      "body": "Walk through the following example with an initially empty stack. The list shows the oldest address first. Notice that a RET is free to resume at an address lower than its own. Popping an address changes only the stack and PC. The value in A survives a return.",
+      "table": [
+        [
+          "PC before",
+          "Word",
+          "Stack after",
+          "PC after"
+        ],
+        [
+          "00",
+          "2404",
+          "02",
+          "04"
+        ],
+        [
+          "04",
+          "2408",
+          "02 06",
+          "08"
+        ],
+        [
+          "08",
+          "2500",
+          "02",
+          "06"
+        ],
+        [
+          "06",
+          "2500",
+          "empty",
+          "02"
+        ],
+        [
+          "02",
+          "0000",
+          "empty",
+          "04"
+        ]
+      ]
+    },
+    {
+      "title": "Distinguish safety from correctness",
+      "body": "A budget limits host work. A depth bound models the guest’s physical stack. A valid program may hit the first while remaining within the second. A recursive bug might hit the second in just nine steps. Keep distinct statuses so a student can tell whether increasing the budget could help.\n\nAn ordinary counter can retain a maximum without storing the entire history. For instance, an editor that records undo actions can measure its peak memory demand.",
+      "code": "undo = []\npeak = 0\nfor event in [\"type\", \"type\", \"undo\", \"type\"]:\n    if event == \"undo\":\n        undo.pop()\n    else:\n        undo.append(event)\n    peak = max(peak, len(undo))\nprint(peak)",
+      "caption": "The peak is 2. Popping can never increase the peak. You can update a maximum only on successful pushes."
+    }
+  ],
+  "task": "Run a control-flow cartridge containing STOP, JMP, CALL and RET from PC = 0 and an empty stack. Use the eight-slot stack, fetch rules and attempt budget. On any fault, stop immediately.",
+  "input": "Line one contains the decimal budget (1–10000). Line two contains 1–128 uppercase four-hex-digit words with opcodes 00, 20, 24 or 25. A target may be unaligned or outside the loaded bytes.",
+  "output": "Print status (STOP, FAULT or LIMIT), final PC, final stack depth and maximum stack depth reached. Use decimal integers separated by spaces.",
+  "sample": {
+    "input": "12\n2404 0000 2408 2500 2500",
+    "output": "STOP 4 0 2",
+    "explanation": "The two calls push 2 and 6. The inner return jumps to 6 and the outer to 2. STOP at 2 leaves PC at 4."
+  },
+  "hint": "Reuse the stack decisions from the debugger script, but now the previous operation chooses the next PC. Keep peak depth separate from current depth.",
+  "why": "Each accepted CALL appends the already advanced return address and increases depth by one. Each accepted RET removes the most recent unmatched call. JMP changes only PC. Consequently the largest successful depth equals the maximum number of simultaneously active calls. The failed ninth push cannot contribute to that maximum.",
+  "build": "Make the host print a warning when a successful call leaves only one slot free. Write two cartridges with three calls each, one sequential and one nested. Verify that peak depths are 1 and 3, respectively.",
+  "solutions": [
+    {
+      "title": "Use an explicit guest stack",
+      "note": "The list size never exceeds eight. Simulation takes at most the supplied number of attempts.",
+      "code": "budget = int(input())\nrom = bytes.fromhex(input())\npc = peak = 0\nstack = []\nstatus = \"LIMIT\"\nfor _ in range(budget):\n    if pc % 2 or pc + 1 >= len(rom):\n        status = \"FAULT\"\n        break\n    op, k = rom[pc:pc + 2]\n    pc = (pc + 2) % 256\n    if op == 0:\n        status = \"STOP\"\n        break\n    if op == 0x20:\n        pc = k\n    elif op == 0x24 and len(stack) < 8:\n        stack.append(pc)\n        peak = max(peak, len(stack))\n        pc = k\n    elif op == 0x25 and stack:\n        pc = stack.pop()\n    else:\n        status = \"FAULT\"\n        break\nprint(status, pc, len(stack), peak)"
+    }
+  ],
+  "cases": [
+    [
+      "8\n2400",
+      "LIMIT 0 8 8"
+    ],
+    [
+      "9\n2400",
+      "FAULT 2 8 8"
+    ],
+    [
+      "6\n2500",
+      "FAULT 2 0 0"
+    ],
+    [
+      "5\n2403 0000",
+      "FAULT 3 1 1"
+    ],
+    [
+      "5\n2406 2406 0000 2500",
+      "STOP 6 0 1"
+    ],
+    [
+      "3\n2404 0000 2004",
+      "LIMIT 4 1 1"
+    ],
+    [
+      "2\n2404 0000 2500",
+      "LIMIT 2 0 1"
+    ],
+    [
+      "6\n2004 2400 0000",
+      "STOP 6 0 0"
+    ]
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "unit": 1,
+  "title": "Paint a sprite in horizontal strips",
+  "goal": "Convert a row of pixel art into the fewest solid runs.",
+  "sections": [
+    {
+      "title": "Draw with a small palette",
+      "body": "A sprite is a small image drawn over the world. Sketch one with digits on graph paper. A digit chooses a colour from an array called the palette. A dot means the background shows through. This lets a bright cockpit fly across the sky without a rectangular border around it.\n\nTreat the palette and the shape as separate data. A white ferry and a blue one can use the same artwork. Swapping the palette changes the colours wherever the sprite appears.",
+      "code": "..11..\n.1221.\n333333\n.3..3.",
+      "caption": "The top row has one opaque strip. The bottom row needs two because the space in the middle must stay transparent."
+    },
+    {
+      "title": "Batch the paint calls",
+      "body": "Canvas 2D draws a solid rectangle with `fillRect(x, y, width, height)` using the current `fillStyle`. The origin is its upper left corner. One call can draw a long row of identically coloured pixels. Covering the same row with individual calls would leave the same picture.\n\nTry this separate postcard drawing in a blank HTML file. The width and height attributes specify the actual pixel grid. The style enlarges it for viewing.",
+      "code": "<canvas width=\"12\" height=\"6\" style=\"width:240px;image-rendering:pixelated\"></canvas>\n<script>\n  const ctx = document.querySelector(\"canvas\").getContext(\"2d\");\n  ctx.fillStyle = \"#263458\";\n  ctx.fillRect(0, 0, 12, 6);\n  ctx.fillStyle = \"#ffd166\";\n  ctx.fillRect(4, 2, 4, 1);\n</script>",
+      "caption": "The second call paints pixels 4 through 7 on row 2. A width of 4 excludes the next pixel at 8."
+    },
+    {
+      "title": "Recognise a run",
+      "body": "A run is a maximal uninterrupted stretch of one value. If the word `MOOON` were a line of lights, its letters would form three runs, of lengths 1, 3 and 1. The second run starts at index 1. Its first different neighbour is at index 4. The difference gives its length.\n\nThe end of a string is a boundary too. A loop that only saves a group on seeing its next colour might lose the last group. Include a row that ends in a solid block in your tests."
+    }
+  ],
+  "task": "Write `spriteRuns` to produce one horizontal drawing command for each maximal stretch of a single visible colour. Skip transparent areas but keep their positions.",
+  "input": "One JSON array `[line]`. The string contains 1 to 128 characters, each a dot or a digit from 0 to 9. Zero is a visible colour.",
+  "output": "Print compact JSON triples `[start,length,colourNumber]` inside one array, left to right. Start is zero-based. Use numeric palette indices. A transparent line gives `[]`.",
+  "sample": {
+    "input": "[\".220.00\"]",
+    "output": "[[1,2,2],[3,1,0],[5,2,0]]",
+    "explanation": "The two 2s start at 1. The zero at 3 is visible. After a hole at 4 a new run of zeros begins at 5."
+  },
+  "starter": "function spriteRuns(line) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(spriteRuns(...args)));\n});",
+  "hint": "Mark the first index of the current group. Find the first position beyond it before starting another group.",
+  "why": "Every maximal run needs its own command. Extending it would overwrite a different colour or a hole. Shortening it would leave pixels uncovered. Scanning past each run once produces exactly this minimum while advancing through transparent space too.",
+  "solutions": [
+    {
+      "title": "Grow a strip from its first pixel",
+      "note": "Each pair of indices advances across the line once. This uses constant space apart from the answer.",
+      "code": "function spriteRuns(line) {\n  const result = [];\n  let start = 0;\n  while (start < line.length) {\n    let end = start + 1;\n    while (end < line.length && line[end] === line[start]) end++;\n    if (line[start] !== \".\") {\n      result.push([start, end - start, Number(line[start])]);\n    }\n    start = end;\n  }\n  return result;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(spriteRuns(...args)));\n});"
+    },
+    {
+      "title": "Match repeated digits",
+      "note": "A captured digit and a backreference describe one run. This compact approach is useful if you already read regular expressions.",
+      "code": "function spriteRuns(line) {\n  const result = [];\n  for (const match of line.matchAll(/([0-9])\\1*/g)) {\n    result.push([match.index, match[0].length, Number(match[1])]);\n  }\n  return result;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(spriteRuns(...args)));\n});"
+    }
+  ],
+  "build": "Install `spriteRuns` and open the kit. Examine the ferry up close. Find its pixel rows in `cabinet.js` and move one window or change its palette digit. Check that sky shows between the fins. Count the strips in your edited row.",
+  "cases": [
+    [
+      "[\".\"]",
+      "[]"
+    ],
+    [
+      "[\"000\"]",
+      "[[0,3,0]]"
+    ],
+    [
+      "[\".3.3.\"]",
+      "[[1,1,3],[3,1,3]]"
+    ],
+    [
+      "[\"0123456789\"]",
+      "[[0,1,0],[1,1,1],[2,1,2],[3,1,3],[4,1,4],[5,1,5],[6,1,6],[7,1,7],[8,1,8],[9,1,9]]"
+    ],
+    [
+      "[\"55111...4\"]",
+      "[[0,2,5],[2,3,1],[8,1,4]]"
+    ],
+    [
+      "[\"1...1\"]",
+      "[[0,1,1],[4,1,1]]"
+    ],
+    [
+      "[\".777.88....\"]",
+      "[[1,3,7],[5,2,8]]"
+    ]
+  ]
+}

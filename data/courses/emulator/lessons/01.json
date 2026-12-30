@@ -1,0 +1,77 @@
+{
+  "unit": 1,
+  "title": "A counter that runs out of digits",
+  "goal": "Model an unsigned byte and explain why the same button press can turn 255 into zero.",
+  "sections": [
+    {
+      "title": "A machine is a promise",
+      "body": "An emulator is a program that reproduces the observable behavior of another machine. An instruction can be very small. Imagine a tally counter that remembers two decimal digits. Pressing once at 98 changes the state to 99. Pressing once more produces 00. You can describe its behavior exactly without opening the case.\n\nLumen-8 makes a similar promise about a storage location called A, the accumulator. It holds eight binary digits. Each digit can store one of two values, so the possible patterns number `2 × 2 × … × 2 = 256`. Interpreting them as unsigned integers gives 0 through 255. Arithmetic can produce a larger mathematical result. The register still stores exactly eight bits.",
+      "code": "reading = 97\nfor step in [1, 4, -5]:\n    reading = (reading + step) % 100\n    print(reading)",
+      "caption": "This decimal counter prints 98, 2, 97. The divisor is the number of possible states. The largest representable value is one less."
+    },
+    {
+      "title": "Decide what happens below zero",
+      "body": "Remainders model multiple trips around a dial. Going back three from one on a twelve-position dial leaves you on ten. In Python, `-2 % 12` yields 10. In a language where negative remainders stay negative, add the modulus to a negative remainder once. That adjustment works even after many turns because the first remainder has magnitude smaller than the modulus.\n\nRead decimal numbers in the early lessons. Python’s `input()` returns one line as text. Calling `split()` breaks it into fields and `map(int, ...)` converts each field to an integer. Separate arguments to `print` get one space between them.",
+      "code": "# For a line containing 6 4\nwidth, height = map(int, input().split())\nprint(width * height)",
+      "caption": "This prints 24. Leave prompts out of programs that the checker will run."
+    }
+  ],
+  "task": "Implement a debugger’s relative edit. The user adds a signed change to the current value of A. Show the byte that will be stored, allowing the edit to cross the boundary any number of times.",
+  "input": "One line contains the starting byte A (0–255) and a signed change D (−1,000,000 to 1,000,000), in decimal.",
+  "output": "Print the stored value in decimal.",
+  "sample": {
+    "input": "250 15",
+    "output": "9",
+    "explanation": "250 + 15 is 265. Discarding one complete turn of 256 leaves 9."
+  },
+  "hint": "Count the number of distinct byte values, including zero. That count gives the length of one trip around the dial.",
+  "why": "Any two totals separated by a multiple of 256 have the same low eight bits. Exactly one integer from 0 through 255 belongs to each such group. Returning that representative works for every signed change. Subtracting 256 only once misses larger edits.",
+  "build": "Create a byte helper in your project. Feed it every integer from −512 through 512. Check that each result lies in range and that adding 256 before the call never changes the answer.",
+  "solutions": [
+    {
+      "title": "Wrap on the number line",
+      "note": "Python’s remainder with a positive divisor always lands in the required interval.",
+      "code": "a, change = map(int, input().split())\nprint((a + change) % 256)"
+    },
+    {
+      "title": "Keep the bottom eight bits",
+      "note": "The mask 255 has exactly its lowest eight bits set. This also works for negative integers in Python. Lesson 3 explains the operation.",
+      "code": "a, change = map(int, input().split())\nprint((a + change) & 255)"
+    }
+  ],
+  "cases": [
+    [
+      "0 0",
+      "0"
+    ],
+    [
+      "255 1",
+      "0"
+    ],
+    [
+      "0 -1",
+      "255"
+    ],
+    [
+      "4 -519",
+      "253"
+    ],
+    [
+      "128 512",
+      "128"
+    ],
+    [
+      "100 1000000",
+      "164"
+    ],
+    [
+      "0 -1000000",
+      "192"
+    ],
+    [
+      "31 -31",
+      "0"
+    ]
+  ],
+  "starter": "a, change = map(int, input().split())\n# Compute the edit and print one decimal byte."
+}

@@ -1,0 +1,152 @@
+.course-lab.rv {
+  & .rv-edit,
+  & .rv-watch {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 20px;
+    margin: 20px 0 0;
+  }
+
+  & .rv-edit > div,
+  & .rv-watch > div {
+    min-width: 0;
+  }
+
+  & .rv-edit textarea {
+    font: 0.9rem/1.55 var(--mono);
+    resize: vertical;
+    tab-size: 4;
+  }
+
+  & .rv-io {
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  & dl {
+    display: grid;
+    grid-template-columns: min-content 1fr;
+    gap: 6px 12px;
+    margin: 12px 0;
+    font-size: 0.9rem;
+  }
+
+  & dt {
+    color: var(--accent-color);
+    font: 700 0.9rem/1.65 var(--mono);
+  }
+
+  & dd {
+    margin: 0;
+  }
+
+  & select,
+  & input[type='number'] {
+    width: auto;
+    max-width: 100%;
+  }
+
+  & input[type='number'] {
+    width: 7.5em;
+  }
+
+  & .rv-load {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  & button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  & .rv-status {
+    margin-top: 10px;
+    font-weight: 600;
+  }
+
+  & .rv-debug {
+    background: var(--accent-soft);
+    padding: 15px;
+    margin: 14px 0;
+    border-radius: 10px;
+  }
+
+  & .rv-next,
+  & .rv-bits,
+  & .rv-registers button,
+  & td {
+    font: 0.85rem/1.6 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .rv-next {
+    white-space: pre-wrap;
+    font-weight: 650;
+  }
+
+  & .rv-debug small {
+    display: block;
+    margin-top: 6px;
+  }
+
+  & .rv-registers {
+    margin: 12px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15ch), 1fr));
+    gap: 5px;
+  }
+
+  & .rv-registers button {
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 6px 5px;
+    text-align: left;
+    color: var(--text-color);
+  }
+
+  & .rv-registers button:is(:hover, [aria-pressed='true']) {
+    border-color: var(--accent-color);
+    box-shadow: inset 0 0 0 1px var(--accent-color);
+  }
+
+  & .rv-registers button.rv-updated,
+  & td.rv-updated {
+    background: var(--accent-soft);
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  & .rv-led {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    padding: 10px;
+    background: var(--bg-color);
+    border-radius: 10px;
+    max-width: 235px;
+    margin: 16px 0 10px;
+  }
+
+  & .rv-led span {
+    aspect-ratio: 1;
+    border-radius: 30%;
+    background: var(--accent-mid);
+  }
+
+  & .rv-led .rv-on {
+    background: var(--accent-color);
+    outline: 1px solid var(--heading-color);
+  }
+}
+
+@media (max-width: 700px) {
+  .course-lab.rv :is(.rv-edit, .rv-watch) {
+    grid-template-columns: 1fr;
+  }
+  .course-lab.rv .rv-edit textarea {
+    font-size: 16px;
+  }
+}

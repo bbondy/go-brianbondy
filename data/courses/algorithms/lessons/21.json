@@ -1,0 +1,88 @@
+{
+  "unit": 5,
+  "title": "Turn a route sheet into a graph",
+  "goal": "Model one-way connections, collapse duplicate links and keep isolated stops visible in an adjacency list.",
+  "sections": [
+    {
+      "title": "Choose vertices and edges",
+      "body": "A graph models objects and their connections. Its vertices are the objects. An edge links two vertices. In a directed graph, an edge from `u` to `v` says nothing about movement from `v` to `u`. An undirected edge allows both directions. A path follows successive edges, sharing a vertex between each pair. A cycle returns to its starting vertex.\n\nConsider a reading list where an arrow means one chapter suggests another. Chapter 1 recommends 2 and 4. Chapter 2 recommends 1. Chapter 3 recommends nothing. Starting at 4 you cannot assume there is a link back to 1. Recording all four chapters explicitly keeps chapter 3 visible even though it appears in no edge.",
+      "code": "links = [(1, 2), (1, 4), (2, 1)]\noutgoing = [[] for _ in range(5)]\nfor u, v in links:\n    outgoing[u].append(v)\nfor chapter in range(1, 5):\n    print(chapter, outgoing[chapter])",
+      "caption": "Each list holds the destinations reachable in one step. Slot zero is unused. `[[]] * 5` would copy references to one shared list, so an append for a single chapter would appear in every chapter."
+    },
+    {
+      "title": "What should an edge remember?",
+      "body": "An adjacency matrix uses one cell per ordered pair. It can answer an edge-existence question immediately but takes `O(n²)` space for `n` vertices. An adjacency list stores only present edges. With `m` edges it takes `O(n + m)` space and lets a search enumerate the outgoing edges of a vertex directly.\n\nParallel edges share both endpoints. They can be collapsed if only the cheapest static journey matters. If trips depart at different times, a slower edge could be the only one you can board. Later we will keep those records separate. Even a self-loop has a meaning when the data model permits it.",
+      "table": [
+        [
+          "Task",
+          "Possible per-vertex storage",
+          "What it preserves"
+        ],
+        [
+          "List every service",
+          "List of trip IDs",
+          "All departures, including duplicates"
+        ],
+        [
+          "Check direct reachability",
+          "Set of neighbours",
+          "Distinct destinations"
+        ],
+        [
+          "Cheapest direct fare",
+          "Map from neighbour to fare",
+          "One value per destination"
+        ]
+      ]
+    },
+    {
+      "title": "Remove accidental order",
+      "body": "A set or a dictionary can help merge duplicates. Its iteration order may depend on how the data arrived. If a report must be reproducible across differently ordered files, sort the final keys explicitly. In Python, `sorted(mapping.items())` gives pairs sorted by key and then value."
+    }
+  ],
+  "task": "Compile a map of the fastest direct rides. Each raw record describes one directed link and its travel time. For each origin, retain only the smallest travel time per destination. Keep self-loops. Report every origin in increasing order, even if it has no outgoing rides.",
+  "input": "First `n m`, with 1 to 100000 stops and 0 to 200000 links. Then `m` lines of `u v t`. Stops are numbered from 1 to `n`, and travel times are integers from 1 to 1000000.",
+  "output": "For each origin from 1 to `n` print one line beginning with its number of distinct destinations, followed by the pairs `destination time` in increasing destination order. Separate all fields by one space. A stop with no links prints just `0`.",
+  "sample": {
+    "input": "4 5\n1 3 10\n1 2 5\n3 1 8\n1 3 7\n2 2 4",
+    "output": "2 2 5 3 7\n1 2 4\n1 1 8\n0",
+    "explanation": "Origin 1 reaches 2 in five and 3 in seven, discarding the slower time of ten. Origin 2 has a self-loop. The reverse trip from 3 has its own time. Stop 4 has no departures."
+  },
+  "starter": "n, m = map(int, input().split())\noutgoing = [{} for _ in range(n + 1)]\nfor _ in range(m):\n    u, v, time = map(int, input().split())\n    # Decide what to keep for the ordered pair (u, v).\n# Print one row for every origin, including those without records.",
+  "hint": "Use a separate dictionary for each origin. Try using destination IDs as the keys. What value must remain under a key after several records?",
+  "why": "After each processed record the map stores the smallest time seen for each ordered pair so far. A new record can only lower the entry for its own origin and destination. Sorting those keys once at the end gives a deterministic report while preserving every stop’s separate map.",
+  "solutions": [
+    {
+      "title": "One map per origin",
+      "note": "Expected construction takes `O(n + m)` time. Sorting a row with `d` distinct destinations costs `O(d log(d + 1))`. Storage is `O(n + m)` in the worst case.",
+      "code": "n, m = map(int, input().split())\noutgoing = [{} for _ in range(n + 1)]\nfor _ in range(m):\n    u, v, time = map(int, input().split())\n    row = outgoing[u]\n    if v not in row or time < row[v]:\n        row[v] = time\n\nfor origin in range(1, n + 1):\n    row = outgoing[origin]\n    fields = [len(row)]\n    for destination in sorted(row):\n        fields.extend([destination, row[destination]])\n    print(*fields)"
+    }
+  ],
+  "build": "Build the reverse graph at the same time. Ask which stops have incoming service but no departures. Stop 4 in the sample has neither, so add a new ride from 1 to 4 and verify that 4 alone meets this condition.",
+  "cases": [
+    [
+      "1 0",
+      "0"
+    ],
+    [
+      "3 1\n2 1 7",
+      "0\n1 1 7\n0"
+    ],
+    [
+      "2 3\n1 2 8\n1 2 4\n1 2 9",
+      "1 2 4\n0"
+    ],
+    [
+      "2 3\n1 2 1\n2 1 2\n2 2 3",
+      "1 2 1\n2 1 2 2 3"
+    ],
+    [
+      "3 3\n3 3 4\n3 2 4\n3 1 4",
+      "0\n0\n3 1 4 2 4 3 4"
+    ],
+    [
+      "1 2\n1 1 8\n1 1 8",
+      "1 1 8"
+    ]
+  ]
+}

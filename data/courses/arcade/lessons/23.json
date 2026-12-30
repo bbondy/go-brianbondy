@@ -1,0 +1,105 @@
+{
+  "unit": 4,
+  "title": "Know when the night is over",
+  "goal": "Turn a bank mask and a chart number into a clear, victory or loss state.",
+  "sections": [
+    {
+      "title": "Identify a complete set",
+      "body": "The ferry has landed with its latest ember. Is the chart finished? Counting how often the pickup sound would play is unreliable. A crash can put one ember back on the map and let it be picked up several times. Inspect the banked IDs, the durable evidence of completed deliveries.\n\nIf there are three lights, their bits have weights 1, 2 and 4. The full bank is 7. If there are four, adding 8 gives 15. Each sum is one less than the next power of two. This relationship gives the target mask directly.",
+      "table": [
+        [
+          "Light count",
+          "Complete binary mask",
+          "Decimal value"
+        ],
+        [
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "11",
+          "3"
+        ],
+        [
+          "3",
+          "111",
+          "7"
+        ],
+        [
+          "4",
+          "1111",
+          "15"
+        ]
+      ]
+    },
+    {
+      "title": "Close the right level of the game",
+      "body": "A chart ends when it has all its embers. The campaign ends when the final chart ends or all hulls are lost. The old flight state should stop processing movement as soon as any of those terminal events occurs. A press on a clear screen loads the next map and preserves score and hulls. A new campaign gets a clean score and fresh hulls.\n\nTo see the difference, imagine advancing through a collection of photographs. Reaching the last photo in an album may still leave another album to view.",
+      "code": "function afterPhoto(photo, count, hasNextAlbum) {\n  if (photo < count) return \"next photo\";\n  return hasNextAlbum ? \"next album\" : \"finished\";\n}\nconsole.log(afterPhoto(5, 5, true));",
+      "caption": "The album ends, but the collection continues. Keep the chart number and chart count in the same numbering system."
+    },
+    {
+      "title": "Give contradictory data one answer",
+      "body": "Under the normal contact rules a final delivery and a damaging hit cannot occur together. Nevertheless a designer might load a test state with a full bank and zero hulls. Specify the behaviour instead of depending on the incidental order of checks. For this rule zero hulls always means a loss.\n\nThe cabinet checks for an outcome after each tick. If time was available for three ticks and the first ended the chart, the remaining ticks must not move the ferry on the new map before the player presses the button."
+    }
+  ],
+  "task": "Write `flightResult`. Return lost for zero hulls. With a surviving hull, stay in flight until every ember on this chart has been banked. Then clear a non-final chart or win the final one.",
+  "input": "One JSON array `[hulls,bank,count,chart,charts]`. Hulls is an integer 0 to 9. Count is 1 to 16. Bank contains only bits for these IDs and ranges from 0 to `2^count − 1`. The integer chart number is one-based with `1 ≤ chart ≤ charts ≤ 100`.",
+  "output": "Print one JSON string `\"lost\"`, `\"fly\"`, `\"clear\"` or `\"won\"` including quotes.",
+  "sample": {
+    "input": "[2,7,3,2,4]",
+    "output": "\"clear\"",
+    "explanation": "All three bits are present, but this is only chart two of four. There is a next chart to load, so the result is \"clear\"."
+  },
+  "starter": "function flightResult(hulls, bank, count, chart, charts) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(flightResult(...args)));\n});",
+  "hint": "The full mask has count consecutive ones. Ask the survival question first and the final-chart question last.",
+  "why": "The sum of the first count powers of two equals `2^count − 1`. Because the input contains no higher bits, equality is necessary and sufficient for a full bank. The chart number matters only after survival and completion have both been established.",
+  "solutions": [
+    {
+      "title": "Check the target mask",
+      "note": "Arithmetic gives a constant-time comparison for the bounded number of lights.",
+      "code": "function flightResult(hulls, bank, count, chart, charts) {\n  if (hulls === 0) return \"lost\";\n  const full = 2 ** count - 1;\n  if (bank !== full) return \"fly\";\n  return chart === charts ? \"won\" : \"clear\";\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(flightResult(...args)));\n});"
+    }
+  ],
+  "build": "Install `flightResult`. Finish the training chart and start the second. Confirm the bank clears while the hulls and score survive. Practise the final chart separately and verify that its last delivery opens the win screen. Start again and check that the previous score has gone.",
+  "cases": [
+    [
+      "[0,0,1,1,1]",
+      "\"lost\""
+    ],
+    [
+      "[0,3,2,4,4]",
+      "\"lost\""
+    ],
+    [
+      "[1,1,1,1,1]",
+      "\"won\""
+    ],
+    [
+      "[1,2,2,2,2]",
+      "\"fly\""
+    ],
+    [
+      "[3,0,2,1,4]",
+      "\"fly\""
+    ],
+    [
+      "[1,3,2,4,4]",
+      "\"won\""
+    ],
+    [
+      "[2,65534,16,3,5]",
+      "\"fly\""
+    ],
+    [
+      "[2,65535,16,4,5]",
+      "\"clear\""
+    ],
+    [
+      "[1,1,2,1,2]",
+      "\"fly\""
+    ]
+  ]
+}

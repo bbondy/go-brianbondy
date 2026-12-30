@@ -1,0 +1,69 @@
+{
+  "unit": 4,
+  "title": "Count visits, not words",
+  "goal": "Profile a branch-heavy program and identify the instruction that executes most often.",
+  "sections": [
+    {
+      "title": "Find the hot path",
+      "body": "What makes a program expensive? A hundred words in ROM can execute just once. Two words can alternate thousands of times. A profiler counts the work a particular run did. For this tool, an address earns one visit after a valid fetch, even when the instruction is STOP. A failed fetch has no instruction to credit.\n\nInstrument the fetch boundary. If you wait until a jump finishes, the PC already refers to its destination. In a subroutine the wrong counter grows on every return. Attributing work to the starting PC makes the listing a useful map of execution."
+    },
+    {
+      "title": "Keep observation separate from state",
+      "body": "The guest has no idea you are measuring it. Keep counters in the host, outside the console’s RAM. Those counters must handle values larger than 255. A simple histogram uses the observed item as an index. Here a museum counts visits to each room and searches in room order.",
+      "code": "counts = [0] * 4\nfor room in [3, 2, 3, 1, 2]:\n    counts[room] += 1\npeak = max(counts)\nprint(counts.index(peak), peak)",
+      "caption": "Rooms 2 and 3 each received two visits. The first matching index is 2, regardless of which room was visited first. Python’s list.index returns the first match."
+    },
+    {
+      "title": "Read a profile critically",
+      "body": "A high visit count can mean a slow loop, useful repeated work or a guest waiting for an event. A count alone cannot decide which. Trace the values around the most visited PC before changing code. Ask whether a loop reads a changing value and which instruction updates it."
+    }
+  ],
+  "task": "Find the most frequently fetched byte address in a program built from STOP (00), LDI (01), SUB (11), JMP (20), JZ (21) and JNZ (22). Start at PC = 0 with A = 0. Stop at the first STOP, failed fetch or exhausted budget.",
+  "input": "Line one contains a decimal attempt budget (1–10000). Line two contains 1–128 uppercase four-hex-digit words. Jump targets may cause a failed fetch.",
+  "output": "Print the most visited decimal address, its visit count and the number of distinct addresses successfully fetched. Choose the smallest address if counts tie.",
+  "sample": {
+    "input": "20\n0103 1101 2202 0000",
+    "output": "2 3 4",
+    "explanation": "Addresses 2 and 4 each run three times. Addresses 0 and 6 run once. The lower address wins the tie."
+  },
+  "hint": "Put the counter increment between checking the fetch address and advancing PC. Keep a slot for each byte address, including odd ones that stay at zero.",
+  "why": "Every successful fetch contributes to exactly one bin identified by the old PC. The sum of the bins is the number of decoded instructions. At least the first fetch succeeds, so neither an unvisited nor an odd address can win. Scanning bins in increasing order resolves ties consistently.",
+  "build": "Add an optional host profiler without changing Machine. Repeat the test with the profiler disabled. Assert that RAM and all guest registers are identical. Use the profile to locate the main loop in Sweep.",
+  "solutions": [
+    {
+      "title": "Keep a counter per byte address",
+      "note": "The histogram takes 256 counters. There is no need to retain the order of visits.",
+      "code": "budget = int(input())\nrom = bytes.fromhex(input())\nhits = [0] * 256\npc = a = 0\nfor _ in range(budget):\n    if pc % 2 or pc + 1 >= len(rom):\n        break\n    hits[pc] += 1\n    op, k = rom[pc:pc + 2]\n    pc = (pc + 2) % 256\n    if op == 0:\n        break\n    if op == 1:\n        a = k\n    elif op == 0x11:\n        a = (a - k) % 256\n    elif op == 0x20 or (op == 0x21 and a == 0) or (op == 0x22 and a != 0):\n        pc = k\n\npeak = max(hits)\nprint(hits.index(peak), peak, sum(n > 0 for n in hits))"
+    }
+  ],
+  "cases": [
+    [
+      "1\n0000",
+      "0 1 1"
+    ],
+    [
+      "9\n2004 0000 2000",
+      "0 5 2"
+    ],
+    [
+      "10000\n2000",
+      "0 10000 1"
+    ],
+    [
+      "4\n2005 0108",
+      "0 1 1"
+    ],
+    [
+      "10\n2004 2004 2002",
+      "4 5 3"
+    ],
+    [
+      "12\n0102 1101 2108 2002 0000",
+      "2 2 5"
+    ],
+    [
+      "6\n0104 0100 0000",
+      "0 1 3"
+    ]
+  ]
+}

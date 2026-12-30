@@ -1,0 +1,107 @@
+{
+  "unit": 1,
+  "title": "A moving window at rush hour",
+  "goal": "Find the densest block of time by advancing two boundaries through sorted records.",
+  "sections": [
+    {
+      "title": "Keep a slice in motion",
+      "body": "A roll of film holds ten seconds. Clips in a recording must stay in order, and you can keep only a contiguous group. After adding a clip on the right, remove clips from the left until the group fits. Its two endpoints describe a sliding window. Each clip enters once and can leave at most once.\n\nThe example keeps a running duration for the current group. `enumerate` labels clips from zero. Since both endpoints are included, the group has `right - left + 1` clips. If one clip exceeds the budget it leaves the window immediately, and the formula gives zero.",
+      "code": "clips = [4, 5, 2, 3, 8]\nleft = total = longest = 0\nfor right, seconds in enumerate(clips):\n    total += seconds\n    while total > 10:\n        total -= clips[left]\n        left += 1\n    longest = max(longest, right - left + 1)\nprint(longest)",
+      "caption": "Adding the 2 makes 11, so remove the 4. The next 3 brings the total to 10 for clips of length 5, 2 and 3. Adding 8 forces three removals. The answer remains 3."
+    },
+    {
+      "title": "Why two loops can still be linear",
+      "body": "For a fixed right endpoint we want the earliest left endpoint still allowed. The example works because durations are nonnegative. Once a group is too large, attaching more clips cannot restore it. A discarded start stays discarded. Across the entire run the inner loop advances at most `n` times.\n\nWhen records are timestamps, the duration between two of them is their difference. Sorted times give a similar one-way rule. Opening an interval at minute 10 with width 3 admits minutes 10, 11 and 12. Minute 13 sits exactly on the excluded boundary. Duplicate timestamps count as separate events.",
+      "table": [
+        [
+          "Event times so far",
+          "Width",
+          "Latest event",
+          "Earliest valid start among events"
+        ],
+        [
+          "10",
+          "3",
+          "10",
+          "10"
+        ],
+        [
+          "10, 11, 11",
+          "3",
+          "11",
+          "10"
+        ],
+        [
+          "10, 11, 11, 13",
+          "3",
+          "13",
+          "11"
+        ],
+        [
+          "10, 11, 11, 13, 17",
+          "3",
+          "17",
+          "17"
+        ]
+      ]
+    },
+    {
+      "title": "Audit the assumption",
+      "body": "What if the input times came out of order? At time 17 you could discard minute 11 and later read another 11. If the task depends only on the multiset of timestamps, sort first. If it depends on arrival order, sorting changes the problem. State that decision before writing the loop."
+    }
+  ],
+  "task": "Choose an actual tap time `s` as the start of a busy interval. Count every fare tap with `s ≤ time < s + w`. Report the largest possible count and the earliest eligible start attaining it. Keep taps at the same minute distinct.",
+  "input": "Line 1 contains `n w`, with 1 to 200000 taps and a width of 1 to 1000000000 minutes. Line 2 lists `n` nondecreasing integer tap times, each from 0 to 1000000000.",
+  "output": "Print the maximum count, then the earliest start minute, separated by one space.",
+  "sample": {
+    "input": "8 4\n1 2 2 5 5 6 9 10",
+    "output": "4 2",
+    "explanation": "Starting at 2 includes both 2s and both 5s. Minute 6 is excluded. Starting at 5 gets only three taps."
+  },
+  "starter": "n, width = map(int, input().split())\ntimes = list(map(int, input().split()))\nleft = 0\nfor right, minute in enumerate(times):\n    # Move the left boundary until the endpoints fit.\n    pass",
+  "hint": "For each last tap, find the earliest tap that could still share an interval with it. Is an endpoint difference of exactly `w` allowed?",
+  "why": "After shrinking, the left index is the first one whose time is strictly greater than `time[right] - w`. Every earlier start excludes the last tap. All starts move forward, so a strict improvement remembers the earliest winning time. A window may later absorb more taps with the same start. Its last included tap is eventually visited, so no optimum is missed.",
+  "solutions": [
+    {
+      "title": "Fix the last tap",
+      "note": "The left index advances at most `n` times in total. This gives `O(n)` time and constant extra space beyond the timestamps.",
+      "code": "n, width = map(int, input().split())\ntimes = list(map(int, input().split()))\nleft = 0\nbest = 0\nfor right, minute in enumerate(times):\n    while minute - times[left] >= width:\n        left += 1\n    count = right - left + 1\n    if count > best:\n        best = count\n        start = times[left]\nprint(best, start)"
+    },
+    {
+      "title": "Fix the first tap",
+      "note": "Expand an exclusive end pointer for each proposed start. A duplicate start after the first copy can only lose taps. Time is `O(n)` with constant extra space.",
+      "code": "n, width = map(int, input().split())\ntimes = list(map(int, input().split()))\nend = best = 0\nfor left, start in enumerate(times):\n    while end < n and times[end] < start + width:\n        end += 1\n    if end - left > best:\n        best = end - left\n        earliest = start\nprint(best, earliest)"
+    }
+  ],
+  "build": "Make a second implementation that scans every tap for every proposed start. Compare both methods on sorted groups of up to six taps drawn from minutes 0, 1 and 2. Count comparisons when all times are equal and explain the difference.",
+  "cases": [
+    [
+      "1 1\n0",
+      "1 0"
+    ],
+    [
+      "4 4\n0 4 8 12",
+      "1 0"
+    ],
+    [
+      "6 1\n2 2 2 3 3 3",
+      "3 2"
+    ],
+    [
+      "6 10\n5 6 7 8 9 10",
+      "6 5"
+    ],
+    [
+      "7 3\n1 1 2 9 9 10 11",
+      "4 9"
+    ],
+    [
+      "5 2\n0 1 2 3 3",
+      "3 2"
+    ],
+    [
+      "3 1000000000\n0 999999999 1000000000",
+      "2 0"
+    ]
+  ]
+}

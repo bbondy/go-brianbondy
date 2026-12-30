@@ -1,0 +1,65 @@
+{
+  "unit": 3,
+  "title": "Walk a table with X",
+  "goal": "Calculate a wrapped effective address and use it for indexed loads and stores.",
+  "sections": [
+    {
+      "title": "Choose a base and an offset",
+      "body": "A cartridge might keep one brightness value for each light. If the table starts at address 60, element 0 lives at 60, element 1 at 61 and element 7 at 67. A loop can keep the start address inside an instruction and change X for each iteration. LDA_X (05) reads the selected byte into A. STA_X (06) writes A there.\n\nThe address actually sent to memory is the effective address. Compute it by adding the operand K and X, then retain the low eight bits. This addition belongs to the address calculation. It does not change A, X or C by itself."
+    },
+    {
+      "title": "The end connects to the beginning",
+      "body": "A playlist of five songs can start at the fourth song, index 3. Listening to five songs from that point should visit the last two, then the first three. A circular address calculation gives the same order even when the offset grows past the array boundary.",
+      "code": "tracks = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nfor offset in range(len(tracks)):\n    i = (3 + offset) % len(tracks)\n    print(tracks[i])",
+      "caption": "This plays D, E, A, B, C. The machine’s ring has 256 slots. A wrapped table can accidentally overlap counters or screen memory. Draw the entire range before choosing a base."
+    },
+    {
+      "title": "Two spellings can reach the same cell",
+      "body": "If one instruction uses base 250 with X = 8, its effective address is 2. Another instruction with base 1 and X = 1 reaches the same address. This is called aliasing. A write through either spelling must be visible through the other. The address calculation gives you the one canonical index to use."
+    }
+  ],
+  "task": "Execute table accesses starting with A = X = 0 and zeroed RAM. Support LDI, LDX, LDA_X and STA_X. Inspect one final RAM slot to test aliasing.",
+  "input": "Line one gives decimal probe P (0–255). Line two contains 1–128 uppercase four-hex-digit words. The opcodes are 01, 02, 05 and 06.",
+  "output": "Print final A, X and RAM[P] in decimal separated by spaces.",
+  "sample": {
+    "input": "2\n010B 0208 06FA 0201 0501",
+    "output": "11 1 11",
+    "explanation": "The store at 250 + 8 wraps to 2. Changing X to 1 lets a load with base 1 find that same byte."
+  },
+  "hint": "Compute the effective address before indexing the array. The probe is a direct address. Do not add X to the probe.",
+  "why": "Two sums map to the same index exactly when they differ by a multiple of 256. Taking the remainder before either kind of access guarantees a later load sees the most recent store, even when the base or X has changed.",
+  "build": "Implement the indexed modes and run Tests.test_index. Write a test with X = 255 and K = 255. Inspect address 254 and confirm that neither X nor C changed as a side effect of wrapping.",
+  "solutions": [
+    {
+      "title": "Resolve the address on each access",
+      "note": "Both indexed operations use the same address formula. The direct probe at the end uses its own index.",
+      "code": "probe = int(input())\na = x = 0\nram = bytearray(256)\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    if op == 1:\n        a = k\n    elif op == 2:\n        x = k\n    else:\n        address = (k + x) & 255\n        if op == 5:\n            a = ram[address]\n        else:\n            ram[address] = a\nprint(a, x, ram[probe])"
+    }
+  ],
+  "cases": [
+    [
+      "0\n0201 01FF 06FF",
+      "255 1 255"
+    ],
+    [
+      "255\n02FF 0102 0600 05FF",
+      "0 255 2"
+    ],
+    [
+      "254\n02FF 0177 06FF",
+      "119 255 119"
+    ],
+    [
+      "3\n0109 0603 0201 0502",
+      "9 1 9"
+    ],
+    [
+      "5\n0204 0501",
+      "0 4 0"
+    ],
+    [
+      "1\n01FF 0201 0600 0200 0100 0501",
+      "255 0 255"
+    ]
+  ]
+}

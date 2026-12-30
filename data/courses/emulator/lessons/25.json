@@ -1,0 +1,61 @@
+{
+  "unit": 5,
+  "title": "Rewind a machine safely",
+  "goal": "Save independent copies of mutable memory and implement restore without corrupting older snapshots.",
+  "sections": [
+    {
+      "title": "A saved reference can change under you",
+      "body": "A replay tool should let you stop before a bad instruction, examine the effect and return to the previous state. One strategy is to save the entire mutable state before each step. In Lumen-8 the RAM is small. You can afford to copy 256 bytes, a few registers and a short return stack per snapshot.\n\nIn Python, `b = a` gives a second name to the same list. If you change an element through either name, both names see it. Take an independent copy with `a.copy()`, or capture a bytearray as immutable `bytes`. Recreate a mutable bytearray when you resume.",
+      "code": "paint = bytearray([7, 8])\nalias = paint\nphoto = bytes(paint)\npaint[0] = 2\nprint(alias[0], photo[0])",
+      "caption": "The output is `2 7`. A snapshot can share the immutable ROM. It needs independent copies of the changing data."
+    },
+    {
+      "title": "Rewind the right world",
+      "body": "Saving A and PC alone may appear sufficient until a subroutine returns to a different place or a pixel refuses to go away. A complete snapshot includes X, C, RAM and the stack as well. If you are halfway through a frame, also preserve the latched buttons, the replay cursor and the attempts already consumed.\n\nA history tool can bound its space by keeping just the latest 256 snapshots, as the Console lab does. A save slot is different. It must remain reusable until deliberately replaced. Restoring the same slot twice should reproduce the same state even when the intervening run made writes."
+    }
+  ],
+  "task": "Implement two reusable save slots for a miniature debugger containing only A and 256 bytes of RAM. Start both at zero. Commands are SET v (replace A), STORE p (write A to RAM[p]), LOAD p (copy RAM[p] to A), SAVE s and RESTORE s. Saving overwrites a slot. Restoring leaves the slot available.",
+  "input": "Line one contains command count N (1–500) and a decimal probe address P (0–255). Each following line has one command and one decimal argument. Bytes and addresses are 0–255. Slots are 0 or 1. RESTORE always names an existing save.",
+  "output": "Print final A and RAM[P] in decimal, separated by a space.",
+  "sample": {
+    "input": "7 5\nSET 8\nSTORE 5\nSAVE 0\nSET 3\nSTORE 5\nRESTORE 0\nSET 2",
+    "output": "2 8",
+    "explanation": "Restoring slot 0 brings back both the saved A and the byte at address 5. The last SET changes A only."
+  },
+  "hint": "Protect the slot at both boundaries. Saving must not retain a live array, and restoring must not turn the saved array back into shared mutable memory.",
+  "why": "An immutable byte sequence freezes every cell at SAVE. Constructing a fresh mutable copy at RESTORE separates the live machine from the frozen slot again. Since the slot also stores the integer A by value, later edits cannot affect either part of an older snapshot.",
+  "build": "Add a checkpoint containing all registers, a copy of the stack, RAM and input latch to your emulator. Save just before PLOT. Execute twice from that checkpoint and compare the pixel and C. Make a deliberate change to the restored state and verify the checkpoint stays intact.",
+  "solutions": [
+    {
+      "title": "Freeze RAM as bytes",
+      "note": "There are only two slots. Each snapshot copies 256 bytes, so extra space is fixed. Immutable bytes make accidental edits impossible.",
+      "code": "n, probe = map(int, input().split())\na = 0\nram = bytearray(256)\nslots = {}\nfor _ in range(n):\n    op, number = input().split()\n    k = int(number)\n    if op == \"SET\":\n        a = k\n    elif op == \"STORE\":\n        ram[k] = a\n    elif op == \"LOAD\":\n        a = ram[k]\n    elif op == \"SAVE\":\n        slots[k] = a, bytes(ram)\n    else:\n        a, frozen = slots[k]\n        ram = bytearray(frozen)\nprint(a, ram[probe])"
+    }
+  ],
+  "cases": [
+    [
+      "1 0\nSET 1",
+      "1 0"
+    ],
+    [
+      "4 255\nSET 255\nSAVE 1\nSTORE 255\nRESTORE 1",
+      "255 0"
+    ],
+    [
+      "6 2\nSAVE 0\nRESTORE 0\nSET 1\nSTORE 2\nRESTORE 0\nLOAD 2",
+      "0 0"
+    ],
+    [
+      "6 7\nSET 1\nSAVE 1\nSET 2\nSAVE 1\nSET 9\nRESTORE 1",
+      "2 0"
+    ],
+    [
+      "8 9\nSET 4\nSTORE 9\nSAVE 0\nSET 5\nSAVE 1\nRESTORE 0\nRESTORE 1\nLOAD 9",
+      "4 4"
+    ],
+    [
+      "5 3\nSAVE 0\nSET 8\nSTORE 3\nSAVE 1\nRESTORE 0",
+      "0 0"
+    ]
+  ]
+}

@@ -11,6 +11,13 @@
         <a href="#exam">Mock contest</a>
         <button id="menu" type="button">Find a problem</button>
       </nav>
+    {{else if .Course.Project}}
+      <nav aria-label="Workbook">
+        <a href="#home">Outline</a>
+        <a href="#guide">Guide &amp; kit</a>
+        <a href="#lab" id="lab-link">Lab</a>
+        <button id="menu" type="button">Find a lesson</button>
+      </nav>
     {{else}}
       <nav class="tabs" aria-label="Token Lab">
         <a href="#home">Course</a>
@@ -32,6 +39,17 @@
     <main id="page"></main>
     <script src="/static/courses/ccc/course.js?v=4" defer></script>
     <script src="/static/courses/ccc/app.js?v=4" defer></script>
+  {{else if .Course.Project}}
+    <link rel="stylesheet" href="/static/courses/{{.Course.ID}}/lab.css">
+    <dialog id="index" aria-labelledby="index-title">
+      <div class="row"><h2 id="index-title">Find a lesson</h2><button id="close" type="button">Close</button></div>
+      <input id="search" type="search" placeholder="Search by lesson, topic or number" aria-label="Search lessons" autofocus>
+      <div id="list"></div>
+    </dialog>
+    <main id="page" class="project-course" data-id="{{.Course.ID}}" tabindex="-1">
+      <h1>{{.Title}}</h1><p role="status">Loading lessons…</p>
+    </main>
+    <script src="/static/courses/workbook.js" defer></script>
   {{else}}
     <dialog id="index" aria-labelledby="index-title">
       <div class="row"><h2 id="index-title">Challenges</h2><button id="close">Close</button></div>

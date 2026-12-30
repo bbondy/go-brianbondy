@@ -1,0 +1,114 @@
+{
+  "unit": 2,
+  "title": "Tune acceleration and braking",
+  "goal": "Give the ferry momentum that settles cleanly when the pilot releases a control.",
+  "sections": [
+    {
+      "title": "Velocity remembers yesterday’s input",
+      "body": "Position says where the ferry is. Velocity says how far it will travel in one tick. Acceleration changes that velocity. If holding right adds one unit per tick, the first four velocities from rest are 1, 2, 3 and 4. Applying each new velocity moves the ferry 10 units in those four ticks.\n\nOur unit is a quarter pixel. Four units per tick is one pixel per tick, or 50 pixels per second. Integer units give us slow initial movement and a precise record of each tick. The artwork can wait for a whole pixel to change.",
+      "table": [
+        [
+          "Tick",
+          "Velocity after thrust",
+          "Travel so far"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3",
+          "6"
+        ],
+        [
+          "4",
+          "4",
+          "10"
+        ]
+      ]
+    },
+    {
+      "title": "Brake toward zero",
+      "body": "Subtracting a fixed positive amount works while you are moving right. It makes you go faster if you are moving left. Think of shrinking a magnitude and restoring its sign. Stop exactly at zero if the remaining motion is smaller than one braking step.\n\nFor example, a camera mount tilted either way could move three degrees closer to level on each adjustment. `Math.sign` gives −1, 0 or 1. `Math.abs` measures the distance from zero.",
+      "code": "for (const angle of [-8, -1, 0, 2, 9]) {\n  const change = Math.min(3, Math.abs(angle));\n  console.log(angle - Math.sign(angle) * change);\n}",
+      "caption": "The angles become −5, 0, 0, 0 and 6. A nearly level camera stays level once it arrives."
+    },
+    {
+      "title": "Choose a speed limit",
+      "body": "Six quarter pixels along each axis would make a diagonal about 8.5 units long. The kit uses a limit of 6 for straight flight and 4 on each axis when steering diagonally. The diagonal then travels about 5.7 units. The slight difference buys simple, integer movement.\n\nClamp after adjusting velocity. This order matters when the new command changes the limit. A pilot already travelling at 6 who begins steering diagonally must immediately respect the smaller limit."
+    }
+  ],
+  "task": "Write `thrust` for one axis. With direction −1 or 1, add that direction to the velocity. With direction 0, brake by up to 2 toward rest without crossing zero. Finally clamp to the inclusive range from negative limit to positive limit.",
+  "input": "One JSON array `[velocity,direction,limit]`. Velocity is an integer from −100 to 100, direction is −1, 0 or 1 and limit is an integer from 1 to 100.",
+  "output": "Print the signed integer velocity for this tick.",
+  "sample": {
+    "input": "[-5,0,6]",
+    "output": "-3",
+    "explanation": "The ferry is moving left. Braking removes two units of speed, leaving velocity −3 within the limit."
+  },
+  "starter": "function thrust(velocity, direction, limit) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(thrust(...args)));\n});",
+  "hint": "Separate a neutral control from an opposite command. Pressing left when moving right subtracts one. Releasing the control removes up to two units of speed.",
+  "why": "The magnitude of a neutral velocity falls by the smaller of 2 and its current magnitude. That prevents a one-unit oscillation around zero. The final clamp handles both speed limits, even when the old velocity exceeded the new limit.",
+  "solutions": [
+    {
+      "title": "Brake by the remaining speed",
+      "note": "Compute one candidate velocity, then apply a common speed limit.",
+      "code": "function thrust(velocity, direction, limit) {\n  let next = velocity + direction;\n  if (direction === 0) {\n    next = velocity - Math.sign(velocity) * Math.min(2, Math.abs(velocity));\n  }\n  return Math.max(-limit, Math.min(limit, next));\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(thrust(...args)));\n});"
+    }
+  ],
+  "build": "Install `thrust`. Hold right until the instruments show velocity 6. Release and inspect successive ticks. Expect 4, 2, then 0. Try a braking step of 1 in an experimental copy. Can you land on the ring as easily?",
+  "cases": [
+    [
+      "[0,0,6]",
+      "0"
+    ],
+    [
+      "[1,0,6]",
+      "0"
+    ],
+    [
+      "[-1,0,6]",
+      "0"
+    ],
+    [
+      "[5,1,6]",
+      "6"
+    ],
+    [
+      "[6,1,6]",
+      "6"
+    ],
+    [
+      "[-6,-1,6]",
+      "-6"
+    ],
+    [
+      "[6,-1,4]",
+      "4"
+    ],
+    [
+      "[-8,0,3]",
+      "-3"
+    ],
+    [
+      "[0,-1,4]",
+      "-1"
+    ],
+    [
+      "[2,-1,6]",
+      "1"
+    ]
+  ]
+}

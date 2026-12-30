@@ -1,0 +1,94 @@
+{
+  "unit": 4,
+  "title": "Index a table of words",
+  "goal": "Convert record numbers to byte offsets and scan an array backward without stepping outside it.",
+  "sections": [
+    {
+      "title": "The stride depends on the element",
+      "body": "A pointer to a word array must move four bytes at a time. That spacing is the stride. At base 96 the fourth word, index 3, starts at address 108. Use a shift left by two to multiply an index by four.\n\nThe label on an instruction names code in our machine. Data addresses come from the values you choose for your arrays. Draw a short memory map before adding a new table. A region of 16 words beginning at address 128 occupies 64 bytes, ending at 191. It leaves the display region available.",
+      "code": "li a7, 5\necall\nli t0, 22\nsw t0, 96(zero)\nli t0, 37\nsw t0, 100(zero)\nli t0, 81\nsw t0, 104(zero)\nslli t1, a0, 2\nlw a0, 96(t1)\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Choose input 0, 1 or 2. The corresponding results are 22, 37 and 81. Using the index directly as a byte offset would make most of these word accesses misaligned.",
+      "table": [
+        [
+          "Index",
+          "First byte",
+          "Last byte",
+          "Next free byte"
+        ],
+        [
+          "0",
+          "96",
+          "99",
+          "100"
+        ],
+        [
+          "1",
+          "100",
+          "103",
+          "104"
+        ],
+        [
+          "2",
+          "104",
+          "107",
+          "108"
+        ]
+      ]
+    },
+    {
+      "title": "What does the pointer mean?",
+      "body": "A forward writer often leaves its pointer one element past the final stored value. That is exactly where a backward reader can start if it subtracts one stride before the first load. The same register holds a useful boundary between loaded and unloaded elements.\n\nSuppose two values arrived in order and must be reported in reverse order. A pointer initially past the pair is eight bytes beyond the base. Each trip first decreases the pointer by four, then reads the word. Once the base itself has been visited, the loop is finished.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nsw t0, 64(zero)\nsw a0, 68(zero)\nli t1, 72\nli t2, 64\nli a7, 1\nback:\n    addi t1, t1, -4\n    lw a0, 0(t1)\n    ecall\n    bltu t2, t1, back\nli a7, 10\necall",
+      "caption": "Try `-4 90000`. The two loads use addresses 68 and 64, printing 90000 then −4. Since the strides are full words, signs and upper bits survive intact."
+    }
+  ],
+  "task": "A log stores signed 32-bit readings in arrival order. Read the log into a word array. You then receive a request to print just the newest k readings, starting with the most recent. The request can ask for all of them.",
+  "input": "An integer n between 1 and 16, then n signed 32-bit readings and finally k between 1 and n. All values are decimal.",
+  "output": "Print the last k readings in reverse arrival order, one signed decimal integer per line.",
+  "sample": {
+    "input": "5\n12 -3 165000 20 7\n3",
+    "output": "7\n20\n165000",
+    "explanation": "The last three readings were 165000, 20 and 7. Reporting the newest first gives 7, 20, 165000."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0       # remaining readings\nli t1, 128      # next free word\n# Fill the log, advancing t1 by one word.\n# Read k. Walk back from the next free word.\nli a7, 10\necall",
+  "hint": "After n stores, the most recent word begins exactly four bytes before your next available address. Keep k in a different register from the printed value.",
+  "why": "The forward pointer begins at 128 and advances by four after each store, so it equals 128 + 4n at the end. Decrementing before load number j visits 128 + 4(n − j). Since j ranges from 1 through k and k ≤ n, every visited address contains an original reading. Loading full words keeps the entire bit pattern.",
+  "solutions": [
+    {
+      "title": "Walk back from the free slot",
+      "note": "This version uses two loops and one pointer. The input bounds ensure each loop runs at least once.",
+      "code": "li a7, 5\necall\nmv t0, a0\nli t1, 128\nread_word:\n    ecall\n    sw a0, 0(t1)\n    addi t1, t1, 4\n    addi t0, t0, -1\n    bne t0, zero, read_word\necall\nmv t0, a0\nli a7, 1\nprint_word:\n    addi t1, t1, -4\n    lw a0, 0(t1)\n    ecall\n    addi t0, t0, -1\n    bne t0, zero, print_word\nli a7, 10\necall"
+    }
+  ],
+  "build": "Adapt the log to random access. Replace k with a zero-based index and return the element at that position using a scaled address. With readings `40000 50000 60000`, check that index 1 gives 50000 regardless of the last pointer value.",
+  "cases": [
+    [
+      "1 0 1",
+      "0"
+    ],
+    [
+      "1 -2147483648 1",
+      "-2147483648"
+    ],
+    [
+      "3 -1 0 1 1",
+      "1"
+    ],
+    [
+      "4 1 2 3 4 4",
+      "4\n3\n2\n1"
+    ],
+    [
+      "2 2147483647 -2147483648 2",
+      "-2147483648\n2147483647"
+    ],
+    [
+      "6 1024 -1024 -1 1 70000 70000 4",
+      "70000\n70000\n1\n-1"
+    ],
+    [
+      "16 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16",
+      "15\n14\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\n1\n0"
+    ]
+  ]
+}

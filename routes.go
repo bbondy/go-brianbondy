@@ -10,6 +10,9 @@ import (
 func initializeRoutes(router *mux.Router) {
 	router.Use(languageMiddleware)
 
+	for id := range workbooks {
+		router.HandleFunc("/static/courses/{course:"+id+"}/{file}", workbookAsset).Methods("GET", "HEAD")
+	}
 	fs := http.FileServer(http.Dir("static/"))
 	router.PathPrefix("/static/").Handler(http.StripPrefix("/static/", fs))
 
@@ -115,11 +118,13 @@ func initializeRoutes(router *mux.Router) {
 			negroni.Wrap(handler),
 		)).Methods("GET", "HEAD")
 	}
-	courseRoute("/courses", coursePage("courses", "Courses", "Practice competitive programming or build a language model from scratch."))
-	courseRoute("/courses/ccc", coursePage("course", "C++ to the CCC", "35 practice problems and a five-question mock Canadian Computing Competition."))
-	courseRoute("/courses/token-lab", coursePage("course", "Token Lab", "Build a language model from scratch in 40 challenges."))
-	courseRoute("/courses/ccc.py", courseChecker("ccc"))
-	courseRoute("/courses/lab.py", courseChecker("lab"))
+	courseRoute("/courses", coursePage(courseInfo{
+		Title: "Courses", Description: "Learn computer science by building working programs, one checked exercise at a time.",
+	}))
+	for _, course := range catalog {
+		courseRoute(course.Path(), coursePage(course))
+		courseRoute("/courses/"+course.ID+".py", courseChecker(course.ID))
+	}
 	router.Handle("/advice", handleAdvice)
 	router.Handle("/books", negroni.New(
 		negroni.HandlerFunc(directToHttps),

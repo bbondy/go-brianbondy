@@ -1,0 +1,100 @@
+{
+  "unit": 1,
+  "title": "Turn text into a harbour",
+  "goal": "Scan a tile map into a predictable list of objects.",
+  "sections": [
+    {
+      "title": "One symbol per tile",
+      "body": "A picture is easy to draw but awkward to edit in a text file. Store each map row as a string, with one character for each tile. A list of rows becomes a small picture you can revise without moving dozens of individual coordinates.\n\nGive each symbol a stable meaning. The renderer can pick a colour for it. Flight rules can decide whether it is solid. Later, the route planner will ask whether the same tile is open on the way home.",
+      "table": [
+        [
+          "Symbol",
+          "Meaning"
+        ],
+        [
+          ".",
+          "Open sky"
+        ],
+        [
+          "#",
+          "Stone island"
+        ],
+        [
+          "D",
+          "Home ring"
+        ],
+        [
+          "*",
+          "Ember"
+        ],
+        [
+          "A",
+          "Amber gate, closed to an empty ferry"
+        ],
+        [
+          "B",
+          "Blue gate, closed to a loaded ferry"
+        ]
+      ]
+    },
+    {
+      "title": "Visit in reading order",
+      "body": "A string behaves like a sequence of characters for our ASCII maps. The first index selects a row. A second index selects a column in that row. Notice the switch between storage order, `rows[y][x]`, and drawing order, `(x,y)`.\n\nFor practice, count red tickets on each line of a seating chart. Starting a new count inside the outer loop gives every line its own total. Pushing values onto a result array preserves the order in which they were visited.",
+      "code": "const seats = [\"RR.\", \".R.\", \"...\"];\nconst red = [];\nfor (const line of seats) {\n  let count = 0;\n  for (const seat of line) {\n    if (seat === \"R\") count++;\n  }\n  red.push(count);\n}\nconsole.log(JSON.stringify(red));",
+      "caption": "The result is `[2,1,0]`. Use a counting loop such as `for (let x = 0; x < line.length; x++)` when you also need the index."
+    },
+    {
+      "title": "Keep a stable identity",
+      "body": "Imagine two identical embers. The pilot collects the lower one, crashes and starts again. To restore that same ember you need a way to distinguish it from its neighbour. We’ll number the embers as we encounter them, starting at the top left. Even if two levels use the same symbols in different places, their individual object lists remain reproducible.\n\nFor this lesson, tiny map fragments are useful. A fragment can contain only sky. It must still produce a usable collection that a drawing loop can visit zero times."
+    }
+  ],
+  "task": "Write `markers`. Record every non-sky tile from the first row to the last. Visit columns from left to right inside each row.",
+  "input": "One JSON array `[rows]`. The inner array contains 1 to 32 strings of equal width, 1 to 64 characters, using only `. # D * A B` without spaces. Fragments may contain any number of each symbol.",
+  "output": "Print a compact JSON array of `[column,row,symbol]` triples in visit order. Coordinates start at zero. Print `[]` when there are no markers.",
+  "sample": {
+    "input": "[[\"..*\",\"D#.\"]]",
+    "output": "[[2,0,\"*\"],[0,1,\"D\"],[1,1,\"#\"]]",
+    "explanation": "The ember at column 2 on row 0 comes first. Row 1 contributes the dock at column 0 followed by the rock at column 1."
+  },
+  "starter": "function markers(rows) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(markers(...args)));\n});",
+  "hint": "When you meet a symbol, you already know its position from the two loop counters.",
+  "why": "For each row the inner loop visits every column exactly once. Skipping a dot changes neither counter. Appending the other cells preserves their reading order and leaves one record per visible tile. A set of symbols would merge repeated embers.",
+  "solutions": [
+    {
+      "title": "Walk the rows",
+      "note": "A pair of index loops visits each tile once. Only visible tiles take up space in the result.",
+      "code": "function markers(rows) {\n  const result = [];\n  for (let y = 0; y < rows.length; y++) {\n    for (let x = 0; x < rows[y].length; x++) {\n      const tile = rows[y][x];\n      if (tile !== \".\") result.push([x, y, tile]);\n    }\n  }\n  return result;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(markers(...args)));\n});"
+    }
+  ],
+  "build": "Install `markers` in slot 2. Compare the first chart data in `cabinet.js` with the objects on the canvas. Move a star one column right in the map and refresh. It should shift 12 pixels without moving any other object. Restore the row.",
+  "cases": [
+    [
+      "[[\".\"]]",
+      "[]"
+    ],
+    [
+      "[[\"D\"]]",
+      "[[0,0,\"D\"]]"
+    ],
+    [
+      "[[\".*.*.\"]]",
+      "[[1,0,\"*\"],[3,0,\"*\"]]"
+    ],
+    [
+      "[[\"..\",\"..\"]]",
+      "[]"
+    ],
+    [
+      "[[\"A\",\"B\",\"*\"]]",
+      "[[0,0,\"A\"],[0,1,\"B\"],[0,2,\"*\"]]"
+    ],
+    [
+      "[[\"#..*\",\"A.D.\",\"BB..\"]]",
+      "[[0,0,\"#\"],[3,0,\"*\"],[0,1,\"A\"],[2,1,\"D\"],[0,2,\"B\"],[1,2,\"B\"]]"
+    ],
+    [
+      "[[\"..##\",\"...D\",\".**.\"]]",
+      "[[2,0,\"#\"],[3,0,\"#\"],[3,1,\"D\"],[1,2,\"*\"],[2,2,\"*\"]]"
+    ]
+  ]
+}

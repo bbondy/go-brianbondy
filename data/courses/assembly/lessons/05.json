@@ -1,0 +1,121 @@
+{
+  "unit": 1,
+  "title": "Check the display coordinates",
+  "goal": "Combine independent true-or-false results into one validity flag.",
+  "sections": [
+    {
+      "title": "A constant can be a comparison operand",
+      "body": "A drawer holds at most ten items. If a count can never be negative, the test for a spare position is simply `count < 10`. Where `slt` compares two registers, `slti` compares a register with an immediate. The comparison result is an ordinary register value, so another arithmetic instruction can read it.\n\nFor example, charging one extra ticket for a player younger than 12 takes one comparison followed by an addition. The program below starts at a price of 4. The comparison contributes either 0 or 1.",
+      "code": "li a7, 5\necall\nslti t0, a0, 12\naddi a0, t0, 4\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "For ages 11, 12 and 13, running the program separately gives 5, 4 and 4. The letter i refers to the literal 12. The number being compared still comes from a register."
+    },
+    {
+      "title": "Combine flags with and and or",
+      "body": "When two values are each 0 or 1, `and` gives 1 only when both are 1. `or` gives 1 when at least one is 1. These instructions work bit by bit. On single-bit flags their effects match ordinary logical conditions. On larger numbers their effects can surprise you. For example, 2 and 1 have no set bit in common.\n\nTry a cold-weather warning. Either of two sensors reading below zero should turn the warning on. The example keeps the first comparison result across the second read.",
+      "code": "li a7, 5\necall\nslti t0, a0, 0\necall\nslti t1, a0, 0\nor a0, t0, t1\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "The inputs `3 -2` and `-5 -4` both print 1. The pair `0 1` prints 0.",
+      "table": [
+        [
+          "First",
+          "Second",
+          "and",
+          "or"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      ]
+    },
+    {
+      "title": "What an unsigned test buys you",
+      "body": "The unsigned immediate comparison is `sltiu d, a, k`. It first extends the signed literal k to a whole word, then treats both operands as unsigned for the comparison. A small positive k has the same meaning either way. Negative register values become very large unsigned values.\n\nFor an index into a 20-element list, you want indices 0 through 19. Trace `sltiu t0, a0, 20` with −1, 0, 19 and 20. The unsigned interpretations are 4294967295, 0, 19 and 20. The answers are 0, 1, 1 and 0. That one instruction has tested both ends of the usable range."
+    }
+  ],
+  "task": "Your display is eight pixels wide and eight pixels high. Before you touch its memory, write a program that checks whether one requested pixel is inside the display. Negative coordinates are valid inputs to this decision.",
+  "input": "Two signed 32-bit integers `x y`. The horizontal coordinate x increases to the right, and y increases downward.",
+  "output": "Print 1 if x and y are both between 0 and 7 inclusive. Print 0 otherwise.",
+  "sample": {
+    "input": "7 -1",
+    "output": "0",
+    "explanation": "Column 7 is the last valid column. Row −1 is above the display, so the point is outside and the result is 0."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\n# Check the column in t0 and the row in a0.\n# Combine the two results into a0.\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "Use a comparison that sends every negative coordinate to the far end of the unsigned range. Decide which row of the flag table should be accepted.",
+  "why": "For any signed 32-bit coordinate, its unsigned interpretation is less than 8 exactly when its signed value is 0 through 7. Comparing each axis independently prevents an invalid point such as (8, 0) from being mistaken for a point in the next row. Both flags must be set.",
+  "solutions": [
+    {
+      "title": "Test each axis as an unsigned index",
+      "note": "The first comparison can happen before the second read, saving a separate copy of x.",
+      "code": "li a7, 5\necall\nsltiu t0, a0, 8\necall\nsltiu t1, a0, 8\nand a0, t0, t1\nli a7, 1\necall\nli a7, 10\necall"
+    },
+    {
+      "title": "Check the union of the high bits",
+      "note": "For a power-of-two width, a valid coordinate has no bits set above its lowest three. Combining the two coordinates preserves any disallowed bit from either one.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nor t0, t0, a0\nsltiu a0, t0, 8\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Generalize the test to a display ten columns wide and six rows high. Check (8, 5), (9, 6) and (−1, 0). Only the first belongs. Think about whether the shorter combined-bit test would still be safe.",
+  "cases": [
+    [
+      "0 0",
+      "1"
+    ],
+    [
+      "7 7",
+      "1"
+    ],
+    [
+      "7 0",
+      "1"
+    ],
+    [
+      "8 0",
+      "0"
+    ],
+    [
+      "0 8",
+      "0"
+    ],
+    [
+      "-1 7",
+      "0"
+    ],
+    [
+      "-2147483648 0",
+      "0"
+    ],
+    [
+      "3 2147483647",
+      "0"
+    ],
+    [
+      "-1 -1",
+      "0"
+    ],
+    [
+      "5 4",
+      "1"
+    ]
+  ]
+}

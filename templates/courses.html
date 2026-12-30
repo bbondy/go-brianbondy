@@ -3,7 +3,7 @@
   <header class="collection-hero editorial-hero">
     <h1 class="editorial-title">{{t "Courses"}}</h1>
     <p class="editorial-kicker">{{t "Computer science"}}</p>
-    <p class="collection-intro editorial-intro">{{t "Practice competitive programming or build a language model from scratch."}}</p>
+    <p class="collection-intro editorial-intro">{{t "Learn computer science by building working programs, one checked exercise at a time."}}</p>
   </header>
   {{template "courseProgress" .}}
 
@@ -13,22 +13,17 @@
       <p>{{t "Taught in English"}}</p>
     </header>
     <div class="collection-list">
-      <a class="collection-card" href="/courses/ccc">
-        <span class="collection-card-icon" aria-hidden="true"><i class="fas fa-code"></i></span>
+      {{range .Catalog}}
+      <a class="collection-card" href="{{.Path}}">
+        <span class="collection-card-icon" aria-hidden="true"><i class="fas fa-{{.Icon}}"></i></span>
         <span class="collection-card-copy">
-          <strong lang="en">C++ to the CCC</strong>
-          <span>{{t "Prepare for the Canadian Computing Competition with 35 practice problems and a five-question mock contest. Use any language and check your solutions locally."}}</span>
+          <strong lang="en">{{.Title}}</strong>
+          <span>{{t .Description}}</span>
+          <small data-progress="{{.ID}}" data-lessons="{{.Lessons}}"></small>
         </span>
         <span class="collection-card-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="collection-card" href="/courses/token-lab">
-        <span class="collection-card-icon" aria-hidden="true"><i class="fas fa-project-diagram"></i></span>
-        <span class="collection-card-copy">
-          <strong lang="en">Token Lab</strong>
-          <span>{{t "Build a tokenizer, train a small transformer and generate text. Work through 40 challenges with Python examples and a working model."}}</span>
-        </span>
-        <span class="collection-card-arrow" aria-hidden="true">→</span>
-      </a>
+      {{end}}
     </div>
   </section>
 </article>

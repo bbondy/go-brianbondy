@@ -1,0 +1,107 @@
+{
+  "unit": 4,
+  "title": "Write four rows with one store",
+  "goal": "Read and write byte-addressed memory and follow the order of bytes inside a word.",
+  "sections": [
+    {
+      "title": "An address says where a value lives",
+      "body": "Registers are fast to name, but an image may have many more values than you can hold there. Memory gives every byte a numbered address. Our runner starts with 4,096 bytes full of zeros, numbered 0 through 4095. A store copies data from a register to memory. A load copies data back. Changing one copy leaves the other intact.\n\nIn `sw t0, 4(t1)`, the letters mean store word. The value comes from t0. The address is the value in t1 plus the offset 4. The word occupies four consecutive bytes beginning there. In `lw a0, 4(t1)`, the same address identifies the word to load into a0. These are byte offsets even when you move a whole word.\n\nOur runner requires that each word begin at an address divisible by four. This is natural alignment. A word starting at 100 fits in bytes 100 through 103. Start the next word at 104 to keep the two separate.",
+      "code": "li a7, 5\necall\nli t0, 96\nsw a0, 4(t0)\nli a0, 0        # erase the register copy\nlw a0, 4(t0)\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Input 123 prints 123. Step past the store and look at address 100 in the memory table. The low byte reads `7b`, which is 123 in hexadecimal. Setting a0 to zero leaves the byte in place."
+    },
+    {
+      "title": "Which end of a word goes first?",
+      "body": "Split `0x1234abcd` into four bytes by grouping pairs of hex digits. The least significant byte is `cd`. In our little-endian machine, that byte goes to the lowest address. The next byte is `ab`, then `34` and finally `12`. The address order says nothing about the order of bits within a display row.\n\nThe instruction `lbu` loads one byte and fills all positions above it with zeros. Use it to look at the pieces of a word separately. The example stores a known pattern and prints the second byte.",
+      "code": "li t0, 0x1234abcd\nsw t0, 100(zero)\nlbu a0, 101(zero)\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "The output is 171, the decimal value of `ab`. Replace 101 with 103 and predict 18. All four byte addresses are legal even though only 100 is aligned for a word.",
+      "table": [
+        [
+          "Address",
+          "100",
+          "101",
+          "102",
+          "103"
+        ],
+        [
+          "Byte in hex",
+          "cd",
+          "ab",
+          "34",
+          "12"
+        ],
+        [
+          "Byte in decimal",
+          "205",
+          "171",
+          "52",
+          "18"
+        ]
+      ]
+    },
+    {
+      "title": "Watch memory become an image",
+      "body": "In the debugger, the LED panel is a second view of eight ordinary bytes. No drawing instructions are built into RV32I. When the runner changes byte 256, the panel interprets it as the top row, with bit 7 on the left. Byte 263 is the bottom row. Bytes outside the panel remain available for other data.\n\nTry changing the store in the previous example from address 100 to 260 and inspect the bottom half of the panel. Change the load address to 261 as well. The printed result stays 171 because you changed where the data lived without changing its layout."
+    }
+  ],
+  "task": "A four-row display pattern arrives in one 32-bit word. Store that word at address 256. Read back the four individual bytes in increasing address order and print their unsigned values. Check the top four display rows against the printed numbers.",
+  "input": "One signed decimal integer from −2147483648 through 2147483647. Treat its 32-bit pattern as the incoming word.",
+  "output": "Print four decimal integers between 0 and 255, one per line, starting with the least significant byte.",
+  "sample": {
+    "input": "16909060",
+    "output": "4\n3\n2\n1",
+    "explanation": "16909060 is `0x01020304`. At addresses 256 through 259 the bytes are 4, 3, 2 and 1 in order."
+  },
+  "starter": "li a7, 5\necall\nli t0, 256\n# Store the input and use four byte loads.\nli a7, 1\n# Each ecall below prints the current a0.\necall\necall\necall\necall\nli a7, 10\necall",
+  "hint": "Keep the base address in t0. Once you have stored the word, a0 is free to hold a different byte before each print.",
+  "why": "A little-endian word store places bits 7–0 at the base, 15–8 one byte later, 23–16 two bytes later and 31–24 three bytes later. Each lbu zero-extends exactly one of those byte patterns. The original sign can affect the top row of bits in the register without making any loaded byte negative.",
+  "solutions": [
+    {
+      "title": "Inspect adjacent byte offsets",
+      "note": "Four explicit loads make it easy to single-step and compare each line with memory.",
+      "code": "li a7, 5\necall\nli t0, 256\nsw a0, 0(t0)\nli a7, 1\nlbu a0, 0(t0)\necall\nlbu a0, 1(t0)\necall\nlbu a0, 2(t0)\necall\nlbu a0, 3(t0)\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Read a second word into the lower half of the display. For input `270544960 16909060`, check each word’s byte order separately. What two words would draw a single continuous diagonal?",
+  "cases": [
+    [
+      "0",
+      "0\n0\n0\n0"
+    ],
+    [
+      "1",
+      "1\n0\n0\n0"
+    ],
+    [
+      "255",
+      "255\n0\n0\n0"
+    ],
+    [
+      "256",
+      "0\n1\n0\n0"
+    ],
+    [
+      "16777216",
+      "0\n0\n0\n1"
+    ],
+    [
+      "305441741",
+      "205\n171\n52\n18"
+    ],
+    [
+      "-1",
+      "255\n255\n255\n255"
+    ],
+    [
+      "-2147483648",
+      "0\n0\n0\n128"
+    ],
+    [
+      "2147483647",
+      "255\n255\n255\n127"
+    ],
+    [
+      "-2147483647",
+      "1\n0\n0\n128"
+    ]
+  ]
+}

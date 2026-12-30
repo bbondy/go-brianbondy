@@ -1,0 +1,92 @@
+{
+  "unit": 8,
+  "title": "Turn arrival labels into itineraries",
+  "goal": "Record the trip responsible for each improvement and reconstruct a deterministic journey through real departures.",
+  "sections": [
+    {
+      "title": "Milestone four, show your work",
+      "body": "A passenger needs to know which service to board. Reporting a list of stops can be ambiguous because several trips may connect the same pair. Assign a permanent ID to every input trip before sorting. Record that ID alongside its predecessor stop whenever an arrival improves. These are the ingredients of a journey witness.\n\nA witness lets you demonstrate that an arrival time is feasible. It does not by itself prove that a better route was impossible. That guarantee still comes from processing every feasible connection in departure order.",
+      "code": "# A package reached L from K on van 3, then M from L on van 7.\nprevious = {\"L\": (\"K\", 3), \"M\": (\"L\", 7)}\ndestination = \"M\"\nvans = []\nwhile destination != \"K\":\n    destination, van = previous[destination]\n    vans.append(van)\nvans.reverse()\nprint(*vans)",
+      "caption": "The output is `3 7`. Walking links backward appends the final van first. Reversing once avoids repeatedly inserting at the front of a growing array."
+    },
+    {
+      "title": "Can a later improvement break an earlier link?",
+      "body": "Suppose a ride departed stop B at minute 20 and you were able to board because the recorded arrival at B was 18. Could a later scan step change B’s predecessor to something incompatible with that ride? Every unprocessed trip departs at or after 20 and arrives strictly later. It cannot improve B’s existing time.\n\nThis gives a stronger property than mere feasibility. Once a label is used to board a trip, it is already final. The recorded predecessor chain stays consistent without copying whole routes on every improvement. Along the chain, arrival times strictly increase in the forward direction, so backward traversal must terminate."
+    },
+    {
+      "title": "Make ties reproducible",
+      "body": "This planner sorts by departure and breaks simultaneous departures by original trip ID. Replace the stored predecessor only on a strictly earlier arrival. Equal arrivals keep the first accepted offer. A smaller ID with a later departure can therefore lose a tie. This policy differs from the direct corridor service in lesson 36.\n\nKeeping the first offer is a deterministic convention. It does not guarantee the fewest rides or the lexicographically smallest list of trip IDs. Achieving either goal can require preserving more information. Always test the precise tie rule named in the exercise.",
+      "table": [
+        [
+          "ID",
+          "Ride",
+          "Outcome from stop 1 at minute 0"
+        ],
+        [
+          "2",
+          "1 → 2 at 1–5",
+          "First offer reaches 2 at 5"
+        ],
+        [
+          "1",
+          "1 → 2 at 2–5",
+          "Equal arrival, retain ID 2"
+        ],
+        [
+          "3",
+          "2 → 3 at 5–7",
+          "Connect from ID 2"
+        ]
+      ]
+    }
+  ],
+  "task": "Find an earliest arrival journey from `s` to `t` when ready at `ready`. Free waiting and immediate transfers are allowed. Process trips in increasing departure order, then increasing original trip ID. A boardable trip replaces the destination label and its predecessor only if it strictly improves arrival time. Return the resulting itinerary.",
+  "input": "First `n m s t ready` with 1 to 100000 stops and 0 to 200000 trips. Then `m` rows `u v depart arrive` numbered 1 through `m` in input order. All stop IDs are 1 through `n`. Times are integers from 0 to 1000000000 with `depart < arrive`.",
+  "output": "For an unreachable target print `-1`. Otherwise print one line with `arrival k` followed by the `k` original trip IDs in travel order. Separate all fields by one space. When `s = t` print `ready 0`.",
+  "sample": {
+    "input": "4 6 1 4 0\n2 4 8 10\n1 2 1 6\n1 2 3 5\n1 3 0 4\n3 4 9 10\n1 4 0 30",
+    "output": "10 2 3 1",
+    "explanation": "Trip 6 first offers minute 30 at stop 4. Trip 3 improves the time at stop 2 to 5. Trip 1 then reaches 4 at 10. Trip 5 ties at a later scan step and leaves the earlier choice intact. Travel order is 3 then 1."
+  },
+  "starter": "from math import inf\n\nn, m, source, target, ready = map(int, input().split())\ntrips = []\nfor trip_id in range(1, m + 1):\n    u, v, depart, arrive = map(int, input().split())\n    trips.append((depart, trip_id, u, v, arrive))\n\nearliest = [inf] * (n + 1)\nearliest[source] = ready\nparent = [None] * (n + 1)\n# Scan as in lesson 37. Save the trip and predecessor on every improvement.\n# Check for an unreachable target before walking backward.",
+  "hint": "Save a pair containing the preceding stop and the original trip ID. Change the pair in exactly the same branch as the arrival time. Which direction will the IDs appear when you follow the pairs?",
+  "why": "The forward scan proves the best arrival time. For every successful update, the source of that ride was already reachable by departure. No later-scanned trip can improve that source before the departure in question, so its predecessor remains a valid prefix. Following links backward strictly decreases time and ends at the source. Keeping the first offer on ties gives the specified journey.",
+  "solutions": [
+    {
+      "title": "Store one predecessor per stop",
+      "note": "Sorting costs `O(m log(m + 1))` time. Scanning and reconstruction use `O(n + m)` additional time and storage. Only the final journey is expanded into a list.",
+      "code": "from math import inf\n\nn, m, source, target, ready = map(int, input().split())\ntrips = []\nfor trip_id in range(1, m + 1):\n    u, v, depart, arrive = map(int, input().split())\n    trips.append((depart, trip_id, u, v, arrive))\n\nearliest = [inf] * (n + 1)\nearliest[source] = ready\nparent = [None] * (n + 1)\nfor depart, trip_id, u, v, arrive in sorted(trips):\n    if earliest[u] <= depart and arrive < earliest[v]:\n        earliest[v] = arrive\n        parent[v] = (u, trip_id)\n\nif earliest[target] == inf:\n    print(-1)\nelse:\n    path = []\n    stop = target\n    while stop != source:\n        stop, trip_id = parent[stop]\n        path.append(trip_id)\n    print(earliest[target], len(path), *reversed(path))"
+    }
+  ],
+  "build": "Write an itinerary reader that starts at the requested source and time, then looks up each printed trip by ID. Check the origin and departure before moving to the next stop. Replay the sample and verify a total of six minutes waiting and four riding. Compare your checks with the replay tool in the kit.",
+  "cases": [
+    [
+      "1 0 1 1 4",
+      "4 0"
+    ],
+    [
+      "2 1 1 2 7\n1 2 6 8",
+      "-1"
+    ],
+    [
+      "2 2 1 2 0\n1 2 5 7\n1 2 2 7",
+      "7 1 2"
+    ],
+    [
+      "2 2 1 2 0\n1 2 4 7\n1 2 4 7",
+      "7 1 1"
+    ],
+    [
+      "4 3 1 4 2\n3 4 7 10\n1 2 2 3\n2 3 3 7",
+      "10 3 2 3 1"
+    ],
+    [
+      "3 3 1 3 1\n1 3 2 15\n1 2 1 5\n2 3 7 9",
+      "9 2 2 3"
+    ],
+    [
+      "3 3 2 1 0\n2 3 2 5\n3 2 6 7\n3 1 5 9",
+      "9 2 1 3"
+    ]
+  ]
+}

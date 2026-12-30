@@ -1,0 +1,94 @@
+{
+  "unit": 1,
+  "title": "Give a chain of rocks one outline",
+  "goal": "Encode four neighbouring tiles in a single number.",
+  "sections": [
+    {
+      "title": "Decide where an edge belongs",
+      "body": "A rectangle with a light top and a dark bottom makes a convincing stone. Line up ten such rectangles and you may see a picket fence. Hide edges between adjoining stones and a single island emerges. In tile art, automatically selecting details from the surrounding tiles is often called autotiling.\n\nLook only at the four cells sharing a side. A diagonal rock meets the centre at a corner. It cannot cover any part of a side. An edge on the outside of the map faces empty space in our picture.",
+      "code": ". # .\n# X #\n. . #",
+      "caption": "For the stone at X, only the bottom side is exposed. The diagonal rock at lower right has no vote."
+    },
+    {
+      "title": "Pack yes or no answers",
+      "body": "Give each condition a different power of two. A number built by adding selected powers of two is a mask. Read the binary digits from right to left. The first place is worth 1, the second 2, then 4, then 8. Each selection has just one possible total.\n\nA concert wristband might include a seat worth 1, a programme worth 2 and a meal worth 4. JavaScript’s `|` operator combines active bits and `&` keeps only the bits active in both values. Use parentheses when comparing a bit test with zero.",
+      "code": "const seat = 1, programme = 2, meal = 4;\nconst band = seat | meal;\nconsole.log(band, (band & programme) !== 0);",
+      "caption": "This prints `5 false`. Combining a flag with itself using `|` leaves it set once.",
+      "table": [
+        [
+          "Neighbour",
+          "Weight if stone"
+        ],
+        [
+          "North",
+          "1"
+        ],
+        [
+          "East",
+          "2"
+        ],
+        [
+          "South",
+          "4"
+        ],
+        [
+          "West",
+          "8"
+        ]
+      ]
+    },
+    {
+      "title": "Handle the rim deliberately",
+      "body": "Accessing row 0 and asking for its neighbour above gives a row index of −1. Check the row before indexing a character. JavaScript’s `rows[y]?.[x]` evaluates to `undefined` when the row is absent. Comparing that value to a stone safely gives false.\n\nIn a language with negative indexing, a missing neighbour might silently wrap to the far edge. Test the upper left cell of an all-rock map. Only east and south should count."
+    }
+  ],
+  "task": "Write `rockMask` for the specified stone. Add the weights of its side neighbours that are also stone. Ignore the centre itself.",
+  "input": "One JSON array `[rows,column,row]`. Rows contain 1 to 32 equal-width strings, 1 to 64 characters each, over `. # D * A B` without spaces. The zero-based position is in the map and contains `#`.",
+  "output": "Print the integer mask from 0 to 15.",
+  "sample": {
+    "input": "[[\".#.\",\"###\",\"..#\"],1,1]",
+    "output": "11",
+    "explanation": "North, east and west are stone. Their weights total 1 + 2 + 8 = 11."
+  },
+  "starter": "function rockMask(rows, x, y) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(rockMask(...args)));\n});",
+  "hint": "Sketch the four offsets from the centre. Ask the same question at each position and collect only its bit.",
+  "why": "Every shared side hides exactly one line of the current tile. Distinct powers of two mean no pair of choices can have the same mask. At the rim, outside cells contribute zero, so the renderer can still draw an outer border.",
+  "solutions": [
+    {
+      "title": "Read four cells",
+      "note": "Four lookups suffice no matter how wide the island grows.",
+      "code": "function rockMask(rows, x, y) {\n  let mask = 0;\n  if (rows[y - 1]?.[x] === \"#\") mask |= 1;\n  if (rows[y][x + 1] === \"#\") mask |= 2;\n  if (rows[y + 1]?.[x] === \"#\") mask |= 4;\n  if (rows[y][x - 1] === \"#\") mask |= 8;\n  return mask;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(rockMask(...args)));\n});"
+    }
+  ],
+  "build": "Install `rockMask`. In the first chart, sketch a plus sign of five stones in open sky. The middle tile should have no outer edges. Remove one arm, reload and check which edge returns. Then restore the original chart.",
+  "cases": [
+    [
+      "[[\"#\"],0,0]",
+      "0"
+    ],
+    [
+      "[[\"###\",\"###\",\"###\"],1,1]",
+      "15"
+    ],
+    [
+      "[[\"##\",\"##\"],0,0]",
+      "6"
+    ],
+    [
+      "[[\"###\"],2,0]",
+      "8"
+    ],
+    [
+      "[[\".\",\".\",\"#\",\"#\"],0,2]",
+      "4"
+    ],
+    [
+      "[[\"#.D\",\"A#B\",\"*.#\"],1,1]",
+      "0"
+    ],
+    [
+      "[[\"#\",\"#\",\"#\"],0,2]",
+      "1"
+    ]
+  ]
+}

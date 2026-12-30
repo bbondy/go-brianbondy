@@ -1,0 +1,115 @@
+{
+  "unit": 5,
+  "title": "Plan every delivery on a chart you designed",
+  "goal": "Combine two distance fields into a flight plan that respects automatic pickups and names every impossible leg.",
+  "sections": [
+    {
+      "title": "Build the dispatch board",
+      "body": "Your chart workshop has a pencil, a structural check and a way to draw shortest paths. It still needs to decide what a pilot can actually deliver. Run the distance search twice from the dock. Read each ember’s outward cost from the empty field and its return cost from the loaded field. The reverse of a path through a fixed set of open gates remains legal.\n\nA chart that passes a shape check can still strand the pilot. An amber gate alone in a wall may let the pilot come home but never reach the other side empty. A blue gate alone can let the ferry collect a light with no way back. Report the direction of the problem so the designer knows which part of the puzzle needs work.",
+      "table": [
+        [
+          "Out",
+          "Back",
+          "Diagnosis"
+        ],
+        [
+          "Reachable",
+          "Reachable",
+          "Include a trip"
+        ],
+        [
+          "Missing",
+          "Reachable",
+          "out"
+        ],
+        [
+          "Reachable",
+          "Missing",
+          "back"
+        ],
+        [
+          "Missing",
+          "Missing",
+          "both"
+        ]
+      ]
+    },
+    {
+      "title": "Why the nearest outward trip goes first",
+      "body": "An empty ferry automatically collects an ember it crosses. A shortest route to a distant light may pass a nearer one. Sorting by round-trip length could send the ferry to the distant light first if its way home is much shorter. The pilot would pick up the wrong ember en route.\n\nInstead sort by outward distance first. Each earlier cell on a shortest outbound path has strictly smaller outward distance. On a valid chart any ember in one of those cells will already have been delivered. The loaded ferry cannot pick up another light on the return. When a chart has unreachable legs, treat the listed trips as geometric diagnostics only and repair the chart before launch.",
+      "code": "D . * . . *\n0 1 2 3 4 5",
+      "caption": "The light at distance 2 is delivered before the one at distance 5. Following centre-to-centre tile paths avoids grazing lights in neighbouring cells."
+    },
+    {
+      "title": "Specify a deterministic manifest",
+      "body": "An array comparison in JavaScript needs an explicit numeric ordering. The default `sort` compares text, so 12 can come before 3. A comparison callback should return a negative number for an earlier item, a positive number for a later one and zero for a tie. Combine comparisons with `||` to consult a secondary key only when the first difference is zero.\n\nThis independent schedule orders appointments first by day, then by hour. It sorts a copy because `sort` mutates its receiver. Your manifest will sort a new list of accepted trips and keep the rejected list in original ID order.",
+      "code": "const appointments = [[3, 11], [1, 14], [1, 8], [12, 9]];\nconst ordered = appointments.slice().sort(\n  (a, b) => a[0] - b[0] || a[1] - b[1]\n);\nconsole.log(JSON.stringify(ordered));",
+      "caption": "The result is `[[1,8],[1,14],[3,11],[12,9]]`. Sum only the successful leg lengths. A missing value of −1 would otherwise make an impossible map look faster."
+    },
+    {
+      "title": "Ship a route, then play it",
+      "body": "A shortest tile count measures travel across the grid. It says nothing about braking distance, how easy it is to steer around a corner or when a drone will pass. The workshop leaves drones out of custom maps and gives a conservative centre-to-centre route. Test it with real controls before sharing it.\n\nFor a final design challenge, place two embers equally far from home when empty. Give one a shorter loaded route by changing a gate. Predict the order of delivery and the total tile count before opening the preview. Then try to improve the time bonus without changing the map."
+    }
+  ],
+  "task": "Write `itinerary`. Number embers from 1 in their supplied order. For each, read the empty and loaded distances at that position. When both are nonnegative, add `[id,out,back]` to the visits. Sort visits by increasing out, then back, then ID. Otherwise append `[id,reason]` to the blocked list in original ID order. Use `\"out\"`, `\"back\"` or `\"both\"` for the missing legs. Sum both distances over accepted visits only.",
+  "input": "One JSON array `[embers,empty,loaded]`. Embers contains 1 to 16 distinct zero-based `[x,y]` coordinates. The other two arguments are equally sized rectangular distance fields from lesson 27, with 1 to 32 rows and 1 to 64 columns. A missing path has value −1. Every ember lies within the fields. Array position determines ID, regardless of map order.",
+  "output": "Print the compact JSON array `[visits,blocked,total]` as specified above. Use empty arrays for empty lists and the integer 0 for no successful travel.",
+  "sample": {
+    "input": "[[[0,0],[4,0]],[[1,0,1,2,3]],[[1,0,1,-1,-1]]]",
+    "output": "[[[1,1,1]],[[2,\"back\"]],2]",
+    "explanation": "The first ember is one tile from home in both directions. The second has a three-step outward path through B but no loaded return path. Only the first trip contributes, giving a total of 2."
+  },
+  "starter": "function itinerary(embers, empty, loaded) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(itinerary(...args)));\n});",
+  "hint": "One traversal of the ember list is enough to separate reachable pairs from missing legs. Give sorting only the successful visits. Keep each ember’s original ID with its distances.",
+  "why": "Both leg lookups use row first, then column. Every ID enters exactly one list. Successful distances can be added independently because each completed trip returns to the dock with an empty hold. Ordering by outward cost clears earlier targets on shortest outgoing routes when all legs are possible. The two tie-breaks make the preview reproducible. A failure on either leg prevents the editor from certifying the entire chart.",
+  "solutions": [
+    {
+      "title": "Partition, count and sort",
+      "note": "For k embers this reads 2k distances and uses O(k) space. Sorting the accepted visits typically takes O(k log k) comparisons. Neither field is changed.",
+      "code": "function itinerary(embers, empty, loaded) {\n  const visits = [], blocked = [];\n  let total = 0;\n  for (let i = 0; i < embers.length; i++) {\n    const [x, y] = embers[i];\n    const out = empty[y][x], back = loaded[y][x];\n    if (out < 0 || back < 0) {\n      const reason = out < 0 ? (back < 0 ? \"both\" : \"out\") : \"back\";\n      blocked.push([i + 1, reason]);\n    } else {\n      visits.push([i + 1, out, back]);\n      total += out + back;\n    }\n  }\n  visits.sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]);\n  return [visits, blocked, total];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(itinerary(...args)));\n});"
+    }
+  ],
+  "build": "Install `itinerary` and open the workshop. Build a chart with two embers, one gate for each direction and at least one turn on the return trip. Make a one-way version, read the failed leg, then repair it. Fly the final map from the first visit to the last, copy its eight rows and send them to another pilot with a target score. You now own both a game and its level-design tool.",
+  "cases": [
+    [
+      "[[[1,0]],[[0,1]],[[0,1]]]",
+      "[[[1,1,1]],[],2]"
+    ],
+    [
+      "[[[1,0],[3,0]],[[0,1,-1,-1]],[[0,1,2,3]]]",
+      "[[[1,1,1]],[[2,\"out\"]],2]"
+    ],
+    [
+      "[[[3,0]],[[0,1,-1,-1]],[[0,1,-1,-1]]]",
+      "[[],[[1,\"both\"]],0]"
+    ],
+    [
+      "[[[2,0],[0,0]],[[1,0,1]],[[1,0,1]]]",
+      "[[[1,1,1],[2,1,1]],[],4]"
+    ],
+    [
+      "[[[3,0],[0,2],[3,2]],[[0,1,-1,5],[1,2,3,4],[2,3,4,5]],[[0,1,2,3],[1,2,3,4],[2,3,-1,5]]]",
+      "[[[2,2,2],[1,5,3],[3,5,5]],[],22]"
+    ],
+    [
+      "[[[2,2],[2,0],[0,1]],[[2,1,2],[1,0,1],[2,1,2]],[[2,1,2],[1,0,1],[2,1,2]]]",
+      "[[[3,1,1],[1,2,2],[2,2,2]],[],10]"
+    ],
+    [
+      "[[[0,0],[2,0],[0,2],[2,2]],[[3,-1,-1],[2,-1,-1],[1,0,1]],[[-1,-1,3],[-1,-1,2],[1,0,1]]]",
+      "[[[3,1,1],[4,1,1]],[[1,\"back\"],[2,\"out\"]],4]"
+    ],
+    [
+      "[[[1,0],[3,0],[5,0]],[[0,1,2,3,4,5]],[[0,1,2,3,4,5]]]",
+      "[[[1,1,1],[2,3,3],[3,5,5]],[],18]"
+    ],
+    [
+      "[[[0,0],[6,0],[0,2],[6,2]],[[3,2,1,-1,5,6,7],[2,1,0,-1,4,5,6],[3,2,1,2,3,4,5]],[[3,2,1,2,3,4,5],[2,1,0,-1,4,5,6],[3,2,1,-1,5,6,7]]]",
+      "[[[1,3,3],[3,3,3],[4,5,7],[2,7,5]],[],36]"
+    ],
+    [
+      "[[[2,0],[4,0],[0,2],[6,2],[2,4],[6,4]],[[3,2,3,-1,7,8,9],[2,1,2,-1,6,7,8],[1,0,1,-1,5,6,7],[2,1,2,3,4,5,6],[3,2,3,-1,5,6,7]],[[3,2,3,-1,5,6,7],[2,1,2,3,4,5,6],[1,0,1,-1,5,6,7],[2,1,2,-1,6,7,8],[3,2,3,-1,7,8,9]]]",
+      "[[[3,1,1],[1,3,3],[5,3,3],[2,7,5],[4,7,7],[6,7,9]],[],56]"
+    ]
+  ]
+}

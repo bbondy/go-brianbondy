@@ -1,0 +1,82 @@
+{
+  "unit": 5,
+  "title": "Flood the harbour with distances",
+  "goal": "Use breadth-first search to find shortest cell counts from the dock.",
+  "sections": [
+    {
+      "title": "Give a chart a second meaning",
+      "body": "Turn each open cell into a vertex, a place a pilot can occupy. Connect it to its open north, south, east and west neighbours. Those connections are edges. This is a graph. Every edge costs one tile move, regardless of direction. A diagonal shortcut is excluded so a route cannot pass between two touching corners.\n\nThe chart can describe two different graphs. For the outward crossing, block rocks and amber gates. For the return crossing, block rocks and blue gates. A useful tool computes distances independently in both. It measures geometric routes. It does not predict how quickly a human will steer past a drone.",
+      "code": "D . # .\n. . # *\n# . . .\n\n0 1 - 7\n1 2 - 6\n- 3 4 5",
+      "caption": "Here a dash marks a rock. The return through the bottom gap reaches the star in six steps. Counting a step means crossing an edge, so the origin costs zero."
+    },
+    {
+      "title": "Expand the nearest frontier first",
+      "body": "Put the starting cell into a first-in, first-out queue and give it distance 0. Removing a cell of distance d lets you discover its unvisited open neighbours at d + 1. Mark them as soon as you add them. If you wait until removal, two parents can both queue the same cell.\n\nA line of customer requests illustrates a queue that grows while you visit it. Maintain an index into an array. Appending work never changes the indices of existing entries. The loop’s length test sees newly added items.",
+      "code": "const queue = [\"Ada\", \"Kim\"];\nfor (let head = 0; head < queue.length; head++) {\n  const name = queue[head];\n  if (name === \"Ada\") queue.push(\"Bo\");\n  console.log(name);\n}",
+      "caption": "The order is Ada, Kim, Bo. Removing the front of an array repeatedly can require moving its remaining entries."
+    },
+    {
+      "title": "Build independent rows",
+      "body": "Store one distance per tile. Reserve −1 for both blocked cells and open cells the search never reaches. Construct a new row on every iteration. Filling the outer array with the same inner array would make an edit to one row appear in every row.\n\nThis small example creates two independent shelves. The function passed to `Array.from` runs separately for each slot, making a fresh array each time.",
+      "code": "const shelves = Array.from({ length: 2 }, () => Array(3).fill(0));\nshelves[0][1] = 7;\nconsole.log(JSON.stringify(shelves));",
+      "caption": "Only the first shelf changes. Check bounds on all four sides before looking at a neighbouring cell."
+    }
+  ],
+  "task": "Write `distanceField`. Starting at the dock, count the minimum number of horizontal or vertical tile moves to every cell. Never enter `#`. Block `A` when empty and `B` when loaded. In this geometric test all stars are ordinary open cells. Cargo remains fixed throughout the search.",
+  "input": "One JSON array `[rows,x,y,loaded]`. Rows is a rectangular chart of 1 to 32 ASCII rows and 1 to 64 columns over `. # D * A B` without spaces. The zero-based position (x,y) contains the only dock. Loaded is a boolean. Gate spacing and star counts need not pass the design checks.",
+  "output": "Print a compact JSON array of distance rows, with the same dimensions as the input chart. The dock is 0. Use −1 for every blocked or unreachable cell.",
+  "sample": {
+    "input": "[[\"D.A*\",\".#..\",\"..B.\"],0,0,false]",
+    "output": "[[0,1,-1,7],[1,-1,5,6],[2,3,4,5]]",
+    "explanation": "The top gate blocks the outward trip. The pilot can cross the bottom row through B and climb the right edge. The shortest distance to the star is 7."
+  },
+  "starter": "function distanceField(rows, x, y, loaded) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(distanceField(...args)));\n});",
+  "hint": "Keep an array of positions and a head index. Only add a neighbour after deciding that it is in bounds, open and still marked −1.",
+  "why": "The queue expands distance 0 before 1, then 1 before 2, and so on. A first discovery at d + 1 is shortest because a shorter route would have had a predecessor in an earlier layer. Marking cells immediately bounds each cell to one queue entry. Cells with no open path never enter the queue.",
+  "solutions": [
+    {
+      "title": "Expand a queue of cells",
+      "note": "A chart with N cells needs O(N) time and O(N) memory. Each reachable cell checks just four neighbours.",
+      "code": "function distanceField(rows, x, y, loaded) {\n  const distance = rows.map(row => Array(row.length).fill(-1));\n  const closed = loaded ? \"B\" : \"A\";\n  const queue = [[x, y]];\n  distance[y][x] = 0;\n  for (let head = 0; head < queue.length; head++) {\n    const [cx, cy] = queue[head];\n    for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) {\n      const nx = cx + dx, ny = cy + dy;\n      if (distance[ny]?.[nx] !== -1) continue;\n      const tile = rows[ny][nx];\n      if (tile === \"#\" || tile === closed) continue;\n      distance[ny][nx] = distance[cy][cx] + 1;\n      queue.push([nx, ny]);\n    }\n  }\n  return distance;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(distanceField(...args)));\n});"
+    }
+  ],
+  "build": "Install `distanceField`. Make a wall with an A gate near the top and a B gate lower down. Print both fields with `node run.js 27`. Mark where the two journeys must differ. Remove one gate by replacing it with stone and see which field loses the star.",
+  "cases": [
+    [
+      "[[\"D\"],0,0,false]",
+      "[[0]]"
+    ],
+    [
+      "[[\"D#*\"],0,0,true]",
+      "[[0,-1,-1]]"
+    ],
+    [
+      "[[\"D.A*\",\".#..\",\"..B.\"],0,0,true]",
+      "[[0,1,2,3],[1,-1,3,4],[2,3,-1,5]]"
+    ],
+    [
+      "[[\"D#\",\"#*\"],0,0,false]",
+      "[[0,-1],[-1,-1]]"
+    ],
+    [
+      "[[\"..B.\",\".#D.\",\"A.*.\"],2,1,true]",
+      "[[5,6,-1,2],[4,-1,0,1],[3,2,1,2]]"
+    ],
+    [
+      "[[\".\",\"A\",\"D\",\"B\",\"*\"],0,2,false]",
+      "[[-1],[-1],[0],[1],[2]]"
+    ],
+    [
+      "[[\"...\",\"...\",\"..D\"],2,2,true]",
+      "[[4,3,2],[3,2,1],[2,1,0]]"
+    ],
+    [
+      "[[\"DAB*\"],0,0,true]",
+      "[[0,1,-1,-1]]"
+    ],
+    [
+      "[[\"...#*\",\"D#.#.\",\".#.#.\",\"...#.\"],0,1,false]",
+      "[[1,2,3,-1,-1],[0,-1,4,-1,-1],[1,-1,5,-1,-1],[2,3,4,-1,-1]]"
+    ]
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "unit": 6,
+  "title": "Build the LED drawing controller",
+  "goal": "Combine decoding, memory edits and clipped line drawing into a complete assembly project.",
+  "sections": [
+    {
+      "title": "Define the complete machine",
+      "body": "Your controller accepts an entire drawing as a series of integers. It starts with a blank 8 × 8 display, applies commands in order and prints the finished picture as eight decimal row values. The image stays visible in the debugger throughout. You can test the same program offline with the supplied drawing tools.\n\nThe first integer is a count. Each following command is a 16-bit word with four fields, `op y x value` in decreasing order of significance. Bit 7 of a row is the leftmost pixel. Coordinates start at zero in the upper left. To design your own command, calculate `op × 16384 + y × 2048 + x × 256 + value`.\n\nThe table fixes the behaviour of each action. Both lines include their starting pixel. A line ends when it reaches its requested length or the display edge, whichever comes first. No drawing action may change a different byte outside the display.",
+      "table": [
+        [
+          "op",
+          "Action",
+          "Effect"
+        ],
+        [
+          "0",
+          "Replace",
+          "Set row y to value. Ignore x."
+        ],
+        [
+          "1",
+          "Draw right",
+          "Turn on value pixels from (x, y) toward larger x."
+        ],
+        [
+          "2",
+          "Draw down",
+          "Turn on value pixels from (x, y) toward larger y."
+        ],
+        [
+          "3",
+          "Toggle",
+          "Flip (x, y). Ignore value."
+        ]
+      ]
+    },
+    {
+      "title": "Integrate one tested part at a time",
+      "body": "Begin with the count loop and output routine. Check an empty stream and one row replacement. Add the point toggle and repeat a toggle twice. Add horizontal strokes next. Verify your helper still receives the column in a0 and length in a1, and check where the destination address survives its return. Finally add vertical strokes, keeping the row pointer and the remaining command count separate.\n\nMake a table of the registers that each path may overwrite. If two paths need the same value, compute it before the branch. If a calculation is only relevant on one path, leave it there until the whole machine works. One shared exit from each command makes it easier to show that the count decreases exactly once.\n\nWhen a picture looks wrong, set a stop line on the decrement of the outer loop. Run to the end of each command and find the first unexpected row change. Inspect the field values from that command in decimal, then inspect the affected row in binary. Test the smallest sequence that reproduces the mistake.",
+      "table": [
+        [
+          "Test",
+          "Expected effect"
+        ],
+        [
+          "No commands",
+          "Eight dark rows"
+        ],
+        [
+          "Same toggle twice",
+          "Image restored"
+        ],
+        [
+          "Same line twice",
+          "Same as one line"
+        ],
+        [
+          "Two crossing lines",
+          "Intersection stays lit"
+        ],
+        [
+          "Replace after drawing",
+          "Old row completely disappears"
+        ],
+        [
+          "Stroke from (7, 7)",
+          "Only the last pixel changes"
+        ]
+      ]
+    },
+    {
+      "title": "Create a drawing other people can run",
+      "body": "The kit’s `draw.py` translates a short text drawing into command words. Use `python3 draw.py encode badge.txt` to see the numbers. Paste them into the debugger’s Input field or use the offline commands below. Save your controller as `solution.s` beside the runner. The viewer expects exactly eight decimal bytes and draws a dark pixel as a dot.\n\nThe file format uses x before y, as in an ordinary coordinate pair. The encoder packs y into the higher field for you. Draw your initials, a weather icon or a two-frame signal. For a second frame, change the drawing and start a new run. Track how many commands it takes to express your image.",
+      "code": "python3 draw.py encode badge.txt > picture.in\npython3 runner.py solution.s < picture.in > picture.out\npython3 draw.py view picture.out",
+      "caption": "Try changing the last command in badge.txt. Save it as a new drawing and repeat the three commands. Compare the two eight-line outputs to find exactly which row changed."
+    }
+  ],
+  "task": "Write one complete RV32I program that handles all four operations in any order. Keep the image in bytes 256 through 263. Read one stream, execute it in order and print the final eight rows once. Preserve earlier edits wherever a new command does not explicitly change them.",
+  "input": "One integer n from 0 through 64, followed by n decimal command words in the range 0 through 65535. Bits 15–14 give op, bits 13–11 give y, bits 10–8 give x and bits 7–0 give value. For ops 1 and 2 the value is 1 through 8. For ops 0 and 3 it may be any byte. Unused fields may be nonzero.",
+  "output": "Print eight decimal integers from 0 through 255, one per line in top-to-bottom order. Print no prompts, progress messages or separators.",
+  "sample": {
+    "input": "4\n129 16646 33544 58112",
+    "output": "255\n16\n16\n16\n0\n16\n16\n16",
+    "explanation": "The first word lights the two ends of row 0. The horizontal line fills the six pixels between them, giving 255. The vertical line lights column 3 on every row, adding a 16 wherever that light was dark. The final toggle cuts a hole on row 4, leaving 0 there."
+  },
+  "starter": "li a7, 5\necall\nmv s0, a0          # commands remaining\nnext_command:\n    beq s0, zero, report\n    li a7, 5\n    ecall\n    # Decode the four fields here.\n    # Give each operation exactly one path back to advance.\n    # Keep s0 intact in any helper routines.\nadvance:\n    addi s0, s0, -1\n    j next_command\nreport:\nli t0, 256\nli t1, 264\nli a7, 1\nemit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    bltu t0, t1, emit\nli a7, 10\necall\n\n# Put routines after the final exit service.",
+  "hint": "Use your interpreter from lesson 27 as the control loop. Add one path for the segment helper and one path for the vertical loop. Preserve the row address across the call and use a different register for each live count.",
+  "why": "After zero commands the zeroed bytes are the correct blank image. Assume the bytes are correct after k commands. A replacement updates exactly one row, a toggle flips exactly one bit, and each stroke ORs only its visible pixels into the image. The handler for command k + 1 therefore leaves the correct new state. The shared decrement runs once per command and the eight-byte output loop visits every row exactly once. The checker compares output, so use the display and a marker at address 264 to inspect the memory behaviour too.",
+  "solutions": [
+    {
+      "title": "Reuse the segment routine",
+      "note": "The horizontal path merges a whole run in one store. The vertical path moves a fixed mask through the rows. The saved registers preserve the outer count and row address across the helper call.",
+      "code": "li a7, 5\necall\nmv s0, a0          # commands remaining\nnext_command:\n    beq s0, zero, report\n    li a7, 5\n    ecall\n    # Decode a common destination and choose one update.\n    srli t0, a0, 14\n    srli s1, a0, 11\n    andi s1, s1, 7\n    addi s1, s1, 256\n    beq t0, zero, replace\n    srli t1, a0, 8\n    andi t1, t1, 7\n    andi a1, a0, 255\n    li t2, 1\n    beq t0, t2, across\n    li t2, 128\n    srl t2, t2, t1\n    li t3, 2\n    beq t0, t3, down\n\n    # Toggle one pixel. The low byte is unused.\n    lbu t3, 0(s1)\n    xor t3, t3, t2\n    sb t3, 0(s1)\n    j advance\n\nreplace:\n    sb a0, 0(s1)\n    j advance\n\nacross:\n    mv a0, t1\n    jal ra, segment\n    lbu t0, 0(s1)\n    or t0, t0, a0\n    sb t0, 0(s1)\n    j advance\n\ndown:\n    li t3, 264\npaint:\n    lbu t4, 0(s1)\n    or t4, t4, t2\n    sb t4, 0(s1)\n    addi s1, s1, 1\n    addi a1, a1, -1\n    beq a1, zero, advance\n    bltu s1, t3, paint\nadvance:\n    addi s0, s0, -1\n    j next_command\nreport:\nli t0, 256\nli t1, 264\nli a7, 1\nemit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    bltu t0, t1, emit\nli a7, 10\necall\n\nsegment:\n    li t0, 128\n    srl t0, t0, a0    # first pixel\n    li a0, 0\nsegment_next:\n    or a0, a0, t0\n    srli t0, t0, 1\n    addi a1, a1, -1\n    bne a1, zero, segment_next\n    ret"
+    },
+    {
+      "title": "Use one pixel loop for both kinds of line",
+      "note": "A shared plotting block draws one pixel, then advances x or y according to the operation. This version needs no subroutine and makes clipping explicit on each axis. Each word still visits at most eight pixels.",
+      "code": "li a7, 5\necall\nmv s0, a0          # commands remaining\nnext_command:\n    beq s0, zero, report\n    li a7, 5\n    ecall\n    srli t0, a0, 14     # operation\n    srli t1, a0, 11\n    andi t1, t1, 7     # y\n    srli t2, a0, 8\n    andi t2, t2, 7     # x\n    andi t3, a0, 255   # data\n    bne t0, zero, pixel\n    sb t3, 256(t1)\n    j advance\n\npixel:\n    li t4, 128\n    srl t4, t4, t2\n    lbu t5, 256(t1)\n    li t6, 3\n    beq t0, t6, toggle\n    or t5, t5, t4\n    sb t5, 256(t1)\n    addi t3, t3, -1\n    beq t3, zero, advance\n    li t6, 1\n    beq t0, t6, right\n    addi t1, t1, 1\n    sltiu t6, t1, 8\n    bne t6, zero, pixel\n    j advance\nright:\n    addi t2, t2, 1\n    sltiu t6, t2, 8\n    bne t6, zero, pixel\n    j advance\ntoggle:\n    xor t5, t5, t4\n    sb t5, 256(t1)\nadvance:\n    addi s0, s0, -1\n    j next_command\nreport:\nli t0, 256\nli t1, 264\nli a7, 1\nemit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    bltu t0, t1, emit\nli a7, 10\necall"
+    }
+  ],
+  "build": "Create a drawing with all four actions, then give the command stream and your controller to a friend. Include the eight expected numbers and a rendering. As a further extension, add a separate viewer that shows the display after each command. Keep the original output format for the checker. Explain the trade-off between combining a horizontal mask once and editing each pixel in its own loop.",
+  "cases": [
+    [
+      "0",
+      "0\n0\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "2\n2047 14720",
+      "255\n0\n0\n0\n0\n0\n0\n128"
+    ],
+    [
+      "2\n49407 49229",
+      "0\n0\n0\n0\n0\n0\n0\n0"
+    ],
+    [
+      "2\n32520 48904",
+      "0\n0\n0\n0\n0\n0\n0\n1"
+    ],
+    [
+      "4\n33288 20488 53760 15237",
+      "32\n32\n223\n32\n32\n32\n32\n133"
+    ],
+    [
+      "5\n6153 24070 34568 55296 7430",
+      "1\n1\n1\n6\n1\n1\n1\n1"
+    ],
+    [
+      "10\n1852 3650 5541 7297 9125 10905 12610 14396 56320 63832",
+      "60\n66\n165\n137\n165\n153\n66\n124"
+    ],
+    [
+      "64\n49407 49662 49917 50172 50427 50682 50937 51192 51447 51702 51957 52212 52467 52722 52977 53232 53487 53742 53997 54252 54507 54762 55017 55272 55527 55782 56037 56292 56547 56802 57057 57312 57567 57822 58077 58332 58587 58842 59097 59352 59607 59862 60117 60372 60627 60882 61137 61392 61647 61902 62157 62412 62667 62922 63177 63432 63687 63942 64197 64452 64707 64962 65217 65472",
+      "255\n255\n255\n255\n255\n255\n255\n255"
+    ],
+    [
+      "11\n16385 18434 20483 22532 24581 26630 28679 30728 40712 58880 65280",
+      "128\n192\n224\n241\n251\n253\n255\n254"
+    ],
+    [
+      "19\n32776 35080 37384 39688 41992 44296 46600 48904 16392 18439 20486 22533 24580 26627 28674 30721 8192 49152 65280",
+      "127\n254\n252\n248\n0\n252\n254\n254"
+    ],
+    [
+      "10\n7737 56063 27656 38664 61248 426 34822 29187 54272 14616",
+      "170\n128\n137\n153\n129\n142\n185\n24"
+    ]
+  ]
+}

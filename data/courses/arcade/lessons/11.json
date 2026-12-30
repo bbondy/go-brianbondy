@@ -1,0 +1,76 @@
+{
+  "unit": 2,
+  "title": "Stop at the skyline",
+  "goal": "Move the centre of a finite hull and cancel outward motion at the chart boundary.",
+  "sections": [
+    {
+      "title": "A point can fit where a hull cannot",
+      "body": "The x coordinate tracks the ferry’s centre. Its nose and tail extend four pixels to either side. Allowing the centre to reach zero would leave half the hull off screen. Instead, shrink the legal interval for the centre by the half-width at each end.\n\nFor a sign 20 pixels wide in a 100-pixel window, the smallest legal centre is 10. The largest is 90. At the latter position the right edge lies exactly on 100, so all painted pixels remain inside the window.",
+      "code": "0       10      20                         80      90      100\n|--------+-------|                          |-------+--------|\nleftmost sign                                rightmost sign",
+      "caption": "A centre can touch either limit. Both endpoints of the legal centre interval are included."
+    },
+    {
+      "title": "Decide what happens to velocity",
+      "body": "If the proposed centre would pass the limit, place it flush against the edge and set that axis velocity to zero. Carrying outward velocity into the next tick would leave a pilot fighting invisible momentum before turning back.\n\nExact contact gets a different rule. If a move ends exactly at the limit, keep its velocity until another move tries to cross it. This distinction gives the same policy to the edge of the map and the interior walls you will build later."
+    },
+    {
+      "title": "Solve one axis at a time",
+      "body": "Suppose a camera moves right and down and its horizontal movement is blocked. Its vertical movement still has somewhere to go. Keeping the two component updates independent allows a natural slide instead of freezing the whole camera.\n\nA JavaScript function can return the new position and velocity in one array. Use destructuring to replace a pair together. This independent example moves a cart with no boundaries.",
+      "code": "function roll(position, speed) {\n  return [position + speed, speed];\n}\nlet x = 10, vx = -2;\n[x, vx] = roll(x, vx);\nconsole.log(x, vx);",
+      "caption": "The cart arrives at 8 and keeps moving left at speed 2."
+    }
+  ],
+  "task": "Write `advance` for one axis in quarter pixels. Propose the old centre plus velocity. Clamp to the legal centre interval. Cancel the velocity only if the proposed centre fell strictly outside that interval.",
+  "input": "One JSON array `[centre,velocity,half,span]`. All values are integers. Span is 2 to 100,000, half is 1 to half the span, the old centre is legal and velocity is −1000 to 1000.",
+  "output": "Print compact JSON `[newCentre,newVelocity]`.",
+  "sample": {
+    "input": "[44,5,4,50]",
+    "output": "[46,0]",
+    "explanation": "The rightmost legal centre is 46. A proposal of 49 crosses that limit, so the hull comes to rest at 46."
+  },
+  "starter": "function advance(centre, velocity, half, span) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(advance(...args)));\n});",
+  "hint": "Compare the proposed centre with the nearest legal one. A difference means the move was cut short.",
+  "why": "The two inequalities `centre − half ≥ 0` and `centre + half ≤ span` describe exactly the allowed positions. A clamped proposal is always legal. If it already satisfied both conditions, retaining the velocity preserves the exact-contact rule.",
+  "solutions": [
+    {
+      "title": "Clamp and compare",
+      "note": "A single comparison after clamping distinguishes touching from crossing.",
+      "code": "function advance(centre, velocity, half, span) {\n  const proposed = centre + velocity;\n  const legal = Math.max(half, Math.min(span - half, proposed));\n  return [legal, legal === proposed ? velocity : 0];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(advance(...args)));\n});"
+    }
+  ],
+  "build": "Install `advance`. Hold up and right against the top border. Confirm that the hull keeps sliding right. The horizontal half-width in the kit is 16 quarter pixels, the vertical half-height is 12. Predict the upper right resting centre before you look.",
+  "cases": [
+    [
+      "[4,-1,4,50]",
+      "[4,0]"
+    ],
+    [
+      "[8,-4,4,50]",
+      "[4,-4]"
+    ],
+    [
+      "[44,2,4,50]",
+      "[46,2]"
+    ],
+    [
+      "[46,0,4,50]",
+      "[46,0]"
+    ],
+    [
+      "[11,-2,4,50]",
+      "[9,-2]"
+    ],
+    [
+      "[5,4,5,10]",
+      "[5,0]"
+    ],
+    [
+      "[5,0,5,10]",
+      "[5,0]"
+    ],
+    [
+      "[100,1000,3,256]",
+      "[253,0]"
+    ]
+  ]
+}

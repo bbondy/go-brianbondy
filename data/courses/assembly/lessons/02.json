@@ -1,0 +1,100 @@
+{
+  "unit": 1,
+  "title": "Hold on to the first reading",
+  "goal": "Use temporary registers to keep earlier inputs alive across later reads.",
+  "sections": [
+    {
+      "title": "A second read replaces the first",
+      "body": "Suppose a weather station reports 18 degrees at noon and 11 at sunset. The second read will replace the 18 in `a0`. To calculate the change, save the first reading before you ask for the next one.\n\nRegisters have numbers and convenient names. `a0` means `x10`. `t0` and `t1` are temporary registers, also called `x5` and `x6`. The processor has no idea that you intend to use a register as a temperature. Choose a role for each register and write that role beside the line where you put a value in it.\n\nAssembly programmers often ask the assembler to choose a short equivalent instruction. We call these shorthand forms pseudoinstructions. `mv t0, a0` copies the contents of `a0` into `t0` by adding zero. `li a7, 5` loads a small literal using `addi a7, zero, 5`. Step through either line and the debugger shows the underlying instruction.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nsub a0, a0, t0   # sunset minus noon\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "With input `18 11` the output is −7. Our read service leaves `a7` at 5, so a second `ecall` can immediately read again.",
+      "table": [
+        [
+          "After",
+          "a0",
+          "t0",
+          "a7"
+        ],
+        [
+          "First read",
+          "18",
+          "0",
+          "5"
+        ],
+        [
+          "Copy",
+          "18",
+          "18",
+          "5"
+        ],
+        [
+          "Second read",
+          "11",
+          "18",
+          "5"
+        ],
+        [
+          "Subtract",
+          "−7",
+          "18",
+          "5"
+        ]
+      ]
+    },
+    {
+      "title": "Choosing which value can disappear",
+      "body": "The instruction `add d, a, b` adds two registers. `sub d, a, b` computes a minus b in that order. Each instruction reads both sources before writing the result. You can safely make the destination one of the sources when you have finished using its old value.\n\nHere is a program that totals three cash deposits. Once the first two have been added, the program only needs their total. It can reuse the storage that used to hold the first one. This is a useful habit when the number of inputs begins to exceed the number of registers.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nadd t0, t0, a0   # subtotal replaces the first deposit\necall             # read a third deposit\nadd a0, t0, a0\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Try `4 9 2`. Before the third read, t0 holds 13. After the last add, a0 holds 15. A copy never ties the registers together. Changing one leaves the other alone."
+    }
+  ],
+  "task": "A robot measures its position at the start and finish of a trip. A separate reading gives a signed correction to the distance. Calculate the change in position, then apply the correction.",
+  "input": "Three integers in order, `start finish correction`. Each is between −10000 and 10000 inclusive. Spaces or newlines separate the values.",
+  "output": "Print one signed integer, `finish − start + correction`.",
+  "sample": {
+    "input": "15 9 2",
+    "output": "-4",
+    "explanation": "The trip went six units backward. Adding the correction of 2 brings the signed change to −4."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\n# a0 holds finish, t0 holds start.\n# Put the change in a temporary register.\necall             # read the correction\n# Combine it with that change.\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "Mark the last point at which you need each input by itself. The first two readings can become one value before you read the third.",
+  "why": "Subtracting start from finish preserves the direction of travel. The resulting change must survive one more read. Storing it in t0 makes that safe because only a0 is replaced by service 5. The final correction can be negative, so ordinary addition already handles either direction.",
+  "solutions": [
+    {
+      "title": "Keep only the running change",
+      "note": "This version needs one temporary register. The third input overwrites the finish reading only after that reading has been used.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nsub t0, a0, t0   # finish - start\necall\nadd a0, t0, a0\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Extend the report to print the uncorrected change too. Read all three values before printing. For `15 9 2`, verify that the first output is −6 and the second is −4. Check which service is still selected at each ecall.",
+  "cases": [
+    [
+      "0 0 0",
+      "0"
+    ],
+    [
+      "7 7 -6",
+      "-6"
+    ],
+    [
+      "-12 8 0",
+      "20"
+    ],
+    [
+      "-5 -9 4",
+      "0"
+    ],
+    [
+      "10000 -10000 -10000",
+      "-30000"
+    ],
+    [
+      "-10000 10000 10000",
+      "30000"
+    ],
+    [
+      "2 9 -3",
+      "4"
+    ]
+  ]
+}

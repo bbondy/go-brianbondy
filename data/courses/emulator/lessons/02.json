@@ -1,0 +1,102 @@
+{
+  "unit": 1,
+  "title": "Read the cartridge label",
+  "goal": "Convert between two hexadecimal digits and the two four-bit fields inside a byte.",
+  "sections": [
+    {
+      "title": "A compact way to write bits",
+      "body": "A base tells you how much each position is worth. In decimal, 47 means four tens and seven ones. Hexadecimal uses sixteen symbols per position. After 9 come A, B, C, D, E and F, worth 10 through 15. Thus `B4` means eleven sixteens and four ones, or 180.\n\nFour binary digits have exactly sixteen patterns. A hex digit therefore names a group of four bits, often called a nibble. For example, `9D` is `1001 1101`. Keep leading zeroes when displaying bytes. A pair of hex characters makes it easier to spot where the next byte starts.",
+      "table": [
+        [
+          "Hex",
+          "High group",
+          "Low group",
+          "Decimal"
+        ],
+        [
+          "07",
+          "0000",
+          "0111",
+          "7"
+        ],
+        [
+          "30",
+          "0011",
+          "0000",
+          "48"
+        ],
+        [
+          "F0",
+          "1111",
+          "0000",
+          "240"
+        ],
+        [
+          "FF",
+          "1111",
+          "1111",
+          "255"
+        ]
+      ]
+    },
+    {
+      "title": "A number has no preferred spelling",
+      "body": "A program stores a value. A debugger chooses how to display it. In Python, the optional second argument of `int` specifies the input base. In a formatted string, `02X` requests uppercase hexadecimal at least two characters wide, padded on the left with zeroes. Formatting does not constrain the value to a byte.\n\nInteger division `//` tells you how many full groups fit. The remainder counts what is left. On a calendar with seven columns, the day index selects both a row and a column.",
+      "code": "day = int(\"11\", 16)\nweek, column = divmod(day, 7)\nprint(day, week, column)\nprint(f\"{column:02X}\")",
+      "caption": "The lines are `17 2 3` and `03`. Python’s divmod returns the quotient and remainder together. Calendar days here are numbered from zero."
+    }
+  ],
+  "task": "Build the byte inspector for the console. Given one hex byte, report the decimal value and the values of its high and low nibbles separately.",
+  "input": "One two-digit uppercase hexadecimal byte, from 00 to FF.",
+  "output": "Print three decimal integers separated by spaces, in this order, the whole byte, the high nibble and the low nibble.",
+  "sample": {
+    "input": "A7",
+    "output": "167 10 7",
+    "explanation": "A is worth ten and occupies the sixteens position. Ten groups of sixteen plus seven give 167."
+  },
+  "hint": "Try reconstructing the byte from the two reported parts. The high part must be multiplied by the base before adding the low part.",
+  "why": "Integer division by 16 drops the units position. The remainder retains exactly that position. Since each digit is at most 15, the units can never change the quotient.",
+  "build": "Write a debugger formatter that returns both a two-character hex byte and its eight-character binary spelling. Use it on all 256 bytes and convert each representation back to decimal to check it.",
+  "solutions": [
+    {
+      "title": "Split a number",
+      "note": "Decode once and divide at a base-16 place boundary.",
+      "code": "value = int(input(), 16)\nprint(value, value // 16, value % 16)"
+    },
+    {
+      "title": "Split the spelling",
+      "note": "The fixed input width allows you to decode one character at a time.",
+      "code": "text = input()\nhigh, low = (int(digit, 16) for digit in text)\nprint(16 * high + low, high, low)"
+    }
+  ],
+  "cases": [
+    [
+      "00",
+      "0 0 0"
+    ],
+    [
+      "0F",
+      "15 0 15"
+    ],
+    [
+      "10",
+      "16 1 0"
+    ],
+    [
+      "FF",
+      "255 15 15"
+    ],
+    [
+      "7E",
+      "126 7 14"
+    ],
+    [
+      "80",
+      "128 8 0"
+    ],
+    [
+      "D2",
+      "210 13 2"
+    ]
+  ]
+}

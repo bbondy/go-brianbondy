@@ -36,7 +36,7 @@ const CourseCheck = (() => {
   }
 
   let assets;
-  async function mount(course, number, refresh = () => {}) {
+  async function mount(course, number, refresh = () => {}, runCommand = '') {
     const root = document.getElementById('checker');
     root.innerHTML = '<p role="status">Loading code checks…</p>';
     assets ??= load(course);
@@ -69,12 +69,8 @@ const CourseCheck = (() => {
       <p class="feedback" role="status"></p>
       <details>
         <summary>Run all ${cases.length} tests on your computer</summary>
-        <p>Your program should read one case from standard input and print only the answer. Download <a class="download" download="${file}">${file}</a> once for this course. Save it beside your solution. Open a terminal there and run one of these examples with Python 3. Compile C++ first.</p>
-        <pre>c++ -std=c++17 solution.cpp -o solution
-${command}./solution
-
-${command}python3 solution.py
-${command}node solution.js</pre>
+        <p>Your program should read one case from standard input and print only the answer. Download <a class="download" download="${file}">${file}</a> once for this course. Save it beside your solution. Open a terminal there. The checker uses Python 3.</p>
+        <div class="commands"></div>
         <p>Replace everything after <code>${number}</code> with your usual run command. On Windows, use <code>py</code> and <code>.\\solution.exe</code>. Each case has a 10-second limit.</p>
         <label for="receipt">Completion code from a passing run</label>
         <div class="row"><input id="receipt" autocomplete="off" spellcheck="false"><button class="btn save">Save progress</button></div>
@@ -84,6 +80,22 @@ ${command}node solution.js</pre>
     if (lab) {
       query('.signature').textContent = problem.signature;
       query('.instructions').textContent = problem.description;
+    }
+    const examples = [
+      ['C++17', './solution', 'c++ -std=c++17 solution.cpp -o solution\n'],
+      ['Python 3', 'python3 solution.py', ''],
+      ['JavaScript', 'node solution.js', ''],
+    ];
+    if (course === 'assembly') examples.unshift(['Assembly with runner.py', 'python3 runner.py solution.s', '']);
+    if (course === 'arcade') examples.unshift(['Project kit', 'node run.js ' + number, '']);
+    const primary = examples.findIndex(([, run]) => run === runCommand);
+    if (primary > 0) examples.unshift(...examples.splice(primary, 1));
+    for (const [name, run, compile] of examples) {
+      const label = document.createElement('small');
+      label.textContent = name;
+      const example = document.createElement('pre');
+      example.textContent = compile + command + run;
+      query('.commands').append(label, example);
     }
     const completion = query('.completion');
     if (done(course, number)) completion.textContent = '✓ Code checks passed';
@@ -162,6 +174,29 @@ ${command}node solution.js</pre>
           ? finish()
           : 'Use the code printed after passing every case for this lesson.';
     };
+
+    // Embedded teaching machines can provide a bounded, local runCase.
+    // Only the instructor-supplied simulator is run, never native learner code.
+    return async function checkProgram(runCase) {
+      for (const [index, test] of cases.entries()) {
+        let result;
+        try {
+          result = runCase(test.input);
+        } catch (error) {
+          return 'Case ' + (index + 1) + ' stopped. ' + error.message;
+        }
+        if (!(await correct(test, result))) {
+          return 'Case ' + (index + 1) + ' failed. Select it in Check your code to inspect the input.';
+        }
+        if (!root.isConnected) return '';
+      }
+      cases.forEach((_, i) => {
+        if (!passed.has(i)) select.options[i].textContent += ' ✓';
+        passed.add(i);
+      });
+      query('.count').textContent = cases.length + ' / ' + cases.length + ' passed';
+      return finish();
+    };
   }
-  return { done, mount };
+  return { done, mount, correct };
 })();

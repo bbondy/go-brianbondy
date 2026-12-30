@@ -1,0 +1,106 @@
+{
+  "unit": 5,
+  "title": "Assemble a label before you know its address",
+  "goal": "Translate short assembly programs to hex with two passes and resolve both forward and backward references.",
+  "sections": [
+    {
+      "title": "Name locations so they can move",
+      "body": "Handwritten hex is inconvenient when you insert a word before the target of a branch. Every absolute jump to a later word has to change. A label names a location in the source. An assembler translates references to that name into the address where the instruction actually ends up.\n\nA label declaration occupies no ROM bytes. If three words precede it, the address is six. A forward reference uses a label before its declaration. You cannot know its value by looking only at the source already read."
+    },
+    {
+      "title": "Separate layout from encoding",
+      "body": "Make a first pass assigning addresses while keeping instructions in order. Since every instruction has the same size, layout requires only a counter. On a second pass, look up every label in the completed symbol table. A symbol table is a dictionary from source names to facts about them.\n\nHere a seating plan numbers chairs while headings occupy no chairs. A guest can ask for the start of a section that appears later on the page.",
+      "code": "items = [\"north:\", \"Jo\", \"Ari\", \"south:\", \"Mina\"]\nseat = 0\nstart = {}\nfor item in items:\n    if item.endswith(\":\"):\n        start[item[:-1]] = seat\n    else:\n        seat += 1\nprint(start[\"south\"])",
+      "caption": "South begins at seat 2 with zero-based numbering. For the machine, count bytes instead of chairs. The slice drops the colon from a declaration."
+    },
+    {
+      "title": "Choose a small source language",
+      "body": "The kit assembler supports all Lumen-8 instructions and comments. The exercise uses a subset so you can concentrate on address resolution. STOP and WAIT have a zero padding byte. LDI accepts a decimal number. JMP and JZ take a case-sensitive name.",
+      "table": [
+        [
+          "Source form",
+          "Opcode (hex)",
+          "Operand"
+        ],
+        [
+          "STOP",
+          "00",
+          "00"
+        ],
+        [
+          "WAIT",
+          "31",
+          "00"
+        ],
+        [
+          "LDI n",
+          "01",
+          "decimal n encoded in hex"
+        ],
+        [
+          "JMP name",
+          "20",
+          "address of name"
+        ],
+        [
+          "JZ name",
+          "21",
+          "address of name"
+        ]
+      ]
+    }
+  ],
+  "task": "Assemble the five instruction forms above. A declaration is a label followed by a colon on its own line. Emit no word for the declaration.",
+  "input": "The first line gives the number of source lines (1–256). Each following line is a declaration or one instruction with single spaces. Names use 1–16 lowercase letters. Each referenced label is declared once and points to an instruction. Literal values are decimal 0–255. There are 1–128 instructions.",
+  "output": "Print the assembled words in source order, separated by single spaces. Use four uppercase hex digits per word.",
+  "sample": {
+    "input": "6\nJMP draw\nloop:\nWAIT\ndraw:\nLDI 15\nJZ loop",
+    "output": "2004 3100 010F 2102",
+    "explanation": "The initial jump and WAIT occupy four bytes before draw. The earlier label loop points to WAIT at address two."
+  },
+  "hint": "Save each label as twice the number of instructions collected so far. Resolve branch operands only after the last declaration has been read.",
+  "why": "At every first-pass boundary, the number of stored instructions is exactly the count of real words before that point. Doubling gives their byte length. No second-pass decision can change that length, so every address stays valid. Labels on consecutive lines may name the same word.",
+  "build": "Compare your encoder with assemble.py on the supported subset. Add a loop label, then insert WAIT before it. Both assemblers should increase every jump to that label by two. Extend your dictionary to CALL and RET.",
+  "solutions": [
+    {
+      "title": "Collect instructions, then encode",
+      "note": "Two linear passes keep the layout rule explicit. The extra storage holds one copy of the instructions and a dictionary of labels.",
+      "code": "labels = {}\ninstructions = []\nfor _ in range(int(input())):\n    line = input()\n    if line.endswith(\":\"):\n        labels[line[:-1]] = 2 * len(instructions)\n    else:\n        instructions.append(line.split())\n\nopcodes = {\"STOP\": 0, \"WAIT\": 0x31, \"LDI\": 1, \"JMP\": 0x20, \"JZ\": 0x21}\nwords = []\nfor fields in instructions:\n    op = fields[0]\n    arg = 0\n    if op == \"LDI\":\n        arg = int(fields[1])\n    elif op in (\"JMP\", \"JZ\"):\n        arg = labels[fields[1]]\n    words.append(f\"{opcodes[op]:02X}{arg:02X}\")\nprint(*words)"
+    },
+    {
+      "title": "Record fixups while reading",
+      "note": "Emit placeholder words for branches and record which byte positions need names resolved. This handles a stream in one reading and revisits only branch operands.",
+      "code": "labels = {}\nrom = bytearray()\nfixups = []\ncodes = {\"STOP\": 0, \"WAIT\": 49, \"LDI\": 1, \"JMP\": 32, \"JZ\": 33}\nfor _ in range(int(input())):\n    line = input()\n    if line.endswith(\":\"):\n        labels[line[:-1]] = len(rom)\n        continue\n    parts = line.split()\n    op = parts[0]\n    rom.append(codes[op])\n    if op in (\"JMP\", \"JZ\"):\n        fixups.append((len(rom), parts[1]))\n    rom.append(int(parts[1]) if op == \"LDI\" else 0)\nfor offset, name in fixups:\n    rom[offset] = labels[name]\nprint(*(rom[i:i+2].hex().upper() for i in range(0, len(rom), 2)))"
+    }
+  ],
+  "cases": [
+    [
+      "1\nSTOP",
+      "0000"
+    ],
+    [
+      "2\nstart:\nJMP start",
+      "2000"
+    ],
+    [
+      "3\nJZ end\nend:\nSTOP",
+      "2102 0000"
+    ],
+    [
+      "4\nleft:\nright:\nLDI 255\nJMP left",
+      "01FF 2000"
+    ],
+    [
+      "5\nLDI 10\nWAIT\nJMP last\nlast:\nSTOP",
+      "010A 3100 2006 0000"
+    ],
+    [
+      "5\nJMP b\na:\nJZ b\nb:\nJMP a",
+      "2004 2104 2002"
+    ],
+    [
+      "129\nJMP last\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nWAIT\nlast:\nSTOP",
+      "20FE 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 3100 0000"
+    ]
+  ]
+}

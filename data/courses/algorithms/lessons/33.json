@@ -1,0 +1,108 @@
+{
+  "unit": 7,
+  "title": "Pack a repair vehicle",
+  "goal": "Solve a zero-or-one knapsack problem and avoid spending the same item twice during an in-place update.",
+  "sections": [
+    {
+      "title": "Which choices remain?",
+      "body": "A photo editor has ten minutes to process pictures. A six-minute picture scores 11, and two five-minute pictures score 9 each. The six-minute one has the highest score per minute, yet selecting both five-minute pictures scores 18. An indivisible item can leave awkward unused space.\n\nDefine `best[i][c]` as the maximum score using only the first `i` pictures with at most `c` minutes. The last picture is either skipped or taken. Skipping preserves the previous row. Taking a picture costing `w` minutes and scoring `v` yields `v + best[i - 1][c - w]` if it fits. Both alternatives refer to a row where this picture is still unavailable.",
+      "table": [
+        [
+          "Capacity",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        [
+          "No pictures",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "Add cost 2, score 4",
+          "0",
+          "0",
+          "4",
+          "4",
+          "4",
+          "4"
+        ],
+        [
+          "Add cost 3, score 5",
+          "0",
+          "0",
+          "4",
+          "5",
+          "5",
+          "9"
+        ]
+      ]
+    },
+    {
+      "title": "Choose the direction of iteration",
+      "body": "Only the previous row is needed. With one array, update larger capacities before smaller ones. Then the entry at `c - w` still holds the previous row when you read it. Going forward lets the current picture use a score it already created, effectively allowing repeated copies.\n\nThe example processes a single picture of cost 2 and score 4 under both rules. No legal selection of a single picture can earn 8. This gives a tiny test for an implementation that silently solves an unlimited-copy problem.",
+      "code": "for order in [range(2, 5), range(4, 1, -1)]:\n    scores = [0] * 5\n    for budget in order:\n        scores[budget] = max(scores[budget], 4 + scores[budget - 2])\n    print(scores)",
+      "caption": "The increasing scan ends in 8, while the descending scan ends in 4. `range(4, 1, -1)` visits 4, 3, 2. A descending loop still needs to include the exact item weight."
+    },
+    {
+      "title": "Measure by the numeric budget",
+      "body": "The table has one column for every integer capacity. A million-unit capacity consumes a million columns even if writing that number requires only seven decimal digits. This kind of running time is called pseudo-polynomial. Check the actual product of item count and capacity before choosing it."
+    }
+  ],
+  "task": "A repair vehicle can carry at most `capacity` kilograms. Each listed kit has an integer weight and usefulness score. Choose a subset with maximum total score. Each physical kit can be taken once. Two rows with equal fields are still different kits. Leaving space unused is allowed.",
+  "input": "First `n capacity` with 1 to 300 kits and capacity from 0 to 10000. Then `n` lines of `weight score`. Weights are integers from 1 to 10000 and scores from 0 to 1000000000. Use 64-bit score totals.",
+  "output": "Print the maximum achievable score. If nothing fits, print zero.",
+  "sample": {
+    "input": "4 7\n5 9\n3 6\n4 8\n2 3",
+    "output": "14",
+    "explanation": "The kits weighing 3 and 4 fit exactly and score 6 + 8. The pair weighing 5 and 2 scores only 12. No triple fits."
+  },
+  "starter": "n, capacity = map(int, input().split())\nbest = [0] * (capacity + 1)\nfor _ in range(n):\n    weight, score = map(int, input().split())\n    # Compare taking and skipping this physical kit at each eligible capacity.",
+  "hint": "Try one item of weight 2 and capacity 4. When updating column 4, column 2 must still describe the state before this item became available.",
+  "why": "After processing `i` kits, each cell describes the best subset of those kits that fits its capacity. Any optimal subset either excludes the next kit or includes it exactly once with a best feasible selection from earlier kits. Descending capacity makes both inputs to that comparison come from the earlier row. A zero base permits the empty selection.",
+  "solutions": [
+    {
+      "title": "Descending capacity",
+      "note": "Time is `O(n × (capacity + 1))` in the worst case. A single row requires `O(capacity + 1)` auxiliary space.",
+      "code": "n, capacity = map(int, input().split())\nbest = [0] * (capacity + 1)\nfor _ in range(n):\n    weight, score = map(int, input().split())\n    for limit in range(capacity, weight - 1, -1):\n        best[limit] = max(best[limit], score + best[limit - weight])\nprint(best[capacity])"
+    }
+  ],
+  "build": "Keep the full table for a small kit list and recover the selected IDs by walking backward. When two rows have the same score at the current capacity, skip the later kit. Verify the chosen IDs are distinct and their total weight fits. Compare the memory used by both versions.",
+  "cases": [
+    [
+      "1 4\n2 7",
+      "7"
+    ],
+    [
+      "2 0\n1 9\n2 10",
+      "0"
+    ],
+    [
+      "3 4\n2 5\n2 5\n4 9",
+      "10"
+    ],
+    [
+      "3 10\n6 11\n5 9\n5 9",
+      "18"
+    ],
+    [
+      "2 1\n2 1\n3 9",
+      "0"
+    ],
+    [
+      "3 3\n1 1000000000\n1 1000000000\n1 1000000000",
+      "3000000000"
+    ],
+    [
+      "4 6\n3 0\n1 5\n3 9\n6 10",
+      "14"
+    ]
+  ]
+}

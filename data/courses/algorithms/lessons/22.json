@@ -1,0 +1,102 @@
+{
+  "unit": 5,
+  "title": "Recover a minimum-hop journey",
+  "goal": "Explore an unweighted graph in layers and use parent links to reconstruct a shortest route.",
+  "sections": [
+    {
+      "title": "Explore by distance",
+      "body": "In a puzzle you start with a number and each move applies one operation. The starting number needs zero moves. Its direct neighbours need at most one, their neighbours at most two, and so on. Breadth-first search, or BFS, uses a queue to process these layers in order.\n\nMark a state as seen when you put it in the queue. This prevents duplicate work when two parents discover it before it gets a turn. The example asks how many moves are needed to reach each number from 1 using +1 or doubling within a small range.",
+      "code": "from collections import deque\n\ndistance = {1: 0}\nqueue = deque([1])\nwhile queue:\n    value = queue.popleft()\n    for nxt in [value + 1, value * 2]:\n        if nxt <= 8 and nxt not in distance:\n            distance[nxt] = distance[value] + 1\n            queue.append(nxt)\nprint(distance[8])",
+      "caption": "Doubling three times reaches 8, giving a distance of 3. The queue starts with 1. Processing it offers 2 twice, but only one copy enters the queue."
+    },
+    {
+      "title": "Remember one incoming step",
+      "body": "A distance tells us how far a target lies. To print a route, store which parent first discovered it. A parent is one layer closer to the source. Following parents from the target reaches the source without a cycle. Reverse that list for the forward route.\n\nWith several shortest routes, a tie rule matters. Expanding neighbours in increasing ID order makes the queue encounter paths of each length in lexicographic order. That means comparing two paths at their first different vertex. Smaller parents’ paths are expanded first, and each produces its children in order. Ignoring later discoveries keeps the first such path to each endpoint.",
+      "table": [
+        [
+          "Expanded",
+          "Queue afterwards",
+          "New parent links"
+        ],
+        [
+          "1",
+          "2 3",
+          "2 ← 1, 3 ← 1"
+        ],
+        [
+          "2",
+          "3 5",
+          "5 ← 2"
+        ],
+        [
+          "3",
+          "5",
+          "5 already reached"
+        ],
+        [
+          "5",
+          "Empty",
+          "None"
+        ]
+      ]
+    },
+    {
+      "title": "Which distance are we minimizing?",
+      "body": "BFS treats every edge as one move. A direct ride taking an hour wins over two rides taking five minutes each. If time matters more than transfers, your objective needs a weighted algorithm. Lesson 29 handles nonnegative travel times."
+    }
+  ],
+  "task": "On a directed stop map, find the route from `s` to `t` using the fewest rides. Among equally short routes choose the lexicographically smallest sequence of stop numbers. A rider already at the target needs zero rides.",
+  "input": "First `n m s t`. There are 1 to 100000 stops numbered 1 through `n`, and 0 to 200000 directed edges. Each of the next `m` lines gives `u v`. Loops and duplicate edges are allowed.",
+  "output": "Print `-1` alone if no route exists. Otherwise print the ride count on line 1 and all stop IDs from source through target on line 2, separated by single spaces.",
+  "sample": {
+    "input": "6 6 1 6\n1 3\n1 2\n3 4\n2 5\n4 6\n5 6",
+    "output": "3\n1 2 5 6",
+    "explanation": "Both routes take three rides. The first differing stops are 2 and 3. Choosing 2 wins even though it later visits 5 instead of 4."
+  },
+  "starter": "from collections import deque\n\nn, m, source, target = map(int, input().split())\nedges = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v = map(int, input().split())\n    edges[u].append(v)\n# Order the neighbours and initialize the source before starting BFS.\nparent = [-1] * (n + 1)\nqueue = deque([source])",
+  "hint": "Let one parent array double as your visited set. Give the source its own special parent before it enters the queue, so a cycle cannot rediscover it.",
+  "why": "BFS processes distance `d` before distance `d + 1`, so first discovery gives a minimum ride count. Within a layer the first retained paths are lexicographically ordered by induction on path length. Extending them in sorted neighbour order preserves that property, and skipping duplicates only removes later paths. Parent links recover the retained path in reverse.",
+  "solutions": [
+    {
+      "title": "Forward BFS with parents",
+      "note": "After sorting adjacency lists, the search takes `O(n + m)` time and space. Sorting costs at most `O(m log(m + 1))` in total. Using 0 as the source’s parent works because IDs begin at 1.",
+      "code": "from collections import deque\n\nn, m, source, target = map(int, input().split())\nedges = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v = map(int, input().split())\n    edges[u].append(v)\nfor row in edges:\n    row.sort()\n\nparent = [-1] * (n + 1)\nparent[source] = 0\nqueue = deque([source])\nwhile queue:\n    u = queue.popleft()\n    for v in edges[u]:\n        if parent[v] == -1:\n            parent[v] = u\n            queue.append(v)\n\nif parent[target] == -1:\n    print(-1)\nelse:\n    path = []\n    v = target\n    while v:\n        path.append(v)\n        v = parent[v]\n    print(len(path) - 1)\n    print(*reversed(path))"
+    },
+    {
+      "title": "Search backward and choose forward",
+      "note": "BFS on reversed edges gives the distance remaining to the target. At each step take the smallest neighbour reducing that distance by one. The route never repeats a vertex, so these scans cost at most `O(m)` in total. Time and space are `O(n + m)`.",
+      "code": "from collections import deque\n\nn, m, source, target = map(int, input().split())\nforward = [[] for _ in range(n + 1)]\nreverse = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v = map(int, input().split())\n    forward[u].append(v)\n    reverse[v].append(u)\n\nremaining = [-1] * (n + 1)\nremaining[target] = 0\nqueue = deque([target])\nwhile queue:\n    v = queue.popleft()\n    for u in reverse[v]:\n        if remaining[u] == -1:\n            remaining[u] = remaining[v] + 1\n            queue.append(u)\n\nprint(remaining[source])\nif remaining[source] >= 0:\n    path = [source]\n    while path[-1] != target:\n        u = path[-1]\n        path.append(min(v for v in forward[u]\n                        if remaining[v] == remaining[u] - 1))\n    print(*path)"
+    }
+  ],
+  "build": "Keep the target fixed and answer a batch of starting stops. Reverse the edges and compute distances from the target once. A valid next hop must reduce that distance by one. Confirm the sample’s source has two valid next hops and chooses the smaller.",
+  "cases": [
+    [
+      "1 0 1 1",
+      "0\n1"
+    ],
+    [
+      "2 1 1 2\n2 1",
+      "-1"
+    ],
+    [
+      "4 4 1 4\n1 1\n1 2\n1 2\n2 4",
+      "2\n1 2 4"
+    ],
+    [
+      "5 5 2 5\n2 1\n1 3\n3 5\n2 4\n4 5",
+      "2\n2 4 5"
+    ],
+    [
+      "4 4 4 1\n4 3\n3 1\n4 2\n2 1",
+      "2\n4 2 1"
+    ],
+    [
+      "3 3 2 3\n2 1\n1 2\n3 1",
+      "-1"
+    ],
+    [
+      "3 3 1 3\n1 2\n2 3\n1 3",
+      "1\n1 3"
+    ]
+  ]
+}

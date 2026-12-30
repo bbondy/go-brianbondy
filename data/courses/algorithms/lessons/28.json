@@ -1,0 +1,103 @@
+{
+  "unit": 6,
+  "title": "Find the critical path",
+  "goal": "Propagate finish times through a dependency graph and determine when an entire project can open.",
+  "sections": [
+    {
+      "title": "All predecessors must be ready",
+      "body": "A launch needs a photograph taking five minutes and a text edit taking three. Both can start at minute zero with separate staff. A layout taking four minutes then needs both. It starts at minute five and finishes at nine. Adding predecessor durations would give eight minutes before layout, incorrectly forcing independent work to run one job at a time.\n\nWhen tasks have unlimited workers, the earliest start of a job is the maximum finish among its predecessors. Jobs with no incoming arrows can start immediately. For a task lasting `duration[v]`, add that duration to its earliest start to get its earliest finish.",
+      "code": "duration = {\"photo\": 5, \"text\": 3, \"layout\": 4}\nneeds = {\"photo\": [], \"text\": [], \"layout\": [\"photo\", \"text\"]}\nfinish = {}\nfor task in [\"photo\", \"text\", \"layout\"]:\n    ready = max((finish[p] for p in needs[task]), default=0)\n    finish[task] = ready + duration[task]\nprint(finish[\"layout\"])",
+      "caption": "The tasks were supplied in a valid order here. `max(..., default=0)` returns zero for a job without prerequisites. If a predecessor were processed later, its finish time would be unavailable."
+    },
+    {
+      "title": "A longest path on a DAG",
+      "body": "Any dependency chain imposes a lower bound on project time. No two consecutive jobs on that chain can overlap. The maximum predecessor recurrence realizes that bound because it starts every task as soon as all predecessors are finished. Following a predecessor that attained the maximum traces a critical path backward from the last completion.\n\nA topological order guarantees that every required value has already been computed. During the queue algorithm from lesson 25, each outgoing edge can update a child’s best known start before reducing its remaining indegree. The update that finally reduces the counter to zero need not be the one carrying the largest finish time.",
+      "table": [
+        [
+          "Job",
+          "Duration",
+          "Prerequisites",
+          "Earliest start",
+          "Finish"
+        ],
+        [
+          "A",
+          "5",
+          "—",
+          "0",
+          "5"
+        ],
+        [
+          "B",
+          "3",
+          "—",
+          "0",
+          "3"
+        ],
+        [
+          "C",
+          "4",
+          "A and B",
+          "5",
+          "9"
+        ],
+        [
+          "D",
+          "7",
+          "B",
+          "3",
+          "10"
+        ]
+      ]
+    },
+    {
+      "title": "Model limitations",
+      "body": "The project ends when every job is complete. A long independent task can therefore determine the result even if it unlocks nothing. With limited specialists, two independent jobs might compete for the same worker. The critical path remains a lower bound but may cease to be achievable."
+    }
+  ],
+  "task": "Compute the earliest possible finish minute for every reopening job and for the whole project. Workers are unlimited, jobs start no earlier than zero and every prerequisite must finish before its dependent job starts. A dependent job may begin exactly at the finish minute.",
+  "input": "Line 1 gives `n m` with 1 to 100000 jobs and 0 to 200000 constraints. Line 2 contains `n` durations from 1 to 1000000000, in job ID order. Then `m` lines of `u v` require job `u` before `v`. IDs are 1 through `n`. The graph is acyclic. Use 64-bit times.",
+  "output": "Print the project finish minute on line 1. Print the `n` individual finish minutes in increasing job ID order on line 2, separated by spaces.",
+  "sample": {
+    "input": "5 4\n4 8 2 3 1\n1 3\n2 3\n3 4\n2 5",
+    "output": "13\n4 8 10 13 9",
+    "explanation": "Jobs 1 and 2 run together. Job 3 waits for minute 8 and finishes at 10. Job 4 finishes at 13, while job 5 finishes at 9."
+  },
+  "starter": "from collections import deque\n\nn, m = map(int, input().split())\nduration = [0] + list(map(int, input().split()))\nchildren = [[] for _ in range(n + 1)]\npending = [0] * (n + 1)\nfor _ in range(m):\n    u, v = map(int, input().split())\n    children[u].append(v)\n    pending[v] += 1\n# Compute the earliest starts and finishes in dependency order.",
+  "hint": "Maintain the greatest finish time reported by any processed parent. It becomes the final start time exactly when the last parent has reported.",
+  "why": "Every predecessor must finish first, so no job can begin before the maximum predecessor finish. Unlimited workers make that time feasible. Topological processing supplies all predecessor values before finalizing a task. Induction proves every finish time minimal and simultaneously achievable. Their maximum is the earliest full completion.",
+  "solutions": [
+    {
+      "title": "Propagate maximum readiness",
+      "note": "A FIFO queue is sufficient because any topological order produces the same finish times. Time and space are `O(n + m)`.",
+      "code": "from collections import deque\n\nn, m = map(int, input().split())\nduration = [0] + list(map(int, input().split()))\nchildren = [[] for _ in range(n + 1)]\npending = [0] * (n + 1)\nfor _ in range(m):\n    u, v = map(int, input().split())\n    children[u].append(v)\n    pending[v] += 1\n\nqueue = deque(i for i in range(1, n + 1) if pending[i] == 0)\nstart = [0] * (n + 1)\nfinish = [0] * (n + 1)\nwhile queue:\n    u = queue.popleft()\n    finish[u] = start[u] + duration[u]\n    for v in children[u]:\n        start[v] = max(start[v], finish[u])\n        pending[v] -= 1\n        if pending[v] == 0:\n            queue.append(v)\nprint(max(finish))\nprint(*finish[1:])"
+    }
+  ],
+  "build": "Store the parent responsible for each maximum. Pick the lowest ID on a tie. Recover and print a critical chain ending at the earliest-numbered last finisher. The sample chain should be 2, 3, 4, whose durations sum to 13.",
+  "cases": [
+    [
+      "1 0\n7",
+      "7\n7"
+    ],
+    [
+      "3 0\n2 9 5",
+      "9\n2 9 5"
+    ],
+    [
+      "3 2\n9 2 3\n1 3\n2 3",
+      "12\n9 2 12"
+    ],
+    [
+      "4 4\n3 2 5 4\n1 2\n1 3\n2 4\n3 4",
+      "12\n3 5 8 12"
+    ],
+    [
+      "3 2\n1 5 7\n3 2\n2 1",
+      "13\n13 12 7"
+    ],
+    [
+      "3 2\n1000000000 1000000000 1000000000\n1 2\n2 3",
+      "3000000000\n1000000000 2000000000 3000000000"
+    ]
+  ]
+}

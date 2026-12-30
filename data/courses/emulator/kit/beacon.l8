@@ -1,0 +1,61 @@
+# Beacon. Move a catcher under a falling light. A miss freezes the scene.
+# RAM[0] is the catcher column, RAM[1] the light column, RAM[2] its row.
+# RAM[3] is the number of catches, modulo 256.
+LDI 7
+STA 0
+LDI 9
+STA 1
+
+frame:
+KEY
+AND 3
+SUB 1
+JZ left
+SUB 1
+JNZ draw
+LDA 0
+ADD 1
+JMP wrap
+left:
+LDA 0
+SUB 1
+wrap:
+AND 15
+STA 0
+
+draw:
+CLEAR
+LDX 7
+LDA 0
+PLOT
+LDA 2
+TAX
+LDA 1
+PLOT
+JC caught
+TXA
+SUB 7
+JZ miss
+LDA 2
+ADD 1
+STA 2
+WAIT
+JMP frame
+
+caught:
+# XOR erased the overlapping pixel. Draw it again and reposition the light.
+PLOT
+LDI 0
+STA 2
+LDA 1
+ADD 5
+AND 15
+STA 1
+LDA 3
+ADD 1
+STA 3
+WAIT
+JMP frame
+
+miss:
+STOP

@@ -1,0 +1,112 @@
+{
+  "unit": 3,
+  "title": "Reflect a row of pixels",
+  "goal": "Move bits between a source and an accumulator while keeping a fixed loop length.",
+  "sections": [
+    {
+      "title": "Build a number one digit at a time",
+      "body": "Imagine typing binary digits into a calculator. If the display says `101` and you type `1`, the display should become `1011`. A left shift by one creates the open position. OR with the new digit fills it. A digit of zero still matters because it moves the earlier digits left.\n\nThe following example reads a positive count followed by that many binary digits, highest digit first. Keep the count at most 16 for this experiment. The running value is called an accumulator. It summarizes the part of the stream processed so far.",
+      "code": "li a7, 5\necall\nmv t0, a0\nli t1, 0\nagain:\n    ecall\n    slli t1, t1, 1\n    or t1, t1, a0\n    addi t0, t0, -1\n    bne t0, zero, again\nmv a0, t1\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "With `4 1 0 1 1`, the intermediate values are 1, 2, 5 and 11. Try dropping the final digit. The value before its arrival was 5."
+    },
+    {
+      "title": "Take digits from the other end",
+      "body": "The lowest bit of a number is available by masking with 1. A logical right shift discards it and makes the next higher bit available at the same position. This gives you a way to read the digits of an existing word from low to high.\n\nCompare the order of this stream with the order in which the previous accumulator accepts digits. If your task specifies a fixed width, the zeros remaining after all nonzero bits disappear may still carry positional information.",
+      "code": "li a7, 5\necall\nmv t0, a0\nli t1, 4\nli a7, 1\nagain:\n    andi a0, t0, 1\n    ecall\n    srli t0, t0, 1\n    addi t1, t1, -1\n    bne t1, zero, again\nli a7, 10\necall",
+      "caption": "For input 3, the low nibble is `0011`. The program prints 1, 1, 0 and 0 on four lines. The last two zeros tell us that the original high positions were empty.",
+      "table": [
+        [
+          "Step",
+          "Unconsumed nibble",
+          "Next digit"
+        ],
+        [
+          "0",
+          "0011",
+          "1"
+        ],
+        [
+          "1",
+          "0001",
+          "1"
+        ],
+        [
+          "2",
+          "0000",
+          "0"
+        ],
+        [
+          "3",
+          "0000",
+          "0"
+        ]
+      ]
+    }
+  ],
+  "task": "Your display is installed behind a mirror. Reverse the order of all eight bits of a row so that column 0 moves to column 7, column 1 to column 6, and so on.",
+  "input": "One integer from 0 through 255 inclusive.",
+  "output": "Print one integer representing the reflected eight-bit row.",
+  "sample": {
+    "input": "11",
+    "output": "208",
+    "explanation": "Write the full row as `00001011`. The mirror shows `11010000`, equal to 128 + 64 + 16 = 208."
+  },
+  "starter": "li a7, 5\necall\nli t0, 8        # positions to process\nli t1, 0        # accumulator\nagain:\n    # Consume and place one digit.\n    addi t0, t0, -1\n    bne t0, zero, again\nmv a0, t1\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "Extract from the low end and append to the low end of a growing answer. The earliest extracted digit must eventually become the highest output bit.",
+  "why": "After k steps, the accumulator contains the lowest k input bits in reverse order. The next left shift moves that prefix up and the next input bit fills position zero. Repeating eight times reflects all positions, including the leading zeros of the original row. Stopping when the input value first reaches zero would fail on 1.",
+  "solutions": [
+    {
+      "title": "Transfer one bit per step",
+      "note": "The loop always performs eight iterations, so zeros count as real pixels.",
+      "code": "li a7, 5\necall\nli t0, 8\nli t1, 0\nagain:\n    andi t2, a0, 1\n    srli a0, a0, 1\n    slli t1, t1, 1\n    or t1, t1, t2\n    addi t0, t0, -1\n    bne t0, zero, again\nmv a0, t1\nli a7, 1\necall\nli a7, 10\necall"
+    },
+    {
+      "title": "Swap groups of increasing width",
+      "note": "First exchange adjacent bits, then adjacent pairs, then nibbles. Every position changes its low, middle and high index bit once, sending index i to 7 − i.",
+      "code": "li a7, 5\necall\nandi t0, a0, 0x55\nslli t0, t0, 1\nsrli t1, a0, 1\nandi t1, t1, 0x55\nor a0, t0, t1\n\nandi t0, a0, 0x33\nslli t0, t0, 2\nsrli t1, a0, 2\nandi t1, t1, 0x33\nor a0, t0, t1\n\nandi t0, a0, 15\nslli t0, t0, 4\nsrli t1, a0, 4\nor a0, t0, t1\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Use reflection as a test for symmetry. Compare the original and reflected rows and print 1 if they match. Rows 129 and 60 are symmetric. Row 3 is not. Reflecting any row twice should recover the original.",
+  "cases": [
+    [
+      "0",
+      "0"
+    ],
+    [
+      "1",
+      "128"
+    ],
+    [
+      "2",
+      "64"
+    ],
+    [
+      "128",
+      "1"
+    ],
+    [
+      "129",
+      "129"
+    ],
+    [
+      "255",
+      "255"
+    ],
+    [
+      "85",
+      "170"
+    ],
+    [
+      "24",
+      "24"
+    ],
+    [
+      "3",
+      "192"
+    ],
+    [
+      "173",
+      "181"
+    ]
+  ]
+}

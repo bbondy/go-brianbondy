@@ -1,0 +1,69 @@
+{
+  "unit": 4,
+  "title": "Keep a return address",
+  "goal": "Use a last-in, first-out stack for nested calls and make stack failures precise.",
+  "sections": [
+    {
+      "title": "Return to the caller",
+      "body": "A jump to a drawing routine is only half a solution. After drawing the first object the program needs to resume in one place. Drawing another object might use the same routine from a different place. Hardcoding a return jump in the routine would work for just one caller.\n\nCALL (24 hex) saves the already advanced PC and then jumps to its operand. RET (25) restores that saved address. The saved value points to the word after the call. Saving the address of the CALL itself would immediately repeat it on return."
+    },
+    {
+      "title": "The newest bookmark comes out first",
+      "body": "Suppose the main routine calls draw, and draw calls pixel. Returning from pixel resumes draw. Only after that does another return resume main. Each active call needs a bookmark. A stack removes the latest one first. A Python list’s `append` and `pop` operate at that end.",
+      "code": "reading = []\nreading.append(\"novel page 31\")\nreading.append(\"map page 2\")\nprint(reading.pop())\nprint(len(reading))",
+      "caption": "The map bookmark comes out first, leaving one bookmark. A machine return stack stores byte addresses in place of strings."
+    },
+    {
+      "title": "Model a finite device",
+      "body": "The return stack has eight entries, independent of the 256 RAM bytes. A ninth CALL or a RET from an empty stack faults. In both cases the fetch already advanced PC, but the stack must stay unchanged and the jump must not take place. Check capacity before making a change that would be hard to reverse."
+    }
+  ],
+  "task": "Apply a debugger script of isolated calls and returns. For each line the debugger sets PC to the supplied address before executing the word. Only the stack persists between lines. Stop on the first stack fault.",
+  "input": "Line one contains N (1–50). Each of the next N lines contains a decimal even PC (0–254) and a four-digit hex word with opcode 24 or 25. Assume each supplied fetch is valid. No target is fetched automatically.",
+  "output": "After each attempted operation print RUN or FAULT, the resulting decimal PC and the new stack depth. Separate fields by spaces. Include the faulting line.",
+  "sample": {
+    "input": "4\n4 2410\n20 2430\n64 2500\n28 2500",
+    "output": "RUN 16 1\nRUN 48 2\nRUN 22 1\nRUN 6 0",
+    "explanation": "The calls save 6 and 22. The first return pops 22. The next pops 6 even though its supplied PC was 28."
+  },
+  "hint": "The supplied PC is a fresh debugger input on every line. Add two before deciding whether to push or pop.",
+  "why": "Reading a script line sets the current fetch address but cannot change older saved addresses. A successful CALL appends precisely the address used by its matching RET. Removing only the newest value keeps all outer returns intact. Checking depth first ensures faults never partially modify the stack.",
+  "build": "Add CALL and RET, then run Tests.test_call. In the Nested calls preset, pause before the inner return. Draw the stack bottom to top. Reverse one step in the lab and check that you recover the earlier stack.",
+  "solutions": [
+    {
+      "title": "Treat the list end as the top",
+      "note": "At most eight return addresses are live. Stack errors are checked before mutating the list.",
+      "code": "stack = []\nfor _ in range(int(input())):\n    address, word = input().split()\n    pc = (int(address) + 2) % 256\n    op, k = bytes.fromhex(word)\n    if op == 0x24 and len(stack) < 8:\n        stack.append(pc)\n        pc = k\n    elif op == 0x25 and stack:\n        pc = stack.pop()\n    else:\n        print(\"FAULT\", pc, len(stack))\n        break\n    print(\"RUN\", pc, len(stack))"
+    }
+  ],
+  "cases": [
+    [
+      "1\n0 2500",
+      "FAULT 2 0"
+    ],
+    [
+      "2\n254 2406\n8 25AA",
+      "RUN 6 1\nRUN 0 0"
+    ],
+    [
+      "1\n4 24FF",
+      "RUN 255 1"
+    ],
+    [
+      "3\n0 2404\n4 2500\n2 2500",
+      "RUN 4 1\nRUN 2 0\nFAULT 4 0"
+    ],
+    [
+      "9\n0 2400\n0 2400\n0 2400\n0 2400\n0 2400\n0 2400\n0 2400\n0 2400\n20 2408",
+      "RUN 0 1\nRUN 0 2\nRUN 0 3\nRUN 0 4\nRUN 0 5\nRUN 0 6\nRUN 0 7\nRUN 0 8\nFAULT 22 8"
+    ],
+    [
+      "2\n0 2500\n2 2404",
+      "FAULT 2 0"
+    ],
+    [
+      "2\n16 2420\n32 2410",
+      "RUN 32 1\nRUN 16 2"
+    ]
+  ]
+}

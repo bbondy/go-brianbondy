@@ -1,0 +1,74 @@
+{
+  "unit": 2,
+  "title": "Join fetch, decode and execute",
+  "goal": "Write an interpreter for straight-line programs and stop at the first terminal event.",
+  "sections": [
+    {
+      "title": "Use one definition of a step",
+      "body": "A debugger needs to stop after one instruction. A game needs to run many of them. Both clients should call the same step routine. The routine fetches and advances once, executes at most one operation and reports a status. Its caller decides whether to try another step.\n\nThis lesson uses STOP, LDI, LDX, TAX, TXA, ADD, SUB, XOR, AND, OR, SHL and SHR. Treat every other opcode as a fault in this version. The decoder discovers an unknown opcode only after a successful fetch, so the PC has already moved. A failed fetch leaves the counter at the invalid address. These different failure points are useful clues."
+    },
+    {
+      "title": "Bound the work",
+      "body": "A program that never stops could hang the host. Give the processor a budget of attempts. If the last attempt executes STOP, report STOP. If it succeeds but asks to continue, report LIMIT. Do not peek at the next opcode once the budget is empty.\n\nA Python loop can have an `else` clause. It runs when the loop exhausts its input without executing a break. Here a search can run out of time even though the answer exists later.",
+      "code": "stream = [5, 3, 0, 1]\nfor value in stream[:2]:\n    if value == 0:\n        print(\"found\")\n        break\nelse:\n    print(\"still looking\")",
+      "caption": "The search only inspects two items. The third item cannot affect the answer. The same rule applies to an instruction just past the budget."
+    },
+    {
+      "title": "Debug the smallest counterexample",
+      "body": "Test three one-word cartridges with a budget of two. A STOP should leave PC at 2. An unknown opcode should also leave PC at 2 but report FAULT. A single LDI should execute once, then fault on the next fetch at PC = 2. A budget of one changes only that last result to LIMIT. If two outcomes accidentally look the same, vary the budget before adding a bigger program."
+    }
+  ],
+  "task": "Implement the straight-line processor described above. Start PC, A, X and C at zero. Stop on STOP, an unknown opcode, a failed fetch or budget exhaustion. Use the byte and flag rules from lessons 6–9.",
+  "input": "Line one contains the decimal attempt budget (1–256). Line two contains 1–128 four-digit uppercase hex words. Missing and unknown instructions are machine behavior to simulate.",
+  "output": "Print the status (STOP, FAULT or LIMIT), then PC, A, X and C in decimal. Separate fields with single spaces.",
+  "sample": {
+    "input": "5\n01FF 1002 0700 1600 0000",
+    "output": "STOP 10 0 1 1",
+    "explanation": "255 + 2 wraps to 1 with C = 1. TAX copies 1 to X. SHR moves the low one to C and leaves A = 0. STOP wins on the final attempt."
+  },
+  "hint": "Set LIMIT as the outcome for an ordinary exhausted loop. Replace it only for STOP and faults. Keep the fetch guard separate from the unknown-opcode branch.",
+  "why": "Each iteration models exactly one attempt. The program already includes the next PC when the decoder runs. A terminal event breaks immediately, so nothing can overwrite its status. When the loop exhausts without a break exactly the allowed number of successful steps occurred.",
+  "build": "Refactor your decoder into Machine.step. Run the Overflow preset with JC replaced by a word you have not implemented yet. Compare the state just before that word and your fault PC after fetching it. Add JC only in the control-flow unit.",
+  "solutions": [
+    {
+      "title": "Keep status beside the execution loop",
+      "note": "ROM is at most 256 bytes. Apart from that storage the interpreter needs a fixed number of registers. Time grows with the number of attempts.",
+      "code": "budget = int(input())\nrom = bytes.fromhex(input())\na = x = c = pc = 0\nstatus = \"LIMIT\"\nfor _ in range(budget):\n    if pc + 1 >= len(rom):\n        status = \"FAULT\"\n        break\n    op, k = rom[pc:pc + 2]\n    pc = (pc + 2) % 256\n    if op == 0:\n        status = \"STOP\"\n        break\n    elif op == 1:\n        a = k\n    elif op == 2:\n        x = k\n    elif op == 7:\n        x = a\n    elif op == 8:\n        a = x\n    elif op == 0x10:\n        c, a = divmod(a + k, 256)\n    elif op == 0x11:\n        c, a = int(a >= k), (a - k) % 256\n    elif op == 0x12:\n        a ^= k\n    elif op == 0x13:\n        a &= k\n    elif op == 0x14:\n        a |= k\n    elif op == 0x15:\n        c, a = a >> 7, (a << 1) & 255\n    elif op == 0x16:\n        c, a = a & 1, a >> 1\n    else:\n        status = \"FAULT\"\n        break\nprint(status, pc, a, x, c)"
+    }
+  ],
+  "cases": [
+    [
+      "1\n0108",
+      "LIMIT 2 8 0 0"
+    ],
+    [
+      "2\n0108",
+      "FAULT 2 8 0 0"
+    ],
+    [
+      "1\nFE01",
+      "FAULT 2 0 0 0"
+    ],
+    [
+      "3\n0101 0000 0102",
+      "STOP 4 1 0 0"
+    ],
+    [
+      "4\n0208 0800 1109 1500",
+      "LIMIT 8 254 8 1"
+    ],
+    [
+      "6\n01FF 1307 1480 1201 0201 0000",
+      "STOP 12 134 1 0"
+    ],
+    [
+      "129\n1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001",
+      "LIMIT 2 129 0 0"
+    ],
+    [
+      "2\n0000",
+      "STOP 2 0 0 0"
+    ]
+  ],
+  "starter": "budget = int(input())\nrom = bytes.fromhex(input())\na = x = c = pc = 0\nfor _ in range(budget):\n    # Fetch a word, advance the byte counter and decode the opcode.\n    pass"
+}

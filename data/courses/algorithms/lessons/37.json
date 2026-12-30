@@ -1,0 +1,92 @@
+{
+  "unit": 8,
+  "title": "Scan an entire timetable",
+  "goal": "Use departure order and free waiting to compute the earliest arrival at every stop with one forward pass.",
+  "sections": [
+    {
+      "title": "Milestone two, connecting rides",
+      "body": "A scheduled trip is a directed edge with two clock readings. To take a trip from stop `u` you must be there by its departure. The new time at `v` is the trip’s published arrival. Adding the ride duration to your current time would ignore the wait. Suppose you reach a station at 08:05 and take an 08:20–08:30 ride. You arrive at 08:30 after 15 minutes of waiting and ten in motion.\n\nEvery traveller at the same stop has the same boarding rights here. An earlier arrival can wait and copy every continuation available to a later arrival. One earliest known time per stop is sufficient. The line-dependent penalty from lesson 30 would invalidate that assumption unless we expanded the state again."
+    },
+    {
+      "title": "Time orders the dependencies",
+      "body": "An email relay illustrates the key property. A message delivered from A to B at time 6 can be forwarded from B at time 6. It cannot catch a send at time 5. When delivery always takes positive time, every relay used to reach a sender must have started strictly before its next send.\n\nThe physical map can contain cycles. The sequence of usable sends cannot go backward in time. Sorting by send time puts all possible prerequisites of a send before it. The little trace below shows how to inspect those prerequisites for time 6.",
+      "code": "events = [(7, 10, \"C\", \"A\"), (2, 6, \"A\", \"B\"), (6, 8, \"B\", \"C\")]\nfor send, receive, sender, recipient in sorted(events):\n    if receive <= 6:\n        print(sender, recipient, send, receive)",
+      "caption": "Only the A-to-B relay reaches its recipient by 6. A C-to-A link can exist without forcing a second scan of earlier sends.",
+      "table": [
+        [
+          "Trip",
+          "Best time at origin before trip",
+          "Decision"
+        ],
+        [
+          "A → B at 2–6",
+          "A at 2",
+          "B can arrive at 6"
+        ],
+        [
+          "B → C at 6–8",
+          "B at 6",
+          "C can arrive at 8"
+        ],
+        [
+          "C → A at 7–10",
+          "C at 8",
+          "Departure already missed"
+        ]
+      ]
+    },
+    {
+      "title": "Sort by departure, compare by arrival",
+      "body": "A slow trip may create an offer far in the future. A later express can improve it. Do not stop just because a target appears in an early record. Keep the earlier of its recorded time and the new offer. A stop can even hold a future arrival while a trip departing there sooner is scanned. The explicit boarding test handles this case.\n\nStrictly positive ride times are essential to this single-pass version. A zero-duration transfer could enable a second trip in the same departure group after that trip had already been skipped."
+    }
+  ],
+  "task": "Given a directed timetable, a starting stop and a ready minute, find the earliest time the rider can be at every stop. The rider may wait freely and change trips instantly. A trip is usable when the rider reaches its origin no later than its departure. All times refer to a single service timeline.",
+  "input": "First `n m s ready` with 1 to 100000 stops, 0 to 200000 trips and a source stop `s`. Then `m` unsorted rows `u v depart arrive`. IDs are 1 through `n`. Times are integers from 0 to 1000000000, with `depart < arrive`. Parallel trips and trips returning to the same stop are allowed.",
+  "output": "Print the earliest arrival minute at each stop in increasing stop order, on one space-separated line. The starting stop has value `ready`. Use `-1` for unreachable stops.",
+  "sample": {
+    "input": "5 6 1 2\n2 3 6 9\n1 2 2 12\n1 2 4 6\n3 4 8 10\n3 4 9 14\n4 1 15 17",
+    "output": "2 6 9 14 -1",
+    "explanation": "The slow trip to 2 is improved by the express arriving at 6. The transfer departing at 6 reaches 3 at 9. The rider misses the 8 departure but catches the one at 9. Returning to 1 cannot improve the starting time."
+  },
+  "starter": "from math import inf\n\nn, m, source, ready = map(int, input().split())\ntrips = []\nfor trip_id in range(1, m + 1):\n    u, v, depart, arrive = map(int, input().split())\n    trips.append((depart, trip_id, u, v, arrive))\nearliest = [inf] * (n + 1)\nearliest[source] = ready\n# Sort once. Inspect each scheduled trip against the current label of its origin.",
+  "hint": "For a trip departing at minute `d`, could any trip departing at or after `d` deliver a passenger to its origin by `d`? Use the strict inequality on ride times.",
+  "why": "Every feasible journey catching a trip at minute `d` is empty at the source or has a preceding trip departing strictly before `d`. All those trips have already been processed. The boarding test therefore finds every feasible extension. Updating only with real arrivals keeps every finite label feasible. A later arrival never helps when waiting is free.",
+  "solutions": [
+    {
+      "title": "Scan scheduled connections",
+      "note": "Sorting costs `O(m log(m + 1))` time. The scan and output use `O(n + m)` additional time. Storage is `O(n + m)`. Input IDs are retained to prepare for deterministic reconstruction in lesson 39.",
+      "code": "from math import inf\n\nn, m, source, ready = map(int, input().split())\ntrips = []\nfor trip_id in range(1, m + 1):\n    u, v, depart, arrive = map(int, input().split())\n    trips.append((depart, trip_id, u, v, arrive))\n\nearliest = [inf] * (n + 1)\nearliest[source] = ready\nfor depart, trip_id, u, v, arrive in sorted(trips):\n    if earliest[u] <= depart and arrive < earliest[v]:\n        earliest[v] = arrive\nprint(*(t if t != inf else -1 for t in earliest[1:]))"
+    }
+  ],
+  "build": "Open Route tracer and select `Lesson 37 · A missed ride`. The sample starts at stop 1 with target 4 and ready minute 2. Step through the two updates at stop 2 and the missed connection at 3. Change the express arrival from 6 to 7. Predict which stops become unreachable before replaying.",
+  "cases": [
+    [
+      "1 0 1 0",
+      "0"
+    ],
+    [
+      "3 2 1 5\n1 2 4 7\n2 3 7 9",
+      "5 -1 -1"
+    ],
+    [
+      "3 2 1 0\n2 3 3 4\n1 2 1 3",
+      "0 3 4"
+    ],
+    [
+      "3 3 1 0\n1 2 1 7\n1 2 3 5\n2 3 4 6",
+      "0 5 -1"
+    ],
+    [
+      "4 4 2 4\n2 1 4 9\n1 2 10 12\n1 3 9 20\n2 3 6 11",
+      "9 4 11 -1"
+    ],
+    [
+      "3 3 1 0\n1 1 0 1\n1 3 2 3\n3 2 3 4",
+      "0 4 3"
+    ],
+    [
+      "3 2 1 1430\n2 3 1450 1460\n1 2 1435 1450",
+      "1430 1450 1460"
+    ]
+  ]
+}

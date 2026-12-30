@@ -1,0 +1,74 @@
+{
+  "unit": 6,
+  "title": "Decouple game time from host time",
+  "goal": "Schedule whole frames from irregular host updates without accumulating rounding drift.",
+  "sections": [
+    {
+      "title": "There is no perfect timer",
+      "body": "A game host receives a series of opportunities to draw. A busy host can miss several. If you advance a guest once per host update, its speed depends on the host. A fixed-rate scheduler instead asks how many guest frames have become due since the last update. An update can owe zero, one or several frames.\n\nAt 60 frames per second a frame lasts 16 and two thirds milliseconds. Rounding to 17 every frame adds 20 milliseconds over sixty frames. To avoid this, keep the fractional part as an integer numerator. Every elapsed millisecond earns R thousandths of a frame at rate R. Spend 1000 units whenever one whole frame is due."
+    },
+    {
+      "title": "Keep the remainder when you pay out",
+      "body": "Imagine an arcade giving one ticket per 25 points. A player wins several small prizes. Clearing the score after every round would discard progress. Even clearing it after a ticket would lose the extra points. Carry the remainder forward.",
+      "code": "credit = 0\nfor points in [12, 19, 51]:\n    tickets, credit = divmod(credit + points, 25)\n    print(tickets, credit)",
+      "caption": "The three outputs are 0 12, 1 6 and 2 7. The final seven points are still available. Compare with the total 82 divided by 25."
+    },
+    {
+      "title": "If the host falls behind",
+      "body": "A display can show just the most recent completed image while the emulator runs several guest frames. Skipping presentation saves work without losing game state. Skipping the guest frames themselves changes the game. A real host may cap catch-up work and deliberately drop elapsed time after a long pause. This exercise keeps all elapsed time so that two schedules with the same total must end at the same point."
+    }
+  ],
+  "task": "Write a scheduler that starts with no credit. Given elapsed time at each host update, compute the number of guest frames due on that update and the fractional credit that remains. Spend every whole frame immediately.",
+  "input": "Line one contains a decimal frame rate R (1–240). Line two contains 1–200 nonnegative elapsed intervals, each at most 10000 milliseconds. These are durations, not timestamps.",
+  "output": "For each interval print two integers on a new line, frames due now and remaining thousandths of a frame (0–999).",
+  "sample": {
+    "input": "60\n16 1 33",
+    "output": "0 960\n1 20\n2 0",
+    "explanation": "The first interval supplies 960 units. One more millisecond crosses 1000 and leaves 20. Adding 1980 to that remainder pays for exactly two more frames."
+  },
+  "hint": "Choose a unit in which one complete frame costs exactly 1000. Keep all arithmetic integral. Inspect what happens if the very first interval owes twenty frames.",
+  "why": "After total elapsed time T, let F be the frames already issued and C the remaining credit. The invariant is 1000F + C = R × T, with C between 0 and 999. Division with remainder preserves it on every update. This proves the result cannot drift as you split durations differently.",
+  "build": "Write a host wrapper around your console with two test schedules of the same total duration. For a fixed input recording, compare all guest registers at the end. Present only the last image on a slow update and confirm that your frame count stays identical.",
+  "solutions": [
+    {
+      "title": "Accumulate fractional credit",
+      "note": "The remainder is always less than 1000. No floating-point clock is needed.",
+      "code": "rate = int(input())\ncredit = 0\nfor interval in map(int, input().split()):\n    frames, credit = divmod(credit + rate * interval, 1000)\n    print(frames, credit)"
+    },
+    {
+      "title": "Count from a fixed epoch",
+      "note": "Compute the total frames due since startup, then subtract those already issued. Use a wide counter if the host can run for days.",
+      "code": "rate = int(input())\nelapsed = issued = 0\nfor interval in map(int, input().split()):\n    elapsed += interval\n    total, credit = divmod(rate * elapsed, 1000)\n    print(total - issued, credit)\n    issued = total"
+    }
+  ],
+  "cases": [
+    [
+      "1\n0 999 1",
+      "0 0\n0 999\n1 0"
+    ],
+    [
+      "240\n10000",
+      "2400 0"
+    ],
+    [
+      "50\n20 20",
+      "1 0\n1 0"
+    ],
+    [
+      "3\n333 333 334",
+      "0 999\n1 998\n2 0"
+    ],
+    [
+      "7\n1500 500",
+      "10 500\n4 0"
+    ],
+    [
+      "60\n15 15 15 15",
+      "0 900\n1 800\n1 700\n1 600"
+    ],
+    [
+      "24\n42 0 42",
+      "1 8\n0 8\n1 16"
+    ]
+  ]
+}

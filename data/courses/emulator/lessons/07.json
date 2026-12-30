@@ -1,0 +1,93 @@
+{
+  "unit": 2,
+  "title": "Registers remember the last write",
+  "goal": "Decode a short straight-line program and distinguish copying a register from linking it to another.",
+  "sections": [
+    {
+      "title": "The CPU’s scratch space",
+      "body": "The console has two general-purpose byte registers. A receives arithmetic results. X will later select memory locations. They are separate cells. An immediate instruction carries its constant inside the word. `LDI` (01) copies that operand to A. `LDX` (02) copies it to X. These loads never look up a RAM address.\n\nTwo transfer instructions use an existing register as their source. `TAX` (07) copies A to X and `TXA` (08) copies X to A. Read their names from source to destination. A later change to the source cannot change the value already copied. Both transfers ignore the operand byte."
+    },
+    {
+      "title": "Trace the state after every action",
+      "body": "Write one row per executed instruction. Copy the old values across first, then edit only the destinations named in the instruction definition. Include the reset row. If you lose track of when a value appeared, trace backward to the last write.\n\nIn Python, assigning one integer to another name preserves the old integer when you later give the source name a different value. This example models taking a photograph of a reading.",
+      "code": "reading = 91\nphoto = reading\nreading = 22\nprint(photo, reading)",
+      "caption": "The printout is `91 22`. The photo keeps its value. Mutable lists need more care, which will matter for snapshots.",
+      "table": [
+        [
+          "Word",
+          "A after",
+          "X after"
+        ],
+        [
+          "reset",
+          "0",
+          "0"
+        ],
+        [
+          "0207",
+          "0",
+          "7"
+        ],
+        [
+          "0800",
+          "7",
+          "7"
+        ],
+        [
+          "0203",
+          "7",
+          "3"
+        ]
+      ]
+    }
+  ],
+  "task": "Run a register-only cartridge starting with A = X = 0. Execute the four transfer operations above until the first STOP (00). Ignore every later word.",
+  "input": "One line of 1–128 four-digit uppercase hex words. Opcodes are 00, 01, 02, 07 or 08. At least one STOP is present. Unused operand bytes can be nonzero.",
+  "output": "Print the final decimal values of A, X and PC in that order, separated by spaces. PC advances for STOP too.",
+  "sample": {
+    "input": "0109 0700 0102 0000 02FF",
+    "output": "2 9 8",
+    "explanation": "A becomes 9, X takes a copy, then A becomes 2. The fourth fetch advances PC to 8 and stops."
+  },
+  "hint": "One branch in the decoder should change at most one data register. Advance PC before checking the opcode.",
+  "why": "Before each iteration, A and X contain the latest values written by the prefix already executed. Each transfer reads this state and changes only its destination. STOP contributes one fetch but no register write, so the invariant gives the requested final values.",
+  "build": "Teach your machine these four opcodes. Use TAX followed by another LDI in the lab. Add an assertion that changing the unused byte of TAX from 00 to FF does not change either register.",
+  "solutions": [
+    {
+      "title": "Run a small decoder",
+      "note": "The program can only move forward here, so iterate through words and keep the PC as a separate byte counter.",
+      "code": "a = x = pc = 0\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    pc = (pc + 2) % 256\n    if op == 0:\n        break\n    if op == 1:\n        a = k\n    elif op == 2:\n        x = k\n    elif op == 7:\n        x = a\n    elif op == 8:\n        a = x\nprint(a, x, pc)"
+    }
+  ],
+  "cases": [
+    [
+      "0000",
+      "0 0 2"
+    ],
+    [
+      "02FF 08A0 0000",
+      "255 255 6"
+    ],
+    [
+      "0101 0701 0203 0800 0000",
+      "3 3 10"
+    ],
+    [
+      "01F0 020F 00FF",
+      "240 15 6"
+    ],
+    [
+      "0000 0107",
+      "0 0 2"
+    ],
+    [
+      "0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0700 0000",
+      "0 0 0"
+    ],
+    [
+      "02AB 0700 0000",
+      "0 0 6"
+    ]
+  ],
+  "starter": "a = x = pc = 0\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    # Advance, decode and update the selected register.\nprint(a, x, pc)"
+}

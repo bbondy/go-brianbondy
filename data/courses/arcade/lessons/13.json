@@ -1,0 +1,81 @@
+{
+  "unit": 3,
+  "title": "Choose a fair hitbox",
+  "goal": "Detect positive area shared by two rectangles, including when one contains the other.",
+  "sections": [
+    {
+      "title": "Artwork can exaggerate",
+      "body": "A drone with glowing lights may look 12 pixels wide. Counting every bit of glow as dangerous makes a collision feel unfair. Give it a plain rectangle around the solid hull. This smaller area is the hitbox. Let sparks, fins and lights reach beyond it. The pilot should be able to judge a safe pass from the picture.\n\nAn axis-aligned bounding box keeps each side parallel to a screen axis. Store the left and top edges, width and height. Our ferry is usually stored as a centre and two half-sizes. Convert when entering the collision test so both objects use the same language.",
+      "code": "const centre = [17, 15];\nconst half = [3, 2];\nconst label = [\n  centre[0] - half[0], centre[1] - half[1],\n  2 * half[0], 2 * half[1]\n];\nconsole.log(JSON.stringify(label));",
+      "caption": "The label occupies `[14,20)` horizontally and `[13,17)` vertically."
+    },
+    {
+      "title": "Look for daylight",
+      "body": "A collision requires an interval of positive width in x and an interval of positive height in y. Imagine shining a light from above. If the two shadows on the x axis have a gap, the rectangles cannot overlap. A second light from the left tests y.\n\nTouching exactly at an edge leaves no shared area. The ferry can skim the bottom of a drone and the pilot keeps a hull. Decide this convention once and use it consistently for stone and patrols.",
+      "code": "A  [-------)        [-------)       [-----)\nB     [-------)      [---)                [---)\n   crossing         containment     touching",
+      "caption": "All three drawings show a single axis. In the third pair the end of A and start of B coincide."
+    },
+    {
+      "title": "Design a test that defeats a shortcut",
+      "body": "Checking whether any corner of the first rectangle lies inside the second misses containment in the other direction. Even checking corners of both boxes can miss a plus sign formed by one tall skinny box crossing a short wide box. Try `[0,4,10,2]` and `[4,0,2,10]` on graph paper. Their centres overlap, but no corner sits in the other rectangle.\n\nThe kit activates patrols in unit four. For now your rectangle test becomes a reliable building block you can exercise on its own."
+    }
+  ],
+  "task": "Write `overlaps`. Decide whether two axis-aligned hitboxes have strictly positive common area. Sharing only a line or point is safe.",
+  "input": "One JSON array `[a,b]`. Each box is `[left,top,width,height]` in the same integer units. Left and top range from −100,000 to 100,000. Width and height are 1 to 10,000.",
+  "output": "Print one JSON boolean, lowercase `true` or `false`.",
+  "sample": {
+    "input": "[[2,3,5,4],[6,1,3,5]]",
+    "output": "true",
+    "explanation": "The common horizontal span is 6 to 7 and the common vertical span is 3 to 6. Three square units overlap."
+  },
+  "starter": "function overlaps(a, b) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(overlaps(...args)));\n});",
+  "hint": "Try writing all four ways for the boxes to be separated. Negate the result, or measure each shared span directly.",
+  "why": "On one axis each start must be strictly before the opposite end for any interior to be shared. If both axes meet that requirement their common rectangle has positive width and height. Strict comparisons exclude edge contact.",
+  "solutions": [
+    {
+      "title": "Test opposing edges",
+      "note": "Use strict comparisons on both axes. No area multiplication is needed.",
+      "code": "function overlaps(a, b) {\n  const [x, y, w, h] = a;\n  const [u, v, s, t] = b;\n  return x < u + s && u < x + w && y < v + t && v < y + h;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(overlaps(...args)));\n});"
+    },
+    {
+      "title": "Measure common spans",
+      "note": "This form can extend to computing the area of a contact patch.",
+      "code": "function overlaps(a, b) {\n  const width = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]);\n  const height = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]);\n  return width > 0 && height > 0;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(overlaps(...args)));\n});"
+    }
+  ],
+  "build": "Install `overlaps`. Turn on hitboxes in the finished lab and pause near a drone on chart two. Sketch the ferry’s collision rectangle over its sprite. Which bright pixels could overlap without costing a hull? Save a plus-sign test for future design changes.",
+  "cases": [
+    [
+      "[[0,0,4,4],[4,1,3,1]]",
+      "false"
+    ],
+    [
+      "[[0,0,2,2],[2,2,3,3]]",
+      "false"
+    ],
+    [
+      "[[0,4,10,2],[4,0,2,10]]",
+      "true"
+    ],
+    [
+      "[[2,2,1,1],[0,0,6,6]]",
+      "true"
+    ],
+    [
+      "[[3,4,7,3],[3,4,7,3]]",
+      "true"
+    ],
+    [
+      "[[1,3,8,9],[0,1,3,2]]",
+      "false"
+    ],
+    [
+      "[[-4,2,5,3],[-5,1,6,5]]",
+      "true"
+    ],
+    [
+      "[[20,1,2,2],[0,1,4,5]]",
+      "false"
+    ]
+  ]
+}

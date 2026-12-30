@@ -1,0 +1,85 @@
+{
+  "unit": 4,
+  "title": "Fit a growing score into small instruments",
+  "goal": "Display a right-aligned counter without losing leading zeroes or wrapping high scores to zero.",
+  "sections": [
+    {
+      "title": "Count the available pixels",
+      "body": "A heads-up display, often called a HUD, keeps important information in view. The strip above our sky has only twelve rows of pixels. A digit in the kit uses three columns of ink and one empty column between digits. Five digits need 19 columns. A six-digit score in the same place could erase part of another instrument.\n\nReserve a fixed number of digit cells. Fill unused positions with zeros so the least significant digit stays put. When the score grows past the capacity of the strip, show all nines. The score variable still contains the real total.",
+      "code": "###   .#.   ###   ###   #.#\n#.#   ##.   ..#   ..#   #.#\n#.#   .#.   ###   ###   ###\n#.#   .#.   #..   ..#   ..#\n###   ###   ###   ###   ..#",
+      "caption": "A tiny font is pixel artwork too. The renderer can send each character to the same drawing routines used for the ship."
+    },
+    {
+      "title": "Keep the digits as text",
+      "body": "A numeric value does not remember a leading zero. A string does. JavaScript’s `String` converts a value to text and `padStart` returns text with enough repeated characters at the front to reach the requested length. A longer string remains unchanged, so decide how to handle overflow separately.\n\nFor a warehouse label, the padding might be dashes instead. If you print a string through JSON, the surrounding double quotes are part of the output.",
+      "code": "const label = String(48).padStart(5, \"-\");\nconsole.log(JSON.stringify(label));\nconsole.log(String(12345).padStart(3, \"-\"));",
+      "caption": "The first line is `\"---48\"`. The second is `12345`, showing why padding alone cannot enforce a maximum width."
+    },
+    {
+      "title": "Test both sides of a carry",
+      "body": "A display can appear correct for a long time and fail at the instant a carry creates a new digit. For a three-digit counter, test 9, 10, 99, 100, 999 and 1000. The last transition is where a wraparound bug would make a good score look like a fresh start.\n\nThe live label beside the canvas still shows the exact numeric score. Check that both displays agree before saturation. This keeps the compact art useful and the true result available beyond the cramped strip."
+    }
+  ],
+  "task": "Write `digits` to fill exactly the requested width with decimal digits. Pad on the left with zeros when short. If the value needs more places than fit, use a string of nines as wide as the display.",
+  "input": "One JSON array `[value,width]`. Value is an integer 0 to 1,000,000,000. Width is an integer 1 to 10.",
+  "output": "Print a JSON string in double quotes, containing exactly width digits and no spaces.",
+  "sample": {
+    "input": "[93,5]",
+    "output": "\"00093\"",
+    "explanation": "Two digits need three leading zeros in a five-cell field. The result is \"00093\"."
+  },
+  "starter": "function digits(value, width) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(digits(...args)));\n});",
+  "hint": "Check what a number with width + 1 digits would do before you add any padding.",
+  "why": "The largest value that fits in w decimal places is `10^w − 1`. Limiting only the displayed number to that value guarantees it needs at most w digits. Left padding fills the remaining cells and leaves an exact fit unchanged.",
+  "solutions": [
+    {
+      "title": "Bound the visible value",
+      "note": "The real score is passed in as a number and never modified. The formatted string costs space proportional to the width.",
+      "code": "function digits(value, width) {\n  const maximum = 10 ** width - 1;\n  return String(Math.min(maximum, value)).padStart(width, \"0\");\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(digits(...args)));\n});"
+    },
+    {
+      "title": "Compare the text length",
+      "note": "This strategy carries over to counters stored as arbitrarily long decimal strings.",
+      "code": "function digits(value, width) {\n  const text = String(value);\n  if (text.length > width) return \"9\".repeat(width);\n  return \"0\".repeat(width - text.length) + text;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(digits(...args)));\n});"
+    }
+  ],
+  "build": "Install `digits`. Fly a complete chart. Compare the display strip and the exact score label. Temporarily reduce the score field to two places, then confirm that a three-digit delivery shows 99 in the strip while the full value remains available outside it. Restore the width.",
+  "cases": [
+    [
+      "[0,1]",
+      "\"0\""
+    ],
+    [
+      "[0,5]",
+      "\"00000\""
+    ],
+    [
+      "[9,1]",
+      "\"9\""
+    ],
+    [
+      "[10,1]",
+      "\"9\""
+    ],
+    [
+      "[99,2]",
+      "\"99\""
+    ],
+    [
+      "[100,2]",
+      "\"99\""
+    ],
+    [
+      "[12345,4]",
+      "\"9999\""
+    ],
+    [
+      "[1000000000,10]",
+      "\"1000000000\""
+    ],
+    [
+      "[77,3]",
+      "\"077\""
+    ]
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "unit": 4,
+  "title": "Bounce a patrol off invisible rails",
+  "goal": "Compute an exact drone position at any tick, keeping distance travelled after a turn.",
+  "sections": [
+    {
+      "title": "Design a readable hazard",
+      "body": "A moving hazard asks the pilot to predict the future. Give the first drone a straight lane and a constant speed. A faint guide line shows where it can travel. Leave enough clear space at both ends for the ferry to wait. The pilot can observe one turn, then try a crossing.\n\nA drone on a horizontal rail changes x while y stays fixed. On a vertical rail exchange the roles. The kit stores the limits of the drone centre in quarter pixels. Its patrol rule knows only one axis, so either kind of rail can use the same code."
+    },
+    {
+      "title": "Keep the overshoot",
+      "body": "A patrol travels between 10 and 20. If it starts at 18 heading right and moves 5 units, it spends 2 units reaching the right end and 3 coming back. Clamping to 20 and changing direction throws those last 3 units away. It also makes the average speed depend on whether the lane length happens to divide the step.\n\nOne way to reason about a reflection is to unfold the trip. Draw the lane twice, with the second copy reversed. The traveller now moves monotonically along a strip. The position on that strip records how far it has gone since the beginning of this lap.",
+      "code": "distance     0      5     10     15     20\nposition    10 →   15 →   20 →   15 →   10\ndirection        outbound      returning",
+      "caption": "At distance 13 the traveller occupies position 17. More complete laps leave that result unchanged."
+    },
+    {
+      "title": "Seek directly to any tick",
+      "body": "Compute distance as a starting phase plus speed times tick. The phase is a distance along the unfolded strip. Two drones moving at the same speed can begin on opposite legs by using different phases. No extra direction variable or history is needed.\n\nRepeated cycles also help with clocks. A kitchen timer that beeps every seven seconds can report the elapsed time since its last beep with one remainder operation, regardless of the number of beeps.",
+      "code": "function sinceBeep(startOffset, seconds) {\n  return (startOffset + seconds) % 7;\n}\nconsole.log(sinceBeep(2, 100));",
+      "caption": "The timer is 4 seconds into its cycle. A stationary rail needs its own rule because its round trip has length zero."
+    }
+  ],
+  "task": "Write `patrol`. Begin at the lower coordinate, head toward the higher one and reflect at both ends without losing any travel. The distance to travel is `offset + speed × tick`. Equal endpoints describe a stationary drone.",
+  "input": "One JSON array `[low,high,speed,offset,tick]`. All values are integers. `0 ≤ low ≤ high ≤ 10000`, speed is 0 to 1000 quarter pixels per tick, offset 0 to 1,000,000 quarter pixels and tick 0 to 1,000,000,000.",
+  "output": "Print the drone centre on that axis as an integer in quarter pixels.",
+  "sample": {
+    "input": "[12,27,4,3,4]",
+    "output": "23",
+    "explanation": "The trip has covered 19 units. The first 15 reach 27. The remaining 4 bring it back to 23."
+  },
+  "starter": "function patrol(low, high, speed, offset, tick) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(patrol(...args)));\n});",
+  "hint": "One cycle has twice the distance between the endpoints. A point on the return half is as far from the low endpoint as the remaining distance in the cycle.",
+  "why": "Removing complete out-and-back trips preserves the position. The first half of the remaining distance maps forward from low. The second half maps backward from high. This calculation preserves every overshoot, even when a tick crosses several endpoints.",
+  "solutions": [
+    {
+      "title": "Fold a doubled rail",
+      "note": "Compute one remainder and fold it about the endpoint. No loop depends on elapsed time.",
+      "code": "function patrol(low, high, speed, offset, tick) {\n  const length = high - low;\n  if (!length) return low;\n  const phase = (offset + speed * tick) % (2 * length);\n  return phase <= length ? low + phase : high - (phase - length);\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(patrol(...args)));\n});"
+    },
+    {
+      "title": "Count traversals",
+      "note": "An even traversal count faces forward. An odd count faces back. This version also tells you the facing direction.",
+      "code": "function patrol(low, high, speed, offset, tick) {\n  const length = high - low;\n  if (!length) return low;\n  const distance = offset + speed * tick;\n  const turns = Math.floor(distance / length);\n  const rest = distance % length;\n  return turns % 2 === 0 ? low + rest : high - rest;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(patrol(...args)));\n});"
+    }
+  ],
+  "build": "Install `patrol`. Launch chart two, pause near the first drone and single-step across a turn. Try a speed that does not divide the lane length. Confirm that the drone neither sticks to its endpoint nor crosses it.",
+  "cases": [
+    [
+      "[0,0,8,3,6]",
+      "0"
+    ],
+    [
+      "[9,9,0,0,0]",
+      "9"
+    ],
+    [
+      "[5,13,2,0,4]",
+      "13"
+    ],
+    [
+      "[5,13,2,0,8]",
+      "5"
+    ],
+    [
+      "[5,13,2,0,9]",
+      "7"
+    ],
+    [
+      "[10,20,5,8,1]",
+      "17"
+    ],
+    [
+      "[2,4,997,123,91]",
+      "4"
+    ],
+    [
+      "[30,45,0,17,200]",
+      "43"
+    ],
+    [
+      "[5,303,998,1245,1000000000]",
+      "234"
+    ]
+  ]
+}

@@ -1,0 +1,191 @@
+.course-lab .route-tool {
+  font-variant-numeric: tabular-nums;
+
+  & .route-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.6fr) .72fr .72fr 1.25fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  & .route-settings label {
+    min-width: 0;
+    margin: 0;
+  }
+  & .route-settings :is(select, input) {
+    box-sizing: border-box;
+    min-height: 50px;
+    margin-top: 4px;
+  }
+  & .route-controls,
+  & .route-labels,
+  & .route-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+  }
+  & button {
+    min-height: 40px;
+  }
+  & button:disabled {
+    color: var(--ink-soft);
+    background: transparent;
+    cursor: default;
+    opacity: .65;
+  }
+  & [name="step"] {
+    margin: 14px 0;
+  }
+  & [role="alert"]:not(:empty) {
+    margin-top: 12px;
+    font-weight: 700;
+  }
+  & .route-decision {
+    padding: 14px;
+    border-left: 4px solid var(--accent-color);
+    background: var(--accent-soft);
+    font-size: .95rem;
+  }
+  & .route-map {
+    margin: 18px 0 10px;
+    overflow-x: auto;
+  }
+  & svg {
+    min-width: 570px;
+    max-width: 850px;
+    margin-inline: auto;
+  }
+  & svg text {
+    fill: var(--heading-color);
+    font: 600 14px var(--mono);
+  }
+  & svg path {
+    stroke: currentColor;
+    stroke-linecap: round;
+    fill: none;
+    stroke-width: 3;
+  }
+  & svg circle {
+    fill: currentColor;
+  }
+  & svg .rail {
+    stroke: var(--panel-border);
+    stroke-width: 1.5;
+  }
+  & svg .origin {
+    fill: var(--panel-bg);
+    stroke: var(--heading-color);
+    stroke-width: 2;
+  }
+  & svg .scheduled,
+  & .route-legend span:first-child::before {
+    color: var(--ink-soft);
+    opacity: .45;
+  }
+  & svg .examined,
+  & .route-legend span:nth-child(2)::before {
+    color: var(--heading-color);
+  }
+  & svg .examined path {
+    stroke-dasharray: 10 5;
+  }
+  & svg .journey path {
+    stroke-width: 6;
+  }
+  & svg .waiting {
+    stroke-dasharray: 1 6;
+  }
+  & .route-legend {
+    justify-content: center;
+    font-size: .82rem;
+    color: var(--ink-soft);
+  }
+  & .route-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 30px;
+    margin-right: 6px;
+    vertical-align: middle;
+    color: var(--accent-color);
+    border-top: 3px solid;
+  }
+  & .route-legend span:nth-child(2)::before {
+    border-top-style: dashed;
+  }
+  & .route-legend span:last-child::before {
+    border-top-style: dotted;
+  }
+  & .route-labels {
+    margin-top: 16px;
+    gap: 6px;
+  }
+  & .route-labels div {
+    flex: 1 1 76px;
+    border: 1px solid var(--panel-border);
+    padding: 8px;
+    border-radius: 8px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: .82rem;
+  }
+  & .route-labels strong {
+    display: block;
+    color: var(--heading-color);
+    font-size: 1rem;
+  }
+  & .route-labels .updated {
+    border-color: var(--accent-color);
+    background: var(--accent-soft);
+  }
+  & .route-summary {
+    margin-top: 20px;
+  }
+  & .route-summary h3 {
+    margin-top: 0;
+  }
+  & .route-summary ol {
+    margin-block: 8px;
+  }
+  & .route-summary code {
+    overflow-wrap: anywhere;
+  }
+  & tr[data-current] {
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+  & td {
+    padding-block: 4px;
+  }
+  & textarea {
+    display: block;
+    resize: vertical;
+    font-family: var(--mono);
+  }
+  & .fold {
+    margin: 18px 0;
+  }
+  & [data-input] {
+    user-select: all;
+  }
+}
+
+@media (max-width: 930px) {
+  .course-lab .route-tool .route-settings {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .course-lab .route-settings label {
+    grid-column: span 2;
+  }
+  .course-lab .route-settings label:nth-child(-n+2) {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 560px) {
+  .course-lab .route-tool .route-settings label:nth-child(-n+2) {
+    grid-column: 1 / -1;
+  }
+  .course-lab .route-tool .route-controls {
+    gap: 8px;
+  }
+}

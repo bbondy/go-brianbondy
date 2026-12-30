@@ -1,0 +1,103 @@
+{
+  "unit": 3,
+  "title": "Branch at the edge of the screen",
+  "goal": "Choose the next instruction using signed and unsigned comparisons.",
+  "sections": [
+    {
+      "title": "Change the program counter",
+      "body": "Every step begins at the address held in the program counter, or `pc`. With the instructions in this course, the next address is usually four bytes later. A branch can choose a different address. A label gives that address a name. Writing `report:` before an instruction names the instruction without consuming a step.\n\nThe instruction `bge t0, t1, report` compares two signed registers. If t0 is greater than or equal to t1, execution continues at report. Otherwise the next instruction runs as usual. This path is called fall-through. The branch reads the two registers without replacing either value.\n\nTry this program for a reversible fan. The speed input ranges from −100 to 100. It reports the magnitude, ignoring direction. A nonnegative speed skips the subtraction.",
+      "code": "li a7, 5\necall\nbge a0, zero, report\nsub a0, zero, a0\nreport:\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Run `-12` and `12` separately. Both print 12, but only the first executes the subtraction. Place a stop line on the instruction following `report:` and compare the step counters."
+    },
+    {
+      "title": "Read an inequality both ways",
+      "body": "Suppose a container can hold 20 parts. To test whether a requested count exceeds 20, write the relation as `20 < count` and use `blt`. Swapping the register order often gives the comparison you want without changing a boundary value. That also avoids overflowing an extreme boundary by adding one.\n\nThe unsigned forms `bltu` and `bgeu` compare patterns as unsigned integers. They are handy when an out-of-range index should always take the same path. For example, this little program chooses a fallback bin of 4 for anything outside bins 0 through 9.",
+      "code": "li a7, 5\necall\nli t0, 10\nbltu a0, t0, chosen\nli a0, 4\nchosen:\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "The input −1 is very large under this comparison and therefore selects 4. If a negative value should behave differently from one above the upper limit, compare signed values instead.",
+      "table": [
+        [
+          "Wanted relation",
+          "Branch form"
+        ],
+        [
+          "A < B",
+          "blt A, B, label"
+        ],
+        [
+          "A ≥ B",
+          "bge A, B, label"
+        ],
+        [
+          "A > B",
+          "blt B, A, label"
+        ],
+        [
+          "A ≤ B",
+          "bge B, A, label"
+        ]
+      ]
+    }
+  ],
+  "task": "A cursor can travel beyond a display edge. Clamp one requested coordinate to the nearest usable position. Requests below zero should land at zero. Requests above seven should land at seven. A request already inside the display should stay unchanged.",
+  "input": "One signed 32-bit integer `x`.",
+  "output": "Print a single decimal integer in the range 0 through 7.",
+  "sample": {
+    "input": "-9",
+    "output": "0",
+    "explanation": "The request lies to the left of the display. The nearest coordinate is 0."
+  },
+  "starter": "li a7, 5\necall\n# Decide whether to replace a value below zero.\nupper_test:\n# Decide whether to replace a value above seven.\nreport:\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "Consider two repairs that can run one after the other. If you have just changed a negative request to zero, can the upper check damage it?",
+  "why": "After the lower repair the value is at least zero, with all nonnegative requests unchanged. The upper repair lowers only requests greater than seven. Any value changed by the first step is already safe in the second. Signed comparisons classify the two extreme 32-bit inputs without subtraction or overflow.",
+  "solutions": [
+    {
+      "title": "Repair one boundary at a time",
+      "note": "Branch over each replacement when that side is already in range.",
+      "code": "li a7, 5\necall\nbge a0, zero, upper_test\nli a0, 0\nupper_test:\nli t0, 7\nbge t0, a0, report\nmv a0, t0\nreport:\nli a7, 1\necall\nli a7, 10\necall"
+    },
+    {
+      "title": "Take a fast path through the interior",
+      "note": "One unsigned branch accepts every usable input. Outside the range, a signed comparison chooses the nearer endpoint.",
+      "code": "li a7, 5\necall\nli t0, 8\nbltu a0, t0, report\nblt a0, zero, left\nli a0, 7\nbge zero, zero, report\nleft:\nli a0, 0\nreport:\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Extend the program to read two coordinates and clamp each independently. Try `-20 300` to test both ends at once. Expect 0 and 7 on separate lines. Step to each replacement and note which branch led there.",
+  "cases": [
+    [
+      "-2147483648",
+      "0"
+    ],
+    [
+      "-1",
+      "0"
+    ],
+    [
+      "0",
+      "0"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "4",
+      "4"
+    ],
+    [
+      "7",
+      "7"
+    ],
+    [
+      "8",
+      "7"
+    ],
+    [
+      "100",
+      "7"
+    ],
+    [
+      "2147483647",
+      "7"
+    ]
+  ]
+}

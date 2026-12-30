@@ -1,0 +1,68 @@
+{
+  "unit": 6,
+  "title": "Reconnect districts with disjoint sets",
+  "goal": "Maintain the number of connected groups and the largest group as new roads arrive.",
+  "sections": [
+    {
+      "title": "A forest of representatives",
+      "body": "A connected-component search works well for one snapshot. Repeating the whole traversal after every road opens wastes work when roads are only added. A disjoint-set union structure, often called union-find, records a partition of the vertices. Its two operations find the representative of a group and unite two groups.\n\nEach vertex stores a parent ID. A root is its own parent. Following parents to the root identifies the group. The parent links need not correspond to roads on the physical map. They are a compact way to answer membership questions, so they cannot by themselves give a driving itinerary.",
+      "code": "# Six items numbered from zero belong to two groups.\nparent = [0, 0, 1, 2, 4, 4]\nx = 3\nwhile parent[x] != x:\n    print(x, \"goes to\", parent[x])\n    x = parent[x]\nprint(\"root\", x)",
+      "caption": "The lookup follows 3 to 2 to 1 to 0. Items 4 and 5 have representative 4. Comparing just the immediate parents of 1 and 3 would incorrectly put them in different groups."
+    },
+    {
+      "title": "Keep the trees shallow",
+      "body": "Store the current group size only at each root. When joining two different roots, attach the smaller group underneath the larger one. A vertex’s depth can increase only when its group at least doubles. Starting from size one, this can happen at most `floor(log₂ n)` times.\n\nA second improvement, path compression, redirects vertices toward the root during lookup. A simple version called path halving moves to the grandparent and updates that link on each iteration. These rewrites keep every vertex inside its group. Together with union by size they give almost constant amortized time. The logarithmic bound from size alone is enough for this exercise.",
+      "code": "parent = [0, 0, 1, 2, 3]\nx = 4\nwhile parent[x] != x:\n    parent[x] = parent[parent[x]]\n    x = parent[x]\nprint(parent)",
+      "caption": "The new parent list is `[0, 0, 0, 2, 2]`. Item 4 reaches root 0 in two steps instead of four."
+    },
+    {
+      "title": "Only successful unions change the counts",
+      "body": "A loop or a second road within an existing component joins no new groups. Compare roots before modifying any size. Ordinary union-find has no information about alternative road paths. For arbitrary deletions it cannot tell whether a component should split."
+    }
+  ],
+  "task": "Begin with `n` isolated stops. Open undirected roads one at a time. After each opening report the current number of connected components and the number of stops in the largest component. Roads never close in this exercise.",
+  "input": "First `n m`, each from 1 to 200000. Then `m` lines of `u v`, with IDs 1 through `n`. Repeated roads and self-loops are permitted.",
+  "output": "Print one line `components largest` after every road, including redundant ones.",
+  "sample": {
+    "input": "5 5\n1 2\n3 4\n2 3\n1 4\n5 5",
+    "output": "4 2\n3 2\n2 4\n2 4\n2 4",
+    "explanation": "The first two roads create separate pairs. The third joins the pairs into four stops. The fourth connects stops already together. The loop at 5 changes nothing."
+  },
+  "starter": "n, m = map(int, input().split())\nparent = list(range(n + 1))\nsize = [1] * (n + 1)\ngroups, largest = n, 1\n\ndef find(x):\n    # Follow parent links until a root is reached.\n    pass\n\nfor _ in range(m):\n    u, v = map(int, input().split())\n    # Find both roots and merge only different groups.",
+  "hint": "The largest component can never shrink. After a successful merge, only one newly combined size can challenge the old record.",
+  "why": "Initially each singleton is represented by its sole vertex. A road between distinct components merges exactly those two, linking their roots and adding their sizes. A road within one component preserves the partition. Induction over openings proves that the root groups coincide with physical connectivity, so reducing the count once per successful union is sufficient.",
+  "solutions": [
+    {
+      "title": "Union by size with path halving",
+      "note": "A conservative bound is `O(n + m log(n + 1))` time and `O(n)` space. The road list itself need not be stored.",
+      "code": "n, m = map(int, input().split())\nparent = list(range(n + 1))\nsize = [1] * (n + 1)\ngroups, largest = n, 1\n\ndef find(x):\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]\n        x = parent[x]\n    return x\n\nfor _ in range(m):\n    u, v = map(int, input().split())\n    a, b = find(u), find(v)\n    if a != b:\n        if size[a] < size[b]:\n            a, b = b, a\n        parent[b] = a\n        size[a] += size[b]\n        groups -= 1\n        largest = max(largest, size[a])\n    print(groups, largest)"
+    }
+  ],
+  "build": "Support a known list of road closures offline. Start with the roads that survive every closure, then add closed roads back in reverse order. Compare your saved counts with running the component finder from lesson 24 after each closure. Pay attention to whether a saved state is before or after reopening.",
+  "cases": [
+    [
+      "1 2\n1 1\n1 1",
+      "1 1\n1 1"
+    ],
+    [
+      "3 3\n1 2\n2 1\n1 2",
+      "2 2\n2 2\n2 2"
+    ],
+    [
+      "4 3\n1 2\n3 4\n1 4",
+      "3 2\n2 2\n1 4"
+    ],
+    [
+      "5 4\n1 5\n2 5\n3 5\n4 5",
+      "4 2\n3 3\n2 4\n1 5"
+    ],
+    [
+      "6 5\n6 6\n2 3\n4 5\n5 2\n1 6",
+      "6 1\n5 2\n4 2\n3 4\n2 4"
+    ],
+    [
+      "3 3\n1 1\n2 3\n1 3",
+      "3 1\n2 2\n1 3"
+    ]
+  ]
+}

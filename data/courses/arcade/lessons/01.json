@@ -1,0 +1,74 @@
+{
+  "unit": 1,
+  "title": "Give the ferry an address",
+  "goal": "Translate a map cell into a point you can draw.",
+  "sections": [
+    {
+      "title": "Meet the pilot",
+      "body": "Launch Ember Ferry once. Steer the white ferry to a glowing ember and bring it back to the cyan ring. Try steering just past it. The game must know exactly where the ferry and ring meet, even if the screen on your phone is a different size from the one on your desk.\n\nGive the game a fixed drawing surface called a canvas. Its 192 × 108 picture contains a 12-pixel instrument strip and a 192 × 96 sky. Enlarge the finished picture for the viewer. Positions in the rules always refer to the original little sky. The origin `(0,0)` is its upper left corner. Move right to increase x. Move down to increase y.",
+      "code": "x →\n(0,0) +----+----+----+\n  y   |    |    |    |\n  ↓   +----+----+----+\n      |    |    |    |\n      +----+----+----+",
+      "caption": "Each square is one tile. Counting starts at zero, so the last tile here is column 2, row 1."
+    },
+    {
+      "title": "Find a point inside a cell",
+      "body": "Try laying out a shelf of rectangular postcards. Each postcard is 10 units wide and 6 tall. Postcard column 3 begins after 30 units. Its left edge belongs to the card. Its right edge at 40 is where the next card starts. Halfway across this span is 35.\n\nA function groups this calculation under a name. The values between its parentheses are parameters. An array in square brackets lets us return two answers together. Here the function finds the top left corner of a postcard. The caller then changes just the x coordinate to locate a pin.",
+      "code": "function corner(column, row) {\n  return [10 * column, 6 * row];\n}\n\nconst [left, top] = corner(3, 2);\nconsole.log(left + 5, top);",
+      "caption": "This prints `35 12`. The two variable names on the left unpack the returned array in order."
+    },
+    {
+      "title": "Connect a rule to the checker",
+      "body": "The starter reads a single JSON array from standard input. `...args` supplies its values as separate arguments. The last line prints the returned value as JSON. Keep that wrapper unchanged while you edit the function above it. In the game, a drawing command will call your function directly.\n\nA tile 12 pixels wide covers pixel columns 0 through 11 on the first row. For our artwork the centre line is at 6, exactly between columns 5 and 6. Using the geometric midpoint of the edges keeps an even-width ship symmetrical.",
+      "code": "const args = JSON.parse(\"[3,2]\");\nconsole.log(JSON.stringify([args[1], args[0]]));",
+      "caption": "This separate example swaps two numbers and prints `[2,3]`. The checker expects compact JSON with no labels or added spaces."
+    }
+  ],
+  "task": "Write `cellCenter` for a square tile. Return its geometric centre in pixels measured from the sky origin. Exclude the instrument strip.",
+  "input": "One JSON array `[column,row,size]`. Column and row are integers from 0 to 255. Size is an even integer from 2 to 64 pixels.",
+  "output": "Print the compact JSON array `[x,y]` of integer pixel coordinates.",
+  "sample": {
+    "input": "[4,1,12]",
+    "output": "[54,18]",
+    "explanation": "Four tiles fill the first 48 horizontal pixels. Move 6 more to reach 54. The second row begins at 12 and its centre is at 18."
+  },
+  "starter": "function cellCenter(column, row, size) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(cellCenter(...args)));\n});",
+  "hint": "Find the top left corner first. How much of one tile remains between that corner and the halfway point?",
+  "why": "The horizontal edges are `column × size` and `(column + 1) × size`. Their average is the left edge plus half a tile. The same argument applies independently to the vertical edges. Even sizes keep the answers integral.",
+  "solutions": [
+    {
+      "title": "Offset from the corner",
+      "note": "One multiplication and one offset per axis. The result stays in pixels regardless of display scale.",
+      "code": "function cellCenter(column, row, size) {\n  const half = size / 2;\n  return [column * size + half, row * size + half];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(cellCenter(...args)));\n});"
+    }
+  ],
+  "build": "Open the starter kit. Put the function into slot 1 of `rules.js`. Turn on the grid and look for the ferry marker in the first chart. It should sit in a square’s centre. Change the x result by one pixel to see the effect of a bad anchor, then undo that change.",
+  "cases": [
+    [
+      "[0,0,12]",
+      "[6,6]"
+    ],
+    [
+      "[0,1,2]",
+      "[1,3]"
+    ],
+    [
+      "[1,0,8]",
+      "[12,4]"
+    ],
+    [
+      "[15,7,12]",
+      "[186,90]"
+    ],
+    [
+      "[2,10,6]",
+      "[15,63]"
+    ],
+    [
+      "[255,255,64]",
+      "[16352,16352]"
+    ],
+    [
+      "[8,3,16]",
+      "[136,56]"
+    ]
+  ]
+}

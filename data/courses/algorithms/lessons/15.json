@@ -1,0 +1,72 @@
+{
+  "unit": 3,
+  "title": "Assign bays with a binary heap",
+  "goal": "Maintain the earliest available bay while constructing an optimal assignment for every booking.",
+  "sections": [
+    {
+      "title": "A tree stored in an array",
+      "body": "A minimum priority queue accepts entries in any order and removes the smallest one on demand. A binary min-heap implements it as a complete binary tree. Every level is full except possibly the last, which fills from left to right. Every parent is at most its children. The smallest item must be at the root. Siblings need no particular order.\n\nStore the levels consecutively. In a zero-based array, the children of position `i` are `2i + 1` and `2i + 2` when present. A non-root position has parent `(i - 1) // 2`. Appending a leaf can violate the order only along its path to the root. Swap upward until the parent fits.",
+      "code": "heap = [3, 7, 5, 9]\nheap.append(2)\ni = len(heap) - 1\nwhile i > 0:\n    parent = (i - 1) // 2\n    if heap[parent] <= heap[i]:\n        break\n    heap[i], heap[parent] = heap[parent], heap[i]\n    i = parent\nprint(heap)",
+      "caption": "The new 2 passes 7 and 3, giving `[2, 3, 5, 9, 7]`. Removing the root works in reverse. Move the last leaf to the root and swap it with its smaller child until the order holds. Each operation follows at most a logarithmic number of levels."
+    },
+    {
+      "title": "Attach an identity to a priority",
+      "body": "In a simulation of a reading room, a book becomes available on a given day. Store `(day, book_id)` together. Python’s `heapq` uses tuple comparison, so the smaller ID settles ties. `heap[0]` inspects the minimum. `heappop` removes it. `heappush` adds a new entry.",
+      "code": "from heapq import heapify, heappop, heappush\n\nbooks = [(6, 1), (3, 8), (3, 2)]\nheapify(books)\nprint(heappop(books))\nheappush(books, (7, 2))\nprint(books[0])",
+      "caption": "Book 2 is first at day 3. After it is checked out again, book 8 is next. `heapify` builds a heap from an existing list in linear time by repairing smaller subtrees before their parents."
+    },
+    {
+      "title": "Choose a useful priority",
+      "body": "When assigning resources to intervals, processing requests by increasing start makes availability easy to maintain. Each resource needs only its most recently assigned end. The earliest such end tells you whether any resource can fit the next booking. Choosing the smallest ID among all free resources would require a different policy from choosing the resource that has been free the longest."
+    }
+  ],
+  "task": "Assign every booking a bay. Process bookings by increasing start minute, then increasing input ID. Reuse the existing bay whose last booking ended earliest if it is free, breaking equal end times by smaller bay ID. If none is free, open a new bay with the next consecutive ID starting from 1. An end equal to the next start permits reuse.",
+  "input": "First `n` from 1 to 200000. The following `n` lines each contain `start end`, with integer minutes `0 ≤ start < end ≤ 1000000000`. Bookings are numbered from 1 in input order.",
+  "output": "Print the number of bays used. On a second line print each booking’s bay ID in original input order, separated by spaces.",
+  "sample": {
+    "input": "5\n5 8\n0 5\n1 3\n3 4\n5 9",
+    "output": "2\n2 1 2 2 1",
+    "explanation": "Bookings 2 and 3 open bays 1 and 2. Booking 4 reuses bay 2 until minute 4. At minute 5 bay 2 has been free longer, so booking 1 takes it and booking 5 takes bay 1."
+  },
+  "starter": "from heapq import heappop, heappush\n\nn = int(input())\njobs = []\nfor i in range(n):\n    start, end = map(int, input().split())\n    jobs.append((start, i, end))\nassigned = [0] * n\nbays = []\n# Process by start, remembering the original index for the report.",
+  "hint": "Keep one heap entry for each open bay, including idle ones. When the earliest end is later than the current start, what can you conclude about every existing bay?",
+  "why": "The heap minimum identifies the required reusable bay whenever one exists. Otherwise every existing bay has a booking still active at this start. The new job overlaps all of them, proving at least one additional bay is necessary. Since the program opens a bay only under that condition, the final count matches peak occupancy.",
+  "solutions": [
+    {
+      "title": "Reuse the oldest available bay",
+      "note": "Sorting and heap operations cost `O(n log(n + 1))` time. The heap has one record per bay. Overall storage is `O(n)`.",
+      "code": "from heapq import heappop, heappush\n\nn = int(input())\njobs = []\nfor i in range(n):\n    start, end = map(int, input().split())\n    jobs.append((start, i, end))\n\nassigned = [0] * n\nbays = []\nfor start, i, end in sorted(jobs):\n    if bays and bays[0][0] <= start:\n        _, bay = heappop(bays)\n    else:\n        bay = len(bays) + 1\n    assigned[i] = bay\n    heappush(bays, (end, bay))\nprint(len(bays))\nprint(*assigned)"
+    }
+  ],
+  "build": "Produce a per-bay schedule and verify that adjacent bookings never overlap. Cross-check the number of bays against peak occupancy from lesson 14. Then replace the library heap with your own sift-up and sift-down routines and compare assignments on tied times.",
+  "cases": [
+    [
+      "1\n0 2",
+      "1\n1"
+    ],
+    [
+      "3\n3 4\n2 3\n1 2",
+      "1\n1 1 1"
+    ],
+    [
+      "3\n0 5\n0 5\n0 5",
+      "3\n1 2 3"
+    ],
+    [
+      "4\n0 4\n1 4\n4 7\n4 9",
+      "2\n1 2 1 2"
+    ],
+    [
+      "4\n1 10\n2 7\n3 5\n12 13",
+      "3\n1 2 3 3"
+    ],
+    [
+      "5\n0 8\n0 3\n0 4\n3 6\n4 7",
+      "3\n1 2 3 2 3"
+    ],
+    [
+      "3\n10 11\n0 2\n0 1",
+      "2\n2 1 2"
+    ]
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "unit": 3,
+  "title": "Turn memory into a display",
+  "goal": "Render a packed, high-bit-first framebuffer and identify faults involving byte order and row stride.",
+  "sections": [
+    {
+      "title": "One storage location, two views",
+      "body": "The console has 128 pixels that are either on or off. A byte stores eight such choices, so sixteen bytes are enough. Lumen-8 reserves the last sixteen RAM bytes, addresses 240 through 255. The display reads those cells directly. A store there changes a pixel without requiring a separate draw instruction. This shared view of memory is called a framebuffer.\n\nThere are 16 columns per row. At eight pixels per byte, that is two bytes from the start of one row to the start of the next. This distance is the stride. Row y begins at `240 + 2*y`. The first byte covers columns 0–7 and the second covers 8–15."
+    },
+    {
+      "title": "Agree on which edge comes first",
+      "body": "Within each byte, the leftmost pixel uses bit 7. Decimal 128 lights only the leftmost pixel, while decimal 1 lights only the rightmost. If a picture looks mirrored in groups of eight, inspect your bit order. If the two halves of each row trade places, inspect your byte order.\n\nPython’s binary format can pad a value with leading zeroes. This four-track paper tape example uses X for a punched hole. String replacement creates a new string each time.",
+      "code": "for value in [9, 2, 12]:\n    tape = f\"{value:04b}\"\n    print(tape.replace(\"1\", \"X\").replace(\"0\", \"-\"))",
+      "caption": "Read the three lines as X--X, --X- and XX--. The display uses twice as many bits per byte and two bytes per row.",
+      "table": [
+        [
+          "Column",
+          "Byte in row",
+          "Mask (hex)"
+        ],
+        [
+          "0",
+          "0",
+          "80"
+        ],
+        [
+          "7",
+          "0",
+          "01"
+        ],
+        [
+          "8",
+          "1",
+          "80"
+        ],
+        [
+          "15",
+          "1",
+          "01"
+        ]
+      ]
+    }
+  ],
+  "task": "Render the display after a sequence of direct RAM writes. RAM starts at zero. A later write to an address replaces that entire byte.",
+  "input": "Line one contains N (1–512). Each of the next N lines contains a decimal address and a decimal value (both 0–255). Writes outside the display are allowed.",
+  "output": "Print eight lines of sixteen characters. Use # for a lit pixel and . for an unlit pixel. The top row comes first. Do not add spaces.",
+  "sample": {
+    "input": "3\n240 129\n241 128\n255 1",
+    "output": "#......##.......\n................\n................\n................\n................\n................\n................\n...............#",
+    "explanation": "The high and low bits of 129 light columns 0 and 7. The next byte lights column 8. The least significant bit of the last byte lights the bottom-right corner."
+  },
+  "hint": "Render only after applying all writes. Check the first pixel, the eighth, the ninth and the very last pixel independently.",
+  "why": "The bytes at 240 + 2y and 241 + 2y cover row y once, in order. Eight-character binary formatting emits bit 7 first and keeps all leading zeroes. Replacing each bit with one symbol preserves that order and row width.",
+  "build": "Add Machine.screen and compare it with the lab’s Memory page F0. Run a direct store of 128 to address 241. The first pixel in the right half of the top row should light. Try CLEAR (33) and confirm the entire picture disappears.",
+  "solutions": [
+    {
+      "title": "Format two bytes per row",
+      "note": "Building a row from two padded strings makes the stride and fixed width explicit.",
+      "code": "ram = bytearray(256)\nfor _ in range(int(input())):\n    address, value = map(int, input().split())\n    ram[address] = value\nfor i in range(240, 256, 2):\n    bits = f\"{ram[i]:08b}{ram[i+1]:08b}\"\n    print(bits.replace(\"0\", \".\").replace(\"1\", \"#\"))"
+    },
+    {
+      "title": "Ask each pixel for its bit",
+      "note": "This version maps coordinates to addresses. The same calculation works when updating an individual pixel.",
+      "code": "ram = bytearray(256)\nfor _ in range(int(input())):\n    address, value = map(int, input().split())\n    ram[address] = value\nfor y in range(8):\n    row = []\n    for x in range(16):\n        address = 240 + 2*y + x//8\n        mask = 128 >> (x % 8)\n        row.append(\"#\" if ram[address] & mask else \".\")\n    print(\"\".join(row))"
+    }
+  ],
+  "cases": [
+    [
+      "1\n0 255",
+      "................\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "1\n240 255",
+      "########........\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "2\n254 128\n255 128",
+      "................\n................\n................\n................\n................\n................\n................\n#.......#......."
+    ],
+    [
+      "2\n247 255\n247 0",
+      "................\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "1\n243 3",
+      "................\n..............##\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "3\n239 255\n240 1\n241 1",
+      ".......#.......#\n................\n................\n................\n................\n................\n................\n................"
+    ],
+    [
+      "16\n240 255\n241 255\n242 255\n243 255\n244 255\n245 255\n246 255\n247 255\n248 255\n249 255\n250 255\n251 255\n252 255\n253 255\n254 255\n255 255",
+      "################\n################\n################\n################\n################\n################\n################\n################"
+    ]
+  ]
+}

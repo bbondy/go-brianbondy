@@ -1,0 +1,92 @@
+{
+  "unit": 8,
+  "title": "Work backward from a deadline",
+  "goal": "Reverse the timetable reasoning to find the latest possible start at every stop.",
+  "sections": [
+    {
+      "title": "Milestone three, arrive by a deadline",
+      "body": "A shift begins at minute 600. Two trips from home leave at 530 and 550. The first reaches work at 570, the second at 595. Both arrive in time. The later departure is preferable if your goal is to leave home as late as possible. Solving an earliest-arrival query once does not answer this question.\n\nAt a stop, let the latest feasible time mean the last minute you may be there and still reach the destination by its deadline. Being there earlier also works because you can wait. This gives a threshold in the opposite direction to the one in the forward scan."
+    },
+    {
+      "title": "Reverse a dependency, preserve the trip",
+      "body": "Suppose a document must reach the printer by minute 15. A courier from the editor leaves at 10 and arrives at 14. That makes minute 10 feasible at the editor. A courier from the writer arriving at 10 connects, while one arriving at 11 does not.\n\nAny trip used after a given ride must depart at or after that ride’s arrival. Positive ride time therefore forces a strictly later departure. Inspecting departures in decreasing order makes every possible onward connection available before deciding about the current ride. Keep the original trip direction and compare its arrival with the known threshold at its destination.",
+      "code": "runs = [(3, 10, \"writer\", \"editor\"),\n        (10, 14, \"editor\", \"printer\"),\n        (4, 11, \"writer\", \"editor\")]\nfor leave, arrive, a, b in sorted(runs, reverse=True):\n    print(leave, a, b)",
+      "caption": "The printout orders the courier from the editor first. The writer’s stream then tries the too-late trip before the connecting one.",
+      "table": [
+        [
+          "Ride examined",
+          "Latest feasible at destination",
+          "Consequence"
+        ],
+        [
+          "Editor → printer at 10–14",
+          "15",
+          "Editor can leave at 10"
+        ],
+        [
+          "Writer → editor at 4–11",
+          "10",
+          "Too late"
+        ],
+        [
+          "Writer → editor at 3–10",
+          "10",
+          "Writer can leave at 3"
+        ]
+      ]
+    },
+    {
+      "title": "Check the two searches against each other",
+      "body": "For a fixed source and target, reaching the target by `deadline` from `ready` is equivalent to having a latest feasible start at least `ready` for that deadline. This equivalence gives an independent test for both implementations. A missed connection that uses an incorrect strict comparison often violates it when arrival and departure are equal."
+    }
+  ],
+  "task": "A rider must reach target stop `t` at or before a fixed deadline. Find, for every possible starting stop, the latest minute they may be there and still succeed. Waiting and instantaneous transfers are allowed. A rider at the target can stay there until the deadline.",
+  "input": "First `n m t deadline` with 1 to 100000 stops and 0 to 200000 trips. Then `m` rows `u v depart arrive` in any order. Stop IDs are 1 through `n`. All times are integers from 0 to 1000000000 with `depart < arrive`.",
+  "output": "Print the latest start for each stop in increasing ID order, separated by spaces on one line. Print `-1` where no journey meets the deadline. For the target print the deadline itself.",
+  "sample": {
+    "input": "4 5 4 20\n1 2 3 10\n1 2 5 12\n2 4 10 19\n1 3 7 13\n3 4 14 21",
+    "output": "3 10 -1 20",
+    "explanation": "The last trip from 3 arrives too late. The service departing 2 at 10 makes that the latest usable time there. From 1, the ride leaving at 5 misses it. The one leaving at 3 just connects."
+  },
+  "starter": "n, m, target, deadline = map(int, input().split())\ntrips = []\nfor _ in range(m):\n    u, v, depart, arrive = map(int, input().split())\n    trips.append((depart, u, v, arrive))\nlatest = [-1] * (n + 1)\nlatest[target] = deadline\n# Determine the order in which onward connections become known.",
+  "hint": "A trip gives its origin a feasible departure only if its arrival is no later than a known feasible time downstream. You want the greatest such departure.",
+  "why": "Every successful nonempty journey begins with some trip whose suffix is feasible by that trip’s arrival. The suffix is empty at the target or begins with a strictly later departure, so the decreasing scan already knows it. Each accepted extension gives a feasible start, and retaining the latest one keeps every possible earlier arrival usable through waiting.",
+  "solutions": [
+    {
+      "title": "Decreasing departure scan",
+      "note": "After `O(m log(m + 1))` sorting time, processing and output take `O(n + m)`. Total space is `O(n + m)`. A sentinel of −1 is safe because departure and deadline times are nonnegative.",
+      "code": "n, m, target, deadline = map(int, input().split())\ntrips = []\nfor _ in range(m):\n    u, v, depart, arrive = map(int, input().split())\n    trips.append((depart, u, v, arrive))\n\nlatest = [-1] * (n + 1)\nlatest[target] = deadline\nfor depart, u, v, arrive in sorted(trips, reverse=True):\n    if arrive <= latest[v]:\n        latest[u] = max(latest[u], depart)\nprint(*latest[1:])"
+    }
+  ],
+  "build": "For each reachable starting stop except the target, run the forward planner from the reported time and one minute later. The first journey must meet the deadline and the second must fail. Repeat the sample with a deadline of 21 and check the route through 3 becomes possible.",
+  "cases": [
+    [
+      "1 0 1 80",
+      "80"
+    ],
+    [
+      "2 1 2 5\n1 2 0 5",
+      "0 5"
+    ],
+    [
+      "3 2 3 9\n1 2 1 5\n2 3 4 8",
+      "-1 4 9"
+    ],
+    [
+      "3 2 3 8\n1 2 1 4\n2 3 4 8",
+      "1 4 8"
+    ],
+    [
+      "4 4 1 30\n4 3 9 10\n3 2 10 20\n2 1 20 30\n4 1 12 31",
+      "30 20 10 9"
+    ],
+    [
+      "3 4 3 9\n1 3 1 3\n1 2 5 6\n2 3 7 9\n3 1 1 7",
+      "5 7 9"
+    ],
+    [
+      "3 0 2 0",
+      "-1 0 -1"
+    ]
+  ]
+}

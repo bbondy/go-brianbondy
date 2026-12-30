@@ -1,0 +1,106 @@
+{
+  "unit": 4,
+  "title": "Choose the next address",
+  "goal": "Implement absolute jumps and decide when a conditional branch overrides the ordinary PC advance.",
+  "sections": [
+    {
+      "title": "A choice between two addresses",
+      "body": "A branch changes which instruction executes next. The fall-through address is the PC after fetch has advanced by two. A taken branch replaces that address with its target. Lumen-8 targets are absolute byte addresses. For example, `2006` always jumps to byte 6, regardless of where the jump instruction lives.\n\nJMP (20 hex) always jumps. JZ (21) jumps when A equals zero. JNZ (22) jumps when A differs from zero. JC (23) jumps when C equals one. Testing a condition changes none of the data registers. A fresh LDI can change what JZ sees without changing the carry that JC will see."
+    },
+    {
+      "title": "Decide now, validate on fetch",
+      "body": "A timetable can list a destination even if a track has been removed. One step chooses where to go. The next discovers whether that place exists. This distinction matters in a debugger that can stop between the two. Setting PC to an odd address is allowed. The next fetch is the operation that faults.\n\nUse a truth table to separate the decision to jump from updating the PC. The following unrelated ticket rule chooses a fare based on an age and a pass.",
+      "code": "age, day_pass = 17, False\ndiscount = age < 18 or day_pass\nfare = 2 if discount else 5\nprint(fare)",
+      "caption": "The conditional expression chooses exactly one value. In the branch decoder the alternatives are two addresses.",
+      "table": [
+        [
+          "A",
+          "C",
+          "JZ",
+          "JNZ",
+          "JC"
+        ],
+        [
+          "0",
+          "0",
+          "take",
+          "skip",
+          "skip"
+        ],
+        [
+          "0",
+          "1",
+          "take",
+          "skip",
+          "take"
+        ],
+        [
+          "9",
+          "0",
+          "skip",
+          "take",
+          "skip"
+        ],
+        [
+          "9",
+          "1",
+          "skip",
+          "take",
+          "take"
+        ]
+      ]
+    }
+  ],
+  "task": "Given the state just before a valid branch fetch and the word at PC, report the PC immediately after execution. Stop before the next fetch.",
+  "input": "One line contains decimal PC (even, 0–254), A (0–255), C (0 or 1) and one four-digit uppercase hex branch word with opcode 20, 21, 22 or 23. The target can be any byte.",
+  "output": "Print the new PC in decimal.",
+  "sample": {
+    "input": "14 0 1 221C",
+    "output": "16",
+    "explanation": "JNZ sees A = 0, so the instruction falls through. The target 1C hex is ignored and the next PC is 14 + 2."
+  },
+  "hint": "Compute the ordinary next address and the target separately. JZ and JNZ examine A directly.",
+  "why": "Fetch first advances by two modulo 256. A taken jump replaces that result exactly once. A skipped jump leaves it unchanged. This order also handles a jump back to the current PC without accidentally advancing past it.",
+  "build": "Add all four branches to your kit. Run the Overflow preset. Before each step predict whether PC will increase by two, and explain why the first STOP can be skipped.",
+  "solutions": [
+    {
+      "title": "Separate condition from destination",
+      "note": "The dictionary lists exactly which state each opcode reads. The target needs no arithmetic.",
+      "code": "p, a, c, word = input().split()\npc, a, c = int(p), int(a), int(c)\nop, target = bytes.fromhex(word)\ntake = {0x20: True, 0x21: a == 0, 0x22: a != 0, 0x23: c == 1}\nprint(target if take[op] else (pc + 2) % 256)"
+    }
+  ],
+  "cases": [
+    [
+      "254 4 0 2106",
+      "0"
+    ],
+    [
+      "10 0 0 21FF",
+      "255"
+    ],
+    [
+      "88 0 1 2300",
+      "0"
+    ],
+    [
+      "0 17 0 2309",
+      "2"
+    ],
+    [
+      "8 255 1 22A0",
+      "160"
+    ],
+    [
+      "14 0 0 2001",
+      "1"
+    ],
+    [
+      "0 0 1 2100",
+      "0"
+    ],
+    [
+      "254 99 0 20FE",
+      "254"
+    ]
+  ]
+}

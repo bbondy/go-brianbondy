@@ -1,0 +1,93 @@
+{
+  "unit": 2,
+  "title": "Handle collisions in a vehicle registry",
+  "goal": "Build a small table with linear probing, deleted slots and a guaranteed stopping rule.",
+  "sections": [
+    {
+      "title": "A key’s home slot",
+      "body": "Vehicle IDs may be large and sparse. Allocating one array entry per possible ID wastes memory. A hash table chooses a home slot from a smaller array, then handles collisions between keys with the same home. For this model, the home of integer `x` in `m` slots is `x % m`. Keep the full key too. Sharing a home does not imply equality.\n\nLinear probing checks the home slot, then consecutive slots, wrapping around at the end. Consider five coat hooks and ticket numbers 9, 14 and 3. Tickets 9 and 14 want the same hook. The second ticket moves around to slot zero.",
+      "code": "hooks = [None] * 5\nfor ticket in [9, 14, 3]:\n    for offset in range(len(hooks)):\n        slot = (ticket + offset) % len(hooks)\n        if hooks[slot] is None:\n            hooks[slot] = ticket\n            break\nprint(hooks)",
+      "caption": "The hooks contain `[14, None, None, 3, 9]`. This tiny example only inserts distinct tickets. A registry also needs a policy for duplicates and removals."
+    },
+    {
+      "title": "A hole has a history",
+      "body": "When searching for 14 you encounter 9 first. Remove 9 and mark its hook as never used. A lookup starting there could stop before finding 14. Distinguish a deleted hook from one never used. A deletion marker, often called a tombstone, keeps searches moving while allowing future insertions to reuse that position.\n\nFor insertion remember the first tombstone, but continue checking for the same key farther along. Stop at a never-used slot or after a complete circuit. If the key was absent, use the remembered tombstone in preference to the later empty slot.",
+      "table": [
+        [
+          "Slot state",
+          "Searching",
+          "Adding a missing key"
+        ],
+        [
+          "Same key",
+          "Found",
+          "Leave it in place"
+        ],
+        [
+          "Other key",
+          "Continue",
+          "Continue"
+        ],
+        [
+          "Deleted",
+          "Continue",
+          "Remember the first one"
+        ],
+        [
+          "Never used",
+          "Absent",
+          "Stop scanning"
+        ]
+      ]
+    },
+    {
+      "title": "Bound the probe count",
+      "body": "With few collisions a lookup may take one or two probes. A contiguous run of occupied or deleted slots can force a full circuit. The load factor is the fraction of the table occupied by live entries. For linear probing, many tombstones can still make a lightly loaded table slow. Larger implementations may periodically rebuild into a clean array."
+    }
+  ],
+  "task": "Maintain a set of active vehicle IDs in `m` slots numbered from zero. Use home `x % m` and linear probing. `ADD x` leaves an existing ID in place, otherwise inserts it into the first reusable slot in probe order. `FIND x` looks it up. `DEL x` removes it by leaving a tombstone.",
+  "input": "First `m q` with 1 to 1000 slots and 1 to 5000 commands. Each command is one line. Keys are integers from 0 through 1000000000. An insertion into a full table can still name an existing key.",
+  "output": "For every command print one line. For `ADD` print the assigned or existing slot, or `FULL` if no slot is available for a new key. For `FIND` and `DEL` print the key’s slot before the operation, or `-1` when absent.",
+  "sample": {
+    "input": "5 7\nADD 4\nADD 9\nDEL 4\nFIND 9\nADD 9\nADD 14\nFIND 4",
+    "output": "4\n0\n4\n0\n0\n4\n-1",
+    "explanation": "Both 4 and 9 start at slot 4. Key 9 wraps to 0. Removing 4 leaves a marker. The second ADD 9 must find the existing key at 0 before 14 reuses the marker at 4."
+  },
+  "starter": "m, q = map(int, input().split())\nempty, removed = -1, -2\nslots = [empty] * m\nfor _ in range(q):\n    operation, raw = input().split()\n    key = int(raw)\n    # Probe at most m slots. Track a reusable slot and a match separately.",
+  "hint": "Run `ADD 0, ADD 2, DEL 0, ADD 2` with two slots. The final command must return slot 1. What goes wrong if you insert immediately when you see a deletion marker?",
+  "why": "A live key’s probe sequence cannot contain a never-used slot before its actual position. If one existed at insertion time it would have been used first, and deletion never creates that state. This permits early termination only at a never-used slot. A complete circuit covers every slot once. Remembering the first reusable slot while continuing to look for a match prevents duplicates.",
+  "solutions": [
+    {
+      "title": "Probe before committing",
+      "note": "Worst-case time is `O(m + mq)` with `O(m)` space. Two negative sentinels work because every valid key is nonnegative.",
+      "code": "m, q = map(int, input().split())\nempty, removed = -1, -2\nslots = [empty] * m\nfor _ in range(q):\n    operation, raw = input().split()\n    key = int(raw)\n    found = free = -1\n    for offset in range(m):\n        slot = (key + offset) % m\n        if slots[slot] == key:\n            found = slot\n            break\n        if slots[slot] in (empty, removed) and free == -1:\n            free = slot\n        if slots[slot] == empty:\n            break\n\n    if operation == \"ADD\" and found == -1:\n        if free == -1:\n            print(\"FULL\")\n            continue\n        slots[free] = key\n        found = free\n    elif operation == \"DEL\" and found != -1:\n        slots[found] = removed\n    print(found)"
+    }
+  ],
+  "build": "Measure probes for sequential IDs and for multiples of the table size. Repeat after deleting every second ID, then rebuild the table with just the live keys. Compare successful and unsuccessful searches separately. A correct rebuild must preserve membership, though individual slots can change.",
+  "cases": [
+    [
+      "1 6\nADD 0\nADD 1\nADD 0\nDEL 0\nFIND 1\nADD 1",
+      "0\nFULL\n0\n0\n-1\n0"
+    ],
+    [
+      "3 3\nFIND 0\nDEL 1\nADD 2",
+      "-1\n-1\n2"
+    ],
+    [
+      "3 6\nADD 2\nADD 5\nADD 8\nADD 1\nDEL 5\nADD 11",
+      "2\n0\n1\nFULL\n0\n0"
+    ],
+    [
+      "2 5\nADD 0\nADD 2\nDEL 0\nADD 2\nDEL 2",
+      "0\n1\n0\n1\n1"
+    ],
+    [
+      "4 6\nADD 3\nADD 7\nADD 11\nDEL 3\nDEL 7\nADD 15",
+      "3\n0\n1\n3\n0\n3"
+    ],
+    [
+      "5 5\nADD 1000000000\nADD 0\nDEL 0\nFIND 1000000000\nFIND 0",
+      "0\n1\n1\n0\n-1"
+    ]
+  ]
+}

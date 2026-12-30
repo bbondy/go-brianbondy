@@ -1001,7 +1001,7 @@
     {{end}}
     
     {{if eq .MarkdownSlug "courses"}}
-    <link rel="stylesheet" href="/static/css/courses.css?v=6">
+    <link rel="stylesheet" href="/static/css/courses.css?v=7">
     {{end}}
 
     <!-- Font Awesome loaded asynchronously -->
@@ -2180,7 +2180,7 @@
 </html>
 
 {{define "courseProgress"}}
-  <section class="course-progress" data-course="{{if eq .ShareUrl "/courses/ccc"}}ccc{{else if eq .ShareUrl "/courses/token-lab"}}lab{{end}}" lang="{{lang}}">
+  <section class="course-progress" data-course="{{.Course.ID}}" data-lessons="{{.Course.Lessons}}" lang="{{lang}}">
     <small>{{t "Progress is saved in this browser only. Clearing site data resets it."}}</small>
     <div id="course-progress" aria-live="polite"></div>
   </section>

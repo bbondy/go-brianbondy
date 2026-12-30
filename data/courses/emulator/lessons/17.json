@@ -1,0 +1,69 @@
+{
+  "unit": 4,
+  "title": "Count a loop without guessing",
+  "goal": "Use a bounded interpreter to distinguish stopping, running out of attempts and fetching a bad branch target.",
+  "sections": [
+    {
+      "title": "The cartridge is no longer a list of events",
+      "body": "A forward walk over the words was enough for lesson 10. Now a jump can skip half the cartridge or return to an earlier word. Fetch from the current PC on every iteration. If the same address appears three times, execute it three times. A loop over the words in file order would miss that behavior.\n\nConsider a counter that decreases at the top of the loop, then checks for zero. If it begins at three, the body sees 2, 1 and 0. If it begins at zero, it first wraps to 255 and needs 256 decrements. Trying to skip directly to an answer can hide this boundary case."
+    },
+    {
+      "title": "Give the host a way out",
+      "body": "A guest program might wait forever for a button that never comes. A host-side attempt counter makes that safe to study. It belongs outside the guest program. A jump consumes one attempt even when it jumps to itself. So does the first failed fetch. A skipped instruction uses none.\n\nHere a player follows links in a circular exhibit. The host’s counter counts visits while the current exhibit ID moves in a different order.",
+      "code": "links = [2, 0, 1]\nroom = 0\nfor visit in range(1, 5):\n    print(visit, room)\n    room = links[room]",
+      "caption": "The rooms visited are 0, 2, 1 and 0. Each iteration counts exactly one visit even though the route repeats."
+    }
+  ],
+  "task": "Run a cartridge using STOP (00), LDI (01), SUB (11), JMP (20), JZ (21) and JNZ (22). Use zeroed registers and the normal byte wrap rules. Count each attempted fetch, including a failed one.",
+  "input": "Line one, an attempt budget B (1–10000). Line two, 1–128 space-separated four-digit uppercase hex words with the listed opcodes. An invalid jump target is part of the program to simulate.",
+  "output": "Print status (STOP, LIMIT or FAULT), attempts used, final PC and A, separated by spaces. Use decimal numbers. A failed fetch leaves PC unchanged.",
+  "sample": {
+    "input": "20\n0103 1101 2202 0000",
+    "output": "STOP 8 8 0",
+    "explanation": "One load, three pairs of decrement and branch, then one STOP. The last branch falls through when A becomes zero."
+  },
+  "hint": "Each host iteration starts with the current PC. Count that iteration before checking alignment and bounds. Test the same bad jump with budgets of one and two.",
+  "why": "Only executed branches replace the advanced PC. Iterating by attempts keeps the counter independent of byte addresses. A terminal result on attempt B wins because it breaks the loop. LIMIT is correct only when all B attempts returned RUN.",
+  "build": "Add a host loop that logs the PC before each attempt. Load the sample and compare your list with single steps in the lab. Try deleting the decrement and explain why a finite input can still yield an infinite program.",
+  "solutions": [
+    {
+      "title": "Drive execution from PC",
+      "note": "The attempt budget bounds running time even if the cartridge branches to itself. Only this lesson’s opcodes are needed.",
+      "code": "budget = int(input())\nrom = bytes.fromhex(input())\npc = a = 0\nstatus = \"LIMIT\"\nfor count in range(1, budget + 1):\n    if pc % 2 or pc + 1 >= len(rom):\n        status = \"FAULT\"\n        break\n    op, k = rom[pc:pc + 2]\n    pc = (pc + 2) % 256\n    if op == 0:\n        status = \"STOP\"\n        break\n    elif op == 1:\n        a = k\n    elif op == 0x11:\n        a = (a - k) % 256\n    elif op == 0x20 or (op == 0x21 and a == 0) or (op == 0x22 and a != 0):\n        pc = k\nprint(status, count, pc, a)"
+    }
+  ],
+  "cases": [
+    [
+      "1\n2001",
+      "LIMIT 1 1 0"
+    ],
+    [
+      "2\n2001",
+      "FAULT 2 1 0"
+    ],
+    [
+      "10000\n2000",
+      "LIMIT 10000 0 0"
+    ],
+    [
+      "8\n0103 1101 2202 0000",
+      "STOP 8 8 0"
+    ],
+    [
+      "7\n0103 1101 2202 0000",
+      "LIMIT 7 6 0"
+    ],
+    [
+      "600\n1101 2200 0000",
+      "STOP 513 6 0"
+    ],
+    [
+      "8\n2106 0101 0000",
+      "FAULT 2 6 0"
+    ],
+    [
+      "5\n0102 2100 0000",
+      "STOP 3 6 2"
+    ]
+  ]
+}

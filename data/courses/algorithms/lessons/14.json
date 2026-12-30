@@ -1,0 +1,96 @@
+{
+  "unit": 3,
+  "title": "Find peak demand with an event sweep",
+  "goal": "Turn intervals into changes, group simultaneous events and measure the total duration at maximum occupancy.",
+  "sections": [
+    {
+      "title": "Store changes where something happens",
+      "body": "Imagine a reservoir receiving 3 litres per minute from minute 2 to 6 and 2 litres per minute from 4 to 9. There is no need to visit every minute. The flow changes only at start and end events. At the start of a contribution add its rate, and at the end subtract it.\n\nA sweep visits event times in order and maintains the current state. Between two consecutive event times the state is constant. Multiplying the current flow by the length of that span gives the volume contributed there. The example uses a dictionary to combine all changes at a minute.",
+      "code": "changes = {}\nfor start, end, rate in [(2, 6, 3), (4, 9, 2)]:\n    changes[start] = changes.get(start, 0) + rate\n    changes[end] = changes.get(end, 0) - rate\ntimes = sorted(changes)\nflow = volume = 0\nfor a, b in zip(times, times[1:]):\n    flow += changes[a]\n    volume += flow * (b - a)\nprint(volume)",
+      "caption": "`zip(times, times[1:])` pairs each time with its successor. The total is `3 × 2 + 5 × 2 + 2 × 3 = 22` litres.",
+      "table": [
+        [
+          "Span",
+          "Change at its start",
+          "Flow",
+          "Volume"
+        ],
+        [
+          "[2, 4)",
+          "+3",
+          "3",
+          "6"
+        ],
+        [
+          "[4, 6)",
+          "+2",
+          "5",
+          "10"
+        ],
+        [
+          "[6, 9)",
+          "−3",
+          "2",
+          "6"
+        ]
+      ]
+    },
+    {
+      "title": "What happens at a shared endpoint?",
+      "body": "For half-open intervals a booking ending at minute 6 releases its resource just as another booking starting at 6 needs it. Processing starts before ends and inspecting an intermediate count can create a false peak lasting zero minutes. Group all deltas at a single time before evaluating the next span. Equivalently, in an individual event list process ends before starts and measure only positive spans.\n\nIf event times are spread across a billion minutes but there are only ten bookings, a list of all minutes would be wasteful. Sorting only the distinct times is a form of coordinate compression. Keep the original values for span lengths. Adjacent sorted positions might stand for minutes very far apart."
+    },
+    {
+      "title": "Two sides of the capacity question",
+      "body": "If five jobs overlap at some instant, no schedule can use fewer than five bays. That gives a lower bound. The next lesson constructs an assignment that actually achieves this bound. An impossibility argument and a working construction together prove optimality."
+    }
+  ],
+  "task": "The depot must now handle every booking. Count how many bays are occupied at the busiest time, then find the total number of minutes spent at that peak. Add the lengths of all peak spans, even when separated by quiet periods. Each booking uses one bay throughout `[start, end)`.",
+  "input": "First `n` from 1 to 200000. Then `n` lines of integer minutes `start end` with `0 ≤ start < end ≤ 1000000000`.",
+  "output": "Print the maximum simultaneous occupancy and total duration at that occupancy, separated by a space.",
+  "sample": {
+    "input": "4\n1 5\n2 4\n5 9\n6 7",
+    "output": "2 3",
+    "explanation": "Two bookings run together on [2, 4) and [6, 7), for 2 + 1 minutes. The handoff at 5 creates no overlap."
+  },
+  "starter": "n = int(input())\nchanges = {}\nfor _ in range(n):\n    start, end = map(int, input().split())\n    # Combine one start and one end into the event table.\ntimes = sorted(changes)\n# Inspect each span between consecutive event times.",
+  "hint": "If you discover a higher occupancy, should durations recorded at the previous peak survive? What if the new span merely ties the record?",
+  "why": "The cumulative change through time `a` counts exactly the intervals that have begun but have not ended by `a`. It stays constant up to the next distinct event. A strictly higher count replaces both the record and the measured duration. Equal counts add duration. The spans partition all occupied time without overlap.",
+  "solutions": [
+    {
+      "title": "Sweep grouped changes",
+      "note": "With `k ≤ 2n` distinct times, expected time is `O(n + k log(k + 1))` using a dictionary and sorting. The table and sorted keys use `O(k)` space.",
+      "code": "n = int(input())\nchanges = {}\nfor _ in range(n):\n    start, end = map(int, input().split())\n    changes[start] = changes.get(start, 0) + 1\n    changes[end] = changes.get(end, 0) - 1\n\ntimes = sorted(changes)\nactive = peak = duration = 0\nfor a, b in zip(times, times[1:]):\n    active += changes[a]\n    if active > peak:\n        peak = active\n        duration = b - a\n    elif active == peak:\n        duration += b - a\nprint(peak, duration)"
+    }
+  ],
+  "build": "Add a histogram of minutes spent at every positive occupancy. Multiply each occupancy by its duration and sum. The result should equal the sum of all individual booking lengths. Use this identity to detect misplaced endpoint updates.",
+  "cases": [
+    [
+      "1\n5 8",
+      "1 3"
+    ],
+    [
+      "3\n0 2\n2 4\n4 6",
+      "1 6"
+    ],
+    [
+      "3\n1 4\n1 4\n1 4",
+      "3 3"
+    ],
+    [
+      "3\n0 100\n90 97\n92 94",
+      "3 2"
+    ],
+    [
+      "4\n2 6\n4 10\n6 9\n7 8",
+      "3 1"
+    ],
+    [
+      "2\n0 1\n999999999 1000000000",
+      "1 2"
+    ],
+    [
+      "4\n1 4\n1 2\n2 3\n3 4",
+      "2 3"
+    ]
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "unit": 2,
+  "title": "Build a constant too large for addi",
+  "goal": "Construct a 32-bit constant from an upper field and a signed low part.",
+  "sections": [
+    {
+      "title": "Why an immediate has a limit",
+      "body": "The encoding of `addi` has space for just 12 bits of immediate data. Its other bits identify the operation and the registers. The signed range of that field is −2048 through 2047. Writing `addi t0, zero, 3000` leaves the assembler with no way to express the request.\n\nThe instruction `lui` loads an upper immediate. It places a 20-bit field into bits 31 through 12 and fills the bottom 12 bits with zeros. A single hex digit represents four bits. The digits run from 0 through 9, then a through f for ten through fifteen. A `0x` prefix starts a hexadecimal literal. A field of 12 bits fits exactly three hex digits.\n\nLoad a pattern ending in three zero digits, then add a small adjustment. The initial constant in this example is `0x12000`. The adjustment is `0x345`, which fits a signed 12-bit immediate.",
+      "code": "lui a0, 0x12\naddi a0, a0, 0x345\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Step through the program and select a0. Its hexadecimal value changes from `00012000` to `00012345`. The print service gives the decimal equivalent, 74565."
+    },
+    {
+      "title": "When the low part looks negative",
+      "body": "What if the last three hex digits are `abc`? Their value is 2748. The same 12-bit pattern represents −1348 when treated as signed, since 2748 − 4096 = −1348. Start the high part one block higher and use a negative adjustment to come back down.\n\nFor example, `0x12abc` fits between `0x12000` and `0x13000`. Going down 1348 from the higher boundary works. Going up 2748 from the lower boundary would exceed the positive range of `addi`. The shorthand `li` chooses a suitable sequence for you. Seeing how it works helps explain why one source line can take more than one step.",
+      "code": "lui t0, 0x13\naddi t0, t0, -1348\nli t1, 0x12abc\nsub a0, t0, t1\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "The subtraction prints 0 because the two constructions agree. Step through the `li` line. It stays on that line for two instructions while the address advances.",
+      "table": [
+        [
+          "Wanted",
+          "Upper field",
+          "Low adjustment"
+        ],
+        [
+          "0x1700",
+          "1",
+          "1792"
+        ],
+        [
+          "0x1800",
+          "2",
+          "−2048"
+        ],
+        [
+          "0x1fff",
+          "2",
+          "−1"
+        ],
+        [
+          "0x2000",
+          "2",
+          "0"
+        ]
+      ]
+    }
+  ],
+  "task": "A counter carries a fixed calibration offset of `0x23f20`. Read a signed measurement, add that offset and print the adjusted result. First try an explicit `lui` and `addi` pair. Inspect the expansion of `li` afterward.",
+  "input": "One integer measurement from −1000000 to 1000000 inclusive.",
+  "output": "Print the adjusted measurement in decimal.",
+  "sample": {
+    "input": "-17",
+    "output": "147215",
+    "explanation": "The next boundary above the offset is `0x24000`, or 147456. The offset is 224 less than that, or 147232. The measurement reduces the total to 147215."
+  },
+  "starter": "li a7, 5\necall\n# Produce the offset in t0.\n# Combine the offset with the incoming value in a0.\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "The lowest three hex digits exceed 0x7ff. Find the distance from the next multiple of 4096.",
+  "why": "The high field 0x24 produces 0x24000. The difference to 0x23f20 is −0xe0, which is −224 and fits the signed immediate range. That gives the intended constant without losing any ones from the low field. Either extreme input still leaves a signed result in range.",
+  "solutions": [
+    {
+      "title": "Round the high part up",
+      "note": "Step through the pair and verify the bottom twelve bits of t0 before adding the reading.",
+      "code": "li a7, 5\necall\nlui t0, 0x24\naddi t0, t0, -224\nadd a0, a0, t0\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Construct the alternating row pattern `0xaa55aa55` both manually and via `li`. Compare the results with XOR and print the difference. Zero means every bit agrees. Use the debugger’s hexadecimal view to inspect the two operands.",
+  "cases": [
+    [
+      "-1000000",
+      "-852768"
+    ],
+    [
+      "-147232",
+      "0"
+    ],
+    [
+      "-147231",
+      "1"
+    ],
+    [
+      "-1",
+      "147231"
+    ],
+    [
+      "0",
+      "147232"
+    ],
+    [
+      "1",
+      "147233"
+    ],
+    [
+      "4096",
+      "151328"
+    ],
+    [
+      "1000000",
+      "1147232"
+    ]
+  ]
+}

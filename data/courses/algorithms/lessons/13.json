@@ -1,0 +1,92 @@
+{
+  "unit": 3,
+  "title": "Fit the most jobs in one bay",
+  "goal": "Choose a greedy rule for interval scheduling and prove it by exchanging the first choice.",
+  "sections": [
+    {
+      "title": "A local choice needs a reason",
+      "body": "A recording studio wants to host as many sessions as possible. Each request has a fixed start and end. Every accepted session is worth one, and touching endpoints are allowed. Starting with the earliest request sounds plausible. A single long morning session could block five short ones.\n\nShortest duration also sounds plausible. Compare `[0, 4)`, `[3, 5)` and `[4, 8)`. The shortest request blocks both others. Instead, ask what resource remains after a choice. The earlier the chosen session ends, the more of the day remains available.",
+      "table": [
+        [
+          "First choice",
+          "End",
+          "Best remaining sessions",
+          "Total"
+        ],
+        [
+          "0 to 4",
+          "4",
+          "4 to 8",
+          "2"
+        ],
+        [
+          "3 to 5",
+          "5",
+          "None",
+          "1"
+        ],
+        [
+          "4 to 8",
+          "8",
+          "None",
+          "1"
+        ]
+      ]
+    },
+    {
+      "title": "An exchange argument",
+      "body": "Take any optimum schedule and call its first session `B`. Let `A` be a session finishing as early as possible. If `A` is different, replace `B` by `A`. All later sessions started at or after the end of `B`. They therefore fit after `A` as well. This gives an optimum schedule beginning with the greedy choice.\n\nNow remove the accepted session and all incompatible requests and repeat the same argument on the rest of the day. The proof depends on every session having equal value. If each booking paid a different fee, replacing `B` might cost money even when every later booking still fits."
+    },
+    {
+      "title": "Sort by the rule you proved",
+      "body": "Python’s `key` argument specifies what to compare. A tuple key applies the first comparison, then the next one on ties. Stable input order can settle any remaining ties. Keep the original record ID if a later report should name the accepted requests.",
+      "code": "sessions = [(9, 13, \"A\"), (8, 10, \"B\"), (7, 10, \"C\")]\nfor start, end, name in sorted(sessions, key=lambda row: (row[1], row[0])):\n    print(name)",
+      "caption": "C and B finish at 10. The earlier start puts C ahead of B. A appears last. The sort preserves the original records, including their names."
+    }
+  ],
+  "task": "A depot has a single repair bay. Select the maximum number of fixed appointments. Two appointments may meet at an endpoint. Produce a reproducible schedule by repeatedly choosing the compatible booking with earliest end, then earliest start, then lowest input ID.",
+  "input": "Line 1 gives `n` from 1 to 200000. Each of the next `n` lines contains integer minutes `start end` with `0 ≤ start < end ≤ 1000000000`. IDs start at 1 in input order.",
+  "output": "Print the accepted count on line 1. On line 2 print the chosen IDs in time order, separated by spaces.",
+  "sample": {
+    "input": "5\n0 10\n1 3\n3 6\n2 6\n6 8",
+    "output": "3\n2 3 5",
+    "explanation": "Booking 2 finishes first. Booking 4 starts too early to follow it, so booking 3 comes next. Booking 5 can start exactly at minute 6."
+  },
+  "starter": "n = int(input())\njobs = []\nfor job in range(1, n + 1):\n    start, end = map(int, input().split())\n    jobs.append((start, end, job))\n# Order records using the requested tie rules, then scan once.",
+  "hint": "Only one minute from the accepted schedule is needed to decide whether the next sorted request fits. An appointment starting at that exact minute is compatible.",
+  "why": "Scanning in end-time order always finds the earliest-finishing compatible job first. Replacing the first choice of any optimum by this job cannot invalidate its remaining jobs. Repeating after each accepted end proves the count is optimal. Sorting by start and ID after end makes the requested witness unique.",
+  "solutions": [
+    {
+      "title": "Choose earliest finishes",
+      "note": "Sorting takes `O(n log(n + 1))` time, followed by a linear scan. Storage is `O(n)` for the records and accepted IDs.",
+      "code": "n = int(input())\njobs = []\nfor job in range(1, n + 1):\n    start, end = map(int, input().split())\n    jobs.append((end, start, job))\n\nfree = 0\nchosen = []\nfor end, start, job in sorted(jobs):\n    if start >= free:\n        chosen.append(job)\n        free = end\nprint(len(chosen))\nprint(*chosen)"
+    }
+  ],
+  "build": "Extend the scheduler to require a two-minute cleanup after every appointment before the next can begin. Keep appointment end times unchanged in the report. For the three intervals in the studio example, verify the maximum falls from two to one.",
+  "cases": [
+    [
+      "1\n0 1",
+      "1\n1"
+    ],
+    [
+      "3\n0 4\n3 5\n4 8",
+      "2\n1 3"
+    ],
+    [
+      "4\n7 8\n0 7\n8 9\n9 10",
+      "4\n2 1 3 4"
+    ],
+    [
+      "4\n2 6\n1 6\n1 6\n6 7",
+      "2\n2 4"
+    ],
+    [
+      "4\n0 100\n1 2\n2 3\n3 4",
+      "3\n2 3 4"
+    ],
+    [
+      "3\n3 9\n2 8\n1 7",
+      "1\n3"
+    ]
+  ]
+}

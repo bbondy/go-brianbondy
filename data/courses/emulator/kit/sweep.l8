@@ -1,0 +1,11 @@
+# A light walks from left to right. RAM[0] stores the next column.
+LDX 3
+again:
+CLEAR
+LDA 0
+PLOT
+ADD 1
+AND 15
+STA 0
+WAIT
+JMP again

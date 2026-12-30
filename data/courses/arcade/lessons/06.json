@@ -1,0 +1,101 @@
+{
+  "unit": 1,
+  "title": "Make an ember breathe",
+  "goal": "Animate a short sequence forward and backward without holding its ends twice.",
+  "sections": [
+    {
+      "title": "Time in whole ticks",
+      "body": "A tick is one step of the simulated world. In this game it lasts 20 milliseconds, giving 50 ticks per second. A frame of artwork is a drawing chosen for a particular tick. A browser may draw the same picture several times or skip one while busy. Choosing the artwork from the tick number keeps it in step with the game.\n\nConsider a railway sign with three words. Hold each word for five ticks. Dividing by five and discarding the fraction gives the number of completed holds. Taking a remainder loops that count back into range.",
+      "code": "const sign = [\"SEE\", \"YOU\", \"SOON\"];\nfor (const tick of [0, 4, 5, 14, 15]) {\n  const turn = Math.floor(tick / 5);\n  console.log(sign[turn % sign.length]);\n}",
+      "caption": "The sequence reads SEE, SEE, YOU, SOON, SEE. All inputs here are nonnegative, so the remainder is a valid index."
+    },
+    {
+      "title": "Reverse without a hitch",
+      "body": "A beacon can brighten through several drawings and then fade through the same drawings in reverse. Writing a forward list followed by the entire reversed list repeats both extreme frames at the reversals. The eye sees a little pause at each end.\n\nFor four drawings, write their indices on a circle. Trace one lap and mark the first repeat. Measure the cycle in holds before converting it to ticks. A beacon with just one drawing needs a separate thought. It can stay on frame zero forever.",
+      "table": [
+        [
+          "Hold number",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        [
+          "Drawing",
+          "0",
+          "1",
+          "2",
+          "3",
+          "2",
+          "1",
+          "0"
+        ]
+      ]
+    },
+    {
+      "title": "Try a different voice for the same art",
+      "body": "Keep the same three shapes and change how long each is shown. At a hold of 5 ticks, the four holds in a three-frame pulse use 20 ticks, or 0.4 seconds. At 25 ticks, the same motion takes two seconds. This gives a designer control over urgency without editing any pixels.\n\nChoose a slow, low-contrast change for decorative pulses. Reserve the brightest colours for objects that the player can act on."
+    }
+  ],
+  "task": "Write `pulseFrame`. Start on drawing 0, visit successive drawings up to `count − 1`, reverse to 0 and repeat. Hold each visit for exactly `hold` ticks.",
+  "input": "One JSON array `[tick,hold,count]`. Tick ranges from 0 to 1,000,000,000. Hold ranges from 1 to 1000 and count from 1 to 128. All are integers.",
+  "output": "Print the current drawing index as an integer. A single drawing always returns 0.",
+  "sample": {
+    "input": "[13,3,4]",
+    "output": "2",
+    "explanation": "Tick 13 belongs to hold 4. The holds begin 0, 1, 2, 3, 2, so this frame is 2."
+  },
+  "starter": "function pulseFrame(tick, hold, count) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(pulseFrame(...args)));\n});",
+  "hint": "Count the steps from the first drawing to the last, then count the same number of steps back. Locate the current hold within that lap.",
+  "why": "With at least two drawings the round trip takes `2 × (count − 1)` holds. On the rising half the index equals the phase. On the falling half the index is the distance left to finish the lap. Both expressions agree at the peak. The one-drawing case has no positive period, so avoid dividing by zero.",
+  "solutions": [
+    {
+      "title": "Fold one lap at the peak",
+      "note": "The answer uses constant time and space even after a long game.",
+      "code": "function pulseFrame(tick, hold, count) {\n  if (count === 1) return 0;\n  const period = 2 * (count - 1);\n  const phase = Math.floor(tick / hold) % period;\n  return Math.min(phase, period - phase);\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(pulseFrame(...args)));\n});"
+    },
+    {
+      "title": "Use a frame table",
+      "note": "A small lookup table makes it easy to swap in a different rhythm later. Producing it takes linear space in the number of drawings.",
+      "code": "function pulseFrame(tick, hold, count) {\n  const frames = [];\n  for (let i = 0; i < count; i++) frames.push(i);\n  for (let i = count - 2; i > 0; i--) frames.push(i);\n  return frames[Math.floor(tick / hold) % frames.length];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(pulseFrame(...args)));\n});"
+    }
+  ],
+  "build": "Install `pulseFrame`. Press Step on the paused preview to advance the drawing tick, or compare the finished lab. Change the hold used by the ember and measure the interval between bright frames. Make one deliberate change to the sprite or its rhythm and save a copy of your first build.",
+  "cases": [
+    [
+      "[0,4,4]",
+      "0"
+    ],
+    [
+      "[19,4,1]",
+      "0"
+    ],
+    [
+      "[3,2,2]",
+      "1"
+    ],
+    [
+      "[4,2,2]",
+      "0"
+    ],
+    [
+      "[12,4,4]",
+      "3"
+    ],
+    [
+      "[24,4,4]",
+      "0"
+    ],
+    [
+      "[1000000000,7,5]",
+      "2"
+    ],
+    [
+      "[19,2,6]",
+      "1"
+    ]
+  ]
+}

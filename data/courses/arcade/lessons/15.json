@@ -1,0 +1,72 @@
+{
+  "unit": 3,
+  "title": "Reduce a corridor to intervals",
+  "goal": "Find which parts of a two-dimensional map can block a one-axis movement.",
+  "sections": [
+    {
+      "title": "Sweep a strip through the sky",
+      "body": "When the ferry moves horizontally, it covers a band of rows. Every obstacle entirely above or below that band is irrelevant. Discard those candidates before solving the movement. This filtering stage is called a broad phase. Its job is to keep every tile that could collide on this axis.\n\nUse the ferry’s current centre on the perpendicular axis and the appropriate half-size. For movement along x these are y and the vertical half-height. Movement along y exchanges the roles. A ship moving parallel to a wall can continue when the two edges just touch.",
+      "code": "....#...           omit this row\n.#.....#  →        keep the columns at 1 and 7\n........           omit this row",
+      "caption": "This sketch assumes the entire hull lies inside the middle row. A hull spanning a row boundary can see two rows of blockers."
+    },
+    {
+      "title": "Move between rulers carefully",
+      "body": "The blockers are in tile coordinates. Physics uses quarter pixels. A 12-pixel tile therefore spans 48 physical units. Tile column 3 fills `[144,192)`. Using 12 directly would make every wall four times too small.\n\nFor an independent example, convert consecutive box positions on a belt to their physical intervals. Destructuring an array in a loop names both coordinates. Choose the axis by picking the appropriate coordinate, then scale once.",
+      "code": "const positions = [[2, 1], [3, 2]];\nconst axis = \"y\";\nfor (const [column, row] of positions) {\n  const slot = axis === \"x\" ? column : row;\n  console.log([10 * slot, 10 * (slot + 1)]);\n}",
+      "caption": "For 10-unit slots on the vertical axis this gives intervals 10 to 20 and 20 to 30."
+    },
+    {
+      "title": "Save sorting for when it helps",
+      "body": "It is tempting to order the surviving intervals or merge neighbours. In the next lesson the ferry only needs the closest stopping point in one direction. A scan can find it in any order. This means we can leave the list in map order, including duplicates from adjacent rows.\n\nAfter horizontal movement reaches its actual destination, build the vertical candidate list using that new x coordinate. Reusing the old x would let a diagonal cut through a corner."
+    }
+  ],
+  "task": "Write `wallSpans`. For each solid tile sharing positive span with the hull on the perpendicular axis, report the interval it occupies along the movement axis. Each tile spans exactly 48 quarter pixels.",
+  "input": "One JSON array `[tiles,axis,other,half]`. Tiles contains 0 to 2048 integer `[column,row]` pairs from 0 to 63 per coordinate. Axis is `\"x\"` or `\"y\"`. The perpendicular hull centre `other` is 0 to 3072 and its half-size `half` is 1 to 96, both integer quarter pixels.",
+  "output": "Print a compact JSON array of integer `[start,end]` intervals, with the end excluded. Preserve tile order and duplicates. A contact of zero width yields no interval.",
+  "sample": {
+    "input": "[[[2,0],[1,1],[3,2],[1,0]],\"x\",46,6]",
+    "output": "[[96,144],[48,96],[48,96]]",
+    "explanation": "The vertical band from 40 to 52 overlaps rows 0 and 1. Columns 2, 1 and 1 therefore contribute intervals of width 48 in that order."
+  },
+  "starter": "function wallSpans(tiles, axis, other, half) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(wallSpans(...args)));\n});",
+  "hint": "On a horizontal move the row decides whether to keep a tile, while the column decides what to return.",
+  "why": "The swept band stays fixed in the perpendicular direction throughout a single-axis move. A tile outside that band cannot obstruct any point along the move. Projecting each surviving tile onto the movement axis loses no information needed by the next step.",
+  "solutions": [
+    {
+      "title": "Filter in the perpendicular direction",
+      "note": "A scan costs one comparison pair per solid tile. No ordering pass is needed.",
+      "code": "function wallSpans(tiles, axis, other, half) {\n  const spans = [];\n  for (const [col, row] of tiles) {\n    const [along, across] = axis === \"x\" ? [col, row] : [row, col];\n    const edge = across * 48;\n    if (other + half > edge && other - half < edge + 48) {\n      spans.push([along * 48, along * 48 + 48]);\n    }\n  }\n  return spans;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(wallSpans(...args)));\n});"
+    }
+  ],
+  "build": "Install `wallSpans`. Try `node run.js 15` with a horizontal band that ends at 48, then make it end at 49. Add a tile on row 1 and verify when it first appears. Find both calls to the movement helper in `cabinet.js` and check which centre is used on the second pass.",
+  "cases": [
+    [
+      "[[],\"x\",0,3]",
+      "[]"
+    ],
+    [
+      "[[[1,0]],\"x\",60,12]",
+      "[]"
+    ],
+    [
+      "[[[0,2],[1,0]],\"y\",32,16]",
+      "[[96,144]]"
+    ],
+    [
+      "[[[0,2],[1,0]],\"y\",33,16]",
+      "[[96,144],[0,48]]"
+    ],
+    [
+      "[[[1,3],[5,3]],\"y\",220,7]",
+      "[]"
+    ],
+    [
+      "[[[0,0],[0,1],[0,2]],\"x\",71,26]",
+      "[[0,48],[0,48],[0,48]]"
+    ],
+    [
+      "[[[63,63]],\"x\",3072,1]",
+      "[[3024,3072]]"
+    ]
+  ]
+}

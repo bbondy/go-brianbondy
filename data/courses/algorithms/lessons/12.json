@@ -1,0 +1,92 @@
+{
+  "unit": 3,
+  "title": "Count overtakes with merge sort",
+  "goal": "Use divide and conquer to count out-of-order pairs without visiting every pair.",
+  "sections": [
+    {
+      "title": "Merge two sorted streams",
+      "body": "Suppose two weather stations send sorted readings. To merge them, compare their first unused readings. The smaller of those two is also the smallest remaining value overall. Take it and advance only that stream. On a tie choose the left one first. When one list runs out, append the other tail.\n\nA merge touches each reading a constant number of times. If a list is unsorted, split it into two smaller lists, sort them recursively and merge. The base case of zero or one item needs no sorting.",
+      "code": "left, right = [2, 5, 8], [1, 5, 7]\ni = j = 0\nout = []\nwhile i < len(left) and j < len(right):\n    if left[i] <= right[j]:\n        out.append(left[i])\n        i += 1\n    else:\n        out.append(right[j])\n        j += 1\nout.extend(left[i:])\nout.extend(right[j:])\nprint(out)",
+      "caption": "The merged readings are `[1, 2, 5, 5, 7, 8]`. A slice such as `left[i:]` contains everything from index `i` onward."
+    },
+    {
+      "title": "One comparison can certify several pairs",
+      "body": "In the first comparison, 1 beats 2. Since the left list is ordered, 1 also beats every other unused left value. If the two lists came from contiguous halves of a single input, every left item originally preceded every right item. We can account for all these cross-half inversions at once.\n\nEvery pair of original indices belongs to exactly one category at a split. The pair lies entirely on the left, entirely on the right, or crosses the split. The recursive calls resolve the first two categories. A merge can resolve the third while assembling the sorted output.",
+      "table": [
+        [
+          "Right value taken",
+          "Left values still waiting",
+          "New strict inversions"
+        ],
+        [
+          "1",
+          "2 5 8",
+          "3"
+        ],
+        [
+          "5",
+          "8",
+          "1"
+        ],
+        [
+          "7",
+          "8",
+          "1"
+        ]
+      ]
+    },
+    {
+      "title": "How much work per level?",
+      "body": "At one depth in the splitting tree, the lists contain at most `n` items in total. Their merges cost linear work altogether. Halving sizes leaves about `log₂ n` levels. The result is `O(n log n)` time, even on reverse order. The recursion depth is logarithmic, unlike a recursive walk down a list of length `n`."
+    }
+  ],
+  "task": "Vehicles leave a depot in input order. A pair counts as an overtake if the later vehicle arrives strictly earlier than the earlier vehicle. Equal arrival times do not count. Report the total for a manifest too large for insertion sort.",
+  "input": "One line with `n` from 1 to 200000. One line of `n` arrival minutes from 0 to 1000000000, in departure order. Use a 64-bit pair count.",
+  "output": "Print the number of pairs `i < j` for which `arrival[i] > arrival[j]`.",
+  "sample": {
+    "input": "6\n3 1 4 1 5 2",
+    "output": "6",
+    "explanation": "The initial 3 beats both 1s and the final 2 in value, giving three pairs. The 4 contributes two more and 5 contributes one. Equal 1s contribute none."
+  },
+  "starter": "def count(values):\n    if len(values) <= 1:\n        return values, 0\n    mid = len(values) // 2\n    # Recursively sort each half and count cross pairs as you merge.\n\n\nn = int(input())\narrivals = list(map(int, input().split()))\n# Print only the count returned by count(arrivals).",
+  "hint": "When the next right value is strictly smaller than the next left value, how many unused values remain in the left list, including its current value?",
+  "why": "Taking a strictly smaller right value accounts for every still-unused left value and no earlier consumed one. Taking an equal left value first avoids counting ties. The recursive counts cover within-half pairs, while the merge covers only crossing pairs. These disjoint groups include every inversion once.",
+  "solutions": [
+    {
+      "title": "Return a sorted list and a count",
+      "note": "Total time is `O(n log(n + 1))` and peak extra memory is `O(n)`. At any moment slices along a recursive branch shrink geometrically. Repeated allocation still costs time.",
+      "code": "def count(values):\n    if len(values) <= 1:\n        return values, 0\n    mid = len(values) // 2\n    left, a = count(values[:mid])\n    right, b = count(values[mid:])\n    total = a + b\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            total += len(left) - i\n            merged.append(right[j])\n            j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged, total\n\n\nn = int(input())\narrivals = list(map(int, input().split()))\nprint(count(arrivals)[1])"
+    }
+  ],
+  "build": "Connect this counter to the shift metric from lesson 11. Run both on the same short manifests, especially duplicates. Then try a decreasing list of 100000 distinct values with merge sort. The count should be `4999950000`. Explain why a signed 32-bit counter fails.",
+  "cases": [
+    [
+      "1\n7",
+      "0"
+    ],
+    [
+      "4\n4 4 4 4",
+      "0"
+    ],
+    [
+      "5\n5 4 3 2 1",
+      "10"
+    ],
+    [
+      "5\n1 2 2 3 9",
+      "0"
+    ],
+    [
+      "7\n2 1 2 1 2 1 2",
+      "6"
+    ],
+    [
+      "6\n4 5 6 1 2 3",
+      "9"
+    ],
+    [
+      "8\n8 1 7 2 6 3 5 4",
+      "16"
+    ]
+  ]
+}

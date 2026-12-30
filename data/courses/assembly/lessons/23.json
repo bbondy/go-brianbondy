@@ -1,0 +1,121 @@
+{
+  "unit": 5,
+  "title": "Multiply with a shift-and-add routine",
+  "goal": "Use the digits of an input to select powers of two and write a general integer multiplier.",
+  "sections": [
+    {
+      "title": "Use the positions of the ones",
+      "body": "A binary place is worth twice the place before it. The number 13 is `1101`, meaning 8 + 4 + 1. Multiplying a quantity A by 13 therefore needs the contributions 8A, 4A and A. You can generate these without a hardware multiplier.\n\nWhen the multiplier is known at assembly time, write the required shifts explicitly. This example computes the cost of exactly thirteen parts given a unit price. The original price is still needed at the end, so the two scaled values use temporary registers.",
+      "code": "li a7, 5\necall\nslli t0, a0, 3    # 8A\nslli t1, a0, 2    # 4A\nadd t0, t0, t1\nadd a0, t0, a0    # 13A\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "The price 7 gives 56 + 28 + 7 = 91. Trace a negative price such as −2 as an arithmetic experiment. The same additions produce −26 when the result fits."
+    },
+    {
+      "title": "Turn the constant into a moving choice",
+      "body": "If the multiplier arrives as input, inspect its bits one at a time, starting with the lowest. The lowest bit tells you whether this place contributes. Shifting the multiplier right discards the bit you just used. Shifting the unit quantity left prepares the next place value. These two shifts move in opposite directions.\n\nUse a table to convince yourself that each digit is paired with its correct value. Stop when the multiplier becomes zero. In that situation there can be no contributions in later positions. Starting with zero is a real case and should take no trips through the body.",
+      "table": [
+        [
+          "Remaining multiplier",
+          "Current value",
+          "Use this place?",
+          "Running sum"
+        ],
+        [
+          "13 = 1101",
+          "7",
+          "Yes",
+          "7"
+        ],
+        [
+          "6 = 110",
+          "14",
+          "No",
+          "7"
+        ],
+        [
+          "3 = 11",
+          "28",
+          "Yes",
+          "35"
+        ],
+        [
+          "1 = 1",
+          "56",
+          "Yes",
+          "91"
+        ],
+        [
+          "0",
+          "112",
+          "Done",
+          "91"
+        ]
+      ]
+    },
+    {
+      "title": "Work out the range",
+      "body": "For a signed result, the largest magnitude of a product should fit the word or have a defined wrap rule. A 16-bit nonnegative count can have 16 significant binary digits. For a unit quantity between −32768 and 32767 the product with 65535 still fits a signed word. The final doubling after the last used digit might wrap, which is harmless if you never use that value.\n\nBy contrast, shifting a negative multiplier right arithmetically could keep filling the register with ones. Choose the operand that has a clear nonnegative range as the multiplier."
+    }
+  ],
+  "task": "Write a leaf routine `scale` for a display timer. It takes a signed adjustment per frame in a0 and a nonnegative frame count in a1. Return their product in a0. Use shifts and additions so a large count does not require tens of thousands of iterations. Include the caller and one printed result.",
+  "input": "Two integers `adjustment count`. The adjustment is between −32768 and 32767. The count is between 0 and 65535.",
+  "output": "Print the signed product as one decimal integer.",
+  "sample": {
+    "input": "-12 19",
+    "output": "-228",
+    "explanation": "19 is 16 + 2 + 1. The contributions are −192, −24 and −12. The product is −228."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, scale\nli a7, 1\necall\nli a7, 10\necall\n\nscale:\n    li t0, 0        # partial product\n    # Inspect each digit of a1 and update a0 for the next place.\n    mv a0, t0\n    ret",
+  "hint": "After processing each digit, the sum so far plus the current value times the remaining count should still equal the original product.",
+  "why": "Write the remaining count as 2q + b, where b is 0 or 1. The still-needed product equals twice the current value times q, plus one current value only if b is 1. Accumulate that optional contribution and update the registers for q. The relation holds until the count reaches zero. At most 16 significant digits are visited.",
+  "solutions": [
+    {
+      "title": "Scan the multiplier from the low end",
+      "note": "The loop takes at most 16 iterations. The zero-count branch handles a full refund of zero frames without entering the body.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, scale\nli a7, 1\necall\nli a7, 10\necall\n\nscale:\n    li t0, 0\nagain:\n    beq a1, zero, done\n    andi t1, a1, 1\n    beq t1, zero, advance\n    add t0, t0, a0\nadvance:\n    slli a0, a0, 1\n    srli a1, a1, 1\n    j again\ndone:\n    mv a0, t0\n    ret"
+    },
+    {
+      "title": "Build the multiplier prefix from the high end",
+      "note": "Visit all 16 bits from high to low. Appending a digit doubles the product of the existing prefix, then adds one original adjustment if the appended bit was set.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, scale\nli a7, 1\necall\nli a7, 10\necall\n\nscale:\n    li t0, 0\n    li t1, 32768\nagain:\n    slli t0, t0, 1\n    and t2, a1, t1\n    beq t2, zero, advance\n    add t0, t0, a0\nadvance:\n    srli t1, t1, 1\n    bne t1, zero, again\n    mv a0, t0\n    ret"
+    }
+  ],
+  "build": "Use scale to compute a byte address in a wider framebuffer. A framebuffer is memory that holds a picture. Given a row stride of 13 bytes, row 6 and byte index 4 within the row, add the computed offset to base 256. You should obtain address 338.",
+  "cases": [
+    [
+      "0 0",
+      "0"
+    ],
+    [
+      "19 0",
+      "0"
+    ],
+    [
+      "-1 1",
+      "-1"
+    ],
+    [
+      "32767 65535",
+      "2147385345"
+    ],
+    [
+      "-32768 65535",
+      "-2147450880"
+    ],
+    [
+      "0 65535",
+      "0"
+    ],
+    [
+      "23 32768",
+      "753664"
+    ],
+    [
+      "-150 257",
+      "-38550"
+    ],
+    [
+      "7 13",
+      "91"
+    ]
+  ]
+}

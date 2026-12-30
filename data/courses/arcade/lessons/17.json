@@ -1,0 +1,76 @@
+{
+  "unit": 3,
+  "title": "Catch one ember at a time",
+  "goal": "Choose the nearest collectible with an exact range check and a stable tie rule.",
+  "sections": [
+    {
+      "title": "Pick a shape for the interaction",
+      "body": "A wall cares about the edges of a hull. Catching light can feel more natural if it depends on a circular field around the centre. The pilot can approach from any direction and trigger the pickup at the same distance.\n\nThe difference between two x coordinates gives a horizontal leg. The difference between y coordinates gives a vertical leg. The Pythagorean theorem gives the squared distance as the sum of the squares of those legs. A displacement of 3 to the right and 4 up has squared length 25, so its length is 5.",
+      "code": "const dx = -5;\nconst dy = 12;\nconst square = dx * dx + dy * dy;\nconsole.log(square, Math.sqrt(square));",
+      "caption": "The values are 169 and 13. If the radius were 12, a comparison of 169 with 144 would settle the question without a square root."
+    },
+    {
+      "title": "Pick a winner in one pass",
+      "body": "The nearest light might be exactly on the boundary. Make that count. If two candidates are equally near, choose the smaller positive ID. That makes the result independent of storage order. It also protects you when you later replace a plain list with a faster spatial index.\n\nA useful pattern is a running best. Store the quality of the best entry seen so far and its identity. Only update them together. A missing answer can use ID zero because the real IDs begin at one.",
+      "code": "const bids = [[9, \"Ivy\"], [7, \"Mo\"], [8, \"Lin\"]];\nlet low = Infinity;\nlet winner = \"\";\nfor (const [price, bidder] of bids) {\n  if (price < low) {\n    low = price;\n    winner = bidder;\n  }\n}\nconsole.log(winner);",
+      "caption": "Mo makes the lowest offer. The auction example has no tie rule, so decide explicitly what equal distances should do for the ferry."
+    },
+    {
+      "title": "Separate the artwork from the target",
+      "body": "The visible flame can rise and fall as it flickers. Its pickup point stays at the tile centre. Moving the interaction point along with a decorative pulse would make a perfectly still ferry pick something up on one tick and miss it on another.\n\nThe kit uses a capture radius of 16 quarter pixels. This is deliberately generous relative to the artwork. Later, test different radii by approaching an ember along the same line and noting the pickup tick."
+    }
+  ],
+  "task": "Write `nearest` to return the ID of the closest target inside or on the circular field. Resolve equal distances by the smallest ID.",
+  "input": "One JSON array `[x,y,radius,targets]`. Centres are integer quarter pixels from −10,000 to 10,000. Radius is an integer from 0 to 10,000. Targets contains 0 to 128 triples `[tx,ty,id]` with distinct integer IDs in 1 to 1000. Positions may coincide.",
+  "output": "Print a single integer, the chosen ID or 0 if nothing is in range.",
+  "sample": {
+    "input": "[7,8,5,[[10,12,8],[4,4,3],[8,14,1]]]",
+    "output": "3",
+    "explanation": "The first two targets are each exactly 5 units away. The third is farther. ID 3 wins the tie."
+  },
+  "starter": "function nearest(x, y, radius, targets) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(nearest(...args)));\n});",
+  "hint": "Compare squared distances with the squared radius. Handle the first eligible candidate before applying the ID tie-break.",
+  "why": "For nonnegative distances, squaring preserves order and equality. The first in-range candidate becomes the best. Each new candidate either beats it on distance, wins a tie on ID or leaves it unchanged. After the scan the stored ID has beaten every eligible alternative. Empty input leaves the sentinel.",
+  "solutions": [
+    {
+      "title": "Keep the best squared distance",
+      "note": "One pass and two stored values suffice. The integer bounds keep all squared values exactly representable in JavaScript.",
+      "code": "function nearest(x, y, radius, targets) {\n  let best = Infinity;\n  let chosen = 0;\n  for (const [tx, ty, id] of targets) {\n    const d = (tx - x) ** 2 + (ty - y) ** 2;\n    if (d > radius ** 2) continue;\n    if (d < best || (d === best && id < chosen)) {\n      best = d;\n      chosen = id;\n    }\n  }\n  return chosen;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(nearest(...args)));\n});"
+    }
+  ],
+  "build": "Install `nearest`. In the finished lab, look at the pickup radius with hitboxes visible. Approach the same ember from a diagonal and from a straight line. Which would have triggered earlier with a square pickup zone of the same width?",
+  "cases": [
+    [
+      "[0,0,8,[]]",
+      "0"
+    ],
+    [
+      "[0,0,0,[[0,0,5],[0,0,1]]]",
+      "1"
+    ],
+    [
+      "[7,7,0,[[6,7,4]]]",
+      "0"
+    ],
+    [
+      "[5,6,3,[[8,6,9]]]",
+      "9"
+    ],
+    [
+      "[0,0,5,[[4,4,1],[3,4,2]]]",
+      "2"
+    ],
+    [
+      "[-4,-2,6,[[-4,-1,3],[-8,-2,1]]]",
+      "3"
+    ],
+    [
+      "[3,2,5,[[1,2,4],[5,2,9],[4,2,22]]]",
+      "22"
+    ],
+    [
+      "[-10000,10000,10000,[[10000,-10000,2],[0,10000,15]]]",
+      "15"
+    ]
+  ]
+}

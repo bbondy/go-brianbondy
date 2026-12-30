@@ -1,0 +1,94 @@
+{
+  "unit": 1,
+  "title": "Change a register and print it",
+  "goal": "Read a number, change it with one instruction and print the result.",
+  "sections": [
+    {
+      "title": "What the processor sees",
+      "body": "A computer can translate an expression like `score + 3` into very small steps. We’ll write those steps directly. Assembly is a readable name for each instruction and the values it uses. Our processor understands a set of instructions called RV32I. The 32 tells you the width of its integer registers. Each register holds 32 bits, enough to represent one ordinary score.\n\nA register is a numbered storage location inside the processor. Instructions can read one register and write a result to another. An instruction like `addi a0, zero, 12` says to read the register named `zero`, add the number 12, and put the answer in `a0`. Read the destination first, followed by the sources. The i means immediate. A number written into an instruction is available immediately, with no separate read.\n\nYou can write to most registers. The special register `zero` always gives you 0. Starting with it is a simple way to put a known value in a different register. Try this small program in the standalone debugger. Use Step to watch `a0`.",
+      "code": "addi a0, zero, 12\naddi a0, a0, -3\naddi a7, zero, 1\necall\naddi a7, zero, 10\necall",
+      "caption": "The second instruction reads the old 12 before writing 9 back into the same register. The third puts 1 into `a7`. So far the output is empty. Only after the fourth instruction do you see the printed 9."
+    },
+    {
+      "title": "A conversation with the runner",
+      "body": "Instructions alone can calculate all day without putting anything on a screen. To ask the teaching environment for help, put a service number in `a7` and execute `ecall`. For this course, 5 reads an integer into `a0`, 1 prints the signed value of `a0` on a line and 10 exits. Those numbers are a convention of our runner. They do not come from the processor.\n\nThis program copies one input number to the output unchanged. The `#` symbol starts a comment. You can replace the sample numbers in the debugger, run again, and experiment without sending any code away.",
+      "code": "addi a7, zero, 5    # choose read\necall               # a0 now holds the input\naddi a7, zero, 1    # choose print\necall\naddi a7, zero, 10   # choose exit\necall",
+      "caption": "With input `34`, the second line gives `a0` the value 34. The next line sets up a print request and leaves `a0` intact. Press Run to execute the remaining steps. The exit tells the runner that the program is finished.",
+      "table": [
+        [
+          "Service in a7",
+          "What ecall does",
+          "What changes"
+        ],
+        [
+          "5",
+          "Read the next integer",
+          "a0"
+        ],
+        [
+          "1",
+          "Print one integer",
+          "Output"
+        ],
+        [
+          "10",
+          "Finish",
+          "Execution stops"
+        ]
+      ]
+    }
+  ],
+  "task": "A counter starts seven steps behind the true position. Write a complete program to read its displayed value and print the corrected position. Use the starter in the lesson debugger, change the calculation and try the sample before running the checks.",
+  "input": "One integer `p` between −1000 and 1000 inclusive.",
+  "output": "Print `p + 7` as one decimal integer on its own line. Leave out prompts and labels.",
+  "sample": {
+    "input": "-3",
+    "output": "4",
+    "explanation": "The counter displays −3. Advancing seven positions reaches 4."
+  },
+  "starter": "addi a7, zero, 5\necall\n# Change a0 here, before choosing print.\n\naddi a7, zero, 1\necall\naddi a7, zero, 10\necall",
+  "hint": "The register holding the input is also the register the print service reads. Which instruction in the first example reads the old value of that same register?",
+  "why": "Read puts p in a0. An add with a literal offset can replace p with its corrected value in one instruction. Setting a7 afterward has no effect on a0. Even the largest corrected result fits comfortably in 32 bits.",
+  "solutions": [
+    {
+      "title": "Correct the value in place",
+      "note": "One arithmetic instruction sits between the read and print requests. Step through it and watch a0.",
+      "code": "addi a7, zero, 5\necall\naddi a0, a0, 7\naddi a7, zero, 1\necall\naddi a7, zero, 10\necall"
+    }
+  ],
+  "build": "Make a two-line calibration report. Print the raw position first, then the corrected one. With input 5, expect 5 followed by 12. Inspect a0 just after the first print to see why you can reuse it.",
+  "cases": [
+    [
+      "-1000",
+      "-993"
+    ],
+    [
+      "-8",
+      "-1"
+    ],
+    [
+      "-7",
+      "0"
+    ],
+    [
+      "-1",
+      "6"
+    ],
+    [
+      "0",
+      "7"
+    ],
+    [
+      "1",
+      "8"
+    ],
+    [
+      "9",
+      "16"
+    ],
+    [
+      "1000",
+      "1007"
+    ]
+  ]
+}

@@ -1,0 +1,8 @@
+# A small pennant with a pole and a foot
+down 1 0 8
+right 1 0 6
+row 1 126
+row 2 124
+right 1 3 3
+toggle 3 1
+right 0 7 3

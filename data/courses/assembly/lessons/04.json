@@ -1,0 +1,107 @@
+{
+  "unit": 1,
+  "title": "When a word wraps around",
+  "goal": "Interpret the same 32 bits as signed or unsigned and detect an unsigned carry.",
+  "sections": [
+    {
+      "title": "A word has a fixed number of patterns",
+      "body": "One bit has two possible states. Two bits can hold four patterns. Keep doubling and a 32-bit word has 4,294,967,296 patterns. If we use every pattern for nonnegative numbers, these represent 0 through 4,294,967,295. That interpretation is called unsigned.\n\nSigned two’s complement uses the same patterns differently. The first half still represents 0 through 2,147,483,647. In the upper half, subtract 4,294,967,296 to find the signed value. All ones therefore represents −1. The largest signed positive number has a leading zero followed by 31 ones.\n\nTry adding one to that largest positive value. The machine keeps the low 32 bits. The new pattern has its top bit set and everything else clear. The print service interprets that as −2,147,483,648. Nothing broke inside the processor. The interpretation changed what you see.",
+      "code": "li a7, 5\necall\naddi a0, a0, 1\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Enter `2147483647`. Compare a0 after the addition in Signed decimal and Unsigned decimal. Try `-1` next and observe that the result becomes zero.",
+      "table": [
+        [
+          "Hex pattern",
+          "Signed",
+          "Unsigned"
+        ],
+        [
+          "00000000",
+          "0",
+          "0"
+        ],
+        [
+          "7fffffff",
+          "2147483647",
+          "2147483647"
+        ],
+        [
+          "80000000",
+          "−2147483648",
+          "2147483648"
+        ],
+        [
+          "ffffffff",
+          "−1",
+          "4294967295"
+        ]
+      ]
+    },
+    {
+      "title": "Specify which comparison you mean",
+      "body": "The instructions `slt` and `sltu` put either 1 or 0 into their destination. The name means set if less than. The first compares signed values. The second compares unsigned values. Both instructions read exactly the same bits.\n\nThis example prints two answers to the question “is the input less than one?” A negative input makes the distinction visible. Read the two comparison results before you start printing, since printing each result requires putting it in `a0`.",
+      "code": "li a7, 5\necall\nli t0, 1\nslt t1, a0, t0\nsltu t2, a0, t0\nmv a0, t1\nli a7, 1\necall\nmv a0, t2\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "For `-1`, expect 1 on the first line and 0 on the second. For `0`, expect two ones. Equality yields zero in either comparison."
+    },
+    {
+      "title": "The extra bit beyond the left edge",
+      "body": "Imagine a four-bit counter going from 0 through 15. Adding 5 to 13 would need a fifth bit, because the true total is 18. The counter stores 2. The fifth bit is a carry. The 32-bit version has the same shape with a larger limit.\n\nA carry out of an unsigned addition and a signed result crossing its representable range are different events. Consider the four-bit patterns for 7 plus 1. The bits now represent 8 unsigned, or −8 signed. There is no carry out of the word. Choose the event that fits your task."
+    }
+  ],
+  "task": "Build a one-word adder with a carry output. Read the two inputs as signed decimal representations of 32-bit patterns. Add the patterns and report whether the corresponding unsigned sum needed a 33rd bit.",
+  "input": "Two signed decimal integers in the range −2147483648 to 2147483647 inclusive.",
+  "output": "Print the signed interpretation of the low 32 bits on the first line. Print 1 on the second line if the unsigned sum is at least 4294967296, otherwise 0.",
+  "sample": {
+    "input": "-2 5",
+    "output": "3\n1",
+    "explanation": "The first pattern represents 4294967294 unsigned. Adding 5 gives 4294967299, leaving 3 in the register and a carry of 1."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\n# Save the low word in t1 and the carry in t2.\n\nmv a0, t1\nli a7, 1\necall\nmv a0, t2\necall\nli a7, 10\necall",
+  "hint": "Can the unsigned result be smaller than an input if there was enough room for the whole sum? Try 13 + 5 on the four-bit counter.",
+  "why": "Let the unsigned inputs be A and B. Without a carry, A + B is at least A. With a carry, the stored result is A + B − 2³², which is strictly less than A because B is at most 2³² − 1. A single unsigned comparison of the result with A tells these situations apart. Testing for a negative result would incorrectly classify 2147483647 + 1.",
+  "solutions": [
+    {
+      "title": "Recover the carry by comparing words",
+      "note": "Preserve the first operand until the comparison. The two ecall instructions then print the result and the carry in order.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nadd t1, t0, a0\nsltu t2, t1, t0\nmv a0, t1\nli a7, 1\necall\nmv a0, t2\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Build a counter with a high word and a low word. Read both words and a nonnegative increment. Add any carry to the high word. Starting from high 8 and low −1, an increment of 2 should leave high 9 and low 1.",
+  "cases": [
+    [
+      "0 0",
+      "0\n0"
+    ],
+    [
+      "2147483647 1",
+      "-2147483648\n0"
+    ],
+    [
+      "-1 0",
+      "-1\n0"
+    ],
+    [
+      "-1 1",
+      "0\n1"
+    ],
+    [
+      "-1 -1",
+      "-2\n1"
+    ],
+    [
+      "-2147483648 -2147483648",
+      "0\n1"
+    ],
+    [
+      "-2147483648 2147483647",
+      "-1\n0"
+    ],
+    [
+      "-2147483648 -1",
+      "2147483647\n1"
+    ],
+    [
+      "123456 789000",
+      "912456\n0"
+    ]
+  ]
+}

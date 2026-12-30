@@ -1,0 +1,93 @@
+{
+  "unit": 6,
+  "title": "Find the quickest weighted route",
+  "goal": "Use Dijkstra’s algorithm to find minimum total ride times with a heap, including zero-cost edges and stale offers.",
+  "sections": [
+    {
+      "title": "A path cost can improve",
+      "body": "Suppose a direct data link from A to C takes nine seconds. Sending the file through B takes two seconds then three. A shortest-hop search would accept the direct link first. For weighted routing, treat each discovered time as an offer that may still improve.\n\nKeep a tentative distance for each vertex. The source costs zero. Unknown distances begin at infinity. Traversing an edge from `u` to `v` of weight `w` offers `distance[u] + w`. Replacing the old value only when that offer is smaller is called relaxation. Every finite distance is backed by a real walk from the source.",
+      "code": "from math import inf\n\ndistance = {\"A\": 0, \"B\": inf, \"C\": inf}\nfor u, v, seconds in [(\"A\", \"C\", 9), (\"A\", \"B\", 2), (\"B\", \"C\", 3)]:\n    distance[v] = min(distance[v], distance[u] + seconds)\nprint(distance[\"C\"])",
+      "caption": "The offer to C improves from 9 to 5. Here the edges were arranged helpfully. A single arbitrary pass could miss the improvement if B’s outgoing edge appeared before its incoming one."
+    },
+    {
+      "title": "Which offer is safe to finalize?",
+      "body": "Dijkstra’s algorithm takes the smallest current unsettled distance. Suppose a shorter path to that vertex existed. Look along it for the first vertex still unsettled. Its predecessor was settled earlier and would already have offered the cost of reaching that first unsettled vertex, or better. Because all remaining edges are nonnegative, this offer would be smaller than the one we just took. That contradicts taking the smallest offer.\n\nNegative edges break the argument. A path that looks expensive halfway through can later receive a negative adjustment. Zero weights are safe. A strict improvement check prevents zero-cost cycles from creating endless equal offers.",
+      "table": [
+        [
+          "Heap entry removed",
+          "Action",
+          "Remaining offers"
+        ],
+        [
+          "0, A",
+          "Offer B and C",
+          "2, B and 9, C"
+        ],
+        [
+          "2, B",
+          "Improve C",
+          "5, C and 9, C"
+        ],
+        [
+          "5, C",
+          "Finalize C",
+          "9, C"
+        ],
+        [
+          "9, C",
+          "Skip stale record",
+          "Empty"
+        ]
+      ]
+    },
+    {
+      "title": "Leave obsolete offers in the heap",
+      "body": "Many priority queues have no simple way to change a record already inside. Push a fresh pair for every improvement. When removing a pair, compare its saved cost with the latest distance array entry. A mismatch is stale and needs no further processing. This rule avoids repeatedly scanning the outgoing roads of a busy hub."
+    }
+  ],
+  "task": "Given a directed network with fixed nonnegative ride times, compute the minimum total time from one origin to every stop. Here every ride is available immediately and transfer time is zero.",
+  "input": "First `n m s` with 1 to 100000 stops, 0 to 200000 rides and origin `s`. Then `m` lines of `u v w` for a directed ride from `u` to `v` costing 0 to 1000000000 minutes. IDs run from 1 to `n`. Loops and parallel rides are allowed. Use 64-bit totals.",
+  "output": "Print one line of `n` integers in increasing stop order. The origin costs zero. Print `-1` for each unreachable stop. Separate values by single spaces.",
+  "sample": {
+    "input": "5 6 1\n1 2 9\n1 3 2\n3 2 3\n2 4 0\n3 4 8\n4 1 1",
+    "output": "0 5 2 5 -1",
+    "explanation": "Stop 2 is first offered 9 but reached in 5 through stop 3. The zero-cost link to 4 keeps its best time at 5. Nothing reaches stop 5."
+  },
+  "starter": "from heapq import heappop, heappush\nfrom math import inf\n\nn, m, source = map(int, input().split())\nedges = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v, cost = map(int, input().split())\n    edges[u].append((v, cost))\ndistance = [inf] * (n + 1)\ndistance[source] = 0\npending = [(0, source)]\n# Pop the cheapest offer, skip stale records and relax outgoing rides.",
+  "hint": "Do not mark a stop final when it first enters the heap. Which single comparison can tell you that a popped offer has been superseded?",
+  "why": "A popped current minimum cannot have a shorter undiscovered route by the first-unsettled-vertex argument. Relaxing its outgoing links considers every route extension that begins with that best prefix. Old heap entries are safely skipped because their cheaper replacements can make every same onward ride. Vertices left at infinity have no reachable predecessor.",
+  "solutions": [
+    {
+      "title": "Heap of tentative times",
+      "note": "Each settled vertex scans its outgoing edges once. At most `m + 1` heap entries are created, for `O(n + (m + 1) log(m + 2))` time and `O(n + m)` space.",
+      "code": "from heapq import heappop, heappush\nfrom math import inf\n\nn, m, source = map(int, input().split())\nedges = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v, cost = map(int, input().split())\n    edges[u].append((v, cost))\n\ndistance = [inf] * (n + 1)\ndistance[source] = 0\npending = [(0, source)]\nwhile pending:\n    elapsed, u = heappop(pending)\n    if elapsed != distance[u]:\n        continue\n    for v, cost in edges[u]:\n        offer = elapsed + cost\n        if offer < distance[v]:\n            distance[v] = offer\n            heappush(pending, (offer, v))\nprint(*(d if d != inf else -1 for d in distance[1:]))"
+    }
+  ],
+  "build": "Store the edge responsible for each strict improvement and reconstruct a route to a chosen target. Check its summed duration and verify every reachable edge obeys `distance[v] ≤ distance[u] + weight`. If all weights become one, compare distances with a BFS.",
+  "cases": [
+    [
+      "1 0 1",
+      "0"
+    ],
+    [
+      "3 0 2",
+      "-1 0 -1"
+    ],
+    [
+      "3 4 1\n1 2 0\n2 1 0\n2 3 0\n3 3 0",
+      "0 0 0"
+    ],
+    [
+      "4 4 1\n1 2 8\n1 2 4\n3 1 2\n2 4 9",
+      "0 4 -1 13"
+    ],
+    [
+      "4 3 4\n4 3 1000000000\n3 2 1000000000\n2 1 1000000000",
+      "3000000000 2000000000 1000000000 0"
+    ],
+    [
+      "4 5 2\n2 4 20\n2 3 10\n2 1 1\n1 3 2\n3 4 3",
+      "1 0 3 6"
+    ]
+  ]
+}

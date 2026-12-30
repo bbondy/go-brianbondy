@@ -1,0 +1,73 @@
+{
+  "unit": 1,
+  "title": "Scale by doubling",
+  "goal": "Turn multiplication by a small constant into a short sequence of additions.",
+  "sections": [
+    {
+      "title": "One instruction can double a value",
+      "body": "A simple RV32I processor has no multiply instruction. That operation belongs to a separate extension. Start with a more basic question. If the length of one shelf is in `a0`, how much wood do you need for six shelves?\n\nAdding the length to itself produces twice the length. Double that result and you have four times the length. If you saved the first double, you can combine two and four. You have built a small calculation from three instructions.",
+      "code": "li a7, 5\necall\nadd t0, a0, a0   # 2 lengths\nadd t1, t0, t0   # 4 lengths\nadd a0, t1, t0   # 6 lengths\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "With input `7`, the temporary values are 14 and 28. Their sum is 42. If you overwrite t0 while producing 28 you lose the 14 needed in the final step."
+    },
+    {
+      "title": "Choose an order that shares work",
+      "body": "Multiplication distributes over a sum. Three batches of a mixture containing A and B parts take `3 × (A + B)` parts. You could triple the two separately and then add, or you could combine the quantities first and triple once.\n\nThink of a sequence of instructions as a list of intermediate facts. A useful comment gives the mathematical expression now in the destination register. When you reuse a register, update that comment. Comparing two possible instruction sequences is much easier when you can see what each step means.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nadd t0, t0, a0   # A + B\nadd t1, t0, t0   # 2(A + B)\nadd a0, t1, t0   # 3(A + B)\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "For input `2 7`, the subtotal is 9 and the result is 27. The program uses three additions after reading the second number. A shorter instruction sequence need not always take less time on hardware, but here you can count exactly how many steps the runner performs."
+    }
+  ],
+  "task": "A maker builds strips of five white lights and strips of three blue lights. Given the number of strips of each kind, calculate the total number of lights. Use register arithmetic.",
+  "input": "Two nonnegative integers `w b`, each at most 100000.",
+  "output": "Print the number of lights, `5 × w + 3 × b`.",
+  "sample": {
+    "input": "4 7",
+    "output": "41",
+    "explanation": "The four white strips contribute 20 lights and the seven blue strips contribute 21. There are 41 lights in total."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\n# t0 holds w and a0 holds b.\n# Keep any values needed again after doubling.\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "Break each coefficient into powers of two. Another way to group the same terms is to start with w + b.",
+  "why": "Four copies of w plus one more make five. Two copies of b plus one more make three. None of the intermediate nonnegative values can exceed the final total, whose largest possible value is 800000. A different regrouping uses four copies of w + b, then adds w − b to shift the coefficients to five and three.",
+  "solutions": [
+    {
+      "title": "Build each contribution separately",
+      "note": "Comments track the coefficient as it changes. The totals still fit even at the maximum strip counts.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nadd t1, t0, t0   # 2w\nadd t1, t1, t1   # 4w\nadd t1, t1, t0   # 5w\nadd t2, a0, a0   # 2b\nadd a0, a0, t2   # 3b\nadd a0, a0, t1\nli a7, 1\necall\nli a7, 10\necall"
+    },
+    {
+      "title": "Use the sum and difference",
+      "note": "The total also equals four times the sum plus the difference. This version shares a single doubling sequence.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nadd t1, t0, a0   # w + b\nsub t2, t0, a0   # w - b\nadd t1, t1, t1\nadd t1, t1, t1   # 4w + 4b\nadd a0, t1, t2   # 5w + 3b\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Write two routines for pricing strips of nine LEDs. Try eight plus one, then three groups of three. Run each separately with input 11. Both should print 99. Count the actual steps before exit.",
+  "cases": [
+    [
+      "0 0",
+      "0"
+    ],
+    [
+      "1 0",
+      "5"
+    ],
+    [
+      "0 1",
+      "3"
+    ],
+    [
+      "111 111",
+      "888"
+    ],
+    [
+      "7 4",
+      "47"
+    ],
+    [
+      "0 100000",
+      "300000"
+    ],
+    [
+      "100000 100000",
+      "800000"
+    ]
+  ]
+}

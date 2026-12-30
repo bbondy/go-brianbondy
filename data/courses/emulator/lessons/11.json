@@ -1,0 +1,65 @@
+{
+  "unit": 3,
+  "title": "Separate the program from its data",
+  "goal": "Model a 256-byte RAM and distinguish an immediate value from a direct address.",
+  "sections": [
+    {
+      "title": "Two spaces with the same numbers",
+      "body": "Lumen-8 has two different locations numbered zero. ROM byte zero is the first opcode. RAM byte zero is a place for the running program to leave a value. A store to RAM cannot overwrite the cartridge. On reset every byte of RAM reads zero, even if the corresponding ROM address holds an instruction.\n\nLDI 5 asks for the literal number 5. LDA 5 (opcode 03) asks for whatever is currently stored in RAM slot 5. STA 5 (04) writes the current A into that slot. These two direct instructions leave C and X unchanged. A store also leaves A unchanged."
+    },
+    {
+      "title": "Model memory as a row of cells",
+      "body": "A Python `bytearray(n)` creates n zeroed slots. Indexing reads an integer. Assigning writes one slot and preserves the rest. It rejects assignments outside 0–255, which is a useful signal that arithmetic somewhere forgot to wrap. Another language can use an array of 256 unsigned bytes.\n\nA direct address tells you where a value lives. Think of numbered mailboxes. Moving one letter does not automatically move every earlier copy of its contents.",
+      "code": "boxes = bytearray(6)\nboxes[4] = 18\ncopy = boxes[4]\nboxes[4] = 92\nprint(boxes[0], copy, boxes[4])",
+      "caption": "The result is `0 18 92`. Reading a cell captures its current value. The following write replaces only the cell."
+    }
+  ],
+  "task": "Run a sequence of LDI (01), LDA (03) and STA (04) instructions starting with a zeroed accumulator and RAM. Inspect one address at the end.",
+  "input": "First line, one decimal address P (0–255). Second line, 1–128 space-separated four-digit uppercase hex words from the three operations above.",
+  "output": "Print final A followed by the final byte at RAM[P], both decimal and separated by a space.",
+  "sample": {
+    "input": "9\n0107 0409 0102 0309",
+    "output": "7 7",
+    "explanation": "The store saves 7 into slot 9. Loading the constant 2 changes A. The direct load retrieves the saved 7."
+  },
+  "hint": "Use one shared memory array for all the words. Decide whether the operand means a value or an index before using it.",
+  "why": "After a prefix of instructions, each slot contains the value from the last STA targeting that address, or zero if no store reached it. A direct load uses exactly this value. An immediate load bypasses memory. Updating only the destinations preserves that property.",
+  "build": "Add direct memory instructions. Store a byte to RAM[0], jump back to ROM byte zero by resetting PC by hand in a test, and fetch again. The original opcode should still be present.",
+  "solutions": [
+    {
+      "title": "Use a byte array",
+      "note": "The memory footprint is fixed at 256 bytes of emulated RAM regardless of the number of writes.",
+      "code": "probe = int(input())\nm = bytearray(256)\na = 0\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    if op == 1:\n        a = k\n    elif op == 3:\n        a = m[k]\n    else:\n        m[k] = a\nprint(a, m[probe])"
+    }
+  ],
+  "cases": [
+    [
+      "0\n0300",
+      "0 0"
+    ],
+    [
+      "255\n01AA 04FF 0100",
+      "0 170"
+    ],
+    [
+      "1\n0102 0401 0108 0401",
+      "8 8"
+    ],
+    [
+      "0\n01FF 0400 0303",
+      "0 255"
+    ],
+    [
+      "22\n0112 0416 0312",
+      "0 18"
+    ],
+    [
+      "240\n0101 04F0 03F0",
+      "1 1"
+    ],
+    [
+      "10\n010A",
+      "10 0"
+    ]
+  ]
+}

@@ -1,6 +1,7 @@
 [
   "%d activities on %s",
   "%d activity on %s",
+  "%d/%d exercises passed",
   "%d/40 problems solved",
   "%d/40 quizzes · %d/12 code checks",
   "Alpine Ski",

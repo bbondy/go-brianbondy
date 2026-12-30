@@ -1,0 +1,117 @@
+{
+  "unit": 2,
+  "title": "Change only the selected bits",
+  "goal": "Use masks to read, set, clear and toggle parts of a number.",
+  "sections": [
+    {
+      "title": "Give the bit positions names",
+      "body": "Suppose a control panel has four switches. Write their state as four binary digits, with the rightmost one numbered 0. Turning on a switch contributes its place value. From the right, those values are 1, 2, 4 and 8. For instance, `0b1010` represents 8 + 2 = 10. The `0b` prefix tells the assembler the digits are binary. Program input still uses decimal.\n\nA mask is a number whose ones mark positions you care about. To keep only switches 0 and 1, use `0b0011`. An AND with that mask has no way to keep a 1 in a higher position. To force switch 2 on, use OR with `0b0100`. A 1 on either side ensures a 1 in that position.\n\nThe immediate forms `andi` and `ori` take a literal as their final operand. Try the program below with decimal 10. Examine the bits in the debugger after each instruction.",
+      "code": "li a7, 5\necall\nandi t0, a0, 0b0011\nori a0, t0, 0b0100\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "The first operation retains `0b0010`. The second adds switch 2 to the set and the program prints 6. OR with that mask a second time would still give 6.",
+      "table": [
+        [
+          "Position",
+          "3",
+          "2",
+          "1",
+          "0"
+        ],
+        [
+          "Input",
+          "1",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "Keep mask",
+          "0",
+          "0",
+          "1",
+          "1"
+        ],
+        [
+          "After AND",
+          "0",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "After OR",
+          "0",
+          "1",
+          "1",
+          "0"
+        ]
+      ]
+    },
+    {
+      "title": "Toggle or clear?",
+      "body": "XOR produces 1 where the two input bits differ. With a mask bit of zero it leaves the original bit alone. With a mask bit of one it flips the original bit. This makes `xor` and its immediate form `xori` useful for switches. Applying the same toggle twice undoes the change.\n\nClearing a position has a different rule. Use AND with zero at that position and ones everywhere else you want to keep. One handy way to make that mask is to invert a one-bit mask with `xori d, a, -1`. In two’s complement, −1 has a 1 in every position. XOR with it flips the entire register.",
+      "code": "li a7, 5\necall\nli t0, 0b0100\nxori t1, t0, -1  # all ones except bit 2\nand a0, a0, t1\nxori a0, a0, 1   # toggle bit 0\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "With input 15, the first change takes `1111` to `1011`. The toggle then produces `1010`, or 10. Try 11 to see that clearing an already clear switch is harmless."
+    }
+  ],
+  "task": "Configure an eight-switch test board. Force switch 6 on, force switch 1 off and flip switch 3. Preserve every other switch, including switch 7. Positions are numbered from zero at the right.",
+  "input": "One integer `state` from 0 to 255 inclusive.",
+  "output": "Print one decimal integer from 0 to 255, the new state.",
+  "sample": {
+    "input": "138",
+    "output": "192",
+    "explanation": "138 has switches 7, 3 and 1 on. The update leaves switches 7 and 6 on, so the result is 128 + 64 = 192."
+  },
+  "starter": "li a7, 5\necall\n# Give each operation a mask of its own.\n# A zero in an AND mask clears that position.\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "Write an eight-column row for each mask before converting it to code. Which of the three operations must undo itself if repeated?",
+  "why": "A one in an OR mask sets bit 6, a zero in an AND mask clears bit 1, and a one in an XOR mask flips bit 3. The masks leave each other’s selected bit unchanged, so the three operations may be applied in any order. An arithmetic addition could instead carry into a neighbouring switch.",
+  "solutions": [
+    {
+      "title": "Give each instruction one job",
+      "note": "Binary masks make it easy to audit the individual effects. The input has no set bits above 7.",
+      "code": "li a7, 5\necall\nori a0, a0, 0b01000000\nandi a0, a0, 0b11111101\nxori a0, a0, 0b00001000\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Build a board reset command that keeps only the outer two switches. With input 255 it should print 129. Try inputs 129 and 126 to prove that the two retained switches were copied faithfully.",
+  "cases": [
+    [
+      "0",
+      "72"
+    ],
+    [
+      "1",
+      "73"
+    ],
+    [
+      "2",
+      "72"
+    ],
+    [
+      "8",
+      "64"
+    ],
+    [
+      "64",
+      "72"
+    ],
+    [
+      "255",
+      "245"
+    ],
+    [
+      "128",
+      "200"
+    ],
+    [
+      "170",
+      "224"
+    ],
+    [
+      "85",
+      "93"
+    ],
+    [
+      "66",
+      "72"
+    ]
+  ]
+}

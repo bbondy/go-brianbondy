@@ -1,0 +1,97 @@
+{
+  "unit": 5,
+  "title": "Order tasks with prerequisites",
+  "goal": "Compute a topological order, resolve multiple ready choices and detect a dependency cycle.",
+  "sections": [
+    {
+      "title": "Arrows can represent obligations",
+      "body": "A task graph uses an arrow `u → v` when task `u` must be completed before task `v`. The indegree of a vertex counts incoming arrows. If you remove completed tasks and their outgoing edges, the remaining indegree counts exactly how many recorded prerequisites are unfinished.\n\nAn ordering with every prerequisite before its dependent task is a topological order. Consider making a poster. The photograph and text can be prepared independently, but the layout requires both. Printing requires the layout. There can be many valid orders.",
+      "code": "tasks = [\"photo\", \"text\", \"layout\", \"print\"]\nrules = [(\"photo\", \"layout\"), (\"text\", \"layout\"), (\"layout\", \"print\")]\npending = dict.fromkeys(tasks, 0)\nfor before, after in rules:\n    pending[after] += 1\nprint([task for task in tasks if pending[task] == 0])\nfor before, after in rules:\n    if before == \"photo\":\n        pending[after] -= 1\nprint(pending[\"layout\"])",
+      "caption": "Photo and text are ready initially. Completing the photo alone leaves one obligation on layout. A task enters the ready set only when its count first reaches zero."
+    },
+    {
+      "title": "Why getting stuck certifies a cycle",
+      "body": "If unfinished tasks remain but every one still has a prerequisite, choose any remaining task and follow incoming edges backward. You cannot follow new vertices forever in a finite set. The first repeated vertex closes a directed cycle. Nobody on that cycle can be scheduled first.\n\nConversely a directed acyclic graph, or DAG, always has a zero-indegree vertex while any tasks remain. Removing one cannot create a cycle. Repeated removal therefore orders the whole graph. A self-dependency is a cycle of length one."
+    },
+    {
+      "title": "Control which ready task comes first",
+      "body": "A queue works if any valid order is acceptable. To obtain the smallest order by ID, use a minimum heap for the current ready set. Add newly ready tasks before choosing the next one. A task that becomes ready midway can have a smaller ID than tasks already waiting.",
+      "table": [
+        [
+          "Dependencies",
+          "Ready before choice",
+          "Choose"
+        ],
+        [
+          "2 → 1, 2 → 4",
+          "2, 3",
+          "2"
+        ],
+        [
+          "After completing 2",
+          "1, 3, 4",
+          "1"
+        ],
+        [
+          "After completing 1",
+          "3, 4",
+          "3"
+        ],
+        [
+          "After completing 3",
+          "4",
+          "4"
+        ]
+      ]
+    }
+  ],
+  "task": "Plan a sequence of reopening jobs. Each pair `u v` requires `u` to finish before `v`. Whenever several jobs can start, choose the smallest ID. If no complete order exists, report a cycle instead of a partial sequence.",
+  "input": "First `n m` with 1 to 100000 jobs and 0 to 200000 constraints. Each subsequent line has one pair `u v`, using IDs 1 through `n`. Repeated constraints and self-dependencies are allowed.",
+  "output": "Print the chosen order on one line with single spaces. If some job can never run, print only `CYCLE`.",
+  "sample": {
+    "input": "5 4\n2 1\n2 4\n1 5\n3 5",
+    "output": "2 1 3 4 5",
+    "explanation": "Initially 2 and 3 are ready. Finishing 2 unlocks 1 and 4, so 1 runs before 3. Job 5 still needs job 3. Then 4 precedes 5."
+  },
+  "starter": "from heapq import heapify, heappop, heappush\n\nn, m = map(int, input().split())\nchildren = [[] for _ in range(n + 1)]\npending = [0] * (n + 1)\nfor _ in range(m):\n    before, after = map(int, input().split())\n    # Record this edge and count the obligation.\n# Build the ready set, then remove one job at a time.",
+  "hint": "Every stored arrow must increase a counter once and decrease it once when its source finishes. A duplicate must be treated consistently in both places.",
+  "why": "The heap contains exactly the unfinished jobs with no remaining predecessors. Choosing its minimum is legal and gives the smallest possible next ID. Removing that task can only release constraints. If the heap empties early, following unfinished predecessors must revisit a job and expose a cycle. Verify the final length before printing.",
+  "solutions": [
+    {
+      "title": "Kahn’s algorithm with a min-heap",
+      "note": "Each edge is counted and released once. Each job enters and leaves the heap at most once. Total time is `O(m + n log(n + 1))` and space is `O(n + m)`.",
+      "code": "from heapq import heapify, heappop, heappush\n\nn, m = map(int, input().split())\nchildren = [[] for _ in range(n + 1)]\npending = [0] * (n + 1)\nfor _ in range(m):\n    before, after = map(int, input().split())\n    children[before].append(after)\n    pending[after] += 1\n\nready = [i for i in range(1, n + 1) if pending[i] == 0]\nheapify(ready)\norder = []\nwhile ready:\n    job = heappop(ready)\n    order.append(job)\n    for child in children[job]:\n        pending[child] -= 1\n        if pending[child] == 0:\n            heappush(ready, child)\nif len(order) < n:\n    print(\"CYCLE\")\nelse:\n    print(*order)"
+    }
+  ],
+  "build": "Add a diagnostic for a blocked schedule. Follow incoming edges through unfinished jobs until a job repeats. Print only the repeated loop. Test `1 → 2 → 1` together with `2 → 3`. Job 3 remains blocked but does not belong to the cycle.",
+  "cases": [
+    [
+      "1 0",
+      "1"
+    ],
+    [
+      "1 1\n1 1",
+      "CYCLE"
+    ],
+    [
+      "3 2\n1 2\n2 1",
+      "CYCLE"
+    ],
+    [
+      "4 0",
+      "1 2 3 4"
+    ],
+    [
+      "4 3\n2 1\n2 1\n1 4",
+      "2 1 3 4"
+    ],
+    [
+      "5 4\n5 4\n4 3\n3 2\n2 1",
+      "5 4 3 2 1"
+    ],
+    [
+      "4 3\n1 2\n2 3\n3 2",
+      "CYCLE"
+    ]
+  ]
+}

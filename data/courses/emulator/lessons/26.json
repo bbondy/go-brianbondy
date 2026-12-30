@@ -1,0 +1,73 @@
+{
+  "unit": 6,
+  "title": "Ask which code can run",
+  "goal": "Explore possible control flow before starting a cartridge and separate reachable faults from unused bytes.",
+  "sections": [
+    {
+      "title": "A file can contain unreachable words",
+      "body": "A cartridge inspector from lesson 5 prints every word. Execution might never visit some of them. For example, a STOP at address zero makes the remaining words unreachable from reset. Reporting an error for every unknown byte anywhere in the file could flag a perfectly playable game.\n\nA control-flow graph models where instructions can go. Draw a node for each starting address. A normal instruction has one arrow to the next address. JMP has one arrow to its target. A conditional jump can have two arrows. STOP has none. A bad address or unknown opcode is a fault site with no successors."
+    },
+    {
+      "title": "Follow possibilities without executing",
+      "body": "A checker that ignores register values cannot decide whether a JZ will be taken. Explore both destinations. This can mark a place that no actual input visits. Call such a warning a possible fault. Discovering a definite failure still requires a particular run. We leave CALL and RET out of this analysis because a return depends on its calling context.\n\nHere a work list explores a map with cycles. Marking visited rooms prevents an endless walk. Each time you find an unseen room, add its exits to the work list.",
+      "code": "exits = {0: [1, 2], 1: [0], 2: [3], 3: [], 4: [1]}\npending = [0]\nseen = set()\nwhile pending:\n    room = pending.pop()\n    if room in seen:\n        continue\n    seen.add(room)\n    pending.extend(exits[room])\nprint(sorted(seen))",
+      "caption": "Room 4 stays outside the result. An exit from 4 to 1 does not create an exit from 1 to 4."
+    },
+    {
+      "title": "Name what your result measures",
+      "body": "Count a valid word once whenever the graph can reach it. Count an invalid address or an unknown opcode as a fault site instead. Two different paths to the same fault count once. A repeated jump to itself need not be a fault. It forms a cycle, which the execution budget handles separately."
+    }
+  ],
+  "task": "Starting at byte address zero, explore a restricted instruction graph. STOP (00) ends a path. LDI (01) always falls through. JMP (20) goes to its operand. JZ (21) follows both the fall-through and operand, even if an earlier load makes one path impossible. Every other opcode and every invalid fetch address is a terminal fault site.",
+  "input": "One line contains 1–128 space-separated four-digit uppercase hex words. Compute the fall-through byte address modulo 256.",
+  "output": "Print the number of distinct reachable valid instructions, then the number of distinct reachable fault addresses, separated by a space.",
+  "sample": {
+    "input": "2106 0101 0000 2001 FFFF",
+    "output": "4 1",
+    "explanation": "The paths from byte zero reach 2 and 6. Address 2 leads to STOP at 4. Byte 6 jumps to odd address 1. The unknown opcode at 8 has no incoming edge."
+  },
+  "hint": "Put addresses in the work list. Mark each one seen before following its outgoing arrows. Classify an address before indexing the ROM.",
+  "why": "Each visited site is reached by an allowed edge from the start. Conversely, taking a shortest path to any reachable site shows its predecessor must eventually put it on the list. Marking each site once makes cycles harmless. The byte address space bounds the search by 256 distinct sites.",
+  "build": "Add an optional inspector warning for unreachable screen writes and potential bad jumps in a small cartridge. Report that JZ paths are approximate. Make a program with an impossible branch to an invalid target and compare the warning with an actual trace.",
+  "solutions": [
+    {
+      "title": "Explore successors with a work list",
+      "note": "The seen set includes fault sites too. Subtracting those sites from its size gives the number of reachable valid instructions.",
+      "code": "rom = bytes.fromhex(input())\nseen = set()\npending = [0]\nfaults = 0\nwhile pending:\n    pc = pending.pop()\n    if pc in seen:\n        continue\n    seen.add(pc)\n    if pc % 2 or pc + 1 >= len(rom):\n        faults += 1\n        continue\n    op, k = rom[pc:pc + 2]\n    if op not in (0, 1, 0x20, 0x21):\n        faults += 1\n        continue\n    if op in (1, 0x21):\n        pending.append((pc + 2) % 256)\n    if op in (0x20, 0x21):\n        pending.append(k)\nprint(len(seen) - faults, faults)"
+    }
+  ],
+  "cases": [
+    [
+      "0000 FFFF",
+      "1 0"
+    ],
+    [
+      "2000",
+      "1 0"
+    ],
+    [
+      "2104 2004 FFFF",
+      "2 1"
+    ],
+    [
+      "2101",
+      "1 2"
+    ],
+    [
+      "FFFF",
+      "0 1"
+    ],
+    [
+      "0101 2108 0000",
+      "3 1"
+    ],
+    [
+      "0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100 0100",
+      "128 0"
+    ],
+    [
+      "2002 2004 2100",
+      "3 1"
+    ]
+  ]
+}

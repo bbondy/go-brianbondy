@@ -1,0 +1,135 @@
+{
+  "unit": 5,
+  "title": "Reject a broken chart before launch",
+  "goal": "Validate a level design and report a useful first problem.",
+  "sections": [
+    {
+      "title": "A map can be a bad level",
+      "body": "The checker supplies well-formed JSON. Its contents here are a proposed chart. Spotting bad chart data is the exercise. A pasted map can have a short row, an unfamiliar character or two docks. A useful editor reports the first problem in a consistent order. Fixing that error may reveal another on the next pass.\n\nStart with shape, because looking up a neighbour assumes rows line up. Then verify the alphabet. Count docks and embers only after the symbols make sense. Finish with spacing. The workshop separately expects a 16 × 8 chart for play. This validator can also inspect smaller teaching examples.",
+      "table": [
+        [
+          "Priority",
+          "Problem",
+          "Code"
+        ],
+        [
+          "1",
+          "No rows, empty row or unequal widths",
+          "shape"
+        ],
+        [
+          "2",
+          "Unknown tile",
+          "symbol"
+        ],
+        [
+          "3",
+          "Dock count differs from one",
+          "dock"
+        ],
+        [
+          "4",
+          "Fewer than one or more than 16 embers",
+          "lights"
+        ],
+        [
+          "5",
+          "A gate touches a dock or ember by side or corner",
+          "gate"
+        ],
+        [
+          "6",
+          "All checks pass",
+          "ok"
+        ]
+      ]
+    },
+    {
+      "title": "Keep switching locations safe",
+      "body": "The pickup radius is 16 quarter pixels. The hull extends another 16 horizontally from its centre. From the centre of a tile to its side is just 24. A ferry close enough to take cargo could still overlap a neighbouring shutter. If the shutter closes now, the next sweep begins inside a solid obstacle.\n\nReserve the eight cells surrounding each dock or ember as a gate-free zone. If a gate lies outside that zone, at least one coordinate differs by two or more cells. Its nearest edge along that axis is at least 72 quarter pixels away. Even the 32-unit reach of the pickup plus hull cannot get there. This conservative margin is easy to explain to a level designer."
+    },
+    {
+      "title": "Stop at the first failed requirement",
+      "body": "Try validating a list of name tags. A blank tag takes priority over a duplicate. `some` stops at the first matching entry. `Set.size` counts distinct entries. The check order makes the error predictable when a duplicate happens to be blank.\n\nFor the chart, avoid accepting the first nearby gate as the final answer while you are still counting docks. A later row may contain a higher-priority error.",
+      "code": "function tags(names) {\n  if (names.some(name => name.length === 0)) return \"blank\";\n  if (new Set(names).size < names.length) return \"duplicate\";\n  return \"ready\";\n}\nconsole.log(tags([\"\", \"\"]));",
+      "caption": "The answer is \"blank\". All chart rows use simple ASCII characters, so string indexing corresponds directly to tile positions."
+    }
+  ],
+  "task": "Write `inspectChart` and return the first applicable status in the priority table. A gate is `A` or `B`. The gate restriction applies to all eight neighbours of every `D` and `*`. Rocks may touch anything. Reachability will be tested separately.",
+  "input": "One JSON array `[rows]`. Rows is an array of 0 to 32 strings, each containing 0 to 64 characters from `. # D * A B ? x` without spaces. The last two symbols are deliberate invalid tiles. A chart may have multiple design errors.",
+  "output": "Print a single JSON string `\"shape\"`, `\"symbol\"`, `\"dock\"`, `\"lights\"`, `\"gate\"` or `\"ok\"` including quotes.",
+  "sample": {
+    "input": "[[\"D..\",\"..*\",\".B.\"]]",
+    "output": "\"gate\"",
+    "explanation": "The rows and counts pass. The B shutter at (1,2) touches the star at (2,1) diagonally, so the result is \"gate\"."
+  },
+  "starter": "function inspectChart(rows) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(inspectChart(...args)));\n});",
+  "hint": "Check dimensions before looking up symbols. Collect dock, star and gate information for the whole board before doing any spacing tests.",
+  "why": "The ordering guarantees a stable diagnostic on charts with several defects. Once counts and symbols pass, each forbidden gate is exactly a gate within one column and one row of a pickup or dock. Scanning the eight neighbours checks every such pair, including corners, without treating off-map cells as gates.",
+  "solutions": [
+    {
+      "title": "Check structure, then each safety zone",
+      "note": "Each square is visited a constant number of times. Only the small list of switching locations needs extra storage.",
+      "code": "function inspectChart(rows) {\n  if (!rows.length || !rows[0].length ||\n      rows.some(row => row.length !== rows[0].length)) return \"shape\";\n  let docks = 0, lights = 0;\n  const points = [];\n  for (let y = 0; y < rows.length; y++) {\n    for (let x = 0; x < rows[y].length; x++) {\n      const tile = rows[y][x];\n      if (!\".#D*AB\".includes(tile)) return \"symbol\";\n      if (tile === \"D\") docks++;\n      if (tile === \"*\") lights++;\n      if (tile === \"D\" || tile === \"*\") points.push([x, y]);\n    }\n  }\n  if (docks !== 1) return \"dock\";\n  if (lights < 1 || lights > 16) return \"lights\";\n  for (const [x, y] of points) {\n    for (let r = y - 1; r <= y + 1; r++) {\n      for (let c = x - 1; c <= x + 1; c++) {\n        const t = rows[r]?.[c];\n        if (t === \"A\" || t === \"B\") return \"gate\";\n      }\n    }\n  }\n  return \"ok\";\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(inspectChart(...args)));\n});"
+    }
+  ],
+  "build": "Install `inspectChart`. Make an amber gate touch an ember diagonally. Move it one more square away. Check that the spacing error clears. Then wall off an ember completely. The structural check should pass, demonstrating why you need a route test as well.",
+  "cases": [
+    [
+      "[[]]",
+      "\"shape\""
+    ],
+    [
+      "[[\"\"]]",
+      "\"shape\""
+    ],
+    [
+      "[[\"?\",\"xx\"]]",
+      "\"shape\""
+    ],
+    [
+      "[[\"D#\",\"?*\"]]",
+      "\"symbol\""
+    ],
+    [
+      "[[\"##\",\"..\"]]",
+      "\"dock\""
+    ],
+    [
+      "[[\"DD\",\"**\"]]",
+      "\"dock\""
+    ],
+    [
+      "[[\"DA\"]]",
+      "\"lights\""
+    ],
+    [
+      "[[\"D*****************\"]]",
+      "\"lights\""
+    ],
+    [
+      "[[\"D****************\"]]",
+      "\"ok\""
+    ],
+    [
+      "[[\"D..A..*\"]]",
+      "\"ok\""
+    ],
+    [
+      "[[\"D#*\"]]",
+      "\"ok\""
+    ],
+    [
+      "[[\"AD.*\"]]",
+      "\"gate\""
+    ],
+    [
+      "[[\"D.A.*\"]]",
+      "\"ok\""
+    ],
+    [
+      "[[\"D*\",\"..\"]]",
+      "\"ok\""
+    ]
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "unit": 6,
+  "title": "Predict a game without running its ROM",
+  "goal": "Write a high-level model of Beacon that can independently check a cartridge replay.",
+  "sections": [
+    {
+      "title": "A second opinion for the machine",
+      "body": "If you copy the emulator’s implementation to compute expected outputs, an error in both copies might look correct. Build a second model at a different level. Describe Beacon with columns, rows and catches. No hex or register names are needed. The two models can still agree on the score and on when a miss ends the game.\n\nAt reset the catcher is in column 7 and the falling light starts in column 9, row 0. The catcher is always on row 7. Each frame first moves the catcher using lesson 21’s rule. Only then does the light test the current row. It reaches the catcher on frames 8, 16, 24 and so on, unless it has already missed."
+    },
+    {
+      "title": "Compare events in the right order",
+      "body": "The first seven frames of each drop draw the light and prepare the next row. The eighth draws the light on the bottom row. If the columns differ the program stops immediately. On a catch it increments the score, replaces the light’s column with `(column + 5) % 16` and resets its row to zero for the next frame. The changed target is stored even though the final picture still shows the old hit.\n\nThe last movement on the eighth frame counts. To catch a light two columns away you could move early or wait for the last two frames. A useful test makes the last step essential.",
+      "table": [
+        [
+          "Frame",
+          "Mask",
+          "Catcher after move",
+          "Row drawn",
+          "Outcome"
+        ],
+        [
+          "1–6",
+          "0",
+          "7",
+          "0–5",
+          "fall"
+        ],
+        [
+          "7",
+          "2",
+          "8",
+          "6",
+          "fall"
+        ],
+        [
+          "8",
+          "2",
+          "9",
+          "7",
+          "catch"
+        ],
+        [
+          "9",
+          "0",
+          "9",
+          "0",
+          "next light at column 14"
+        ]
+      ]
+    },
+    {
+      "title": "Use a compact recording",
+      "body": "A sequence of masks can be stored as digits because every mask is one digit. Iterate through a string with `enumerate(text, 1)` to keep a one-based time. Convert an individual character with `int`. A log can stop early while the saved recording still has unused input.",
+      "code": "for turn, action in enumerate(\"01420\", 1):\n    if int(action) == 4:\n        print(\"special turn\", turn)\n        break",
+      "caption": "The example prints special turn 3. The digit 4 belongs only to this unrelated log example. Beacon accepts masks 0 through 3."
+    }
+  ],
+  "task": "Model Beacon’s score, final catcher column and stopping time from a button recording. Use 1 for left, 2 for right and 0 or 3 for still. Wrap the catcher at the edges. Start at column 7 and aim at 9, then advance the target by five modulo sixteen after each catch. Stop on the first miss.",
+  "input": "One line containing 1–1000 digits from 0 to 3 without spaces. Each digit is the mask for one frame.",
+  "output": "Print STOP on a miss or WAIT if the whole recording finishes without a miss. Follow with the number of frames executed, score and final catcher column in decimal, separated by spaces.",
+  "sample": {
+    "input": "000000220",
+    "output": "WAIT 9 1 9",
+    "explanation": "The final two moves of the first drop reach column 9. Frame 8 counts the catch. On frame 9 the new target begins at column 14."
+  },
+  "hint": "After every move, check whether the one-based frame number is a multiple of eight. There is no need to simulate a pixel array to decide a catch.",
+  "why": "The light advances exactly one row per completed frame and resets only after a successful eighth frame. Until a miss, every multiple of eight is therefore a catch attempt. Applying movement before that test keeps the high-level model synchronized with the cartridge. The length bound permits at most 125 catches, so the byte score cannot overflow.",
+  "build": "Read beacon.l8 and identify the RAM slot for each of the four game variables. In the Console lab, run the sample from reset and inspect slots 0–3. Expect catcher 9, target 14, next row 1 and score 1.",
+  "solutions": [
+    {
+      "title": "Count complete drops",
+      "note": "Track only the score, catcher column and target column. Use the frame number as the falling clock.",
+      "code": "position, target, score = 7, 9, 0\nstatus = \"WAIT\"\nfor frame, digit in enumerate(input(), 1):\n    position = (position + [0, -1, 1, 0][int(digit)]) % 16\n    if frame % 8 == 0:\n        if position != target:\n            status = \"STOP\"\n            break\n        score += 1\n        target = (target + 5) % 16\nprint(status, frame, score, position)"
+    }
+  ],
+  "cases": [
+    [
+      "0",
+      "WAIT 1 0 7"
+    ],
+    [
+      "00000000",
+      "STOP 8 0 7"
+    ],
+    [
+      "22000000",
+      "WAIT 8 1 9"
+    ],
+    [
+      "220000000000000022",
+      "STOP 16 1 9"
+    ],
+    [
+      "2200000022222000",
+      "WAIT 16 2 14"
+    ],
+    [
+      "220000002222200022222000",
+      "WAIT 24 3 3"
+    ],
+    [
+      "111111112222",
+      "STOP 8 0 15"
+    ],
+    [
+      "333333322",
+      "STOP 8 0 8"
+    ],
+    [
+      "2222222",
+      "WAIT 7 0 14"
+    ]
+  ]
+}

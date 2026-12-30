@@ -1,0 +1,99 @@
+{
+  "unit": 5,
+  "title": "Call a routine and come back",
+  "goal": "Pass arguments in registers, save a return address with jal and return a result in a0.",
+  "sections": [
+    {
+      "title": "One piece of code, several callers",
+      "body": "A jump can reach a useful piece of code, but how will that code know where to continue afterward? A call needs to remember the next instruction of the caller. The instruction `jal ra, twice` does two things. It writes `pc + 4` into the register `ra` and then jumps to the instruction labelled twice. The name jal stands for jump and link.\n\nReturn with `ret`. This shorthand expands to `jalr zero, 0(ra)`. The indirect jump uses the address in ra plus the offset and clears the low address bit. Since the new link would go to zero, it is discarded. The return resumes at the instruction that followed the call.\n\nThe program below doubles an input twice by calling the same routine from two sites. The exit before the routine is important. Without it, execution would eventually fall straight into the function body.",
+      "code": "li a7, 5\necall\njal ra, twice\njal ra, twice\nli a7, 1\necall\nli a7, 10\necall\n\ntwice:\n    add a0, a0, a0\n    ret",
+      "caption": "Run `6` and expect 24. Stop on the add inside twice. The first call puts 4108 into ra. Run to the same place again and see 4112 instead. Both invocations execute the same instruction at the same address.",
+      "table": [
+        [
+          "Address",
+          "Instruction",
+          "Effect"
+        ],
+        [
+          "4096",
+          "li a7, 5",
+          "Select read"
+        ],
+        [
+          "4100",
+          "ecall",
+          "Read 6"
+        ],
+        [
+          "4104",
+          "jal ra, twice",
+          "ra becomes 4108"
+        ],
+        [
+          "4108",
+          "jal ra, twice",
+          "ra becomes 4112"
+        ]
+      ]
+    },
+    {
+      "title": "Agree on a small interface",
+      "body": "A calling convention is an agreement between the caller and the routine about where arguments and results live. For two integer arguments, pass the first in `a0` and the second in `a1`. Our routines return a single integer in `a0`. At the call site, think of the result replacing the first argument.\n\nA routine that calls no other routines is often called a leaf. The example below implements a comparison with two possible return paths. Both have the same promise at return. Register a0 will contain the smaller signed argument.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, smaller\nli a7, 1\necall\nli a7, 10\necall\n\nsmaller:\n    blt a0, a1, done\n    mv a0, a1\ndone:\n    ret",
+      "caption": "Try `-4 12` and then `12 -4`. In each run, the caller prints −4. Which path changes a0 inside the routine? The input-reading sequence had to save one reading temporarily because the I/O service always writes a0."
+    }
+  ],
+  "task": "Write a routine named `gap`. It receives two positions in a0 and a1 and returns their nonnegative distance in a0. Add a caller that reads both inputs, calls the routine once and prints its result.",
+  "input": "Two signed decimal integers `p q`. Each lies between −1000000 and 1000000 inclusive.",
+  "output": "Print one nonnegative decimal integer, the distance between the two positions.",
+  "sample": {
+    "input": "-15 8",
+    "output": "23",
+    "explanation": "From −15 to zero is 15 units. From zero to 8 is another 8. The distance is 23 regardless of which endpoint comes first."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, gap\nli a7, 1\necall\nli a7, 10\necall\n\ngap:\n    # Receive p in a0 and q in a1. Leave their distance in a0.\n    ret",
+  "hint": "You can subtract first and repair the sign of the result. Check that both orders of the endpoints give the same answer.",
+  "why": "A signed subtraction of two values in this range lies between −2000000 and 2000000, so neither subtraction nor negation overflows. A nonnegative result already has the desired magnitude. Otherwise subtracting it from zero gives the distance. As a leaf routine, gap can execute ret with its incoming return address intact.",
+  "solutions": [
+    {
+      "title": "Subtract and correct the sign",
+      "note": "This implementation has a single return instruction and uses only the argument registers.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, gap\nli a7, 1\necall\nli a7, 10\necall\n\ngap:\n    sub a0, a0, a1\n    bge a0, zero, done\n    sub a0, zero, a0\ndone:\n    ret"
+    }
+  ],
+  "build": "Call gap from two different points to measure the two legs of a journey. Use positions −2, 5 and 1. Add the distances and expect 11. Keep any value needed across the second call somewhere the routine promises to preserve.",
+  "cases": [
+    [
+      "0 0",
+      "0"
+    ],
+    [
+      "1 0",
+      "1"
+    ],
+    [
+      "0 1",
+      "1"
+    ],
+    [
+      "9 9",
+      "0"
+    ],
+    [
+      "12 -12",
+      "24"
+    ],
+    [
+      "-8 -3",
+      "5"
+    ],
+    [
+      "-1000000 1000000",
+      "2000000"
+    ],
+    [
+      "999999 -1000000",
+      "1999999"
+    ]
+  ]
+}

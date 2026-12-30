@@ -1,0 +1,65 @@
+{
+  "unit": 3,
+  "title": "Add what is in memory",
+  "goal": "Use a single arithmetic rule for immediate and direct operands, then check carry after several additions.",
+  "sections": [
+    {
+      "title": "Make the source selectable",
+      "body": "An arithmetic instruction can be split into two decisions. Where does the second operand come from? What do we do with the pair? ADD uses the operand byte itself. ADDM (17 hex) uses the RAM cell named by that byte. Once you have obtained the number, the two operations are identical. Both replace C with the carry from this addition and leave memory untouched.\n\nSuppose the character is at column 6 and RAM[4] contains a velocity of 2. Adding 4 would move it to 10. Adding the contents of slot 4 moves it to 8. Pick instructions based on whether the designer knows the value when writing the program."
+    },
+    {
+      "title": "The latest carry is only one bit",
+      "body": "An odometer can roll over several times on a trip. A lamp that reports a rollover on the most recent mile tells you little about earlier miles. Lumen-8 C behaves like that lamp. To answer a question about the whole trace, keep an extra host counter.\n\nIn Python, a comparison gives True or False. Converting it with `int` produces 1 or 0. The following host counts every elevator arrival on floor zero, even if the final stop is somewhere else.",
+      "code": "arrivals = 0\nfor floor in [0, 4, 1, 0, 3]:\n    arrivals += int(floor == 0)\nprint(arrivals)",
+      "caption": "This prints 2. The diagnostic counter belongs to the tool that watches the machine, so it need not fit in a guest register."
+    }
+  ],
+  "task": "Run a trace using LDI, STA, ADD and ADDM from zeroed state. Count how many additions generated a carry, including ones later overwritten.",
+  "input": "One line of 1–128 four-digit uppercase hex words. Valid opcodes are 01, 04, 10 and 17. Loads and stores preserve C.",
+  "output": "Print final A, final C, and the number of additions that generated a carry, in decimal separated by spaces.",
+  "sample": {
+    "input": "01FA 0401 100A 1701 1005",
+    "output": "3 1 2",
+    "explanation": "A starts at 250. The store keeps 250 in slot 1. Adding 10 gives 4 with carry, adding RAM[1] gives 254 without carry and adding 5 gives 3 with carry."
+  },
+  "hint": "Choose between the literal K and RAM[K] once. Update the diagnostic count only inside the path that performs addition.",
+  "why": "Dividing each full sum by 256 gives the carry and low byte. Summing the carry bits over arithmetic operations counts all rollovers exactly once. Counting C on loads or stores would count some of them twice.",
+  "build": "Implement ADDM using the same arithmetic as ADD. Compare two short programs with identical effective operands but different addressing modes. Check A and C at each step, leaving out your host diagnostic counter.",
+  "solutions": [
+    {
+      "title": "Choose the source before adding",
+      "note": "One arithmetic path handles both addition instructions, keeping the carry behavior identical.",
+      "code": "ram = bytearray(256)\na = c = rollovers = 0\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    if op == 1:\n        a = k\n    elif op == 4:\n        ram[k] = a\n    else:\n        value = k if op == 0x10 else ram[k]\n        c, a = divmod(a + value, 256)\n        rollovers += c\nprint(a, c, rollovers)"
+    }
+  ],
+  "cases": [
+    [
+      "1700",
+      "0 0 0"
+    ],
+    [
+      "01FF 04FF 17FF 17FF",
+      "253 1 2"
+    ],
+    [
+      "01FF 1001 0103 0404",
+      "3 1 1"
+    ],
+    [
+      "0180 0407 1707 1000",
+      "0 0 1"
+    ],
+    [
+      "01FE 0400 0103 1700 1700",
+      "255 0 1"
+    ],
+    [
+      "0101 04FE 17FE",
+      "2 0 0"
+    ],
+    [
+      "01FF 1001 1001 1001",
+      "2 0 1"
+    ]
+  ]
+}

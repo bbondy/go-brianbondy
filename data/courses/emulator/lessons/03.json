@@ -1,0 +1,102 @@
+{
+  "unit": 1,
+  "title": "Switches in a byte",
+  "goal": "Read an individual bit, then change it without disturbing the seven others.",
+  "sections": [
+    {
+      "title": "Give each switch a weight",
+      "body": "A stage operator controls eight lights with one byte. Number the switches from the right starting at zero. Switch 0 weighs 1, switch 1 weighs 2, switch 2 weighs 4 and switch 7 weighs 128. The value 13 means switches 3, 2 and 0 are on. Their weights add to 8 + 4 + 1.\n\nA mask marks the positions that matter. Shift a single 1 left by k places with `1 << k` to mark switch k. Bitwise AND compares corresponding bits and retains a one only where both inputs have one. Its result might be 128 instead of 1. When printing a yes/no flag, convert a nonzero result to one.",
+      "code": "lights = 13\nblue = 1 << 2\nprint(lights & blue)\nprint(int(bool(lights & blue)))",
+      "caption": "The first answer is 4. The second is 1. Both tell you the blue light is on, but only the second fits in a single bit."
+    },
+    {
+      "title": "Three different edits",
+      "body": "OR sets any position selected by either operand. AND with a mask of permitted positions clears everything outside it. Exclusive OR, written `^`, gives one when the inputs differ. At every position where its second operand is zero, the first bit passes through. Where the second is one, the first bit flips.\n\nA good way to choose an operation is to ask what a second identical request should do. Setting twice should leave a light on. Toggling twice should restore the original state.",
+      "table": [
+        [
+          "v",
+          "m",
+          "v & m",
+          "v | m",
+          "v ^ m"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0",
+          "1",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0",
+          "1",
+          "1"
+        ],
+        [
+          "1",
+          "1",
+          "1",
+          "1",
+          "0"
+        ]
+      ]
+    }
+  ],
+  "task": "The debugger lets you click a single bit of a register. Report whether it used to be set and give the decimal byte after the click toggles it.",
+  "input": "Two decimal integers on one line, byte B (0–255) and bit index k (0–7). Index zero is the least significant bit.",
+  "output": "Print the old bit (0 or 1) and the new byte, separated by one space.",
+  "sample": {
+    "input": "42 3",
+    "output": "1 34",
+    "explanation": "42 = 32 + 8 + 2. Bit 3 contributes 8. Removing it leaves 34."
+  },
+  "hint": "Record the old bit before doing the edit. A mask with a single one identifies the only position you are allowed to change.",
+  "why": "Shifting k positions right brings the target to the units position. AND with 1 discards every higher position. XOR with the single-bit mask then complements just the chosen bit. It cannot cause a carry into a neighbor.",
+  "build": "Add a toggle function returning both results. Click each of the eight positions of 170 twice. Confirm that the two old bits are opposites and that the second byte is always 170. The screen will reuse this behavior.",
+  "solutions": [
+    {
+      "title": "Select and toggle",
+      "note": "The extraction and the edit both refer to the original byte.",
+      "code": "b, k = map(int, input().split())\nprint((b >> k) & 1, b ^ (1 << k))"
+    }
+  ],
+  "cases": [
+    [
+      "0 0",
+      "0 1"
+    ],
+    [
+      "255 7",
+      "1 127"
+    ],
+    [
+      "128 0",
+      "0 129"
+    ],
+    [
+      "1 0",
+      "1 0"
+    ],
+    [
+      "4 3",
+      "0 12"
+    ],
+    [
+      "31 4",
+      "1 15"
+    ],
+    [
+      "0 7",
+      "0 128"
+    ]
+  ]
+}

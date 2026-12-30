@@ -1,0 +1,98 @@
+{
+  "title": "Build a Retro Arcade Game",
+  "intro": "The sky has gone dark. Your little ferry can relight the tower, one ember at a time. Play Ember Ferry, then build its rules and tools yourself. You’ll design pixel sprites, fly with momentum, slide along stone, dodge patrols and build a map editor that can spot an impossible delivery.",
+  "prerequisites": "Bring a little experience with variables, functions, loops and arrays. You can solve every exercise in any language with a JSON parser. To wire your rules into the game, use JavaScript, a current browser, Node.js and Python 3. The browser lab works without installing anything.",
+  "language": "JavaScript (Node.js)",
+  "setup": "Save a starter as `solution.js`. Run `node solution.js`, paste the entire sample input, press Enter, then signal the end of input with Ctrl+D on macOS or Linux, or Ctrl+Z then Enter on Windows. You can also put the input in `case.txt` and run `node solution.js < case.txt` in a Unix shell or Command Prompt. In PowerShell use `Get-Content case.txt | node solution.js`.\n\nEach case is one JSON array of arguments. Print one compact JSON result with no extra spaces or labels. Use `JSON.stringify(result)` in JavaScript or `json.dumps(result, separators=(\",\", \":\"))` in Python. A single final newline is fine.",
+  "command": "node solution.js",
+  "project": "Build Ember Ferry in the starter kit. Each lesson contributes one function, from the position of a single tile to a complete itinerary for a chart you draw. The kit supplies the canvas, art, input wiring and calls to your functions. Its unfinished rules deliberately produce a partial game. After each unit, test the new behavior in a browser and try the design experiment. Publish your own map by sharing its eight plain-text rows with a friend.",
+  "lab": "Ember Ferry",
+  "kit": "Unzip the kit and open README.md. In the extracted folder, run `python3 -m http.server 8000 --bind 127.0.0.1` (or `py -m http.server 8000 --bind 127.0.0.1` on Windows). Visit `http://127.0.0.1:8000/`. Replace one numbered function at a time in `rules.js` and refresh. In a second terminal, run `node run.js 1` to try rule 1 or `python3 arcade.py 1 node run.js 1` with the downloaded checker in this folder.",
+  "units": [
+    {
+      "title": "Paint the night sky",
+      "goal": "Give a 192 × 108 screen a dock, islands, flying sprites and a pulse of light.",
+      "review": "Change the ferry’s silhouette in the kit and turn on the grid. Does the artwork line up with a tile centre? Count the calls needed to paint one row of the sprite. Explain why the pulse turns around without holding either end twice."
+    },
+    {
+      "title": "Take the helm",
+      "goal": "Convert gestures and elapsed time into smooth, repeatable flight. Build controls that pause cleanly.",
+      "review": "Fly along a diagonal, release both directions, then tap Pause. Predict the next position from the tick readout. Try single steps and compare. Until unit three, islands are scenery."
+    },
+    {
+      "title": "Make the islands solid",
+      "goal": "Sweep the hull along walls, switch the gates and make pickup and delivery work.",
+      "review": "Try chart three. Pick up an ember and find a different way back. Trace one tick when the ferry hits two stones at once. Explain why its stopping point cannot depend on the order of the rocks."
+    },
+    {
+      "title": "Finish a campaign",
+      "goal": "Add moving threats, crash recovery, scoring, a status display and a finish line across four charts.",
+      "review": "Finish the first crossing and carry its score into chart two. Lose a hull while carrying an ember. Which values persist? Which reset? Use a test flight to check that a completed delivery stays banked."
+    },
+    {
+      "title": "Build the chart workshop",
+      "goal": "Paint your own harbour. Find shortest routes both ways and diagnose charts with no return trip.",
+      "review": "Draw a harbour with two embers and two gates. Make one trip fail only on the return leg, explain the warning, then repair it with one tile. Fly the repaired chart and challenge a friend to beat your score."
+    }
+  ],
+  "guide": [
+    {
+      "title": "Your first flight",
+      "body": "Start Ember Ferry and hold the arrow keys or the direction buttons. The white ferry starts on the cyan home ring. Touch a gold ember and return it to the ring. You can carry only one. Later maps have red patrol drones and two kinds of shutter. Solid bars block you. Dotted outlines let you through.\n\nPick a chart to practise it with fresh hulls. Turn on the flight instruments, pause and step a tick at a time to inspect a tricky turn. The workshop at the bottom lets you draw a new route. No joystick or external assets are needed."
+    },
+    {
+      "title": "How your files fit together",
+      "body": "The examples and the game share the same calculations. Each rule takes ordinary values, returns its answer and leaves its inputs alone. Copy only the function above `// Run one case` to the matching slot in `rules.js`. Keep the terminal adapter in `solution.js`. It reads one test and prints your return value.\n\nAlternatively edit `rules.js` directly. Keep each name and parameter order. Replace both occurrences of 7 in this command to check a different rule. The first number chooses the tests and the second chooses the function.",
+      "code": "python3 arcade.py 7 node run.js 7"
+    },
+    {
+      "title": "Read one tick of the game",
+      "body": "Follow `tick` in `cabinet.js` with this order beside it. A position is the centre of a hull in quarter pixels. A wall covers a whole tile. A contact is resolved once at the end of a movement. Rendering reads the resulting state. Pressing Pause stops simulation time. The single-step control advances one tick in place.",
+      "code": "sample held buttons → choose thrust\nchoose solid tiles from the current cargo\nmove horizontally → move vertically\nsample patrols, dock and embers\nresolve one event → update hull, cargo and score\nchoose the next mode → draw when ready"
+    },
+    {
+      "title": "Three rulers, one map",
+      "body": "The chart has 16 columns and 8 rows. Each tile spans 12 pixels or 48 quarter pixels. A 12-pixel score strip sits above the chart. The game draws the chart below that strip by shifting the drawing origin. Physics never adds the strip. Positive x points right and positive y points down.",
+      "code": "tile (0,0)   →   centre (6,6) px   →   (24,24) quarter pixels\ntile (2,1)   →   centre (30,18) px →   (120,72) quarter pixels\nfull chart   →   192 × 96 px       →   768 × 384 quarter pixels"
+    },
+    {
+      "title": "A chart you can edit",
+      "body": "Paste these eight rows into the workshop. Go through the blue B gate on the way out. Come back through the amber A gate. Replace the A with a rock and inspect the return distances before flying. Use `.` for sky, `#` for stone, `*` for an ember and `D` for the dock. Keep shutters at least one clear tile away from the dock and each ember, including diagonals. Workshop charts have no drones.",
+      "code": ".......#........\n.......B........\n.......#........\n..D....#.....*..\n.......#........\n.......A........\n.......#........\n.......#........"
+    },
+    {
+      "title": "Diagnose a strange flight",
+      "body": "If a check fails, save the exact input. Use `console.error` for temporary notes, since the checker compares standard output only. If a check passes but the game disagrees, inspect units and caller order. A returned string such as `\"4\"` differs from a number such as `4`. Avoid reordering a map or target array in place. Another part of the game may still need its original order.\n\nWhen motion feels wrong, use the grid and pause. Record the tick, centre in quarter pixels, velocity, cargo and held directions. Predict one step before you press it. Investigate the first disagreement."
+    },
+    {
+      "title": "Make this cabinet yours",
+      "body": "Save a copy of the working kit. Pick a change with a measurable result. A wider hull should still fit through every intended passage. A faster ferry should still stop on the near side of a thin wall. A new patrol must leave a safe window both ways. Edit your copy, design a failing test, then play the same route with the old and new rules. Ask a second pilot which change they can actually feel."
+    }
+  ],
+  "references": [
+    {
+      "title": "MDN · Draw shapes on a canvas",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Drawing_shapes"
+    },
+    {
+      "title": "MDN · Schedule a frame",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+    },
+    {
+      "title": "MDN · Read keyboard events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key"
+    },
+    {
+      "title": "MDN · Capture a pointer",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture"
+    },
+    {
+      "title": "MDN · Respond to a hidden tab",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event"
+    },
+    {
+      "title": "Node.js · Read a file or standard input",
+      "url": "https://nodejs.org/api/fs.html#fsreadfilesyncpath-options"
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+// A project workbook has one public lesson stream, separate solution files
+// and a lazy, course-specific playground. No learner input leaves the page.
+(() => {
+  const page = document.querySelector('.project-course');
+  const id = page.dataset.id;
+  const base = '/static/courses/' + id + '/';
+  const menu = document.getElementById('index');
+  const search = document.getElementById('search');
+  const list = document.getElementById('list');
+  const pad = (n) => String(n).padStart(2, '0');
+  const done = (n) => CourseCheck.done(id, n);
+  const escape = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  const inline = (s) => escape(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+  const paragraphs = (s) => s.split(/\n\n+/).map((part) =>
+    '<p>' + inline(part).replaceAll('\n', '<br>') + '</p>').join('');
+  let course, lessons, units, cleanup;
+
+  async function read(file) {
+    const result = await fetch(base + file);
+    if (!result.ok) throw new Error('Could not load ' + file);
+    return result.json();
+  }
+
+  function code(text, label) {
+    return `<div class="example-block">
+      <div class="row"><small>${escape(label)}</small><button type="button" data-copy>Copy</button></div>
+      <pre tabindex="0">${escape(text)}</pre></div>`;
+  }
+
+  function table([header, ...rows]) {
+    return `<div class="table" tabindex="0"><table><thead><tr>
+      ${header.map((v) => '<th scope="col">' + inline(v) + '</th>').join('')}
+      </tr></thead><tbody>${rows.map((row) =>
+        '<tr>' + row.map((v) => '<td>' + inline(v) + '</td>').join('') + '</tr>').join('')}
+      </tbody></table></div>`;
+  }
+
+  function section(s) {
+    return `<section class="reading">
+      <h2>${inline(s.title)}</h2>${paragraphs(s.body)}
+      ${s.table ? table(s.table) : ''}
+      ${s.code ? code(s.code, 'Example') : ''}
+      ${s.caption ? paragraphs(s.caption) : ''}
+    </section>`;
+  }
+
+  function lessonLink(d, current) {
+    const passed = done(d.number);
+    return `<a class="jump${current === d.number ? ' active' : ''}" href="#${d.number}"
+      ${current === d.number ? 'aria-current="page"' : ''}>
+      <span class="num">${pad(d.number)}</span>${escape(d.title)}
+      ${passed ? '<span class="passed" aria-label="Passed">✓</span>' : ''}</a>`;
+  }
+
+  function outline() {
+    const next = lessons.find((d) => !done(d.number));
+    const count = lessons.filter((d) => done(d.number)).length;
+    return `<header class="collection-hero editorial-hero">
+      <div class="eyebrow">${units.length} units · ${lessons.length} exercises · ${escape(course.language)}</div>
+      <h1>${escape(course.title)}</h1>${paragraphs(course.intro)}
+      <div class="actions">
+        <a href="#${next?.number || 1}" class="btn">${count === 0 ? 'Start lesson 1' : next ? 'Continue with lesson ' + next.number : 'Review lesson 1'}</a>
+        <a class="link" href="#lab">Open ${escape(course.lab)}</a>
+      </div></header>
+      <section class="course-intro">
+        <h2>What you’ll build</h2>${paragraphs(course.project)}
+        <h3>Before you start</h3>${paragraphs(course.prerequisites)}
+        <p>Work in any language that reads standard input and prints text. Each lesson has a sample to trace, a program to write and new cases to check. You can try the checks on this page or run them all with one command on your computer.</p>
+        <div class="actions"><a class="link" href="#guide">Setup and project guide</a>
+        <a class="link" href="${base}kit.zip" download="${id}-kit.zip">Download project kit</a>
+        <a class="link" href="/courses/${id}.py" download>Download checker</a></div>
+      </section>
+      <div class="row break"><h2>Course outline</h2>
+        <button type="button" class="link" data-search>Find a lesson</button>
+      </div>
+      <div class="tiles syllabus">${units.map((u, i) =>
+        `<section class="sheet"><div class="eyebrow">Unit ${pad(i + 1)} · ${u.lessons.filter((d) => done(d.number)).length} / ${u.lessons.length} passed</div>
+           <h3>${escape(u.title)}</h3>${paragraphs(u.goal)}
+           <nav aria-label="Unit ${i + 1} lessons">${u.lessons.map((d) => lessonLink(d)).join('')}</nav></section>`).join('')}</div>`;
+  }
+
+  function setup() {
+    return `${paragraphs(course.setup)}
+      <div class="actions">
+        <a href="${base}kit.zip" download="${id}-kit.zip" class="link">Project kit (.zip)</a>
+        ${id === 'assembly' ? '<a class="link" href="' + base + 'runner.py" download>runner.py</a>' : ''}
+        <a class="link" href="/courses/${id}.py" download>${id}.py checker</a>
+      </div>`;
+  }
+
+  function guide() {
+    return `<div class="eyebrow">${escape(course.title)}</div><h1>Guide &amp; kit</h1>
+      <section class="sheet"><h2>Set up your workspace</h2>${setup()}
+        <h3>Inside the kit</h3>${paragraphs(course.kit)}
+      </section>
+      <section class="reading"><h2>Check a program</h2>
+        <p>Run your first solution with the sample input. Once its output matches, save the checker next to it. From that directory, run this command with Python 3.</p>
+        ${code('python3 ' + id + '.py 1 ' + course.command, 'Lesson 1')}
+        <p>Replace <code>1</code> with the lesson number and everything that follows with your own run command. The checker starts a fresh process for each case. Each input ends with a newline. Output is compared exactly, allowing Windows line endings and an optional final newline.</p>
+        <p>After all cases pass, paste the completion code in that lesson under <strong>Run all tests</strong>. You can also paste each case’s output in the lesson. Both methods save progress only in this browser. Complete every exercise to unlock a new case for your final program.</p>
+      </section>
+      ${course.guide.map(section).join('')}
+      ${course.references?.length ? `<section class="reading"><h2>Further reading</h2><ul>${course.references.map((r) =>
+        '<li><a class="link" href="' + escape(r.url) + '">' + escape(r.title) + '</a></li>').join('')}</ul></section>` : ''}
+      <div class="bar"><a href="#home">Outline</a><a href="#1" class="btn">Start lesson 1</a></div>`;
+  }
+
+  function button(target, label, style = 'solution-button', hide = 'Hide ' + label) {
+    return `<button type="button" class="${style}" data-reveal aria-controls="${target}"
+      aria-expanded="false" data-hide="${hide}">Reveal ${label}</button>`;
+  }
+
+  function help(d) {
+    return `<section class="lesson-help">
+      <div class="actions">${button('hint', 'hint', 'btn')}${button('solution', 'solution')}</div>
+      <section class="panel" id="hint" hidden>
+        <h3>Hint</h3>${paragraphs(d.hint)}
+        <button type="button" class="link" data-reveal aria-controls="review"
+          aria-expanded="false" data-hide="Hide explanation">Why the solution works</button>
+        <div id="review" hidden>${paragraphs(d.why)}</div>
+      </section>
+      <section class="sheet" id="solution" aria-live="polite" hidden></section>
+    </section>`;
+  }
+
+  async function answers(panel, number) {
+    const example = (answer) => `<h3>${inline(answer.title)}</h3>${paragraphs(answer.note)}
+      ${code(answer.code, course.language)}`;
+    panel.textContent = 'Loading solution…';
+    try {
+      const [first, second] = await read('solution-' + number + '.json');
+      panel.innerHTML = example(first) + (second ?
+        button('alternate', 'alternate solution') + '<div id="alternate" hidden>' + example(second) + '</div>' : '');
+      panel.dataset.ready = 'true';
+    } catch {
+      panel.textContent = 'Could not load the solution. Close and reopen it to retry.';
+    }
+  }
+
+  function toggle(btn) {
+    const panel = document.getElementById(btn.getAttribute('aria-controls'));
+    const open = panel.hidden;
+    if (!open) {
+      const child = panel.querySelector('button[data-reveal][aria-expanded="true"]');
+      if (child) toggle(child);
+    }
+    panel.hidden = !open;
+    btn.dataset.show ??= btn.textContent;
+    btn.textContent = open ? btn.dataset.hide : btn.dataset.show;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open && panel.id === 'solution' && !panel.dataset.ready) answers(panel, Number(location.hash.slice(1)));
+  }
+
+  function lesson(d) {
+    const n = d.number;
+    const u = units[d.unit - 1];
+    const end = n === lessons.length;
+    return `<div class="eyebrow">Unit ${pad(d.unit)} · ${escape(u.title)} · Lesson ${pad(n)}</div>
+      <h1>${escape(d.title)}</h1>${paragraphs(d.goal)}
+      <nav class="setnav" aria-label="Lessons in this unit">
+        ${u.lessons.map((item) => `<a href="#${item.number}" aria-label="${pad(item.number)} ${escape(item.title)}"
+          ${item === d ? 'class="here" aria-current="page"' : ''}>${pad(item.number)}</a>`).join('')}
+      </nav>
+      <details class="fold"${n === 1 ? ' open' : ''}><summary>Setup and downloads</summary>${setup()}</details>
+      ${d.sections.map(section).join('')}
+      <section class="sheet">
+        <div class="eyebrow">Exercise ${pad(n)}</div><h2>Your task</h2>${paragraphs(d.task)}
+        <h3>Input</h3>${paragraphs(d.input)}<p>Input is guaranteed to be valid. You don’t need to check the format or reject out-of-range values.</p>
+        <h3>Output</h3>${paragraphs(d.output)}
+        <div class="samples">${code(d.sample.input, 'Sample input')}${code(d.sample.output, 'Sample output')}</div>
+        <h3>Walk through the sample</h3>${paragraphs(d.sample.explanation)}
+      </section>
+      ${d.starter ? '<details class="fold"><summary>Starter code · ' + escape(course.language) + '</summary>' + code(d.starter, 'Starter') + '</details>' : ''}
+      ${id === 'assembly' ? '<details class="fold" id="editor"><summary>Write and run assembly in the debugger</summary><div class="course-lab"></div></details>' : ''}
+      <div id="checker"></div>${help(d)}
+      <section class="reading"><h2>Build on it</h2>${paragraphs(d.build)}
+      ${n === u.lessons.at(-1).number ? '<h3>Unit project</h3>' + paragraphs(u.review) : ''}
+      <div class="actions"><a href="#lab" class="link">Open ${escape(course.lab)}</a><a href="#guide" class="link">Project guide</a></div></section>
+      <nav class="bar" aria-label="Lesson navigation">
+        <a href="#${n === 1 ? 'home' : n - 1}">${n === 1 ? 'Outline' : 'Previous'}</a>
+        <a class="btn" href="#${end ? 'home' : n + 1}">${end ? 'Back to outline' : pad(n + 1) + ' · ' + escape(lessons[n].title)}</a>
+      </nav>`;
+  }
+
+  function find() {
+    const q = search.value.trim().toLowerCase();
+    const n = Number(location.hash.slice(1));
+    list.innerHTML = units.map((u) => {
+      const matches = u.lessons.filter((d) =>
+        [pad(d.number), d.title, u.title, d.goal, ...d.sections.map((s) => s.title)]
+          .join(' ').toLowerCase().includes(q));
+      return matches.length ? '<h3>' + escape(u.title) + '</h3>' +
+        matches.map((d) => lessonLink(d, n)).join('') : '';
+    }).join('') || '<p>No matching lessons</p>';
+  }
+
+  function openMenu() {
+    search.value = '';
+    find();
+    menu.showModal();
+    search.focus();
+  }
+
+  async function copy(btn) {
+    const pre = btn.parentElement.nextElementSibling;
+    try {
+      await navigator.clipboard.writeText(pre.textContent);
+      btn.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      btn.textContent = 'Selected';
+    }
+    setTimeout(() => btn.textContent = 'Copy', 1600);
+  }
+
+  async function lab(root, d, checker) {
+    root.textContent = 'Loading…';
+    try {
+      const module = await import(base + 'lab.js');
+      const check = await checker;
+      if (!root.isConnected) return;
+      root.replaceChildren();
+      cleanup = module.mount(root, d, check);
+    } catch (error) {
+      console.error(error);
+      root.textContent = 'Could not open the lab. Reload the page to try again.';
+    }
+  }
+
+  function render(event) {
+    const key = location.hash.slice(1);
+    const d = lessons.find((item) => String(item.number) === key);
+    const tab = d ? key : ['guide', 'lab'].includes(key) ? key : 'home';
+    if (typeof cleanup === 'function') cleanup();
+    cleanup = null;
+    menu.close();
+    document.querySelectorAll('.course-nav nav a').forEach((a) => {
+      a.classList.toggle('current', a.hash === '#' + tab);
+    });
+    if (d) {
+      page.innerHTML = lesson(d);
+      const check = CourseCheck.mount(id, d.number, find, course.command);
+      const editor = page.querySelector('#editor');
+      if (editor) {
+        editor.ontoggle = () => {
+          if (!editor.open) return;
+          editor.ontoggle = null;
+          lab(editor.querySelector('.course-lab'), d, check);
+        };
+      }
+    } else if (tab === 'lab') {
+      page.innerHTML = `<div class="eyebrow">${escape(course.title)}</div>
+        <h1>${escape(course.lab)}</h1><div class="course-lab"></div>
+        <nav class="bar"><a href="#home">Course outline</a><a href="#guide">Guide &amp; kit</a></nav>`;
+      lab(page.querySelector('.course-lab'));
+    } else {
+      page.innerHTML = tab === 'guide' ? guide() : outline();
+    }
+    const title = d ? d.title : tab === 'lab' ? course.lab : tab === 'guide' ? 'Guide' : 'Outline';
+    document.title = title + ' | ' + course.title;
+    if (event) page.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  async function start() {
+    course = await read('course.json');
+    lessons = course.lessons.map((d, i) => ({ ...d, number: i + 1 }));
+    units = course.units.map((u, i) => ({ ...u, lessons: lessons.filter((d) => d.unit === i + 1) }));
+    CourseProgress.setCapstone(course.final);
+    document.getElementById('lab-link').textContent = course.lab;
+    document.getElementById('menu').onclick = openMenu;
+    document.getElementById('close').onclick = () => menu.close();
+    search.oninput = find;
+    list.onclick = (event) => {
+      if (event.target.closest('a')) menu.close();
+    };
+    page.onclick = (event) => {
+      const btn = event.target.closest('button');
+      if (!btn || btn.closest('.course-lab')) return;
+      if (btn.hasAttribute('data-search')) openMenu();
+      if (btn.hasAttribute('data-reveal')) toggle(btn);
+      if (btn.hasAttribute('data-copy')) copy(btn);
+    };
+    window.addEventListener('hashchange', render);
+    render();
+  }
+  start().catch((error) => {
+    console.error(error);
+    page.innerHTML = '<p role="alert">Unable to load this workbook. Reload the page to try again.</p>';
+  });
+})();

@@ -1,0 +1,88 @@
+{
+  "unit": 5,
+  "title": "Dispatch the nearest depot",
+  "goal": "Start one breadth-first search from several sources and settle equal-distance claims predictably.",
+  "sections": [
+    {
+      "title": "Many starting points, one wave",
+      "body": "Imagine several lit pixels on a strip. Each second, light spreads one position left and right. A pixel’s first lit time is its distance to the closest original source. Mark every original source with distance zero and queue them all before expanding anything. The first layer then includes the neighbours of every source.\n\nThis avoids resetting the visited array for every starting point. It also prevents a distant source from claiming a region before a closer source gets a turn. The same rule works on any unweighted graph.",
+      "code": "from collections import deque\n\ntimes = [-1] * 8\nwave = deque([1, 5])\nfor i in wave:\n    times[i] = 0\nwhile wave:\n    i = wave.popleft()\n    for j in [i - 1, i + 1]:\n        if 0 <= j < len(times) and times[j] == -1:\n            times[j] = times[i] + 1\n            wave.append(j)\nprint(times)",
+      "caption": "The strip reads `[1, 0, 1, 2, 1, 0, 1, 2]`. Pixel 3 is reached at time 2 from either side."
+    },
+    {
+      "title": "Track where a wave came from",
+      "body": "Copy the source label alongside the distance when you discover a new vertex. A FIFO queue preserves the order of sources within a layer when all sources begin sorted by label. All children of a smaller label enter the next layer before children of a larger label. If two waves tie, the smaller label reaches the vertex first.\n\nNeighbour order does not affect which source wins when only the source ID breaks ties. That differs from comparing entire paths, which required sorted neighbours in the previous lesson’s forward search. For directed networks also ask whether help travels outward from a depot or a rider travels toward one. These questions use opposite directions.",
+      "table": [
+        [
+          "Layer",
+          "Claims from depot 1",
+          "Claims from depot 5"
+        ],
+        [
+          "0",
+          "1",
+          "5"
+        ],
+        [
+          "1",
+          "2",
+          "4"
+        ],
+        [
+          "2",
+          "3 wins the tie",
+          "3 already claimed"
+        ]
+      ]
+    },
+    {
+      "title": "A useful correctness check",
+      "body": "In an undirected map, reachable neighbours have distance labels differing by at most one. Otherwise a shorter route to the larger label would run through its neighbour. Every non-source reachable vertex should also have at least one neighbour of the same owner with distance one less."
+    }
+  ],
+  "task": "Dispatch repair vehicles over undirected roads. Each road takes one minute. For every stop, report its travel time from the nearest depot and that depot’s ID. When two depots are equally close, choose the smaller depot ID.",
+  "input": "First `n m k` with 1 to 100000 stops, 0 to 200000 roads and 1 to `n` depots. The next line contains `k` distinct depot IDs in arbitrary order. Then `m` lines each give `u v` for a two-way road. All IDs are 1 through `n`.",
+  "output": "Print one line per stop in increasing stop order with `distance depot`. Print `-1 -1` for an unreachable stop. A depot serves itself at time zero.",
+  "sample": {
+    "input": "6 4 2\n5 1\n1 2\n2 3\n3 4\n4 5",
+    "output": "0 1\n1 1\n2 1\n1 5\n0 5\n-1 -1",
+    "explanation": "The depots begin at 1 and 5. Stop 3 is two minutes from either, so depot 1 wins even though 5 was listed first. Stop 6 is isolated."
+  },
+  "starter": "from collections import deque\n\nn, m, k = map(int, input().split())\ndepots = list(map(int, input().split()))\nroads = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v = map(int, input().split())\n    roads[u].append(v)\n    roads[v].append(u)\ndistance = [-1] * (n + 1)\nowner = [-1] * (n + 1)\n# Initialize every depot, then expand the shared queue.",
+  "hint": "Sort only the depot list. Why does the FIFO rule preserve the order of their labels inside every later distance layer?",
+  "why": "The initial queue contains every distance-zero vertex in increasing owner order. Inductively, expanding one layer appends owner labels in that same order to the next. Already visited vertices can only remove duplicate claims. First discovery therefore minimizes distance first and owner ID second. A component without a depot is never reached.",
+  "solutions": [
+    {
+      "title": "One ordered starting layer",
+      "note": "Sorting the depots takes `O(k log(k + 1))`. The shared traversal takes `O(n + m)` time and space. No search is repeated for individual depots.",
+      "code": "from collections import deque\n\nn, m, k = map(int, input().split())\ndepots = sorted(map(int, input().split()))\nroads = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v = map(int, input().split())\n    roads[u].append(v)\n    roads[v].append(u)\n\ndistance = [-1] * (n + 1)\nowner = [-1] * (n + 1)\nqueue = deque(depots)\nfor d in depots:\n    distance[d] = 0\n    owner[d] = d\nwhile queue:\n    u = queue.popleft()\n    for v in roads[u]:\n        if distance[v] == -1:\n            distance[v] = distance[u] + 1\n            owner[v] = owner[u]\n            queue.append(v)\nfor v in range(1, n + 1):\n    print(distance[v], owner[v])"
+    }
+  ],
+  "build": "List stops whose owner would change if the busiest depot closed. Compare the labels before and after removing that depot from the initial queue. On the sample, closing depot 1 moves stops 1, 2 and 3 to depot 5 while 6 remains unreachable.",
+  "cases": [
+    [
+      "1 0 1\n1",
+      "0 1"
+    ],
+    [
+      "3 0 2\n3 1",
+      "0 1\n-1 -1\n0 3"
+    ],
+    [
+      "3 2 2\n3 1\n2 3\n2 1",
+      "0 1\n1 1\n0 3"
+    ],
+    [
+      "4 3 1\n4\n1 2\n2 3\n3 4",
+      "3 4\n2 4\n1 4\n0 4"
+    ],
+    [
+      "4 3 2\n4 2\n4 3\n3 2\n1 4",
+      "1 4\n0 2\n1 2\n0 4"
+    ],
+    [
+      "5 4 2\n5 1\n5 2\n1 2\n2 3\n3 4",
+      "0 1\n1 1\n2 1\n3 1\n0 5"
+    ]
+  ]
+}

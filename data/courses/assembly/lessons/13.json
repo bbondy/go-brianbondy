@@ -1,0 +1,99 @@
+{
+  "unit": 3,
+  "title": "Process a stream of updates",
+  "goal": "Use a count and a backward branch to repeat a block exactly the required number of times.",
+  "sections": [
+    {
+      "title": "A loop is a path back to a label",
+      "body": "The instructions we have used so far can also repeat work. A label above a block gives the branch a way back to its beginning. Choose a piece of state that moves steadily toward a stopping condition. For a fixed number of repetitions, a remaining count is a good choice.\n\nSuppose you want to total a group of measurements. The first input gives the group size. Keep a register for the remaining count and another for the sum. Before each read, the sum covers exactly the inputs already consumed. A statement that stays true at the same place on each trip around a loop is called a loop invariant.",
+      "code": "li a7, 5\necall\nmv t0, a0\nli t1, 0\nagain:\n    beq t0, zero, done\n    ecall\n    add t1, t1, a0\n    addi t0, t0, -1\n    j again\ndone:\nmv a0, t1\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Set a stop line on the `beq` instruction and run with `3 4 -2 7`. Each time the machine pauses there, compare the registers with the table.",
+      "table": [
+        [
+          "Measurements consumed",
+          "Remaining t0",
+          "Total t1"
+        ],
+        [
+          "0",
+          "3",
+          "0"
+        ],
+        [
+          "1",
+          "2",
+          "4"
+        ],
+        [
+          "2",
+          "1",
+          "2"
+        ],
+        [
+          "3",
+          "0",
+          "9"
+        ]
+      ]
+    },
+    {
+      "title": "Choose where to stop",
+      "body": "Testing at the top of the loop works even for an empty group, since a zero count goes directly to the end. If you know a group contains at least one value, you can put the test at the bottom. Now the block always runs once. It repeats only when the updated count is nonzero.\n\nHere is a count-down program that prints positive integers beginning with a supplied n. The count itself is the output, so the loop needs no additional storage. Notice that inside the block `ecall` still means print. To alternate input and output you would have to set `a7` explicitly for each operation.",
+      "code": "li a7, 5\necall\nli a7, 1\nagain:\n    ecall\n    addi a0, a0, -1\n    bne a0, zero, again\nli a7, 10\necall",
+      "caption": "Use a positive input such as `3`. The three output lines are 3, 2 and 1. With a zero starting value this particular loop would walk away from zero and hit the runner’s step limit. Read the input bounds before choosing the loop shape."
+    }
+  ],
+  "task": "Animate a row internally by applying a list of pixel toggles. Begin with the given row and flip each specified column once in order. Report only the final row. The list may be empty and columns may appear more than once.",
+  "input": "The first two integers are `row n`, with row between 0 and 255 and n between 0 and 64 inclusive. Exactly n further integers give columns between 0 and 7.",
+  "output": "Print the final row in decimal on one line.",
+  "sample": {
+    "input": "16 4 0 3 0 7",
+    "output": "1",
+    "explanation": "The row values after the four toggles are 144, 128, 0 and 1. The two visits to column 0 undo one another."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\nmv t1, a0       # number of columns still to read\nagain:\n    # Stop before trying to read an empty list.\n    # Read one column, update t0 and advance the count.\ndone:\nmv a0, t0\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "Decide which register names mean row and remaining count. Test the count before a read. Every path back to the test should have consumed one column.",
+  "why": "At the top of the loop, the row is the result of exactly the consumed toggles and the count is the number of unread columns. XOR with a single-column mask and a decrement preserve this relationship. Since the count falls from n to zero, the output is the row after exactly n updates. No update occurs for n = 0.",
+  "solutions": [
+    {
+      "title": "Apply each toggle as it arrives",
+      "note": "Only the active row, the count and a mask are needed. The memory cost stays constant as the input grows.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nmv t1, a0\nli t2, 128\nagain:\n    beq t1, zero, done\n    ecall\n    srl t3, t2, a0\n    xor t0, t0, t3\n    addi t1, t1, -1\n    j again\ndone:\nmv a0, t0\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Turn the editor into a trace tool by printing the row after each toggle. Remember to restore service 5 before each subsequent read. For `0 3 0 2 0` expect lines 128, 160 and 32.",
+  "cases": [
+    [
+      "93 0",
+      "93"
+    ],
+    [
+      "0 1 0",
+      "128"
+    ],
+    [
+      "255 1 7",
+      "254"
+    ],
+    [
+      "22 2 3 3",
+      "22"
+    ],
+    [
+      "0 8 0 1 2 3 4 5 6 7",
+      "255"
+    ],
+    [
+      "128 3 0 0 0",
+      "0"
+    ],
+    [
+      "129 4 7 0 1 2",
+      "96"
+    ],
+    [
+      "91 64 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4",
+      "91"
+    ]
+  ]
+}

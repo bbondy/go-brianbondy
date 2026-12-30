@@ -1,0 +1,97 @@
+{
+  "unit": 3,
+  "title": "Switch a gate with the cargo",
+  "goal": "Derive the current walls from a permanent map and one piece of flight state.",
+  "sections": [
+    {
+      "title": "Make the return trip a new puzzle",
+      "body": "An empty ferry slips through a blue B gate. Pick up an ember and that same gate becomes solid, while the amber A gate opens. A good map lets the pilot see both paths before committing. Solid bars mark a barrier. A broken outline marks a passable opening. The two patterns carry the same information as the colours.\n\nKeep each gate in the chart, even when it is open. Removing it from the original map would lose its location when the ferry changes cargo again. Compute a temporary list of obstacles from the permanent list and a loaded flag.",
+      "table": [
+        [
+          "Marker",
+          "Empty ferry",
+          "Loaded ferry"
+        ],
+        [
+          "#",
+          "Solid",
+          "Solid"
+        ],
+        [
+          "A",
+          "Solid",
+          "Open"
+        ],
+        [
+          "B",
+          "Open",
+          "Solid"
+        ],
+        [
+          "D or *",
+          "Open",
+          "Open"
+        ]
+      ]
+    },
+    {
+      "title": "Filter, then reshape",
+      "body": "Imagine a stock list with shelf, price and type. A cashier wants only the shelf and price of the books. JavaScript’s `filter` keeps values whose test passes. `map` transforms each retained value and keeps the same order. Both produce arrays the caller can use without changing the stock list.\n\nUse parentheses around a destructured parameter in an arrow function. An empty slot inside the brackets skips a value. The second callback below ignores the third entry by simply stopping after the price.",
+      "code": "const stock = [[2, 7, \"book\"], [1, 2, \"pen\"], [4, 5, \"book\"]];\nconst books = stock.filter(([, , kind]) => kind === \"book\");\nconst tags = books.map(([shelf, price]) => [shelf, price]);\nconsole.log(JSON.stringify(tags));",
+      "caption": "The tags are `[[2,7],[4,5]]`. A single loop can accomplish both operations when allocation matters."
+    },
+    {
+      "title": "Choose a moment to switch",
+      "body": "The flight tick checks solid tiles using cargo at the start of movement. It moves the ferry, resolves contacts and then updates cargo. A newly closed gate will count on the next movement. That ordering avoids collisions appearing in the middle of a two-axis step.\n\nChart design also matters. A ferry picking up an ember while halfway through a shutter could suddenly be trapped inside a wall. We leave a clear separation between all switches and all pickup or delivery locations. A later workshop rule enforces the spacing."
+    }
+  ],
+  "task": "Write `blockers`. Choose the solid tiles for this flight according to the table. Return their positions in the same order as the supplied objects, without changing the input.",
+  "input": "One JSON array `[objects,loaded]`. Objects is an array with 0 to 2048 triples `[column,row,symbol]`. Coordinates are integers from 0 to 63 and symbols are `# D * A B` without spaces. Loaded is a JSON boolean.",
+  "output": "Print one compact JSON array of `[column,row]` pairs. Use `[]` when the way is clear.",
+  "sample": {
+    "input": "[[[0,0,\"A\"],[1,0,\"#\"],[4,3,\"B\"],[1,7,\"*\"]],true]",
+    "output": "[[1,0],[4,3]]",
+    "explanation": "With cargo, the amber gate is open. The stone and blue gate remain solid."
+  },
+  "starter": "function blockers(objects, loaded) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(blockers(...args)));\n});",
+  "hint": "Exactly one kind of gate is closed on a tick. Pick its letter once before scanning the objects.",
+  "why": "Every marker has one of three roles. Stone always blocks, the selected gate blocks and the remaining markers do nothing. A single pass adds every required location once. Computing a fresh list lets the same map produce a different result on the return trip.",
+  "solutions": [
+    {
+      "title": "Select the closed gate",
+      "note": "One pass over the markers builds a fresh list of solid positions.",
+      "code": "function blockers(objects, loaded) {\n  const closed = loaded ? \"B\" : \"A\";\n  const result = [];\n  for (const [x, y, tile] of objects) {\n    if (tile === \"#\" || tile === closed) result.push([x, y]);\n  }\n  return result;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(blockers(...args)));\n});"
+    }
+  ],
+  "build": "Install `blockers`. Select chart three and enable hitboxes. Identify which gate should stop an empty ferry. Once pickup works in lesson 18, revisit the same place carrying a spark and check that the solid outline changes lanes.",
+  "cases": [
+    [
+      "[[],false]",
+      "[]"
+    ],
+    [
+      "[[[2,2,\"A\"]],false]",
+      "[[2,2]]"
+    ],
+    [
+      "[[[2,2,\"A\"]],true]",
+      "[]"
+    ],
+    [
+      "[[[3,1,\"B\"],[0,0,\"D\"]],false]",
+      "[]"
+    ],
+    [
+      "[[[3,1,\"B\"],[0,0,\"D\"]],true]",
+      "[[3,1]]"
+    ],
+    [
+      "[[[0,4,\"#\"],[3,2,\"A\"],[3,1,\"#\"],[0,2,\"*\"]],false]",
+      "[[0,4],[3,2],[3,1]]"
+    ],
+    [
+      "[[[3,2,\"*\"],[4,1,\"D\"]],true]",
+      "[]"
+    ]
+  ]
+}

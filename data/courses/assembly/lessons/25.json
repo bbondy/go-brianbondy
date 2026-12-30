@@ -1,0 +1,121 @@
+{
+  "unit": 5,
+  "title": "Design a clipped line routine",
+  "goal": "Give a reusable function a precise pixel contract and test its boundary conditions.",
+  "sections": [
+    {
+      "title": "Separate the mask from the drawing",
+      "body": "Suppose one part of a program describes which lights a shape covers. A second part decides whether to set them, erase them or toggle them. A useful interface between those parts is an eight-bit mask. A mask says nothing about the current display contents, so you can test the geometry independently.\n\nHere is a geometry helper for two mirrored points. It receives a column in a0 and returns a mask containing that point and its mirror. The caller prints the mask to make it easy to test.",
+      "code": "li a7, 5\necall\njal ra, mirrored_pair\nli a7, 1\necall\nli a7, 10\necall\n\nmirrored_pair:\n    li t0, 128\n    srl t0, t0, a0\n    li t1, 1\n    sll t1, t1, a0\n    or a0, t0, t1\n    ret",
+      "caption": "Input 1 lights columns 1 and 6. The result is 64 + 2 = 66. Input 6 gives the same pattern. To switch those lights on later, you can OR the mask into an existing row."
+    },
+    {
+      "title": "Define clipping at the right edge",
+      "body": "Clipping means keeping the visible part of a shape and dropping everything outside the display. Consider a horizontal run beginning at column 6 and asking for five pixels. The intended columns are 6 through 10. Only 6 and 7 exist. The run must end there, leaving column 0 of every other row untouched.\n\nFor a line of width w beginning at x, the right edge is easier to express as an exclusive bound. The requested positions satisfy `x ≤ column < x + w`. Intersect that interval with `0 ≤ column < 8`. The number of visible positions is the smaller of w and `8 − x`. A useful test set includes a line that just fits and one that crosses the edge by a single position.",
+      "table": [
+        [
+          "Start x",
+          "Length",
+          "Visible columns",
+          "Pattern"
+        ],
+        [
+          "0",
+          "1",
+          "0",
+          "10000000"
+        ],
+        [
+          "2",
+          "3",
+          "2, 3, 4",
+          "00111000"
+        ],
+        [
+          "5",
+          "3",
+          "5, 6, 7",
+          "00000111"
+        ],
+        [
+          "5",
+          "4",
+          "5, 6, 7",
+          "00000111"
+        ]
+      ]
+    },
+    {
+      "title": "Shift one step beyond the edge",
+      "body": "A mask containing just the lowest bit becomes zero after one logical right shift. Additional right shifts of zero still give zero. This is useful if you want an operation to become harmless once it passes the edge. Keep the count in range. A variable shift by 32 would start over because the machine reads only five count bits.\n\nFor a different strategy, start with eight ones. Shifting this pattern logically right by a chosen start leaves a run covering the entire suffix from that column to the right edge. Two such suffix masks can describe the region between their starts.",
+      "code": "li a7, 5\necall\nli t0, 255\nsrl a0, t0, a0\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "For input 3 the result is 31, the pattern `00011111`. For input 8 the result is zero. Sketch how two suffixes could cancel their shared tail."
+    }
+  ],
+  "task": "Implement a leaf routine named `segment`. Give it a starting column in a0 and a positive pixel count in a1. Return the byte mask of a horizontal line extending to the right, clipped to the display width. Include a main program that reads the two arguments and prints the returned mask.",
+  "input": "Two decimal integers `x length`. The starting column x is from 0 through 7. The length is from 1 through 8 inclusive.",
+  "output": "Print the resulting mask as one decimal integer from 0 through 255.",
+  "sample": {
+    "input": "6 5",
+    "output": "3",
+    "explanation": "Columns 6 and 7 contribute values 2 and 1. The other three requested positions fall outside the row, leaving the mask 3."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, segment\nli a7, 1\necall\nli a7, 10\necall\n\nsegment:\n    # a0 is x, a1 is the requested length.\n    # Return the visible mask in a0.\n    ret",
+  "hint": "Begin with a single selected pixel. What does OR do when the moving pixel reaches zero? An alternative is to combine two suffix masks.",
+  "why": "Starting at bit 7 − x, each one-bit right shift visits the next column. Once the mask falls off the right side, its later contributions are zero. OR accumulates the visible positions and cannot wrap them around. In the two-suffix version, the region beyond x + length appears in both suffixes and XOR removes it. The largest shift is 15, safely below 32.",
+  "solutions": [
+    {
+      "title": "Move a single pixel across the row",
+      "note": "This routine needs no explicit edge comparison. Save it for the final unit.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, segment\nli a7, 1\necall\nli a7, 10\necall\n\nsegment:\n    li t0, 128\n    srl t0, t0, a0    # first pixel\n    li a0, 0\nsegment_next:\n    or a0, a0, t0\n    srli t0, t0, 1\n    addi a1, a1, -1\n    bne a1, zero, segment_next\n    ret"
+    },
+    {
+      "title": "Cancel the shared suffix",
+      "note": "Use a fixed number of operations for every length. Compare this with the loop by counting debugger steps on a full-width line.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, segment\nli a7, 1\necall\nli a7, 10\necall\n\nsegment:\n    li t0, 255\n    srl t1, t0, a0\n    add t2, a0, a1\n    srl t2, t0, t2\n    xor a0, t1, t2\n    ret"
+    }
+  ],
+  "build": "Add a caller that reads an existing row as a third input and ORs the returned mask into it. With x = 2, length = 3 and initial row 129 the result should be 185. Save the routine by itself for the display controller.",
+  "cases": [
+    [
+      "0 1",
+      "128"
+    ],
+    [
+      "0 8",
+      "255"
+    ],
+    [
+      "7 1",
+      "1"
+    ],
+    [
+      "7 8",
+      "1"
+    ],
+    [
+      "1 7",
+      "127"
+    ],
+    [
+      "1 8",
+      "127"
+    ],
+    [
+      "2 3",
+      "56"
+    ],
+    [
+      "5 3",
+      "7"
+    ],
+    [
+      "5 4",
+      "7"
+    ],
+    [
+      "4 2",
+      "12"
+    ]
+  ]
+}

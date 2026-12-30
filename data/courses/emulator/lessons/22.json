@@ -1,0 +1,65 @@
+{
+  "unit": 5,
+  "title": "End a frame without resetting",
+  "goal": "Preserve machine state across WAIT instructions and stop a replay on the first terminal status.",
+  "sections": [
+    {
+      "title": "WAIT is a contract with the host",
+      "body": "The guest needs a way to say it has finished drawing. WAIT (31 hex) advances PC just like any other instruction, then returns WAIT. The host may display the image and collect another input. The next frame starts at the advanced PC with the same A, X, C, stack and RAM. STOP ends the whole program instead.\n\nSet a fresh attempt budget at the beginning of each frame. Neither a jump nor KEY starts a new frame. A program spinning without WAIT will exhaust the budget and end this replay with LIMIT. A program that executes WAIT on its final attempt has delivered the frame on time."
+    },
+    {
+      "title": "Nested loops have separate jobs",
+      "body": "The outer loop chooses a button sample. The inner loop uses that sample for every instruction until a boundary. In Python a break exits only its nearest loop. Returning a status from a helper avoids guessing which loop a break was meant to end.\n\nConsider an audio recorder that reads a packet until it finds a marker. It can stop between packets and keep its position in the stream.",
+      "code": "def packet(stream):\n    for item in stream:\n        if item == 0:\n            return \"boundary\"\n    return \"end\"\n\nstream = iter([2, 0, 5, 6, 0])\nfor _ in range(3):\n    print(packet(stream))",
+      "caption": "The calls return boundary, boundary and end. Creating the iterator outside the loop means the second call resumes after the first marker."
+    }
+  ],
+  "task": "Run a replay for a console subset with STOP (00), ADD (10), JMP (20), KEY (30) and WAIT (31). Begin A and PC at zero. Use the same button mask throughout each frame. Continue only after WAIT. A bad fetch faults. If the last supplied mask ends at WAIT, report WAIT.",
+  "input": "First line contains frame count F (1–100) and budget B per frame (1–200). Second line contains 1–128 space-separated uppercase hex words from the given subset. The third line contains F decimal masks (0–3).",
+  "output": "Print the final status (WAIT, STOP, LIMIT or FAULT), number of frames started, final PC and A in decimal, separated by spaces.",
+  "sample": {
+    "input": "3 4\n3000 1005 3100 2000\n1 2 3",
+    "output": "WAIT 3 6 8",
+    "explanation": "Each KEY replaces A. The first frame uses three attempts. Later frames jump back before reading the new sample, so they use four. The last adds five to three."
+  },
+  "hint": "Keep the guest registers outside both loops. A WAIT ends only the inner loop. A LIMIT, STOP or FAULT ends the replay.",
+  "why": "Each iteration of the outer loop starts exactly one frame and supplies one stable mask. The inner loop returns the first event, or LIMIT if none occurs. The advanced PC survives WAIT, so the following frame resumes at the right instruction. Each frame consumes at most B attempts.",
+  "build": "Implement frame in machine.py and complete the WAIT instruction. Run Tests.test_display. Use a budget of 8 on the first Sweep frame and 8 on the second. Explain why the second needs one extra attempt to reach WAIT.",
+  "solutions": [
+    {
+      "title": "Resume the machine on WAIT",
+      "note": "The helper returns a status, PC and A together. Python unpacks the tuple directly into the state for the next frame.",
+      "code": "frames, budget = map(int, input().split())\nrom = bytes.fromhex(input())\ninputs = list(map(int, input().split()))\n\ndef frame(pc, a, mask):\n    for _ in range(budget):\n        if pc % 2 or pc + 1 >= len(rom):\n            return \"FAULT\", pc, a\n        op, k = rom[pc:pc + 2]\n        pc = (pc + 2) % 256\n        if op == 0:\n            return \"STOP\", pc, a\n        if op == 0x10:\n            a = (a + k) % 256\n        elif op == 0x20:\n            pc = k\n        elif op == 0x30:\n            a = mask\n        elif op == 0x31:\n            return \"WAIT\", pc, a\n    return \"LIMIT\", pc, a\n\npc = a = 0\nfor number, mask in enumerate(inputs, 1):\n    status, pc, a = frame(pc, a, mask)\n    if status != \"WAIT\":\n        break\nprint(status, number, pc, a)"
+    }
+  ],
+  "cases": [
+    [
+      "2 1\n3100 0000\n0 1",
+      "STOP 2 4 0"
+    ],
+    [
+      "1 1\n3000\n2",
+      "LIMIT 1 2 2"
+    ],
+    [
+      "3 5\n3100\n0 1 2",
+      "FAULT 2 2 0"
+    ],
+    [
+      "3 3\n1001 3100 2000\n0 0 0",
+      "WAIT 3 4 3"
+    ],
+    [
+      "2 20\n3000 3000 0000\n2 1",
+      "STOP 1 6 2"
+    ],
+    [
+      "2 3\n2000\n1 3",
+      "LIMIT 1 0 0"
+    ],
+    [
+      "2 2\n3000 3100 2001\n2 0",
+      "FAULT 2 1 2"
+    ]
+  ]
+}

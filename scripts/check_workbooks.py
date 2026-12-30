@@ -1,0 +1,73 @@
+"""Run the project workbooks' reference programs against samples and tests.
+
+Run only on reviewed course sources. This executes repository code locally.
+The public site only compares text and never runs a learner's native programs.
+"""
+import argparse
+import json
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / "data/courses"
+CATALOG = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+PROJECTS = {c["id"]: c for c in CATALOG if c["id"] not in ("ccc", "lab")}
+
+
+def command_for(slug, file):
+    if slug == "arcade":
+        return ["node", str(file.with_suffix(".js"))]
+    if slug == "assembly":
+        return [sys.executable, str(ROOT / "assembly/kit/runner.py"), str(file.with_suffix(".s"))]
+    return [sys.executable, str(file.with_suffix(".py"))]
+
+
+def check_lesson(path):
+    lesson = json.loads(path.read_text(encoding="utf-8"))
+    slug = path.parents[1].name
+    sample = lesson["sample"]
+    cases = [(sample["input"], sample["output"]), *lesson["cases"]]
+    count = 0
+    with tempfile.TemporaryDirectory() as workspace:
+        command = command_for(slug, Path(workspace) / "solution")
+        for solution in lesson["solutions"]:
+            Path(command[-1]).write_text(solution["code"] + "\n", encoding="utf-8")
+            for number, (given, expected) in enumerate(cases):
+                label = f'{slug}/{path.stem} {solution["title"]}, case {number or "sample"}'
+                try:
+                    run = subprocess.run(command, cwd=workspace, input=(given + "\n").encode(),
+                                         capture_output=True, timeout=10)
+                except subprocess.TimeoutExpired as exc:
+                    raise RuntimeError(f"{label} timed out") from exc
+                actual = run.stdout.replace(b"\r\n", b"\n")
+                if run.returncode or actual not in (expected.encode(), (expected + "\n").encode()):
+                    raise RuntimeError(f"{label}\nInput: {given[:400]!r}\n"
+                                       f"Expected: {expected[:400]!r}\nGot: {actual[:400]!r}\n"
+                                       f"{run.stderr.decode(errors='replace')[:600]}")
+                count += 1
+    return len(lesson["solutions"]), count
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("courses", nargs="*", help="Course IDs. Default: all project workbooks.")
+    parser.add_argument("--jobs", type=int, default=3, help="Concurrent lessons")
+    parser.add_argument("--lesson", type=int, help="Check only this lesson number")
+    args = parser.parse_args()
+    total = [0, 0, 0]
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        for slug in args.courses or PROJECTS:
+            if slug not in PROJECTS:
+                parser.error("Choose one of " + ", ".join(PROJECTS))
+            numbers = [args.lesson] if args.lesson else range(1, PROJECTS[slug]["lessons"] + 1)
+            files = [ROOT / slug / "lessons" / f"{n:02d}.json" for n in numbers]
+            programs, runs = map(sum, zip(*pool.map(check_lesson, files)))
+            print(f"{slug}: {len(files)} lessons, {programs} programs, {runs} passed", flush=True)
+            total = [total[0] + len(files), total[1] + programs, total[2] + runs]
+    print("All passed. {} lessons, {} programs, {} runs.".format(*total))
+
+
+if __name__ == "__main__":
+    main()

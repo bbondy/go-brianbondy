@@ -1,0 +1,65 @@
+{
+  "unit": 1,
+  "title": "Pack a cartridge word",
+  "goal": "Keep the opcode and operand in their specified byte order when writing cartridge text.",
+  "sections": [
+    {
+      "title": "Separate action from data",
+      "body": "A processor’s instruction set is a dictionary of tiny actions. Lumen-8 instruction 01 means load a constant into A. The action number is the opcode. The constant following it is an operand. Together `01 2A` means place decimal 42 in A. The processor sees the bytes in that order regardless of the computer hosting the emulator.\n\nLumen-8 uses two bytes for every action, even STOP. Its second byte is ignored but still occupies space. This makes it easy to find instruction boundaries. The next word begins exactly two bytes later. The assembly names used by humans such as `LDI 42` disappear after translation."
+    },
+    {
+      "title": "Grouping without changing order",
+      "body": "A ticket machine stores a zone and a seat in two bytes. The paper printer can join two fixed-width fields, or first treat the zone as the coefficient of 256 and the seat as the units digit. The two paths agree because one byte occupies two hex positions.\n\nAvoid reinterpreting a host computer’s two-byte integer as raw memory. That could reverse the two bytes on a different computer. The format here specifies which byte comes first.",
+      "code": "zone, seat = 5, 12\nticket = (zone << 8) | seat\nprint(f\"{ticket:04X}\")\nprint(f\"{zone:02X}-{seat:02X}\")",
+      "caption": "The packed ticket is 050C. The labeled fields are 05-0C. Decimal 12 occupies the low byte. The shifted zone leaves eight zero bits there."
+    }
+  ],
+  "task": "Write the encoder for a cartridge editor. Translate one opcode and one operand to a four-character word, keeping leading zeroes even for ignored operands.",
+  "input": "Two decimal integers on one line, opcode O and operand K, both 0–255. The editor can encode unknown opcodes for testing.",
+  "output": "Print four uppercase hexadecimal digits without spaces or a prefix. The first two represent O.",
+  "sample": {
+    "input": "16 255",
+    "output": "10FF",
+    "explanation": "The opcode 16 is 10 in hex. The operand 255 uses the two digits FF. Concatenate the two fields."
+  },
+  "hint": "Test 0 and 1 in both positions. If your output has fewer than four characters, check when you add the padding.",
+  "why": "Each input already fits in two hex digits. Padding each field individually makes the result unambiguous. Splitting any encoded word after its second character recovers exactly the two inputs.",
+  "build": "Encode the three pairs (1, 48), (4, 240) and (0, 0). Separate the resulting words with spaces and load them into the Console lab. Step twice. The first screen byte should read 30 hex and two pixels should be lit.",
+  "solutions": [
+    {
+      "title": "Format two fields",
+      "note": "The format width is a minimum. The byte bounds guarantee neither field needs more than that minimum.",
+      "code": "op, arg = map(int, input().split())\nprint(f\"{op:02X}{arg:02X}\")"
+    }
+  ],
+  "cases": [
+    [
+      "0 0",
+      "0000"
+    ],
+    [
+      "1 0",
+      "0100"
+    ],
+    [
+      "0 1",
+      "0001"
+    ],
+    [
+      "255 255",
+      "FFFF"
+    ],
+    [
+      "32 8",
+      "2008"
+    ],
+    [
+      "254 7",
+      "FE07"
+    ],
+    [
+      "17 33",
+      "1121"
+    ]
+  ]
+}

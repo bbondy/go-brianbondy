@@ -1,0 +1,101 @@
+{
+  "unit": 4,
+  "title": "Give a crash a fair recovery",
+  "goal": "Count down a temporary shield without losing a tick or restarting the countdown.",
+  "sections": [
+    {
+      "title": "The cost of a second hit",
+      "body": "Touch a drone at 50 ticks per second and a slow response could cost several hulls before the player even sees the first collision. On a damaging hit the game sends the ferry home, empties the hold and grants a brief protected interval if a hull remains. Show that protection as a ring. A visible timer helps the player learn when flight becomes risky again.\n\nUse simulation ticks for the shield so pausing freezes it. At 20 milliseconds per tick, 75 ticks give 1.5 seconds. The hit itself ends the current tick. All 75 protective ticks still lie ahead.",
+      "table": [
+        [
+          "Tick",
+          "Protection at contact",
+          "Protection afterwards"
+        ],
+        [
+          "Crash",
+          "0",
+          "75"
+        ],
+        [
+          "Next",
+          "75",
+          "74"
+        ],
+        [
+          "Last protected",
+          "1",
+          "0"
+        ],
+        [
+          "First vulnerable",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "title": "Update after the contact test",
+      "body": "The number at the beginning of a tick answers whether protection still applies. If it is one, this is the last protected tick. Subtracting before collision detection would shorten the shield by a tick.\n\nThink of a pass that permits two visits. Check whether an entry is allowed before recording the visit. A counter at its floor stays there.",
+      "code": "let remaining = 2;\nfor (let i = 0; i < 4; i++) {\n  const allowed = remaining > 0;\n  remaining = Math.max(0, remaining - 1);\n  console.log(allowed, remaining);\n}",
+      "caption": "The first two entries succeed. The counter reads zero after the second and stays there."
+    },
+    {
+      "title": "Keep the handoff small",
+      "body": "The previous lesson already decided whether a hit was damaging. The new rule receives that decision. It does not need to know the location of any drone. A protected overlap arrives as an ordinary event such as `\"none\"` and consumes a tick of the shield as usual.\n\nA crash on the final hull leaves no pilot to protect. Keep the displayed shield at zero and allow the outcome rule to end the campaign. The previous cargo rule continues to clear only the carried ember."
+    }
+  ],
+  "task": "Write `hullStep`. A resolved hit costs one hull and sets the shield to 75 if any hull remains, otherwise to 0. Every other event leaves the hull count alone and consumes one shield tick down to a minimum of zero.",
+  "input": "One JSON array `[hulls,shield,event]`. Hulls is an integer 1 to 9 and shield is an integer 0 to 75. Event is `\"hit\"`, `\"take\"`, `\"drop\"` or `\"none\"`. A hit has already passed arbitration and occurs only with shield 0.",
+  "output": "Print compact JSON `[remainingHulls,newShield]`.",
+  "sample": {
+    "input": "[2,0,\"hit\"]",
+    "output": "[1,75]",
+    "explanation": "One hull survives and the next 75 ticks are protected. The crash tick consumes none of them."
+  },
+  "starter": "function hullStep(hulls, shield, event) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(hullStep(...args)));\n});",
+  "hint": "Separate the event that creates protection from the events that consume it.",
+  "why": "A fresh timer value of 75 reaches zero after exactly 75 subsequent ordinary ticks. The contact rule sees every value from 75 down to 1 before the decrement. Saturating at zero keeps the countdown valid even after long periods without a hit.",
+  "solutions": [
+    {
+      "title": "Reset or decrement",
+      "note": "The two mutually exclusive branches prevent a freshly assigned shield from being spent too early.",
+      "code": "function hullStep(hulls, shield, event) {\n  if (event === \"hit\") {\n    const remaining = hulls - 1;\n    return [remaining, remaining ? 75 : 0];\n  }\n  return [hulls, Math.max(0, shield - 1)];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(hullStep(...args)));\n});"
+    }
+  ],
+  "build": "Install `hullStep`. Hit a drone on chart two while carrying a light. Verify that the light returns to its tile and your ship starts at home with a shield. Pause to inspect the ring, then check the exact tick on which its count expires.",
+  "cases": [
+    [
+      "[1,0,\"hit\"]",
+      "[0,0]"
+    ],
+    [
+      "[3,0,\"hit\"]",
+      "[2,75]"
+    ],
+    [
+      "[2,1,\"none\"]",
+      "[2,0]"
+    ],
+    [
+      "[2,2,\"take\"]",
+      "[2,1]"
+    ],
+    [
+      "[1,75,\"drop\"]",
+      "[1,74]"
+    ],
+    [
+      "[1,0,\"none\"]",
+      "[1,0]"
+    ],
+    [
+      "[3,0,\"drop\"]",
+      "[3,0]"
+    ],
+    [
+      "[9,37,\"none\"]",
+      "[9,36]"
+    ]
+  ]
+}

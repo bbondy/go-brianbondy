@@ -1,0 +1,101 @@
+{
+  "unit": 7,
+  "title": "Buy travel passes on the right days",
+  "goal": "Optimize a sequence of purchases by considering the first uncovered day and reusing solutions for the remaining dates.",
+  "sections": [
+    {
+      "title": "A tempting greedy shortcut",
+      "body": "A reading room rents desks for one day at 4 coins or seven consecutive days at 14 coins. The longer rental has a lower cost per calendar day, yet a visitor attending only on days 1 and 10 should pay 8. A purchase’s value depends on the actual calendar and the other purchases that may follow.\n\nStart with the first uncovered visit. A pass covering that visit might have started earlier. Shifting its start to the visit itself loses no future visit and can extend its reach. Earlier visits have already been handled. Therefore it is sufficient to consider passes beginning exactly at the first uncovered date."
+    },
+    {
+      "title": "A suffix is a complete subproblem",
+      "body": "Define `best[i]` as the minimum expense of covering visits from index `i` onward. A pass beginning on day `d` and lasting `length` covers days up to but excluding `d + length`. The next state is the first visit on or after that boundary. Lesson 4’s lower bound finds it directly.\n\nThe empty suffix at index `n` costs zero. Every purchase covers at least one visit, so its next state has a strictly larger index. Filling from the last visit backward guarantees these values already exist when needed.",
+      "code": "from bisect import bisect_left\n\nvisits = [2, 4, 7, 9, 10]\nfor length in [1, 5, 7]:\n    end = visits[0] + length\n    next_index = bisect_left(visits, end)\n    print(length, visits[next_index:])",
+      "caption": "Starting at 2, a five-day pass first misses day 7 and a seven-day pass first misses day 9. The three remaining lists begin with 4, 7 and 9 respectively."
+    },
+    {
+      "title": "Contrast counting and optimization",
+      "body": "A counting recurrence adds the sizes of disjoint classes. A minimum-cost recurrence compares candidate costs and keeps the cheapest. Include the immediate price and the cost of the remaining suffix in every candidate. Looking only at the next uncovered index would always favour the longest pass, regardless of price.",
+      "table": [
+        [
+          "Days 1, 2, 3 at prices 4 for 1 day and 9 for 3 days",
+          "One-day option",
+          "Three-day option",
+          "Best"
+        ],
+        [
+          "From day 3",
+          "4 + 0",
+          "9 + 0",
+          "4"
+        ],
+        [
+          "From day 2",
+          "4 + 4",
+          "9 + 0",
+          "8"
+        ],
+        [
+          "From day 1",
+          "4 + 8",
+          "9 + 0",
+          "9"
+        ]
+      ]
+    }
+  ],
+  "task": "Buy passes covering all required travel dates at minimum total price. Three products cover 1, 7 or 30 consecutive calendar days starting on the purchase date. You may buy each product any number of times. Unused days have no refund.",
+  "input": "Line 1 gives `n` from 1 to 100000. Line 2 contains `n` strictly increasing integer dates from 1 to 1000000000. Line 3 gives the 1-day, 7-day and 30-day prices, each an integer from 1 to 1000000000. Use 64-bit totals.",
+  "output": "Print one integer giving the minimum total price.",
+  "sample": {
+    "input": "6\n1 4 6 7 8 20\n2 7 15",
+    "output": "11",
+    "explanation": "Pay 2 on day 1, buy a seven-day pass starting day 4 for 7, and pay 2 on day 20. Another optimum starts the pass on day 1, then buys singles on 8 and 20."
+  },
+  "starter": "from bisect import bisect_left\n\nn = int(input())\ndays = list(map(int, input().split()))\nprices = list(map(int, input().split()))\npasses = list(zip([1, 7, 30], prices))\nbest = [0] * (n + 1)\nfor i in range(n - 1, -1, -1):\n    # Compare full costs of the three possible first purchases.\n    pass",
+  "hint": "Find the first date not covered by each product using its exclusive end. What is the cost of covering the empty suffix after the last date?",
+  "why": "Shifting the first relevant pass forward to the first uncovered date cannot harm future coverage. Once its type is chosen, the remaining visits form a suffix and can use an optimal solution for that suffix. Every compared candidate is feasible and every optimum has an equally good candidate, proving the minimum exact.",
+  "solutions": [
+    {
+      "title": "Work backward with lower bounds",
+      "note": "Three binary searches per state take `O(n log(n + 1))` time in total. The table uses `O(n)` space. The calendar’s largest day does not determine the memory size.",
+      "code": "from bisect import bisect_left\n\nn = int(input())\ndays = list(map(int, input().split()))\nprices = list(map(int, input().split()))\npasses = list(zip([1, 7, 30], prices))\nbest = [0] * (n + 1)\nfor i in range(n - 1, -1, -1):\n    options = []\n    for length, price in passes:\n        nxt = bisect_left(days, days[i] + length)\n        options.append(price + best[nxt])\n    best[i] = min(options)\nprint(best[0])"
+    },
+    {
+      "title": "Carry forward unexpired offers",
+      "note": "For each pass type keep a queue of purchases that still cover today. The cost of covering an increasing prefix cannot decrease, so the oldest remaining offer of that type is cheapest. Each offer enters and leaves once, giving `O(n)` time. Queues retain at most 38 offers because dates are distinct.",
+      "code": "from collections import deque\n\nn = int(input())\ndays = list(map(int, input().split()))\nprices = list(map(int, input().split()))\nproducts = [(length, price, deque())\n            for length, price in zip([1, 7, 30], prices)]\npaid = 0\nfor day in days:\n    options = []\n    for length, price, offers in products:\n        while offers and offers[0][0] <= day:\n            offers.popleft()\n        offers.append((day + length, paid + price))\n        options.append(offers[0][1])\n    paid = min(options)\nprint(paid)"
+    }
+  ],
+  "build": "Record which purchase wins in each suffix and print a calendar of pass start dates. Check that every required day is covered and the printed prices sum to the computed minimum. Try prices where the longest product is the cheapest even for one ride.",
+  "cases": [
+    [
+      "1\n9\n7 4 2",
+      "2"
+    ],
+    [
+      "2\n1 8\n4 5 20",
+      "8"
+    ],
+    [
+      "2\n1 7\n4 5 20",
+      "5"
+    ],
+    [
+      "5\n1 2 3 29 30\n3 7 8",
+      "8"
+    ],
+    [
+      "4\n1 31 61 91\n1000000000 1000000000 1000000000",
+      "4000000000"
+    ],
+    [
+      "3\n5 6 1000000000\n3 4 20",
+      "7"
+    ],
+    [
+      "4\n1 30 31 60\n5 9 7",
+      "14"
+    ]
+  ]
+}

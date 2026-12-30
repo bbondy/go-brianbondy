@@ -1,0 +1,88 @@
+{
+  "unit": 5,
+  "title": "Find disconnected service islands",
+  "goal": "Use depth-first exploration to label connected components, including stops without roads.",
+  "sections": [
+    {
+      "title": "Follow a branch before its siblings",
+      "body": "A depth-first search explores a branch until no further progress is possible, then returns to unfinished work. The call stack of a recursive function can remember this work. For a long chain, explicit storage is safer than relying on the language’s recursion limit.\n\nThe example explores folders. Each frame contains a folder and an iterator over its children. Calling `next(items, None)` consumes one item or signals that the iterator is exhausted. Keeping the iterator on the stack remembers where to resume after returning from a subfolder.",
+      "code": "folders = {\"desk\": [\"maps\", \"notes\"], \"maps\": [\"east\"]}\nstack = [(\"desk\", iter(folders[\"desk\"]))]\nwhile stack:\n    folder, items = stack[-1]\n    child = next(items, None)\n    if child is None:\n        print(\"finished\", folder)\n        stack.pop()\n    else:\n        stack.append((child, iter(folders.get(child, []))))",
+      "caption": "The completion order is east, maps, notes, desk. Each folder finishes after its children. A graph with cycles also needs a visited marker before entering a vertex."
+    },
+    {
+      "title": "Reachability needs less bookkeeping",
+      "body": "A reachability question only asks which vertices you can visit. You can discard the exact time a branch finishes. Push discovered neighbours onto a stack and mark them immediately. The most recently pushed pending vertex is explored next. This can visit vertices in a different order from recursive DFS, but it covers the same reachable set.\n\nIn an undirected graph, a connected component is a maximal group in which every two vertices have a path between them. Start at the first unmarked vertex. When its stack empties, you have exactly one component. Repeating from the next unmarked vertex finds a different one. An isolated vertex forms a component by itself.",
+      "table": [
+        [
+          "Roads",
+          "First unmarked stop",
+          "Component found"
+        ],
+        [
+          "1–4, 2–3, 4–5",
+          "1",
+          "1, 4, 5"
+        ],
+        [
+          "Same",
+          "2",
+          "2, 3"
+        ],
+        [
+          "Same, six stops total",
+          "6",
+          "6"
+        ]
+      ]
+    },
+    {
+      "title": "What fails for directed service?",
+      "body": "On a single edge `1 → 2` the reachability set of 1 includes 2, yet 2 cannot return to 1. Reversing the order of starting vertices changes which sets a simple traversal would produce. For the component argument here, every traversed road must also work backward."
+    }
+  ],
+  "task": "After a storm, only some two-way roads remain open. Group the stops into connected components. Give each component its smallest stop ID as a permanent label for this report. For every stop print its label and the number of stops in its component.",
+  "input": "First `n m` with 1 to 100000 stops and 0 to 200000 roads. Then `m` lines of `u v`. All IDs run from 1 to `n`. Loops and repeated roads are allowed.",
+  "output": "Print the number of components on line 1. For each stop in increasing ID order, print `label size` on a new line.",
+  "sample": {
+    "input": "6 3\n4 5\n2 3\n1 4",
+    "output": "3\n1 3\n2 2\n2 2\n1 3\n1 3\n6 1",
+    "explanation": "The road from 1 to 4 joins 1 to 5 as well. That component has three stops. Stops 2 and 3 are together, and stop 6 stands alone."
+  },
+  "starter": "n, m = map(int, input().split())\nroads = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v = map(int, input().split())\n    roads[u].append(v)\n    roads[v].append(u)\nlabel = [0] * (n + 1)\nsize = [0] * (n + 1)\n# Explore each still-unlabelled stop with an explicit stack.",
+  "hint": "If the outer loop visits stops in increasing order, what must the first unmarked stop be within its own component? You can store a count under this ID.",
+  "why": "Every labelled vertex has a path to the starting stop through discovery edges. If a reachable vertex remained unlabelled when the stack emptied, the first edge crossing into unlabelled territory would have been examined from a labelled endpoint. That is impossible. Undirected paths make the groups disjoint, and increasing starts guarantee the minimum label.",
+  "solutions": [
+    {
+      "title": "One stack per component",
+      "note": "Each stop enters a stack once. Every road contributes two adjacency entries. Time and space are `O(n + m)`. A zero label is free because valid IDs begin at one.",
+      "code": "n, m = map(int, input().split())\nroads = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v = map(int, input().split())\n    roads[u].append(v)\n    roads[v].append(u)\n\nlabel = [0] * (n + 1)\nsize = [0] * (n + 1)\ncomponents = 0\nfor start in range(1, n + 1):\n    if label[start]:\n        continue\n    components += 1\n    label[start] = start\n    stack = [start]\n    while stack:\n        u = stack.pop()\n        size[start] += 1\n        for v in roads[u]:\n            if not label[v]:\n                label[v] = start\n                stack.append(v)\n\nprint(components)\nfor v in range(1, n + 1):\n    print(label[v], size[label[v]])"
+    }
+  ],
+  "build": "Propose the fewest new two-way roads needed to connect all groups if any pair is allowed. Link each new component’s smallest stop to the first component. Check the resulting map again. Prove why one new road can reduce the component count by at most one.",
+  "cases": [
+    [
+      "1 0",
+      "1\n1 1"
+    ],
+    [
+      "3 0",
+      "3\n1 1\n2 1\n3 1"
+    ],
+    [
+      "3 3\n1 2\n2 3\n3 1",
+      "1\n1 3\n1 3\n1 3"
+    ],
+    [
+      "4 3\n1 1\n4 2\n2 4",
+      "3\n1 1\n2 2\n3 1\n2 2"
+    ],
+    [
+      "5 3\n5 3\n2 4\n3 1",
+      "2\n1 3\n2 2\n1 3\n2 2\n1 3"
+    ],
+    [
+      "2 1\n2 2",
+      "2\n1 1\n2 1"
+    ]
+  ]
+}

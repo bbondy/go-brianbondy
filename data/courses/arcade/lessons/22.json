@@ -1,0 +1,101 @@
+{
+  "unit": 4,
+  "title": "Reward a clean trip",
+  "goal": "Translate a scoring design into a repeatable integer calculation with a floor on the time bonus.",
+  "sections": [
+    {
+      "title": "Make the rules worth playing",
+      "body": "Scoring is a promise about what the game values. Give every delivered ember 100 points. This rewards a careful pilot who takes time to study the gates. A second reward of up to 50 points encourages shorter trips. A final 25 points per surviving hull on the last delivery of a chart rewards safe flying.\n\nThe kit starts a trip on launch or immediately after a delivery. A crash keeps the same clock running, so returning to the dock by crashing provides no time shortcut. Pauses and time spent reading the next-chart screen are free."
+    },
+    {
+      "title": "Quantise the clock",
+      "body": "Lose 5 bonus points for each complete second of flight. At 50 ticks per second the bonus changes at tick 50, then 100 and so on. The score should stay constant between boundaries. Integer division by the tick rate counts full seconds.\n\nA similar parking meter charges two coins per completed group of six minutes. Treating every started group as complete would charge an extra fee at minute one.",
+      "code": "for (const minutes of [0, 5, 6, 7, 12]) {\n  console.log(minutes, 2 * Math.floor(minutes / 6));\n}",
+      "caption": "The fees are 0, 0, 2, 2 and 4. Use floor when only completed groups count."
+    },
+    {
+      "title": "Separate score from display",
+      "body": "Scores can grow beyond the number of positions available in a little pixel display. Keep the exact number in the game. A later formatting rule chooses how to represent it. This lets the final result screen use the full number even if we change the width of the instrument strip.\n\nCall the scoring rule only on a resolved drop. A simple overlap with the dock can last many ticks. Having one cargo event trigger one score update prevents the pilot from repeatedly collecting points while sitting still.",
+      "table": [
+        [
+          "Trip length",
+          "Complete seconds",
+          "Time bonus"
+        ],
+        [
+          "49 ticks",
+          "0",
+          "50"
+        ],
+        [
+          "50 ticks",
+          "1",
+          "45"
+        ],
+        [
+          "499 ticks",
+          "9",
+          "5"
+        ],
+        [
+          "500 ticks and beyond",
+          "10 or more",
+          "0"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `deliveryScore` for a successful drop. Add 100 points, a time bonus of 50 minus 5 per complete 50 ticks with a minimum bonus of zero, and 25 per remaining hull only when this is the chart’s final delivery.",
+  "input": "One JSON array `[score,tripTicks,hulls,last]`. Score and tripTicks are integers 0 to 1,000,000,000. Hulls is an integer 1 to 9. Last is a boolean.",
+  "output": "Print the new total score as an integer. Do not cap or wrap the total.",
+  "sample": {
+    "input": "[280,163,2,true]",
+    "output": "465",
+    "explanation": "Three full seconds leave a 35-point time bonus. The last delivery also earns 50 for the two hulls, so the total is 280 + 100 + 35 + 50 = 465."
+  },
+  "starter": "function deliveryScore(score, tripTicks, hulls, last) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(deliveryScore(...args)));\n});",
+  "hint": "Calculate whole seconds first. Floor the bonus at zero before adding it to the guaranteed delivery points.",
+  "why": "The time penalty is a multiple of five, never more than 50 once the bonus is bounded. The unconditional 100-point award survives every delay. The hull term appears only on the final drop, so a chart with several embers cannot pay its survival award twice.",
+  "solutions": [
+    {
+      "title": "Name each reward",
+      "note": "Keeping the three parts separate makes it safe to rebalance one without changing the others.",
+      "code": "function deliveryScore(score, tripTicks, hulls, last) {\n  const seconds = Math.floor(tripTicks / 50);\n  const pace = Math.max(0, 50 - 5 * seconds);\n  const survival = last ? 25 * hulls : 0;\n  return score + 100 + pace + survival;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(deliveryScore(...args)));\n});"
+    }
+  ],
+  "build": "Install `deliveryScore`. Record the trip ticks as the first delivery lands and calculate the score by hand. Then take longer than ten seconds on purpose. Compare what changes and what stays guaranteed. Design a scoring variant for a pilot who values exploration.",
+  "cases": [
+    [
+      "[0,0,3,false]",
+      "150"
+    ],
+    [
+      "[0,49,3,true]",
+      "225"
+    ],
+    [
+      "[1,50,3,true]",
+      "221"
+    ],
+    [
+      "[100,499,1,false]",
+      "205"
+    ],
+    [
+      "[200,500,1,true]",
+      "325"
+    ],
+    [
+      "[49,501,2,false]",
+      "149"
+    ],
+    [
+      "[123456,9000,3,true]",
+      "123631"
+    ],
+    [
+      "[1000000000,1000000000,9,false]",
+      "1000000100"
+    ]
+  ]
+}

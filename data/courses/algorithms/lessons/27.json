@@ -1,0 +1,102 @@
+{
+  "unit": 6,
+  "title": "Fund the cheapest connected network",
+  "goal": "Construct a minimum spanning tree and justify each accepted edge with a cut argument.",
+  "sections": [
+    {
+      "title": "Pay for infrastructure once",
+      "body": "To wire a set of buildings, pay once for each cable installed. The target is connectivity. Any cable on a cycle can be removed without disconnecting the buildings, since the rest of that cycle provides an alternative path. With nonnegative prices, at least one cheapest connected design therefore has no cycle.\n\nAn acyclic connected undirected graph is a tree. A spanning tree includes every vertex. It contains exactly `n - 1` edges because each acyclic edge reduces the number of connected components by one. A minimum spanning tree minimizes the sum of the chosen edge costs. It need not provide the fastest route between any particular pair.",
+      "table": [
+        [
+          "Cable",
+          "Cost",
+          "Considering increasing cost"
+        ],
+        [
+          "A–B",
+          "2",
+          "Join A and B"
+        ],
+        [
+          "B–C",
+          "3",
+          "Join C"
+        ],
+        [
+          "A–C",
+          "4",
+          "Skip this cycle"
+        ],
+        [
+          "C–D",
+          "7",
+          "Join D"
+        ]
+      ]
+    },
+    {
+      "title": "The cheapest edge across a cut",
+      "body": "A cut divides the vertices into two nonempty groups. Every spanning tree must contain a cable crossing the cut. Suppose your chosen cables fit inside some optimal tree, and no chosen cable crosses the cut. A cheapest crossing cable can be included while preserving optimality.\n\nIf that cable is absent, add it to the optimal tree. It closes one cycle. Going back around the cycle must cross the same cut again. Remove that other crossing cable. It was not previously chosen and cannot be cheaper than the new cable. The result is still a spanning tree, still optimal, and contains your choices."
+    },
+    {
+      "title": "Kruskal’s rule",
+      "body": "Sort cables by increasing cost. Accept an edge exactly when it joins different current components. For any accepted edge, use one endpoint’s entire current component as one side of the cut. A cheaper crossing edge could not have been skipped, since components only merge. This is the cut argument in executable form.\n\nUse union-find for the component test. Python sorts a tuple by the first field before considering later ones, so putting cost first makes the ordering explicit.",
+      "code": "cables = [(\"A\", \"C\", 4), (\"A\", \"B\", 2), (\"B\", \"C\", 3)]\norder = sorted((cost, a, b) for a, b, cost in cables)\nfor cost, a, b in order:\n    print(a, b, cost)",
+      "caption": "The order is A–B, B–C, A–C. The last connection would close a cycle. If the whole graph also contained a building with no cable, no spanning tree could exist."
+    }
+  ],
+  "task": "Choose undirected links so every stop can reach every other and the total construction cost is as small as possible. Report the minimum total, or indicate that the candidate links cannot connect the network.",
+  "input": "First `n m` with 1 to 100000 stops and 0 to 200000 proposed links. Each of the next `m` rows is `u v cost`. Stop IDs are 1 through `n`. Costs are integers from 0 to 1000000000. Parallel proposals and loops are allowed. Use a 64-bit sum.",
+  "output": "Print the minimum total cost, or `-1` if a connected network is impossible. One stop needs no links and costs zero.",
+  "sample": {
+    "input": "4 5\n1 2 6\n2 3 2\n1 3 3\n3 4 9\n2 4 7",
+    "output": "12",
+    "explanation": "Take the links priced 2 and 3. The link priced 6 would form a cycle. The link priced 7 connects the last stop. The total is 2 + 3 + 7 = 12."
+  },
+  "starter": "n, m = map(int, input().split())\nedges = []\nfor _ in range(m):\n    u, v, cost = map(int, input().split())\n    edges.append((cost, u, v))\nparent = list(range(n + 1))\nsize = [1] * (n + 1)\n# Adapt find and union from lesson 26. Track the number of accepted links.",
+  "hint": "Count only links that merge two different components. What should that count be after connecting every stop, including the case `n = 1`?",
+  "why": "Each accepted link is the cheapest remaining link crossing the cut around one current component. The exchange argument preserves some optimal spanning tree containing all accepted links. If `n - 1` links are accepted, they already form that tree. Otherwise a component has no candidate edge to the rest, proving no connected solution exists.",
+  "solutions": [
+    {
+      "title": "Kruskal with union-find",
+      "note": "Sorting dominates in dense inputs. A conservative time bound is `O(n + m log(n + m + 1))`. The edge list and disjoint sets take `O(n + m)` space.",
+      "code": "n, m = map(int, input().split())\nedges = []\nfor _ in range(m):\n    u, v, cost = map(int, input().split())\n    edges.append((cost, u, v))\nparent = list(range(n + 1))\nsize = [1] * (n + 1)\n\ndef find(x):\n    while x != parent[x]:\n        parent[x] = parent[parent[x]]\n        x = parent[x]\n    return x\n\ntotal = chosen = 0\nfor cost, u, v in sorted(edges):\n    a, b = find(u), find(v)\n    if a == b:\n        continue\n    if size[a] < size[b]:\n        a, b = b, a\n    parent[b] = a\n    size[a] += size[b]\n    total += cost\n    chosen += 1\nprint(total if chosen == n - 1 else -1)"
+    },
+    {
+      "title": "Prim’s algorithm from stop 1",
+      "note": "Grow one tree by repeatedly taking the cheapest edge from that tree to an unvisited stop. The same cut proof applies. A heap may hold stale internal edges. Total time is `O(n + m log(m + 1))` with `O(n + m)` space.",
+      "code": "from heapq import heappop, heappush\n\nn, m = map(int, input().split())\nedges = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v, cost = map(int, input().split())\n    edges[u].append((cost, v))\n    edges[v].append((cost, u))\n\npending = [(0, 1)]\nvisited = set()\ntotal = 0\nwhile pending:\n    cost, u = heappop(pending)\n    if u in visited:\n        continue\n    visited.add(u)\n    total += cost\n    for price, v in edges[u]:\n        if v not in visited:\n            heappush(pending, (price, v))\nprint(total if len(visited) == n else -1)"
+    }
+  ],
+  "build": "Print the chosen construction links in a separate report. Compare the tree path between stops 1 and 3 with their direct link in a triangle of costs 2, 2 and 3, where the direct link costs 3. Explain how the cheapest network can omit the cheapest path for a particular pair.",
+  "cases": [
+    [
+      "1 0",
+      "0"
+    ],
+    [
+      "3 1\n1 2 2",
+      "-1"
+    ],
+    [
+      "3 4\n1 1 0\n1 2 5\n1 2 1\n2 3 0",
+      "1"
+    ],
+    [
+      "4 4\n1 2 5\n2 3 5\n3 4 5\n4 1 5",
+      "15"
+    ],
+    [
+      "4 3\n1 2 1000000000\n2 3 1000000000\n3 4 1000000000",
+      "3000000000"
+    ],
+    [
+      "4 3\n1 2 1\n2 3 2\n1 3 3",
+      "-1"
+    ],
+    [
+      "3 3\n2 3 2\n1 3 3\n1 2 2",
+      "4"
+    ]
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "unit": 4,
+  "title": "Keep the quietest stop current",
+  "goal": "Use a segment tree to update a point and find a range minimum with an explicit tie rule.",
+  "sections": [
+    {
+      "title": "When subtraction cannot undo a summary",
+      "body": "Suppose you record only the largest reading so far. The sequences `9, 1` and `9, 8` both yield prefix maxima `9, 9`. No subtraction can tell you the second value. A segment tree solves this by covering a query interval with smaller complete intervals whose summaries can be combined directly.\n\nStore each original value at a leaf. Pair neighbouring leaves under a parent that stores a summary of their two intervals. Repeat to a single root. For a maximum, two children combine using `max`. For a sum, use addition. The combine operation must be associative so regrouping leaves cannot change the answer.",
+      "code": "values = [3, 7, 1, 4]\ntree = [0] * 8\ntree[4:] = values\nfor node in range(3, 0, -1):\n    tree[node] = max(tree[2 * node], tree[2 * node + 1])\nprint(tree[1], tree[2], tree[3])",
+      "caption": "The root records 7, and the two half summaries are 7 and 4. The root uses slot 1. A child’s parent therefore sits at `node // 2`. For other lengths, pad to the next power of two with a neutral value."
+    },
+    {
+      "title": "Cover exactly the requested interval",
+      "body": "Use a half-open leaf interval `[left, right)`. If `left` is odd it is a right child. Its sibling lies outside the range, so take this node and increment `left`. If `right` is odd, its preceding node is an unpaired left child. Decrement `right` and take that node. The remaining interval consists entirely of sibling pairs. Divide both boundaries by two to move up.\n\nThis procedure picks at most two nodes per level. To replace a value, overwrite its leaf and recompute just its ancestors. For a minimum, use a padding pair larger than every valid candidate. A tuple `(value, position)` orders ties by the smaller position.",
+      "table": [
+        [
+          "Eight leaves, query positions 2–7",
+          "Nodes taken at this level",
+          "Remaining interval"
+        ],
+        [
+          "[9, 15)",
+          "9 and 14",
+          "[5, 7) after moving up"
+        ],
+        [
+          "[5, 7)",
+          "5 and 6",
+          "Empty"
+        ]
+      ]
+    },
+    {
+      "title": "A merge rule includes the tie rule",
+      "body": "Keeping only a minimum value makes it hard to recover where it happened. Saving an index with each value lets the same comparison solve both problems. When a low value is later raised, recomputing the parent from both children is essential. Simply comparing the old parent to the new value can leave a stale minimum."
+    }
+  ],
+  "task": "Track the current crowd size at each stop. `SET i x` replaces the size at stop `i`. `MIN l r` asks for the smallest crowd over the inclusive range and the earliest stop with that size. Implement a segment tree.",
+  "input": "First `n q`, both from 1 to 200000. Next one line of `n` counts. Then `q` commands, with one-based positions from 1 to `n` and `l ≤ r`. Counts are integers from 0 to 1000000000. At least one query is MIN.",
+  "output": "For each MIN print the smallest size and its one-based position on one line. SET produces no output.",
+  "sample": {
+    "input": "5 5\n8 3 9 3 6\nMIN 1 5\nSET 2 10\nMIN 1 5\nSET 3 3\nMIN 2 4",
+    "output": "3 2\n3 4\n3 3",
+    "explanation": "Initially stops 2 and 4 tie. Raising stop 2 makes 4 the only quietest stop. Lowering stop 3 then wins the tie against stop 4."
+  },
+  "starter": "n, q = map(int, input().split())\nvalues = list(map(int, input().split()))\nsize = 1\nwhile size < n:\n    size *= 2\nempty = (10**9 + 1, n + 1)\ntree = [empty] * (2 * size)\n# Store leaves at size through size + n - 1 and build parents.\nfor _ in range(q):\n    operation, a, b = input().split()\n    a, b = int(a), int(b)",
+  "hint": "Represent each leaf as a comparable pair. A one-based query `l r` maps to leaf boundaries `size + l - 1` and `size + r`, with the second boundary excluded.",
+  "why": "Each internal node records the least pair among exactly its descendant leaves. A point replacement affects only ancestors on its path to the root. The boundary walk removes complete, disjoint pieces before moving to parents. Taking the smallest pair over those pieces therefore gives both the true minimum and the earliest tied position.",
+  "solutions": [
+    {
+      "title": "A bottom-up segment tree",
+      "note": "Construction and memory are `O(n)` because the padded size is less than twice `n`. A replacement or range query takes `O(log(n + 1))` time.",
+      "code": "n, q = map(int, input().split())\nsize = 1\nwhile size < n:\n    size *= 2\nempty = (10**9 + 1, n + 1)\ntree = [empty] * (2 * size)\nfor i, value in enumerate(map(int, input().split()), 1):\n    tree[size + i - 1] = (value, i)\nfor node in range(size - 1, 0, -1):\n    tree[node] = min(tree[2 * node], tree[2 * node + 1])\n\nfor _ in range(q):\n    operation, a, b = input().split()\n    a, b = int(a), int(b)\n    if operation == \"SET\":\n        node = size + a - 1\n        tree[node] = (b, a)\n        node //= 2\n        while node:\n            tree[node] = min(tree[2 * node], tree[2 * node + 1])\n            node //= 2\n    else:\n        left, right = size + a - 1, size + b\n        best = empty\n        while left < right:\n            if left % 2:\n                best = min(best, tree[left])\n                left += 1\n            if right % 2:\n                right -= 1\n                best = min(best, tree[right])\n            left //= 2\n            right //= 2\n        print(*best)"
+    }
+  ],
+  "build": "Extend each summary to record how many stops tie for the minimum. Combining equal minima should add their counts. On the sample the three queries have 2, 1 and 2 winners. Verify that padding never contributes a winner.",
+  "cases": [
+    [
+      "1 3\n0\nMIN 1 1\nSET 1 7\nMIN 1 1",
+      "0 1\n7 1"
+    ],
+    [
+      "3 3\n2 2 2\nMIN 2 3\nSET 2 5\nMIN 2 3",
+      "2 2\n2 3"
+    ],
+    [
+      "4 3\n1 9 4 5\nMIN 2 4\nSET 4 0\nMIN 1 4",
+      "4 3\n0 4"
+    ],
+    [
+      "5 2\n9 8 7 6 5\nMIN 1 3\nMIN 5 5",
+      "7 3\n5 5"
+    ],
+    [
+      "2 3\n1000000000 0\nSET 2 1000000000\nMIN 1 2\nMIN 2 2",
+      "1000000000 1\n1000000000 2"
+    ],
+    [
+      "7 2\n1 3 2 5 2 3 1\nMIN 2 6\nMIN 4 7",
+      "2 3\n1 7"
+    ]
+  ]
+}

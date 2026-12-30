@@ -1,0 +1,97 @@
+{
+  "unit": 4,
+  "title": "Search a balanced tree by rank",
+  "goal": "Turn sorted IDs into a binary search tree and use subtree sizes to select the kth ID while reporting the search path.",
+  "sections": [
+    {
+      "title": "A tree organized by key",
+      "body": "A rooted tree has one root, and every other node has exactly one parent. Following children eventually reaches leaves. A subtree consists of one node and everything below it. A binary tree permits a left and a right child at each node. In a binary search tree with distinct keys, every key in the left subtree is smaller than its root, and every key in the right subtree is larger.\n\nA heap gives you a smallest root but does not order entire subtrees against one another. A search tree makes a different promise. Visiting the left subtree, then the node, then the right subtree yields sorted keys. This is called an in-order traversal.",
+      "code": "# Each nonempty node is a tuple of (key, left, right).\ntree = (7, (2, None, (5, None, None)), (9, None, None))\n\ndef visit(node):\n    if node is None:\n        return\n    key, left, right = node\n    visit(left)\n    print(key)\n    visit(right)\n\nvisit(tree)",
+      "caption": "The traversal prints 2, 5, 7, 9. Comparing a key only with its immediate children would miss a deeper violation, such as replacing 5 by 8 inside the left subtree."
+    },
+    {
+      "title": "Height controls search cost",
+      "body": "Inserting 1, 2, 3 and 4 into an ordinary empty search tree can produce a long chain of right children. Finding 4 takes four visits. If all keys are already known, sort them and choose the middle key as root, then do the same for both remaining pieces. This gives a tree of logarithmic height without implementing rotations.\n\nEven-sized pieces have two middle keys. This exercise consistently takes the lower one. For the half-open index interval `[lo, hi)` the lower middle of a nonempty piece is `lo + (hi - lo - 1) // 2`.",
+      "table": [
+        [
+          "Sorted keys",
+          "Root",
+          "Left piece",
+          "Right piece"
+        ],
+        [
+          "2 4 7 9 12 16",
+          "7",
+          "2 4",
+          "9 12 16"
+        ],
+        [
+          "2 4",
+          "2",
+          "Empty",
+          "4"
+        ],
+        [
+          "9 12 16",
+          "12",
+          "9",
+          "16"
+        ]
+      ]
+    },
+    {
+      "title": "Augment a node",
+      "body": "A node can store extra information computed from its children, such as subtree size. An empty subtree has size zero. The size at any node is one plus the sizes of both children. If the left subtree contains three keys, the node itself is fourth in this subtree’s sorted order. The fifth key must be the first in the right subtree.\n\nAn ordinary sorted array already answers a rank query by index. The point of this exercise is to expose the decisions a tree makes. A maintained balanced tree can also support updates without shifting a long array suffix."
+    }
+  ],
+  "task": "Build a balanced stop directory from distinct, unsorted IDs. Sort the IDs, choose the lower middle of every nonempty piece as its root and recurse on the two sides. For each one-based rank `k`, report the IDs visited from the root to the kth smallest ID, including both ends.",
+  "input": "Line 1 contains `n q` (each 1 to 100000). Line 2 contains `n` distinct stop IDs from 1 to 1000000000. Then `q` lines each contain one rank `k` from 1 to `n`.",
+  "output": "Print one line per query with the visited stop IDs separated by spaces. A query for the root prints just its ID.",
+  "sample": {
+    "input": "6 3\n9 16 4 2 12 7\n2\n3\n6",
+    "output": "7 2 4\n7\n7 12 16",
+    "explanation": "The sorted directory is 2, 4, 7, 9, 12, 16. The lower middle is 7. Rank 2 lies in the left subtree rooted at 2 and requires one further step right."
+  },
+  "starter": "n, q = map(int, input().split())\nids = sorted(map(int, input().split()))\n\ndef build(lo, hi):\n    if lo == hi:\n        return None\n    # Store the key, subtree size and two children.\n\nfor _ in range(q):\n    rank = int(input())\n    # Follow one path from the root for this rank.",
+  "hint": "After deciding to go right, subtract the number of keys that cannot possibly be in the right subtree. Count the current key as well as its left descendants.",
+  "why": "For a node with `L` keys on its left, ranks 1 through `L` remain left. Rank `L + 1` is the node. Every larger rank becomes `k - L - 1` on the right. The selected subtree shrinks at each decision, so a valid rank eventually reaches its key. Choosing the lower middle fixes every recorded visit.",
+  "solutions": [
+    {
+      "title": "Store subtree sizes",
+      "note": "Sorting takes `O(n log(n + 1))` time and building takes `O(n)`. Every query visits at most `O(log(n + 1))` nodes. The tree uses linear space.",
+      "code": "n, q = map(int, input().split())\nids = sorted(map(int, input().split()))\n\ndef build(lo, hi):\n    if lo == hi:\n        return None\n    mid = lo + (hi - lo - 1) // 2\n    left = build(lo, mid)\n    right = build(mid + 1, hi)\n    return (ids[mid], hi - lo, left, right)\n\nroot = build(0, n)\nfor _ in range(q):\n    rank = int(input())\n    node = root\n    path = []\n    while node is not None:\n        key, size, left, right = node\n        path.append(key)\n        left_size = left[1] if left else 0\n        if rank == left_size + 1:\n            break\n        if rank <= left_size:\n            node = left\n        else:\n            rank -= left_size + 1\n            node = right\n    print(*path)"
+    },
+    {
+      "title": "Keep the tree implicit",
+      "note": "A static sorted array already represents every subtree as a contiguous range. Following the corresponding midpoint path gives the same query cost without storing child links. The rank is converted once to a global index.",
+      "code": "n, q = map(int, input().split())\nids = sorted(map(int, input().split()))\nfor _ in range(q):\n    target = int(input()) - 1\n    lo, hi = 0, n\n    path = []\n    while lo < hi:\n        mid = (lo + hi - 1) // 2\n        path.append(ids[mid])\n        if target == mid:\n            break\n        if target < mid:\n            hi = mid\n        else:\n            lo = mid + 1\n    print(*path)"
+    }
+  ],
+  "build": "Add the inverse query. Given an ID, return how many keys are strictly smaller, including for an absent ID. For the sample directory, both 8 and 9 have three smaller keys. Compare with a lower bound from lesson 4.",
+  "cases": [
+    [
+      "1 1\n90\n1",
+      "90"
+    ],
+    [
+      "2 2\n20 10\n1\n2",
+      "10\n10 20"
+    ],
+    [
+      "3 3\n1 2 3\n2\n3\n1",
+      "2\n2 3\n2 1"
+    ],
+    [
+      "4 3\n10 7 2 1\n3\n4\n1",
+      "2 7\n2 7 10\n2 1"
+    ],
+    [
+      "7 3\n7 6 5 4 3 2 1\n1\n5\n7",
+      "4 2 1\n4 6 5\n4 6 7"
+    ],
+    [
+      "8 2\n9 8 7 6 5 4 3 2\n8\n4",
+      "5 7 8 9\n5"
+    ]
+  ]
+}

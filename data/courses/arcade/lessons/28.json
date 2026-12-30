@@ -1,0 +1,76 @@
+{
+  "unit": 5,
+  "title": "Trace a route down a distance field",
+  "goal": "Recover a reproducible shortest path without storing a parent pointer per cell.",
+  "sections": [
+    {
+      "title": "Read the numbers backwards",
+      "body": "The distance field records costs from the dock. Stand at a star of distance 5. At least one adjacent tile has distance 4. That tile was a possible last stop on a shortest outbound journey. Walk to it, then find a 3, a 2, a 1 and finally the dock.\n\nRecord every visited cell, including the star and the dock. Reversing this list gives an outbound route. For the loaded journey, run the same method on the loaded distance field and fly the resulting route in reverse order. This works because every legal move in a fixed gate state can be traversed in both directions.",
+      "code": "0 1 2\n1 2 3\n2 3 4",
+      "caption": "From the lower right, both north and west have value 3. Each can start a shortest path to the dock."
+    },
+    {
+      "title": "Break ties where they occur",
+      "body": "Many paths can be equally short. A reproducible preview helps a designer compare changes. We look north, west, east and then south when deciding how to move one step toward the dock. The tie is resolved during that backwards walk. Starting at the dock and using the same priorities while moving outward can produce a different route.\n\nJavaScript’s `find` chooses the first element matching a condition. This is useful when the order itself expresses a preference. In the example a shop takes the first available package big enough for an order.",
+      "code": "const boxes = [7, 3, 10, 9];\nconst chosen = boxes.find(size => size >= 8);\nconsole.log(chosen);",
+      "caption": "The result is 10. Searching for the smallest adequate package would have selected 9 instead."
+    },
+    {
+      "title": "Avoid a quadratic path builder",
+      "body": "Prepending an element to an array can shift the entire existing path. An easier strategy is to append each point as you walk, then reverse once at the end. Another is to notice that the distance is exactly the index the point will have in the finished path.\n\nJavaScript’s `reverse` changes the array on which it is called. It is fine to reverse the private list you just built. If another part of the game needs the original order, reverse a copy with `path.slice().reverse()`."
+    }
+  ],
+  "task": "Write `traceRoute`. Start at the target and repeatedly choose the first neighbour with distance exactly one less, checking up, left, right, down in that order. Return the resulting path in dock-to-target order, including both endpoints.",
+  "input": "One JSON array `[field,x,y]`. Field is a distance field as in lesson 27 with 1 to 32 rows and 1 to 64 columns. Each entry is −1 or a nonnegative integer distance. Exactly one cell is 0 and every positive entry has a side neighbour one lower. The zero-based target (x,y) is inside the field.",
+  "output": "Print a compact JSON array of `[column,row]` pairs from the dock to the target. Return `[]` for an unreachable or blocked target. For the dock itself return one pair inside the array.",
+  "sample": {
+    "input": "[[[0,1,2],[1,2,3],[2,3,4]],2,2]",
+    "output": "[[0,0],[1,0],[2,0],[2,1],[2,2]]",
+    "explanation": "Walking backward chooses up twice, then left twice. The returned path therefore travels across the top row first and then down the right edge."
+  },
+  "starter": "function traceRoute(field, x, y) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(traceRoute(...args)));\n});",
+  "hint": "Check for −1 before constructing the path. A target at distance d belongs at index d in the answer.",
+  "why": "Every accepted step reduces a nonnegative integer by exactly one. A target at d reaches the unique zero after d moves and no loop is possible. The walk therefore has the minimum length recorded in the field. Choosing the first valid predecessor gives the same path on every run.",
+  "solutions": [
+    {
+      "title": "Fill the route from the end",
+      "note": "One allocation and at most four neighbour checks per path cell give linear time in the route length.",
+      "code": "function traceRoute(field, x, y) {\n  let d = field[y][x];\n  if (d < 0) return [];\n  const path = Array(d + 1);\n  const directions = [[0, -1], [-1, 0], [1, 0], [0, 1]];\n  for (;;) {\n    path[d] = [x, y];\n    if (d === 0) return path;\n    const [dx, dy] = directions.find(\n      ([a, b]) => field[y + b]?.[x + a] === d - 1\n    );\n    x += dx;\n    y += dy;\n    d--;\n  }\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(traceRoute(...args)));\n});"
+    }
+  ],
+  "build": "Install `traceRoute`. Start with the 3 × 3 field from the sample. Compare the result with one obtained after swapping the first two priorities in your own copy. The route should change while the step count remains fixed. Restore the specified priority for the checker.",
+  "cases": [
+    [
+      "[[[0]],0,0]",
+      "[[0,0]]"
+    ],
+    [
+      "[[[0,-1,-1]],2,0]",
+      "[]"
+    ],
+    [
+      "[[[2,1,0]],0,0]",
+      "[[2,0],[1,0],[0,0]]"
+    ],
+    [
+      "[[[2],[1],[0]],0,0]",
+      "[[0,2],[0,1],[0,0]]"
+    ],
+    [
+      "[[[0,1],[-1,2],[4,3]],0,2]",
+      "[[0,0],[1,0],[1,1],[1,2],[0,2]]"
+    ],
+    [
+      "[[[2,1,2],[1,0,1],[2,1,2]],2,0]",
+      "[[1,1],[1,0],[2,0]]"
+    ],
+    [
+      "[[[1,2,3],[0,-1,4],[1,2,3]],2,1]",
+      "[[0,1],[0,0],[1,0],[2,0],[2,1]]"
+    ],
+    [
+      "[[[2,1,2],[1,0,1],[2,1,2]],0,0]",
+      "[[1,1],[1,0],[0,0]]"
+    ]
+  ]
+}

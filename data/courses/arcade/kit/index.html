@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ember Ferry · My cabinet</title>
+  <link rel="stylesheet" href="lab.css">
+  <style>
+    body {
+      margin: auto;
+      max-width: 840px;
+      padding: 14px;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: #e2eaf2;
+      background: #0b1220;
+    }
+    code { color: #80e5df; }
+  </style>
+</head>
+<body>
+  <h1>Ember Ferry</h1>
+  <p>This cabinet runs your own <code>rules.js</code>. It starts with a partial preview.
+    Finish each rule, save the file and reload. Use the course lab to compare your results.</p>
+  <main class="course-lab">
+    Start a local server from the kit folder before opening this page. See README.md for instructions.
+  </main>
+  <script type="module">
+    const root = document.querySelector('main');
+    try {
+      const { createCabinet } = await import('./cabinet.js');
+      const { rules } = await import('./rules.js');
+      createCabinet(root, rules);
+    } catch (error) {
+      root.textContent = 'Check your local server and the latest changes to rules.js. ' + error.message;
+      console.error(error);
+    }
+  </script>
+</body>
+</html>

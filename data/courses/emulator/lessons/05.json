@@ -1,0 +1,68 @@
+{
+  "unit": 1,
+  "title": "Build a cartridge inspector",
+  "goal": "Translate byte addresses to instruction positions and print a reliable disassembly listing.",
+  "sections": [
+    {
+      "title": "Two rulers for one program",
+      "body": "Read-only memory, or ROM, is where the console keeps its program. A cartridge file lists words, while the program counter (PC) counts bytes. Giving both numbers the name ‘position’ invites mistakes. If a program has four words, its valid starting byte addresses are 0, 2, 4 and 6. Address 7 exists but points to the last operand.\n\nImagine a music box with three pins per note. A note index of 4 starts at pin 12. Dividing 12 by 3 reverses the conversion. A remainder tells you you are in the middle of a note.",
+      "code": "notes = [\"low\", \"mid\", \"high\"]\nfor index, note in enumerate(notes):\n    pin = index * 3\n    print(f\"{pin:02X}\", note)",
+      "caption": "This prints 00 low, 03 mid and 06 high on separate lines. enumerate starts at zero. Use a multiplier of two for a two-byte instruction."
+    },
+    {
+      "title": "A listing is a debugging tool",
+      "body": "A disassembler describes existing bytes without running them. The first byte selects a name and the second may be data. Use a mapping when many unrelated values have names. A Python dictionary’s `get(key, fallback)` returns the fallback if the key is absent. The inspector should still be able to display unknown opcodes, especially when debugging a damaged cartridge.\n\nFor this first version, recognize only STOP (00), LDI (01), STA (04) and JMP (20). Keep the operand visible even if the instruction ignores it.",
+      "code": "colors = {\"01\": \"RED\", \"0A\": \"BLUE\"}\nfor tag in [\"0A13\", \"FF40\"]:\n    print(colors.get(tag[:2], \"?\"), tag[2:])",
+      "caption": "A slice before index 2 takes two characters. The rest starts at index 2. The two labels here are BLUE and ?."
+    }
+  ],
+  "task": "Print one line of disassembly per word. Show each starting byte address, a mnemonic from the four-name vocabulary above (or ? for anything else), and the original operand byte.",
+  "input": "One line of 1–128 space-separated words. Each word contains exactly four uppercase hexadecimal digits.",
+  "output": "For each word, print a two-digit uppercase hex address, the name and the two-digit uppercase hex operand, separated by single spaces. Preserve order.",
+  "sample": {
+    "input": "010A 0403 2000",
+    "output": "00 LDI 0A\n02 STA 03\n04 JMP 00",
+    "explanation": "The third instruction begins at byte four. Its operand is 00, so it would jump to the beginning if run."
+  },
+  "hint": "Enumerate words once. The length of a word in text characters differs from the number of bytes it represents.",
+  "why": "At the start of iteration i exactly i words precede the current one, accounting for 2i bytes. Printing that address and looking up the first pair of characters gives a complete listing without executing even a backward jump. Work is linear in the number of words.",
+  "build": "Expand your inspector with every mnemonic in the guide. Compare the result for beacon.l8 to the lab listing. Operandless instructions in the lab omit the final byte. Decide whether you prefer a lossless listing or a compact one.",
+  "solutions": [
+    {
+      "title": "Look up the opcode text",
+      "note": "The hex spelling already has fixed case and length, so there is no need to convert the words to integers.",
+      "code": "names = {\"00\": \"STOP\", \"01\": \"LDI\", \"04\": \"STA\", \"20\": \"JMP\"}\nfor index, word in enumerate(input().split()):\n    print(f\"{2 * index:02X}\", names.get(word[:2], \"?\"), word[2:])"
+    }
+  ],
+  "cases": [
+    [
+      "0000",
+      "00 STOP 00"
+    ],
+    [
+      "FF00 00FA",
+      "00 ? 00\n02 STOP FA"
+    ],
+    [
+      "1001 3300",
+      "00 ? 01\n02 ? 00"
+    ],
+    [
+      "04F0 20F0",
+      "00 STA F0\n02 JMP F0"
+    ],
+    [
+      "0101 0102 0103 0104 0105 0106 0107",
+      "00 LDI 01\n02 LDI 02\n04 LDI 03\n06 LDI 04\n08 LDI 05\n0A LDI 06\n0C LDI 07"
+    ],
+    [
+      "2000",
+      "00 JMP 00"
+    ],
+    [
+      "01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF 01FF",
+      "00 LDI FF\n02 LDI FF\n04 LDI FF\n06 LDI FF\n08 LDI FF\n0A LDI FF\n0C LDI FF\n0E LDI FF\n10 LDI FF\n12 LDI FF\n14 LDI FF\n16 LDI FF\n18 LDI FF\n1A LDI FF\n1C LDI FF\n1E LDI FF\n20 LDI FF\n22 LDI FF\n24 LDI FF\n26 LDI FF\n28 LDI FF\n2A LDI FF\n2C LDI FF\n2E LDI FF\n30 LDI FF\n32 LDI FF\n34 LDI FF\n36 LDI FF\n38 LDI FF\n3A LDI FF\n3C LDI FF\n3E LDI FF\n40 LDI FF\n42 LDI FF\n44 LDI FF\n46 LDI FF\n48 LDI FF\n4A LDI FF\n4C LDI FF\n4E LDI FF\n50 LDI FF\n52 LDI FF\n54 LDI FF\n56 LDI FF\n58 LDI FF\n5A LDI FF\n5C LDI FF\n5E LDI FF\n60 LDI FF\n62 LDI FF\n64 LDI FF\n66 LDI FF\n68 LDI FF\n6A LDI FF\n6C LDI FF\n6E LDI FF\n70 LDI FF\n72 LDI FF\n74 LDI FF\n76 LDI FF\n78 LDI FF\n7A LDI FF\n7C LDI FF\n7E LDI FF\n80 LDI FF\n82 LDI FF\n84 LDI FF\n86 LDI FF\n88 LDI FF\n8A LDI FF\n8C LDI FF\n8E LDI FF\n90 LDI FF\n92 LDI FF\n94 LDI FF\n96 LDI FF\n98 LDI FF\n9A LDI FF\n9C LDI FF\n9E LDI FF\nA0 LDI FF\nA2 LDI FF\nA4 LDI FF\nA6 LDI FF\nA8 LDI FF\nAA LDI FF\nAC LDI FF\nAE LDI FF\nB0 LDI FF\nB2 LDI FF\nB4 LDI FF\nB6 LDI FF\nB8 LDI FF\nBA LDI FF\nBC LDI FF\nBE LDI FF\nC0 LDI FF\nC2 LDI FF\nC4 LDI FF\nC6 LDI FF\nC8 LDI FF\nCA LDI FF\nCC LDI FF\nCE LDI FF\nD0 LDI FF\nD2 LDI FF\nD4 LDI FF\nD6 LDI FF\nD8 LDI FF\nDA LDI FF\nDC LDI FF\nDE LDI FF\nE0 LDI FF\nE2 LDI FF\nE4 LDI FF\nE6 LDI FF\nE8 LDI FF\nEA LDI FF\nEC LDI FF\nEE LDI FF\nF0 LDI FF\nF2 LDI FF\nF4 LDI FF\nF6 LDI FF\nF8 LDI FF\nFA LDI FF\nFC LDI FF\nFE LDI FF"
+    ]
+  ],
+  "starter": "words = input().split()\nfor index, word in enumerate(words):\n    op, operand = word[:2], word[2:]\n    # Format the byte address and look up the mnemonic."
+}

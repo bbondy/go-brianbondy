@@ -1,0 +1,95 @@
+{
+  "title": "Learn Assembly",
+  "intro": "Make a computer light a single pixel. Start by changing one number in a register, then learn how a handful of shifts, jumps and memory writes can draw an entire image. You’ll write RISC-V assembly, step through it in a debugger and build a drawing language for an 8 × 8 LED display.",
+  "prerequisites": "You should be comfortable adding integers and following a short sequence of steps. No assembly, electronics or special hardware required. The browser has everything you need. For offline work, use a text editor and Python 3.8 or newer.",
+  "language": "RISC-V assembly (RV32I)",
+  "setup": "Open the debugger in a lesson. It starts with the exercise skeleton and sample input. Edit the assembly, then use `Step` to watch one instruction or `Run` to see your output. Use `Run all checks` after the sample matches. The editor remembers each draft until you reload. Copy your work into a local file to keep it.\n\nFor an offline session, unzip the kit and open a terminal in that folder. Run `python3 runner.py hello.s`, type `21` and press Enter. You should see `42`. Save your exercise as `solution.s` and use `python3 runner.py solution.s`. The extra `--trace` option shows the executed instructions on the terminal’s error stream.\n\nWe use real RV32I operations with a small classroom environment for reading and printing numbers. Only the instructions and syntax in the guide are supported. These programs need the course runner or debugger to use our input, output and exit services.",
+  "command": "python3 runner.py solution.s",
+  "project": "Build a controller for an 8 × 8 LED matrix. Each row fits in one byte, and changing a single bit flips one light. Write routines to change a row, clip a line at the display edge and interpret a stream of drawing commands. The debugger shows bytes 256 through 263 as an image while you work.\n\nKeep your finished routines in separate source files. In the last unit, combine the useful parts into one program with a shared input loop and one exit. Use `draw.py` from the kit to design your own image and turn your drawing instructions into a new test.",
+  "lab": "Debugger",
+  "kit": "Includes the portable runner, two programs to step through, an exercise skeleton, a drawing-command encoder, an example picture and an output viewer. Open README.md for examples and a reference card.",
+  "units": [
+    {
+      "title": "A machine with 32 registers",
+      "goal": "Read numbers, combine them and build a coordinate validity test.",
+      "review": "Draw the registers after each read of your coordinate test. Can the code reject both −1 and 8 while accepting 0 and 7? Explain which operations change a0."
+    },
+    {
+      "title": "Bits into pixels",
+      "goal": "Decode packed values, choose a mask and switch a single LED.",
+      "review": "Write a test that flips the two outer pixels of a blank row. Expect 129. Flip both again and check that the row returns to zero."
+    },
+    {
+      "title": "Decisions and loops",
+      "goal": "Add choices, repeat an instruction sequence and build a row inspector.",
+      "review": "Combine the mirror and population routines. For each byte, print its reflection and its lit-pixel count. Predict both values for 11, then step through one iteration."
+    },
+    {
+      "title": "Data in memory",
+      "goal": "Build a picture in RAM and scroll it without losing a row.",
+      "review": "Draw a diagonal by storing 128, 64, 32, 16, 8, 4, 2, 1 at bytes 256–263. Rotate the rows eight times. Compare the final bytes with the original."
+    },
+    {
+      "title": "Reusable assembly routines",
+      "goal": "Set up function calls and stack frames, then draw a clipped line.",
+      "review": "Inspect your line routine before and after the call. Check that ra brings execution back to the caller, sp is restored, and any saved registers have their original values."
+    },
+    {
+      "title": "An LED drawing language",
+      "goal": "Build an instruction decoder and a complete display controller.",
+      "review": "Create a pattern with all four commands. Give its numbers to someone else running your controller. Can they reproduce your image and predict what a final toggle will change?"
+    }
+  ],
+  "guide": [
+    {
+      "title": "Three ways to debug",
+      "body": "For a short program, press `Step`. The next line shows the address and the actual instruction after shorthand expands. Select any register to see its bits. The underlined register is the last one written. Watch the number of inputs read if a value seems to disappear.\n\nFor a loop, enter a source line number under `Stop before source line`. Use a line with a real instruction. Press `Run` and the debugger will pause before it when reached after at least one step. Press `Run` again to continue. `Back one step` replays the program up to the previous instruction. `Reset machine` clears registers, memory and output while keeping the source and input.\n\nTo test a new input or finish the final check, replace the contents of `Input` with the new numbers. Leave your program in the editor. Press `Run` until the debugger reports completion. Choose `Copy output`, then paste all the lines into the answer field. `Run all checks` uses the lesson’s practice cases separately."
+    },
+    {
+      "title": "The teaching machine",
+      "body": "RV32I is the 32-bit base integer instruction set of RISC-V. Each of our instructions occupies four bytes. The program counter (`pc`) starts at 4096. The runner interprets the source directly. It assigns addresses so calls, branches and `auipc` work, but does not produce a binary file. Programs can contain up to 1,024 expanded instructions and execute up to 100,000 steps.\n\nData memory is 4,096 zeroed bytes at addresses 0 through 4095. Words are little-endian. This environment requires aligned accesses. Data instructions cannot read or overwrite code. The stack begins just above the final byte with `sp = 4096`. Reserve space by subtracting a multiple of 16 before storing to it. The LED view mirrors bytes 256 through 263. You can ignore it until you reach the memory lessons.\n\nThe runner starts all other registers at zero. Real programs must follow the initial conditions of the machine or operating system that starts them. A register named `zero` has a special architectural guarantee. It always reads as 0."
+    },
+    {
+      "title": "Input, output and exit",
+      "body": "The instruction `ecall` requests a service from the surrounding environment. The service numbers below belong to this course. They are different from the system calls you would use in a Linux program.\n\nPut `5` in `a7` to read one signed decimal integer into `a0`, `1` to print `a0` on its own line, or `10` to end the program. A read replaces `a0`. These services preserve all other registers, including `a7`. A print leaves `a0` unchanged. Separate input numbers with spaces or newlines. There is no prompt. End the main program with service 10, even if your last print already produced the right answer. Here is a complete program that reads and echoes one number.",
+      "code": "li a7, 5\necall\nli a7, 1\necall\nli a7, 10\necall"
+    },
+    {
+      "title": "Register names",
+      "body": "Names and numbers are interchangeable. `x0` is `zero`, `x1` is `ra` (return address) and `x2` is `sp` (stack pointer). Leave `x3` and `x4`, also called `gp` and `tp`, alone. The standard calling convention reserves these.\n\nUse `t0–t2` (`x5–x7`) and `t3–t6` (`x28–x31`) for temporary values. Arguments go in `a0–a7` (`x10–x17`). Results usually come back in `a0`, sometimes also `a1`. A called routine may change all of those registers, and a nested call overwrites `ra` when you link through it.\n\nValues in `s0–s1` (`x8–x9`) and `s2–s11` (`x18–x27`) must survive a call. Save and restore the caller’s value if your routine uses any of them. The optional frame pointer `fp` is another name for `s0`."
+    },
+    {
+      "title": "Reading and writing source",
+      "body": "Write one instruction per line in lowercase. Separate operands with commas. A `#` begins a comment. For a label, start with a letter or underscore and continue with letters, digits or underscores. End the definition with a colon. Put the label on a line by itself or before its instruction. Jump and branch targets use its name without the colon.\n\nUse decimal, `0x` hexadecimal or `0b` binary literals in instructions. Most immediate operands range from −2048 to 2047. Shift immediates range from 0 to 31. `lui` and `auipc` accept a field from 0 to 1048575. Memory offsets require the form `12(t0)` even at offset zero. All other assembly features, including directives, symbols for data, macros and extensions such as multiplication, are outside this runner.",
+      "code": "# The assembler translates these five shorthand forms.\nli t0, 23      # addi t0, zero, 23\nmv t1, t0      # addi t1, t0, 0\nj again        # jal zero, again\nret            # jalr zero, 0(ra)\nnop            # addi zero, zero, 0\n\n# li can also produce a pair of instructions.\nli t2, 4095    # lui t2, 1 followed by addi t2, t2, -1"
+    },
+    {
+      "title": "Instruction reference",
+      "body": "In the list, `d` is a destination register, `a` and `b` are source registers, `i` is a signed 12-bit immediate, `k` is a shift count, `u` is a 20-bit field, and `L` is a label. Choose one instruction from a group. Arithmetic keeps the low 32 bits. Register shifts use the low five bits of the count.",
+      "code": "add sub              d, a, b    sum or difference\nand or xor           d, a, b    combine matching bits\nslt sltu             d, a, b    less than, signed or unsigned\nsll srl sra          d, a, b    left, right, signed right\naddi andi ori xori   d, a, i    use a constant\nslti sltiu           d, a, i    compare with a constant\nslli srli srai       d, a, k    shift by a fixed amount\nlui auipc            d, u       u << 12, alone or plus pc\nbeq bne              a, b, L    branch if equal, unequal\nblt bge              a, b, L    signed < or >=\nbltu bgeu            a, b, L    unsigned < or >=\njal                  d, L       save pc + 4 and jump\njalr                 d, i(a)    save pc + 4 and jump indirectly\nlb lh lw             d, i(a)    load signed byte, halfword, word\nlbu lhu              d, i(a)    load unsigned byte or halfword\nsb sh sw             b, i(a)    store low 1, 2 or 4 bytes\necall                           request a course service"
+    },
+    {
+      "title": "Drawing command reference",
+      "body": "The first number is a count. Follow it with that many unsigned 16-bit commands as decimal integers. Each command has four fields. `op` takes bits 15–14, `y` takes bits 13–11, `x` takes bits 10–8 and `value` takes bits 7–0. Encode a word with `op × 16384 + y × 2048 + x × 256 + value`. The upper left corner is (0, 0). Move right to increase x and down to increase y.\n\nOperation 0 replaces byte y with value. Operation 1 turns on a horizontal segment starting at (x, y) and going right. Operation 2 does the same going down. The value is the number of pixels, from 1 through 8 for these two commands, including the start. Stop at the edge. Operation 3 toggles just (x, y). Unused fields have no effect.\n\nFor example, this input places 129 on row zero, then toggles its leftmost pixel. The first output row should read 1 and the remaining seven should read 0.",
+      "code": "2\n129 49152"
+    },
+    {
+      "title": "If execution stops",
+      "body": "A read past the end often means the program reads once after a count reached zero. Step through the smallest input. If execution leaves the program, check your exit service and any saved return address. If a load fails, inspect the address in decimal and confirm that a word starts on a multiple of four or a halfword on a multiple of two.\n\nIf the printed value is negative but the bits look right, switch the register display between signed and unsigned. A single word can describe both. The print service uses the signed interpretation. If only a short field should have survived, check the mask or the kind of load you used."
+    }
+  ],
+  "references": [
+    {
+      "title": "RISC-V International · RV32I base integer instruction set, version 2.1",
+      "url": "https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html"
+    },
+    {
+      "title": "RISC-V ABI specification · register and procedure calling conventions",
+      "url": "https://riscv-non-isa.github.io/riscv-elf-psabi-doc/"
+    },
+    {
+      "title": "RISC-V assembly programmer’s manual · pseudoinstructions and syntax",
+      "url": "https://github.com/riscv-non-isa/riscv-asm-manual/blob/main/src/asm-manual.adoc"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "unit": 2,
+  "title": "Where does the next instruction live?",
+  "goal": "Implement the fetch stage, including alignment faults, short cartridges and wraparound at the end of a full ROM.",
+  "sections": [
+    {
+      "title": "Fetch before you execute",
+      "body": "A processor repeats a cycle. Fetch copies the bytes selected by PC. Decode decides what action they describe. Execute applies that action. Keeping the stages separate gives you a way to identify where an error happened. If the listing at PC is right but the operation is wrong, inspect the decoder.\n\nFor Lumen-8, first check alignment and range. Only an even byte address can begin a word, and both bytes have to be present. A failed check produces FAULT and leaves all registers unchanged. After a successful fetch, advance PC by two as an eight-bit value. Execution can override that next address later.",
+      "table": [
+        [
+          "PC before",
+          "ROM length",
+          "Fetch",
+          "PC after fetch"
+        ],
+        [
+          "2",
+          "6",
+          "bytes 2 and 3",
+          "4"
+        ],
+        [
+          "3",
+          "6",
+          "FAULT",
+          "3"
+        ],
+        [
+          "4",
+          "6",
+          "bytes 4 and 5",
+          "6"
+        ],
+        [
+          "254",
+          "256",
+          "bytes 254 and 255",
+          "0"
+        ]
+      ]
+    },
+    {
+      "title": "Keep capacity separate from length",
+      "body": "A train may have room for 100 seats while only 60 are installed. Wrapping an invalid seat number by 60 would silently reserve somebody else’s seat. A short ROM has a similar trap. The address counter wraps at 256, never at the length of the loaded game.\n\nPython’s `bytes.fromhex` decodes pairs of hex digits, ignoring whitespace between pairs. Indexing the result gives a number. Slicing gives another byte sequence and quietly stops at its end, so check the range before unpacking.",
+      "code": "packet = bytes.fromhex(\"FE01 07AA\")\nprint(len(packet), packet[0], packet[3])\nprint(packet[2:4].hex().upper())",
+      "caption": "There are four bytes. The first line is `4 254 170` and the second is `07AA`."
+    }
+  ],
+  "task": "Perform exactly one fetch. Show the fetched word and the advanced PC. Do not execute the instruction, even if its opcode is a jump or is unknown.",
+  "input": "First line, decimal PC (0–255). Second line, 1–128 space-separated words of four uppercase hex digits each.",
+  "output": "On success print the four-digit word, a space and the new decimal PC. On failure print FAULT, a space and the unchanged decimal PC.",
+  "sample": {
+    "input": "2\n010A 2000 0000",
+    "output": "2000 4",
+    "explanation": "Address 2 selects the second word. Fetch advances PC to 4. The future jump has not executed."
+  },
+  "hint": "Count bytes when testing the PC, but count words if you index the original list of four-character strings.",
+  "why": "Evenness guarantees that PC points to an opcode. The two-byte bound guarantees that the operand exists. Only after both tests pass can you advance the byte counter. Fetching the last word of a short ROM succeeds. A fault can follow on the next attempt.",
+  "build": "Add a guard and two-byte read to Machine.step. Implement STOP as the first executable instruction. Run `python3 test_machine.py Tests.test_fetch`. Then try a cartridge whose only instruction is a load and check that the next fetch faults.",
+  "solutions": [
+    {
+      "title": "Index a list of words",
+      "note": "An aligned byte address divided by two is the corresponding word index. The guard runs before any indexing.",
+      "code": "pc = int(input())\nwords = input().split()\nif pc % 2 or pc // 2 >= len(words):\n    print(\"FAULT\", pc)\nelse:\n    print(words[pc // 2], (pc + 2) % 256)"
+    },
+    {
+      "title": "Work in raw bytes",
+      "note": "This version matches the representation used by the kit. A slice of two bytes can be rendered back to uppercase hex.",
+      "code": "pc = int(input())\nrom = bytes.fromhex(input())\nif pc & 1 or pc + 1 >= len(rom):\n    print(\"FAULT\", pc)\nelse:\n    print(rom[pc:pc + 2].hex().upper(), (pc + 2) & 255)"
+    }
+  ],
+  "cases": [
+    [
+      "0\nFFFF",
+      "FFFF 2"
+    ],
+    [
+      "2\n0000",
+      "FAULT 2"
+    ],
+    [
+      "3\n0000 0101 0000",
+      "FAULT 3"
+    ],
+    [
+      "254\n0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 1234",
+      "1234 0"
+    ],
+    [
+      "255\n0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 1234",
+      "FAULT 255"
+    ],
+    [
+      "4\n0101 0102 0103",
+      "0103 6"
+    ],
+    [
+      "98\n2020",
+      "FAULT 98"
+    ]
+  ]
+}

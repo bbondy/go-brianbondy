@@ -1,0 +1,80 @@
+{
+  "unit": 3,
+  "title": "Stop at the first wall",
+  "goal": "Prevent tunnelling by testing the entire movement, then slide on the remaining axis.",
+  "sections": [
+    {
+      "title": "The vanishing collision",
+      "body": "A small courier starts to the left of a thin wall. One tick later it is entirely to the right. Testing only the new rectangle finds no collision. The courier appears to have passed through solid stone. This failure is called tunnelling.\n\nA sweep considers the entire path. For a rightward move, watch the leading right edge of the hull. It cannot pass the near face of any obstacle ahead. The centre must stop one half-width before that face. Travelling left mirrors the picture.",
+      "code": "start body       wall            proposed body\n [----)           [--)              [----)\n      → → → → → → |\n             [----)\n             stopped flush",
+      "caption": "The stop is exact. An extra unit of padding would make a narrow passage needlessly hard to enter."
+    },
+    {
+      "title": "Find the nearest barrier without sorting",
+      "body": "Think of a camera zooming from 2 toward 10. A lens supports zoom up to 8. Another constraint limits it to 6. Each restriction lowers the maximum acceptable answer. Taking the minimum in any order gives the same final limit.\n\nFor the hull, first decide whether a wall is ahead of the starting body. Otherwise a wall behind you could pull you backwards. Include a wall already touching the leading edge. It must prevent movement into it, while allowing retreat.",
+      "code": "let zoom = 10;\nfor (const limit of [8, 6, 7]) {\n  zoom = Math.min(zoom, limit);\n}\nconsole.log(zoom);",
+      "caption": "This prints 6. For motion toward decreasing positions, a lower bound grows by taking a maximum."
+    },
+    {
+      "title": "Let a diagonal slide",
+      "body": "A full diagonal step is two consecutive sweeps in this game. Solve x, then compute the new y candidates from the corrected x and solve y. When a sweep shortens the move, cancel only that axis velocity. A blocked nose can then slide along a wall.\n\nThis rule deliberately favours the first axis at an exact corner. Reversing the axis order can produce a different path. Keep the order fixed across the game and its tests. The method gives well-defined arcade movement without solving a continuous two-dimensional impact."
+    }
+  ],
+  "task": "Write `sweep` for one axis. Move a hull from its starting centre toward the proposed target. Stop at the first wall that would be penetrated. Touching the wall exactly at the target succeeds. Moving away from contact is allowed.",
+  "input": "One JSON array `[start,target,half,walls]`. All positions are integer quarter pixels from 0 to 4096, half is 1 to 96. Walls contains 0 to 2048 unordered intervals `[lo,hi]` with `lo < hi`. They may overlap each other. The starting hull overlaps no wall interior. The outer chart bounds have already been handled.",
+  "output": "Print compact JSON `[actual,blocked]`, with an integer centre and a boolean that is true exactly when the target had to change.",
+  "sample": {
+    "input": "[10,70,3,[[52,60],[25,27],[0,7]]]",
+    "output": "[22,true]",
+    "explanation": "The first wall ahead starts at 25. The right edge can reach 25 when the centre reaches 22. The wall ending at 7 is behind the ferry."
+  },
+  "starter": "function sweep(start, target, half, walls) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(sweep(...args)));\n});",
+  "hint": "For a positive move, a wall beginning at `lo` sets an upper bound of `lo − half` on the centre, provided the wall starts at or beyond the old leading edge.",
+  "why": "Every wall ahead supplies a legal bound. Their minimum on the right, or maximum on the left, is the farthest legal centre on the path. Combining that bound with the proposed target leaves shorter moves unchanged. Equality preserves an exact landing. Because the calculation depends on the starting hull and all bounds, wall ordering cannot affect the result.",
+  "solutions": [
+    {
+      "title": "Tighten the destination",
+      "note": "This scans the wall list once. Its running time is independent of the travel distance.",
+      "code": "function sweep(start, target, half, walls) {\n  let actual = target;\n  for (const [lo, hi] of walls) {\n    if (target > start && lo >= start + half) {\n      actual = Math.min(actual, lo - half);\n    }\n    if (target < start && hi <= start - half) {\n      actual = Math.max(actual, hi + half);\n    }\n  }\n  return [actual, actual !== target];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(sweep(...args)));\n});"
+    }
+  ],
+  "build": "Install `sweep`. Fly diagonally into an island. One component of velocity should drop to zero while the other stays active. In a temporary copy, increase the speed enough to cross a whole tile per tick. The hull should still stop at its near face. Restore the normal speed.",
+  "cases": [
+    [
+      "[10,30,3,[]]",
+      "[30,false]"
+    ],
+    [
+      "[10,10,3,[[13,15]]]",
+      "[10,false]"
+    ],
+    [
+      "[10,16,3,[[19,25]]]",
+      "[16,false]"
+    ],
+    [
+      "[10,11,3,[[13,15]]]",
+      "[10,true]"
+    ],
+    [
+      "[10,7,3,[[13,15]]]",
+      "[7,false]"
+    ],
+    [
+      "[66,2,4,[[15,20],[22,24],[31,50]]]",
+      "[54,true]"
+    ],
+    [
+      "[23,0,2,[[7,21]]]",
+      "[23,true]"
+    ],
+    [
+      "[30,0,3,[[0,6],[8,10],[8,10]]]",
+      "[13,true]"
+    ],
+    [
+      "[2,100,1,[[4,5],[3,9],[18,20]]]",
+      "[2,true]"
+    ]
+  ]
+}

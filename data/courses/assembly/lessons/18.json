@@ -1,0 +1,99 @@
+{
+  "unit": 4,
+  "title": "Load a picture and query a pixel",
+  "goal": "Walk a byte array with a pointer, then calculate a direct address from a row index.",
+  "sections": [
+    {
+      "title": "Move the address through an array",
+      "body": "An array keeps elements of the same width next to each other. A register that holds an address is often called a pointer. If each element occupies one byte, increasing the pointer by one reaches the next element. For a base address B and length n, the first byte is B and the final byte is B + n − 1.\n\nWrite a small loader for three colour levels. Use 32 as the base and 35 as the first address after the array. The loop can compare the advancing pointer with that end address. This removes the need to keep both a current position and a separate count.",
+      "code": "li t0, 32\nli t1, 35\nli a7, 5\nagain:\n    ecall\n    sb a0, 0(t0)\n    addi t0, t0, 1\n    bltu t0, t1, again\nlbu a0, 33(zero)\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Try `12 87 5`. Watch addresses 32, 33 and 34 fill. The program prints 87. The pointer ends at 35, which the loop never writes."
+    },
+    {
+      "title": "Use an index when you know the position",
+      "body": "You can also jump straight to an element. The offset in a load instruction must be a literal. To use a variable index, compute the address using ordinary register arithmetic. One option is to add the base to the index and load from offset zero. Another is to keep the index in a register and use a small, known base as the immediate offset.\n\nThis example puts a sample word at 80, then reads one byte selected by an index from 0 through 3. The first element lives at 80, so an index of 0 must leave that address unchanged.",
+      "code": "li a7, 5\necall\nli t0, 0x11223344\nsw t0, 80(zero)\naddi t1, a0, 80\nlbu a0, 0(t1)\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Input 2 gives address 82 and returns 34, the decimal interpretation of `0x22`. Replace the last two lines of the calculation with `lbu a0, 80(a0)`. The machine uses the old index before it writes the loaded value.",
+      "table": [
+        [
+          "Index",
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        [
+          "Address",
+          "80",
+          "81",
+          "82",
+          "83"
+        ],
+        [
+          "Byte in hex",
+          "44",
+          "33",
+          "22",
+          "11"
+        ]
+      ]
+    }
+  ],
+  "task": "Read a complete picture into bytes 256 through 263, top row first. After all the rows have arrived, read a column x and a row y. Report whether that pixel is lit. Check the shape on the LED panel as you step.",
+  "input": "Eight row values from 0 through 255, followed by `x y`, each between 0 and 7 inclusive. Column 0 is the leftmost and row 0 is the top.",
+  "output": "Print 1 if the queried pixel is lit and 0 if it is dark.",
+  "sample": {
+    "input": "128 64 32 16 8 4 2 1\n3 3",
+    "output": "1",
+    "explanation": "Row 3 has value 16, whose only lit pixel is at column 3. The eight rows together draw a diagonal."
+  },
+  "starter": "li t0, 256\nli t1, 264\nli a7, 5\n# Read eight bytes before reading x and y.\necall\nmv t2, a0       # x\necall           # y\n# Find the chosen byte and test one position.\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "Use the pointer after the last store to decide when the picture is complete. The coordinate y is an offset from the original base, even after that pointer moved.",
+  "why": "Exactly eight stores fill consecutive addresses starting at 256. Row y then lives at 256 + y. The mask 128 shifted right by x selects its column. A nonzero masked value might equal 128 rather than 1, so normalize it with an unsigned comparison against zero before printing.",
+  "solutions": [
+    {
+      "title": "Build the image, then read it directly",
+      "note": "The input loop writes every row once. The query needs one load and a single bit test.",
+      "code": "li t0, 256\nli t1, 264\nli a7, 5\nload:\n    ecall\n    sb a0, 0(t0)\n    addi t0, t0, 1\n    bltu t0, t1, load\necall\nli t2, 128\nsrl t2, t2, a0\necall\nlbu t3, 256(a0)\nand t3, t3, t2\nsltu a0, zero, t3\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Read several coordinate pairs after one picture, using a count to stop. Keep the image resident. With the diagonal and queries (0, 0), (0, 7), (7, 7), expect 1, 0 and 1. Change the byte at 256 in a separate experiment and see which queries it affects.",
+  "cases": [
+    [
+      "128 64 32 16 8 4 2 1 0 0",
+      "1"
+    ],
+    [
+      "128 64 32 16 8 4 2 1 7 7",
+      "1"
+    ],
+    [
+      "128 64 32 16 8 4 2 1 0 7",
+      "0"
+    ],
+    [
+      "128 64 32 16 8 4 2 1 2 5",
+      "0"
+    ],
+    [
+      "60 66 165 129 165 153 66 60 5 2",
+      "1"
+    ],
+    [
+      "60 66 165 129 165 153 66 60 6 4",
+      "0"
+    ],
+    [
+      "0 0 0 0 0 0 0 0 3 0",
+      "0"
+    ],
+    [
+      "255 255 255 255 255 255 255 255 0 7",
+      "1"
+    ],
+    [
+      "1 0 0 0 0 0 0 128 7 0",
+      "1"
+    ]
+  ]
+}

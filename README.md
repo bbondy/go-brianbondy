@@ -39,7 +39,7 @@ If that port is occupied, use `PORT=8081 go run .` and open
 
 ### Courses
 
-Open [Courses](http://localhost:8080/courses) to use either workbook. The
+Open [Courses](http://localhost:8080/courses) to choose a workbook. The
 browser saves passed quizzes, code checks, the current final exercise and
 completion dates in local storage for this site. Clearing site data resets
 progress. Learners can also download the Python checker, run their solution
@@ -48,6 +48,18 @@ locally in any language and paste its passing code into the lesson.
 Run `python3 scripts/check_ccc_solutions.py` to compile the worked solutions
 and check each sample and test case. This requires Node.js and a C++17 compiler.
 The script runs the repository’s C++ programs on your machine.
+
+Project workbooks live under [data/courses](data/courses/AUTHORING.md). Each
+course has one source for its lessons, examples, solutions and checker cases.
+The Go server packages the lessons, checker fixtures and project kit on first
+use. Restart it after editing course data. The lab is loaded on demand and
+the server never receives a learner’s solution.
+
+Run `python3 scripts/check_workbooks.py` on reviewed sources to run the
+reference solutions against every sample, checker case and final exercise.
+Provide one or more course IDs to limit the run. For example,
+`python3 scripts/check_workbooks.py emulator --lesson 30` runs the emulator
+capstone. The full check uses Python 3.9+ and Node.js 18+.
 
 ### Testing
 

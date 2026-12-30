@@ -1,0 +1,114 @@
+.course-lab.lumen {
+  & :is(.l8-console, .l8-inspect) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 26px;
+  }
+  & canvas {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    outline-offset: 3px;
+    border-radius: 5px;
+  }
+  & button {
+    min-height: 38px;
+  }
+  & button:disabled {
+    opacity: .6;
+    cursor: default;
+  }
+  & .actions {
+    margin: 12px 0;
+    gap: 12px;
+  }
+  & label {
+    margin-top: 0;
+  }
+  & .l8-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin: 10px 0;
+  }
+  & .l8-pad button {
+    border: 1px solid var(--accent-mid);
+    border-radius: 8px;
+    padding: 6px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  & .l8-pad [aria-pressed="true"] {
+    background: var(--accent-color);
+    color: var(--panel-bg);
+  }
+  & :is([data-ram], .l8-registers) {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    font: .9rem var(--mono);
+    margin: 12px 0;
+  }
+  & :is([data-ram], .l8-registers) > div {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 7px 1px;
+    text-align: center;
+  }
+  & :is([data-ram], .l8-registers) :is(strong, small) {
+    display: block;
+    margin: 3px 0;
+  }
+  & .l8-registers strong {
+    color: var(--accent-color);
+    font-size: 1.15rem;
+  }
+  & [data-rom] {
+    position: relative;
+    height: 345px;
+    overflow-y: auto;
+    background: var(--panel-bg);
+    margin: 12px 0;
+    border: 1px solid var(--panel-border);
+    border-radius: 9px;
+  }
+  & [data-rom] button {
+    display: block;
+    width: 100%;
+    white-space: pre;
+    font: .9rem var(--mono);
+    text-align: left;
+    color: var(--text-color);
+  }
+  & [data-rom] button::before {
+    content: ' ';
+    display: inline-block;
+    width: 22px;
+    text-align: center;
+  }
+  & [data-rom] button[aria-pressed="true"]::before {
+    content: '●';
+    color: var(--accent-color);
+  }
+  & [data-rom] button:hover,
+  & [data-rom] .l8-here,
+  & [data-ram] .l8-here {
+    color: var(--accent-color);
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 var(--accent-color);
+  }
+  & [data-note] {
+    font-size: .9rem;
+    margin-top: 12px;
+  }
+  & textarea {
+    resize: vertical;
+  }
+}
+@media (max-width: 740px) {
+  .course-lab.lumen :is(.l8-console, .l8-inspect) {
+    grid-template-columns: minmax(0,1fr);
+    gap: 18px;
+  }
+}

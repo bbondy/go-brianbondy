@@ -1,0 +1,141 @@
+{
+  "unit": 6,
+  "title": "Decode a drawing command",
+  "goal": "Turn one 16-bit number into four named fields and trace the interface for the controller.",
+  "sections": [
+    {
+      "title": "Design the wire format",
+      "body": "A laptop sending a drawing to a small controller needs a shared representation. Sending a whole image for each pixel change would repeat a lot of information. We’ll use one 16-bit command per drawing action. The two highest bits hold an operation code, often shortened to opcode. It chooses the action. The other parts tell the action where and how to work.\n\nHere is our field layout, with bit 15 at the left and bit 0 at the right. A vertical divider on paper is enough to separate the fields. The number of possible rows and columns tells us how wide each field should be. Eight possibilities require three bits. Four operations require two. That leaves eight bits for data.\n\nWe’ll enter words as decimal integers so every test uses the same input services you already know. The value is the whole combination of bits. There is no conversion to a string of binary digits inside the program.",
+      "table": [
+        [
+          "Positions",
+          "Field",
+          "Range",
+          "Purpose"
+        ],
+        [
+          "15–14",
+          "op",
+          "0–3",
+          "Operation"
+        ],
+        [
+          "13–11",
+          "y",
+          "0–7",
+          "Starting row"
+        ],
+        [
+          "10–8",
+          "x",
+          "0–7",
+          "Starting column"
+        ],
+        [
+          "7–0",
+          "value",
+          "0–255",
+          "Operation data"
+        ]
+      ]
+    },
+    {
+      "title": "Move between the number and the fields",
+      "body": "To encode a command, shift each field to its assigned position and combine the non-overlapping pieces with OR or addition. For this format the decimal formula is `op × 16384 + y × 2048 + x × 256 + value`. The upper left of the display is (0, 0). A command with op 1, y 3, x 2 and value 5 has the decimal form 16384 + 6144 + 512 + 5 = 23045.\n\nHere is a smaller, separate protocol. A badge encodes a two-bit department above a six-bit desk number. The program takes those fields in order and produces their packed byte. Reverse the steps on paper to see how an offset and width give you a decoder.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nslli t0, t0, 6\nor a0, t0, a0\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "Input `2 17` gives 145. For the inverse, shifting 145 right by six leaves 2. Masking 145 with 63 leaves 17. The number 63 has exactly six ones."
+    },
+    {
+      "title": "Decode first, interpret second",
+      "body": "An operation may ignore some fields. Row replacement uses y and the low byte but has no need for x. A point toggle uses both coordinates and ignores the low byte. The decoder still extracts every field. It is the operation’s job to decide which values matter.\n\nTo test each field separately, put all the ones in just one field and leave the other fields zero. Recheck with all fields set. The first kind of test catches an incorrect shift distance. The second is good at revealing a missing mask, where one field spills into the next.",
+      "table": [
+        [
+          "op",
+          "Meaning",
+          "Fields used"
+        ],
+        [
+          "0",
+          "Replace a row",
+          "y and value"
+        ],
+        [
+          "1",
+          "Draw right",
+          "x, y and length in value"
+        ],
+        [
+          "2",
+          "Draw down",
+          "x, y and length in value"
+        ],
+        [
+          "3",
+          "Toggle a point",
+          "x and y"
+        ]
+      ]
+    }
+  ],
+  "task": "Write a diagnostic decoder. Read one word and report all four fields, even if some would be unused by the drawing action. No drawing is required yet. This exercise permits every 16-bit pattern, including values that would be invalid as line lengths.",
+  "input": "One decimal integer `word` from 0 through 65535 inclusive.",
+  "output": "Print four decimal integers on separate lines in this exact order, `op`, `y`, `x`, `value`.",
+  "sample": {
+    "input": "44547",
+    "output": "2\n5\n6\n3",
+    "explanation": "The word 44547 equals 32768 + 10240 + 1536 + 3. Its fields are op 2, row 5, column 6 and value 3."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0         # save the original word\nli a7, 1\n# Decode and print op.\n# Decode and print y.\n# Decode and print x.\n# Decode and print value.\nli a7, 10\necall",
+  "hint": "Write the bit number at the right edge of each field. Move that position to bit zero, then discard any fields that still sit above it.",
+  "why": "Bits 15–14 become a two-bit opcode after a logical shift by 14. The row and column start at positions 11 and 8 and each take exactly three bits, so mask both with 7 after shifting. The byte mask 255 gives the data field directly. Reading all fields from the original word avoids mixing up shifted offsets.",
+  "solutions": [
+    {
+      "title": "Keep one copy of the word",
+      "note": "This diagnostic prints each slice as soon as it is ready. For the controller, replace the prints with branches and updates.",
+      "code": "li a7, 5\necall\nmv t0, a0\nli a7, 1\nsrli a0, t0, 14\necall\nsrli a0, t0, 11\nandi a0, a0, 7\necall\nsrli a0, t0, 8\nandi a0, a0, 7\necall\nandi a0, t0, 255\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Add a command encoder that reads the four fields in the same order and emits one decimal integer. Round-trip `1 3 2 5` through both programs and expect 23045 followed by the four original values. The kit’s draw.py can also produce example words.",
+  "cases": [
+    [
+      "0",
+      "0\n0\n0\n0"
+    ],
+    [
+      "65535",
+      "3\n7\n7\n255"
+    ],
+    [
+      "255",
+      "0\n0\n0\n255"
+    ],
+    [
+      "1792",
+      "0\n0\n7\n0"
+    ],
+    [
+      "14336",
+      "0\n7\n0\n0"
+    ],
+    [
+      "49152",
+      "3\n0\n0\n0"
+    ],
+    [
+      "21845",
+      "1\n2\n5\n85"
+    ],
+    [
+      "43690",
+      "2\n5\n2\n170"
+    ],
+    [
+      "23045",
+      "1\n3\n2\n5"
+    ],
+    [
+      "29692",
+      "1\n6\n3\n252"
+    ]
+  ]
+}

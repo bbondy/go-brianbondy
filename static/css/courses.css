@@ -591,3 +591,95 @@
     display: none;
   }
 }
+
+/* Project workbooks use the same palette as articles and the first two courses. */
+.collection-card-copy [data-progress] {
+  display: block;
+  margin-top: 10px;
+  color: var(--accent-color);
+  font-size: .83rem;
+  font-weight: 650;
+}
+
+.workbook {
+  & .project-course:focus {
+    outline: none;
+  }
+  & .project-course :is(.reading, .lesson-help) {
+    margin: 32px 0;
+  }
+  & .project-course .reading {
+    max-width: 76ch;
+    margin-inline: auto;
+  }
+  & .project-course :is(.sheet, .course-intro, .reading) h3 {
+    margin-top: 22px;
+  }
+  & .project-course .syllabus .sheet {
+    margin: 0;
+  }
+  & .project-course .syllabus h3 {
+    margin-top: 6px;
+  }
+  & .syllabus nav,
+  & #list h3 {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--panel-border);
+  }
+  & .syllabus p {
+    font-size: .94rem;
+  }
+  & .syllabus .jump,
+  & #list .jump {
+    font-size: .94rem;
+    color: var(--text-color);
+    padding: 9px 6px;
+  }
+  & .jump .passed {
+    color: var(--accent-color);
+    margin-left: auto;
+  }
+  & .example-block {
+    margin: 18px 0;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    min-width: 0;
+  }
+  & .example-block pre {
+    margin: 9px 0 0;
+    tab-size: 4;
+    max-height: 64vh;
+  }
+  & .samples .example-block {
+    margin: 0;
+  }
+  & .project-course .table {
+    margin-block: 14px;
+  }
+  & .project-course .table :is(th, td) {
+    overflow-wrap: normal;
+    font-size: .92rem;
+    min-width: 6ch;
+  }
+  & .project-course :is(ol, ul) {
+    padding-left: 1.5em;
+  }
+  & .project-course :is(.course-lab, .sheet, .panel) {
+    max-width: 100%;
+  }
+  & .course-final textarea {
+    display: block;
+    margin-bottom: 12px;
+    resize: vertical;
+  }
+}
+
+@media print {
+  .workbook .project-course .example-block pre {
+    max-height: none;
+    white-space: pre-wrap;
+  }
+}

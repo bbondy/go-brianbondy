@@ -1,0 +1,95 @@
+{
+  "unit": 5,
+  "title": "Protect values across calls",
+  "goal": "Keep a running total alive while calling a function that can overwrite temporary registers.",
+  "sections": [
+    {
+      "title": "A call can change more than its result",
+      "body": "When one programmer writes a caller and another writes a routine, neither should have to inspect every line of the other’s work. The RISC-V calling convention divides the registers into groups. For a value you no longer need after the call, an argument or temporary register is convenient. A routine can use these registers as working space.\n\nIf a value must survive a call, save it yourself or use a register the routine must restore. The saved registers have names `s0` through `s11`. A function that changes one must put its original contents back before returning. Here our top-level program begins directly in the runner and ends with an exit. It has no caller to restore. It can give a saved register a long-lived role.\n\nExamine the program below. The helper deliberately uses t0, so the caller puts the first input in s0. The second input is converted into a fee by the function. Both values are then needed for the final sum.",
+      "code": "li a7, 5\necall\nmv s0, a0\necall\njal ra, fee\nadd a0, a0, s0\nli a7, 1\necall\nli a7, 10\necall\n\nfee:\n    li t0, 3\n    add a0, a0, t0\n    ret",
+      "caption": "For `20 4` the output is 27. Replace both occurrences of s0 in the caller with t0 and trace the result. The saved 20 disappears when fee loads 3. No instruction in fee violated the calling convention.",
+      "table": [
+        [
+          "Registers",
+          "Typical purpose",
+          "Who protects a live value?"
+        ],
+        [
+          "a0–a7",
+          "Arguments and results",
+          "Caller"
+        ],
+        [
+          "t0–t6",
+          "Temporary work",
+          "Caller"
+        ],
+        [
+          "s0–s11",
+          "Long-lived values",
+          "Called routine"
+        ],
+        [
+          "ra",
+          "Return address",
+          "Caller before a nested call"
+        ]
+      ]
+    },
+    {
+      "title": "Write the contract before the loop",
+      "body": "A good loop that calls a function has two levels of reasoning. First, decide what must remain true when the function returns. Then inspect the loop’s surviving values and choose a place for each one. The caller should still work if the helper is rewritten to use every available temporary.\n\nIn this example the helper reports whether a number is negative. The program reads a nonnegative count and that many measurements. The count and running total use saved registers. A new read service request is made after every call, because a7 also belongs to the caller-saved group.",
+      "code": "li a7, 5\necall\nmv s0, a0\nli s1, 0\nagain:\n    beq s0, zero, report\n    li a7, 5\n    ecall\n    jal ra, negative\n    add s1, s1, a0\n    addi s0, s0, -1\n    j again\nreport:\nmv a0, s1\nli a7, 1\necall\nli a7, 10\necall\n\nnegative:\n    slt a0, a0, zero\n    ret",
+      "caption": "With input `4 10 -7 0 -1` this prints 2. The comparison produces a 0 or 1 in a0. The loop needs neither the argument nor the previous contents of any temporary after the call."
+    }
+  ],
+  "task": "Build a brightness meter for an entire display. Write `count_bits` as a reusable leaf routine that takes one byte in a0 and returns its number of lit pixels. In the caller, read eight bytes, call the routine for each and combine the eight results.",
+  "input": "Eight decimal row values between 0 and 255 inclusive, top to bottom.",
+  "output": "Print one decimal integer, the total number of lit pixels from 0 through 64.",
+  "sample": {
+    "input": "60 66 165 129 165 153 66 60",
+    "output": "26",
+    "explanation": "The eight row counts are 4, 2, 4, 2, 4, 4, 2 and 4. The display has 26 lit pixels."
+  },
+  "starter": "li s0, 8\nli s1, 0\nread_row:\n    li a7, 5\n    ecall\n    jal ra, count_bits\n    # Accumulate the result and repeat for the remaining rows.\nmv a0, s1\nli a7, 1\necall\nli a7, 10\necall\n\ncount_bits:\n    # Use a0 and temporaries here.\n    ret",
+  "hint": "The row inspector from lesson 15 can become a leaf routine if you remove its input and output services. Keep the caller’s count separate from any counter inside the routine.",
+  "why": "Each invocation receives one row and removes one set bit at a time until the row is empty. The routine returns that row’s brightness without touching s0 or s1. The caller maintains a total over exactly the completed rows. After the eighth call this sum covers each of the 64 pixels once. Even a fully lit display has a small total.",
+  "solutions": [
+    {
+      "title": "Separate the input loop from the bit loop",
+      "note": "The caller owns the row count and total. The helper is independent of the number of rows and performs no I/O.",
+      "code": "li s0, 8\nli s1, 0\nread_row:\n    li a7, 5\n    ecall\n    jal ra, count_bits\n    add s1, s1, a0\n    addi s0, s0, -1\n    bne s0, zero, read_row\nmv a0, s1\nli a7, 1\necall\nli a7, 10\necall\n\ncount_bits:\n    li t0, 0\ncount_loop:\n    beq a0, zero, count_done\n    addi t1, a0, -1\n    and a0, a0, t1\n    addi t0, t0, 1\n    j count_loop\ncount_done:\n    mv a0, t0\n    ret"
+    }
+  ],
+  "build": "Keep a third saved register for the greatest brightness of any row. Print it on a second line. For the sample picture the second result should be 4. Then change the helper to count by shifting and make sure the caller still works.",
+  "cases": [
+    [
+      "128 64 32 16 8 4 2 1",
+      "8"
+    ],
+    [
+      "255 255 255 255 255 255 255 255",
+      "64"
+    ],
+    [
+      "0 0 0 0 0 0 0 0",
+      "0"
+    ],
+    [
+      "128 128 128 128 128 128 128 128",
+      "8"
+    ],
+    [
+      "255 0 0 0 0 0 0 0",
+      "8"
+    ],
+    [
+      "85 170 85 170 85 170 85 170",
+      "32"
+    ],
+    [
+      "1 3 7 15 31 63 127 255",
+      "36"
+    ]
+  ]
+}

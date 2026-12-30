@@ -1,0 +1,209 @@
+.course-lab .ef-game {
+  --frame: var(--panel-border, #364760);
+  --paper: var(--panel-bg, #111c2e);
+  --accent: var(--accent-color, #80e5df);
+  --tint: var(--accent-soft, #16354b);
+  --ink: var(--heading-color, #ecf6fa);
+  --soft: var(--ink-soft, #b2c1d2);
+  --fixed: var(--mono, ui-monospace, monospace);
+  font: inherit;
+  color: inherit;
+  line-height: 1.55;
+}
+.course-lab .ef-game * {
+  box-sizing: border-box;
+}
+.course-lab .ef-game .ef-play,
+.course-lab .ef-game .ef-editor {
+  border: 1px solid var(--frame);
+  border-radius: 14px;
+  padding: clamp(10px, 2.4vw, 20px);
+  margin: 16px 0;
+  background: var(--paper);
+}
+.course-lab .ef-game .ef-row,
+.course-lab .ef-game .ef-pad,
+.course-lab .ef-game .ef-actions,
+.course-lab .ef-game .ef-paint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.course-lab .ef-game .ef-top,
+.course-lab .ef-game .ef-controls {
+  justify-content: space-between;
+}
+.course-lab .ef-game canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+  background: #121531;
+  image-rendering: pixelated;
+}
+.course-lab .ef-game .ef-sky {
+  aspect-ratio: 16 / 9;
+  margin: 12px auto 0;
+}
+.course-lab .ef-game .ef-board {
+  aspect-ratio: 2 / 1;
+  cursor: crosshair;
+}
+.course-lab .ef-game .ef-score {
+  font: 600 0.9rem/1.5 var(--fixed);
+  color: var(--ink);
+}
+.course-lab .ef-game .ef-message,
+.course-lab .ef-game .ef-report {
+  margin: 12px 0;
+  font-size: 0.97rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.course-lab .ef-game .ef-report {
+  color: var(--accent);
+}
+.course-lab .ef-game small {
+  color: var(--soft);
+  display: block;
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+}
+.course-lab .ef-game button,
+.course-lab .ef-game select {
+  color: var(--accent);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  min-height: 44px;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding: 7px 12px;
+  background: var(--tint);
+  border: 1px solid transparent;
+  cursor: pointer;
+  margin: 0;
+}
+.course-lab .ef-game select {
+  background: var(--paper);
+  border-color: var(--frame);
+  color: var(--ink);
+  font-size: 16px;
+}
+.course-lab .ef-game button:hover:enabled {
+  border-color: var(--accent);
+}
+.course-lab .ef-game button:disabled {
+  opacity: 0.53;
+  cursor: default;
+}
+.course-lab .ef-game :is(button, canvas, select, input, textarea):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.course-lab .ef-game .ef-action,
+.course-lab .ef-game .ef-test:enabled,
+.course-lab .ef-game .ef-held,
+.course-lab .ef-game [aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--accent);
+}
+.course-lab .ef-game .ef-pad button {
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: 0;
+  width: 48px;
+  height: 46px;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.course-lab .ef-game .ef-options {
+  gap: 2px 20px;
+  margin-top: 8px;
+}
+.course-lab .ef-game .ef-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  min-height: 36px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 550;
+}
+.course-lab .ef-game .ef-options input {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.course-lab .ef-game .ef-data {
+  font: 0.83rem/1.65 var(--fixed);
+  margin: 8px 0 0;
+  padding: 12px;
+  white-space: pre-wrap;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--ink);
+}
+.course-lab .ef-game .ef-editor summary {
+  font: inherit;
+  font-weight: 650;
+  color: var(--accent);
+  cursor: pointer;
+}
+.course-lab .ef-game .ef-editor p {
+  margin: 12px 0;
+}
+.course-lab .ef-game .ef-editor .ef-actions {
+  margin-top: 14px;
+}
+.course-lab .ef-game .ef-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 208px;
+  gap: 12px;
+  align-items: center;
+  margin-top: 14px;
+}
+.course-lab .ef-game .ef-map {
+  white-space: pre;
+  font: 16px/1.5 var(--fixed);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 220px;
+  resize: vertical;
+  padding: 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  border: 1px solid var(--frame);
+  background: var(--paper);
+  overflow-x: auto;
+}
+@media (max-width: 735px) {
+  .course-lab .ef-game .ef-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 585px) {
+  .course-lab .ef-game .ef-pad {
+    width: 100%;
+  }
+  .course-lab .ef-game .ef-pad button {
+    flex: 1;
+    min-width: 36px;
+  }
+  .course-lab .ef-game .ef-controls .ef-actions {
+    width: 100%;
+  }
+  .course-lab .ef-game .ef-controls .ef-actions button {
+    flex: auto;
+    padding: 6px;
+  }
+}

@@ -123,38 +123,81 @@ const CourseProgress = (() => {
     progress.append(section);
   }
 
+  let capstone;
+
+  function showCapstone(number) {
+    if (!capstone) return;
+    const section = document.createElement('section');
+    section.lang = 'en';
+    section.className = 'course-final';
+    section.innerHTML = `
+      <h2>Final check</h2>
+      <p>Run your <a href="#${number}">lesson ${number} program</a> once more with this new input.
+        Paste its output to save the course completion date in this browser.</p>
+      <pre></pre>
+      <form>
+        <label for="final-output">Final output</label>
+        <textarea id="final-output" required rows="3" spellcheck="false"></textarea>
+        <button class="btn">Check and finish</button>
+      </form>
+      <div role="alert"></div>`;
+    const test = capstone;
+    section.querySelector('pre').textContent = test.input;
+    section.querySelector('form').onsubmit = async (event) => {
+      event.preventDefault();
+      const alert = section.querySelector('[role=alert]');
+      const output = section.querySelector('textarea');
+      const value = output.value;
+      try {
+        const correct = await CourseCheck.correct(test, value);
+        if (value !== output.value || !section.isConnected) return;
+        if (!correct) {
+          alert.textContent = 'Output differs. Check the final exercise and try again.';
+        } else if (!save(completedKey(course), new Date().toISOString())) {
+          alert.textContent = 'Correct. Browser storage is unavailable.';
+        } else {
+          draw();
+        }
+      } catch {
+        alert.textContent = 'Use HTTPS or localhost for output checks.';
+      }
+    };
+    progress.append(section);
+  }
+
   function draw() {
     progress.replaceChildren();
-    for (const id of course ? [course] : ['ccc', 'lab']) {
+    const rows = course ? [progress.parentElement] : document.querySelectorAll('[data-progress]');
+    for (const row of rows) {
+      const id = course || row.dataset.progress;
+      const total = Number(row.dataset.lessons);
       const lab = id === 'lab';
-      const checks = lab ? labChecks : problemNumbers;
+      const checks = lab ? labChecks : Array.from({ length: total }, (_, i) => i + 1);
       const remaining = checks.filter((n) => !done(id, n));
       const count = checks.length - remaining.length;
       const quizCount = lab ? quizzes().size : 0;
-      const line = document.createElement('div');
-      const link = document.createElement('a');
-      if (!course) {
-        link.href = lab ? '/courses/token-lab' : '/courses/ccc';
-        link.textContent = lab ? 'Token Lab' : 'C++ to the CCC';
-        line.append(link, ' · ');
-      }
-      progress.append(line);
+      const line = course ? progress : row;
+      line.replaceChildren();
       const completed = read(completedKey(id));
       if (completed) {
         const date = new Date(completed).toLocaleDateString(window.siteLocale, { dateStyle: 'medium' });
         line.append(window.siteFormat('✓ Completed %s', date));
       } else if (!remaining.length && (!lab || quizCount === 40)) {
-        if (course) showFinal(finalInput(id));
-        else line.append(window.siteT('Final check ready'));
+        if (!course) line.append(window.siteT('Final check ready'));
+        else if (lab || id === 'ccc') showFinal(finalInput(id));
+        else showCapstone(total);
       } else {
         line.append(
           lab
             ? window.siteFormat('%d/40 quizzes · %d/12 code checks', quizCount, count)
-            : window.siteFormat('%d/40 problems solved', count),
+            : id === 'ccc'
+              ? window.siteFormat('%d/40 problems solved', count)
+              : window.siteFormat('%d/%d exercises passed', count, total),
         );
         if (course) {
           line.append(' · Finish all checks to unlock the final exercise.');
           if (lab && remaining.length) {
+            const link = document.createElement('a');
             link.href = '#' + remaining[0];
             link.textContent = 'Next code check · ' + remaining[0];
             line.append(' ', link);
@@ -172,6 +215,10 @@ const CourseProgress = (() => {
     quizzes,
     saveCheck,
     saveQuiz,
+    setCapstone(test) {
+      capstone = test;
+      draw();
+    },
     finalReady: () => !!progress.querySelector('.course-final'),
   };
 })();

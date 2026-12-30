@@ -1,0 +1,116 @@
+{
+  "unit": 4,
+  "title": "Update totals with a Fenwick tree",
+  "goal": "Build a mutable prefix index for passenger-count corrections and interval queries.",
+  "sections": [
+    {
+      "title": "Choose which partial sums to store",
+      "body": "A prefix table answers a range sum quickly, but changing position 1 forces every prefix to change. Storing single values has the opposite problem. A Fenwick tree stores a carefully chosen block ending at each one-based position. Short blocks handle precision near the boundary. Longer blocks skip large stretches.\n\nWrite a positive integer `i` in binary. The value of its lowest set bit is the largest power of two dividing it. For 12, written `1100` in binary, that value is 4. Block `i` contains this many positions ending at `i`, including both endpoints. For instance block 12 covers positions 9 through 12.",
+      "code": "for i in [5, 6, 8, 12]:\n    width = i & -i\n    print(i, i - width + 1, i)",
+      "caption": "`&` is bitwise AND. Negation in two’s-complement arithmetic flips bits and adds one. The low zeros remain zeros and the first one survives while higher bits invert. The AND isolates that one bit. The printed boundaries are 5–5, 5–6, 1–8 and 9–12.",
+      "table": [
+        [
+          "End index",
+          "Binary",
+          "Width",
+          "Covered positions"
+        ],
+        [
+          "1",
+          "001",
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "010",
+          "2",
+          "1–2"
+        ],
+        [
+          "3",
+          "011",
+          "1",
+          "3"
+        ],
+        [
+          "4",
+          "100",
+          "4",
+          "1–4"
+        ],
+        [
+          "5",
+          "101",
+          "1",
+          "5"
+        ],
+        [
+          "6",
+          "110",
+          "2",
+          "5–6"
+        ],
+        [
+          "7",
+          "111",
+          "1",
+          "7"
+        ]
+      ]
+    },
+    {
+      "title": "Read and update along different paths",
+      "body": "To read a prefix ending at 7, take block 7, then block 6, then block 4. The covered intervals are adjacent and disjoint. At each step subtract the current block width. This clears one set bit and ends at zero in a logarithmic number of steps.\n\nTo add to position 5, update every block containing it. For an eight-element array these end at 5, 6 and 8. Add the current block width each time. The next endpoint has a wider block that contains the previous one. Between those endpoints every block is too short to reach back to the changed position. Never start an update at zero because its width is zero."
+    },
+    {
+      "title": "Keep the original interval rule",
+      "body": "Let `prefix(k)` denote the sum of positions 1 through `k`, with `prefix(0) = 0`. The lesson 2 formula for a closed interval still applies. Only the cost of calculating a prefix has changed. An edit now updates only the blocks containing the changed value."
+    }
+  ],
+  "task": "Start with a boarding count at each stop. `ADD i d` corrects the count at stop `i` by adding a signed delta `d`. `SUM l r` asks for the current total over all stops from `l` through `r` inclusive. Implement a Fenwick tree.",
+  "input": "Line 1 gives `n q` (each 1 to 200000). Line 2 contains `n` initial counts from 0 to 1000000. Then `q` command lines with one-based indices, `1 ≤ l ≤ r ≤ n`, and deltas from −1000000 to 1000000. Counts remain nonnegative. There is at least one SUM. Use 64-bit totals.",
+  "output": "Print one line containing the integer result of each SUM, in order. ADD produces no output.",
+  "sample": {
+    "input": "5 5\n2 7 0 3 5\nSUM 2 4\nADD 3 6\nSUM 2 4\nADD 2 -7\nSUM 1 5",
+    "output": "10\n16\n16",
+    "explanation": "The middle range increases from 10 to 16 when stop 3 gains six. Removing seven from stop 2 leaves the whole log at 17 + 6 − 7 = 16."
+  },
+  "starter": "n, q = map(int, input().split())\ncounts = list(map(int, input().split()))\ntree = [0] * (n + 1)\n\ndef add(index, delta):\n    pass\n\ndef prefix(index):\n    pass\n\n# Load each initial count with add before processing the commands.\nfor _ in range(q):\n    operation, a, b = input().split()\n    a, b = int(a), int(b)",
+  "hint": "Draw blocks ending at 1 through 8. Circle every block that contains position 3. Now list the blocks needed to read the prefix ending at 3. The two lists describe different loops.",
+  "why": "Each cell stores its aligned block sum. An update reaches exactly the enclosing blocks by moving to the next wider aligned endpoint. A prefix query removes its rightmost stored block each time until nothing remains, counting each position once. Subtracting the prefix before `l` excludes exactly the stops outside the requested range on the left.",
+  "solutions": [
+    {
+      "title": "One-based block sums",
+      "note": "Loading with repeated additions takes `O(n log(n + 1))` time. Each command takes `O(log(n + 1))` time and the tree uses `O(n)` space.",
+      "code": "n, q = map(int, input().split())\ntree = [0] * (n + 1)\n\ndef add(index, delta):\n    while index <= n:\n        tree[index] += delta\n        index += index & -index\n\ndef prefix(index):\n    total = 0\n    while index > 0:\n        total += tree[index]\n        index -= index & -index\n    return total\n\nfor index, value in enumerate(map(int, input().split()), 1):\n    add(index, value)\n\nfor _ in range(q):\n    operation, a, b = input().split()\n    a, b = int(a), int(b)\n    if operation == \"ADD\":\n        add(a, b)\n    else:\n        print(prefix(b) - prefix(a - 1))"
+    }
+  ],
+  "build": "Add `SET i value` by finding the current single-stop total and converting the new value into a delta. Compare with the plain prefix report rebuilt after every edit. Test a correction at the first stop, the last stop and a power-of-two index.",
+  "cases": [
+    [
+      "1 3\n5\nSUM 1 1\nADD 1 -5\nSUM 1 1",
+      "5\n0"
+    ],
+    [
+      "3 4\n0 0 0\nADD 3 5\nSUM 1 2\nSUM 3 3\nSUM 1 3",
+      "0\n5\n5"
+    ],
+    [
+      "4 3\n1 2 3 4\nADD 1 9\nSUM 1 4\nSUM 2 4",
+      "19\n9"
+    ],
+    [
+      "8 4\n1 2 3 4 5 6 7 8\nSUM 3 7\nADD 4 -4\nSUM 4 5\nSUM 1 8",
+      "25\n5\n32"
+    ],
+    [
+      "6 3\n0 0 0 0 0 0\nADD 5 10\nADD 5 -3\nSUM 5 6",
+      "7"
+    ],
+    [
+      "2 4\n9 2\nSUM 1 1\nADD 2 0\nADD 2 -1\nSUM 2 2",
+      "9\n1"
+    ]
+  ]
+}

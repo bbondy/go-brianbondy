@@ -1,0 +1,136 @@
+{
+  "unit": 2,
+  "title": "Read a held direction",
+  "goal": "Turn a snapshot of keyboard and touch input into two steering axes.",
+  "sections": [
+    {
+      "title": "An event is a change",
+      "body": "A driver may hold the accelerator for ten seconds. A keydown event announces a change to the held state. Repeated keydown notifications can arrive at a different pace from your simulation. Store the keys currently down and ask about them once per tick.\n\nA JavaScript `Set` holds each value at most once. Adding the same key twice leaves one entry. Deleting a released key affects only that key. This also handles two controls for one direction, such as W and ArrowUp. Releasing one should leave the other active.",
+      "code": "const held = new Set();\nheld.add(\"W\");\nheld.add(\"W\");\nheld.add(\"ArrowUp\");\nheld.delete(\"W\");\nconsole.log(held.size, held.has(\"ArrowUp\"));",
+      "caption": "This prints `1 true`. The kit also clears held controls if the page loses focus."
+    },
+    {
+      "title": "Combine the hands",
+      "body": "A touch can begin on a button and end outside it. Capturing that pointer with `setPointerCapture` lets its release still reach the button. Store a separate direction for each active pointer and remove it on release or cancellation. The rule we write receives a mask combining keyboard and pointer directions.\n\nThe flags below are independent of the rock flags. They have different meanings because they are arguments to different functions. A simultaneous right and up press gives mask 6. Decide the two axes independently so a diagonal is possible.",
+      "table": [
+        [
+          "Direction",
+          "Flag",
+          "Axis contribution"
+        ],
+        [
+          "Left",
+          "1",
+          "x decreases"
+        ],
+        [
+          "Right",
+          "2",
+          "x increases"
+        ],
+        [
+          "Up",
+          "4",
+          "y decreases"
+        ],
+        [
+          "Down",
+          "8",
+          "y increases"
+        ]
+      ]
+    },
+    {
+      "title": "Cancel a tug of war",
+      "body": "Two equally strong tugs in opposite directions cancel. Counting one as positive and the other as negative makes this automatic. When you read a mask, a bitwise test returns the bit’s original weight. Convert each active flag into the same unit before combining them.",
+      "code": "const voting = 1 | 8;\nconst yes = Number((voting & 1) !== 0);\nconst no = Number((voting & 8) !== 0);\nconsole.log(yes - no);",
+      "caption": "Both votes count once, even though the second flag is worth 8. Their difference is zero."
+    }
+  ],
+  "task": "Write `steer`. Opposite directions on an axis cancel each other. A held direction on the other axis still applies.",
+  "input": "One JSON array `[mask]` with an integer from 0 through 15, using left 1, right 2, up 4 and down 8.",
+  "output": "Print compact JSON `[dx,dy]`. Use −1 for left or up, +1 for right or down and 0 for a neutral axis.",
+  "sample": {
+    "input": "[11]",
+    "output": "[0,1]",
+    "explanation": "The mask contains 1, 2 and 8. The horizontal directions cancel, leaving only down."
+  },
+  "starter": "function steer(mask) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(steer(...args)));\n});",
+  "hint": "Check each flag independently. Convert each press to a zero or one before combining opposing contributions.",
+  "why": "Each component has exactly two possible contributors. Both absent and both present give zero. One press gives its own sign. A single chain of mutually exclusive tests would ignore a second axis on a diagonal.",
+  "solutions": [
+    {
+      "title": "Test individual flags",
+      "note": "This version reads the mask by the same numeric labels used in the controls.",
+      "code": "function steer(mask) {\n  const on = flag => (mask & flag) ? 1 : 0;\n  return [on(2) - on(1), on(8) - on(4)];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(steer(...args)));\n});"
+    },
+    {
+      "title": "Look up each pair",
+      "note": "Horizontal and vertical controls use identical two-bit patterns. A table records all four outcomes for one axis.",
+      "code": "function steer(mask) {\n  const axis = [0, -1, 1, 0];\n  return [axis[mask & 3], axis[(mask >> 2) & 3]];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(steer(...args)));\n});"
+    }
+  ],
+  "build": "Install `steer`. Hold left, then add up. With the instruments visible, confirm that left and up remain in the input mask. While still holding left, add right and watch what happens to horizontal movement. Repeat with two fingers on a touch screen.",
+  "cases": [
+    [
+      "[0]",
+      "[0,0]"
+    ],
+    [
+      "[1]",
+      "[-1,0]"
+    ],
+    [
+      "[2]",
+      "[1,0]"
+    ],
+    [
+      "[3]",
+      "[0,0]"
+    ],
+    [
+      "[4]",
+      "[0,-1]"
+    ],
+    [
+      "[5]",
+      "[-1,-1]"
+    ],
+    [
+      "[6]",
+      "[1,-1]"
+    ],
+    [
+      "[7]",
+      "[0,-1]"
+    ],
+    [
+      "[8]",
+      "[0,1]"
+    ],
+    [
+      "[9]",
+      "[-1,1]"
+    ],
+    [
+      "[10]",
+      "[1,1]"
+    ],
+    [
+      "[12]",
+      "[0,0]"
+    ],
+    [
+      "[13]",
+      "[-1,0]"
+    ],
+    [
+      "[14]",
+      "[1,0]"
+    ],
+    [
+      "[15]",
+      "[0,0]"
+    ]
+  ]
+}

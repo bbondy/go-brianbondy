@@ -1,0 +1,77 @@
+An emulator has two clocks
+
+The guest is the machine described here. The host is the computer running your code. Only calls to step change guest state. Your host may display a frame, take a screenshot, undo a step or wait for a human without secretly advancing the guest.
+
+The lab shows hexadecimal in the cartridge list and memory. The large register values are hex, with decimal below. A tap on Frame runs through a WAIT, STOP or fault, pausing after 128 attempts if necessary. A breakpoint pauses before fetch. Use Step to cross it. RAM and the stack survive a WAIT.
+
+Complete Lumen-8 contract
+
+ROM and RAM each have their own byte addresses. ROM contains 1 to 128 words starting at byte zero. The first two hex digits of each word are the opcode, the last two its operand K. A code address is a byte offset. The assembler writes a zero operand when none is needed and hardware ignores unused operand bytes.
+
+Reset zeros A, X, PC, C and all 256 RAM bytes. The return stack starts empty. Each attempt first checks that PC is even and both bytes exist. A failed fetch returns FAULT with no state change. Otherwise read both bytes, set PC to (PC + 2) % 256, then execute. Bad opcodes, an empty return or a ninth call give FAULT with only that PC advance. Bad jump targets fail only on the next fetch.
+
+A and X are unsigned bytes. All writes to them wrap modulo 256. C is a single bit and changes only on addition, subtraction, shifts or PLOT. The branches test A or C directly. A successful instruction returns RUN unless its row says otherwise.
+
+Transfer and arithmetic
+
+Addresses and opcodes in the left column are hexadecimal. Brackets mean read or write one RAM byte. Effective indexed addresses wrap before the access. Right shift fills the high bit with zero.
+
+Hex | Mnemonic | Effect
+
+00 | STOP | End the program with STOP
+
+01 / 02 | LDI K / LDX K | Copy K into A or X, respectively
+
+03 / 04 | LDA K / STA K | A ← [K] or [K] ← A
+
+05 / 06 | LDA_X K / STA_X K | Same transfers at (K + X) mod 256
+
+07 / 08 | TAX / TXA | X ← A or A ← X
+
+10 / 17 | ADD K / ADDM K | Add K or [K] to A. C = 1 on overflow, else 0
+
+11 | SUB K | Subtract K from A. C = 1 if old A ≥ K, else 0
+
+12 / 13 / 14 | XOR K / AND K / OR K | Apply the bitwise operation to A and K, storing in A
+
+15 / 16 | SHL / SHR | Shift A left or right one bit. C takes the bit shifted out
+
+Control flow and devices
+
+A frame samples a button mask (0–3) once. Each KEY in that frame reads the same mask. Bit 0 means left and bit 1 means right. Frame execution returns on WAIT, STOP or FAULT. After the final allowed attempt, return LIMIT only if that attempt returned RUN. A replay continues only on WAIT.
+
+Hex | Mnemonic | Effect
+
+20 | JMP K | Set PC to K
+
+21 / 22 | JZ K / JNZ K | Set PC to K if A equals zero or differs from zero, respectively
+
+23 | JC K | Set PC to K if C is 1
+
+24 | CALL K | Push the advanced PC onto the eight-entry stack. Jump to K
+
+25 | RET | Pop the newest return address into PC
+
+30 | KEY | A ← current button mask
+
+31 | WAIT | End this frame with WAIT
+
+32 | PLOT | Toggle the pixel at (A mod 16, X mod 8). C becomes its old bit
+
+33 | CLEAR | Zero RAM bytes 240 through 255 only
+
+Finding a pixel
+
+The first screen byte is F0 hex, or 240 decimal. Rows run from top to bottom, columns from left to right. For column x and row y in range, use address 240 + 2*y + x//8 and mask 128 >> (x%8). A set bit prints as #, an unset bit as a dot. Neither the framebuffer nor display code stores a separate copy of the picture.
+
+column    0       7 8      15
+row 0     10000001 01000000   F0=81  F1=40
+row 1     00000000 00000000   F2=00  F3=00
+
+This top row lights columns 0, 7 and 9. PLOT with A = 25 and X = 8 wraps to (9, 0), clears the third light and sets C to one.
+
+Debug by the first difference
+
+Run the smallest failing cartridge in your emulator and the lab. Compare PC before fetch, opcode and operand, A, X, C, stack and any changed byte. A mismatch in the address before the opcode usually implicates the preceding instruction. If all values match until the first WAIT, check whether your host preserved RAM and advanced to the next input.
+
+A blank screen after a fast run may be correct. Two PLOT instructions at the same location cancel. Step up to the second and look at the display between them. For the Beacon catch, inspect C immediately after the second PLOT, before another instruction changes it.

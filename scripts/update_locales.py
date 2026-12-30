@@ -140,6 +140,8 @@ def discover_strings() -> Tuple[Set[str], Set[str]]:
         client_strings.update(discovered_client_strings)
     strings.update(career_strings())
     strings.update(project_strings())
+    courses = json.loads((ROOT / "data/courses/catalog.json").read_text(encoding="utf-8"))
+    strings.update(course["description"] for course in courses)
     return strings, client_strings
 
 

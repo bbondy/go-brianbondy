@@ -1,0 +1,104 @@
+{
+  "unit": 2,
+  "title": "Grow a buffer without wasting work",
+  "goal": "Separate logical length from allocated capacity and explain why occasional full copies can still be cheap on average.",
+  "sections": [
+    {
+      "title": "The part you own and the part you use",
+      "body": "An array stores elements in numbered slots. With a known starting position and fixed slot size, finding slot `i` takes one multiplication and one addition. That makes a read or write by index constant time. Reserving consecutive slots makes growth less convenient. Another object might already occupy the space just beyond your block.\n\nImagine packing handwritten cards into a tray. Its capacity is the number of slots. Its length is the number of cards in use. To grow, allocate a larger tray and copy the occupied cards. Access by logical index must ignore the empty tail. In Python, `[None] * 4` gives a four-slot model. The built-in list itself manages storage internally. The exercise uses an explicit growth rule so you can measure its cost.",
+      "code": "tray = [\"ink\", \"paper\", None]\nused = 2\nlarger = [None] * 6\nfor index in range(used):\n    larger[index] = tray[index]\nlarger[used] = \"wax\"\nused += 1\nprint(larger[:used])",
+      "caption": "The three occupied positions contain `['ink', 'paper', 'wax']`. Only the two original cards needed copying. The assignment of wax is a new write."
+    },
+    {
+      "title": "Amortized analysis",
+      "body": "Growing by a single slot on every overflow copies `1 + 2 + … + (n - 1)` items for `n` insertions. Doubling capacity copies at sizes 1, 2, 4, 8 and so on. The sum through the final copied block of size `k` is `2k - 1`, less than twice the number of insertions.\n\nOne insertion can still take linear time. The amortized cost is constant because every sequence of `n` insertions costs only linear total work, including allocation of the larger trays. No random input assumption enters this argument. Keeping spare slots is the price of avoiding repeated copies.",
+      "table": [
+        [
+          "Inserted so far",
+          "Capacity",
+          "Copies this time",
+          "Copies total"
+        ],
+        [
+          "1",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "2",
+          "1",
+          "1"
+        ],
+        [
+          "3",
+          "4",
+          "2",
+          "3"
+        ],
+        [
+          "4",
+          "4",
+          "0",
+          "3"
+        ],
+        [
+          "5",
+          "8",
+          "4",
+          "7"
+        ]
+      ]
+    },
+    {
+      "title": "Popping and shrinking",
+      "body": "Removing the last item requires no shifting. A structure holding references can clear that slot to release the removed object. Shrinking as soon as the array becomes half full can be expensive. A pop followed by a push at the threshold may resize twice. Keeping capacity or waiting until one-quarter full before shrinking separates these events."
+    }
+  ],
+  "task": "Simulate a dispatch log in an array with initial capacity 1 and length 0. `ADD x` appends a vehicle ID. If the buffer is full, first double capacity and copy every live ID into a new array. `DROP` removes the last live entry if one exists. Never shrink. Implement the storage operations with indexed reads and writes.",
+  "input": "One integer `q` from 1 to 200000, then `q` commands, one per line. IDs `x` are integers from 1 to 1000000000 and may repeat.",
+  "output": "Print four space-separated integers giving final length, capacity, total number of old IDs copied during resizes and the last live ID. Use `-1` for a missing last ID. New writes do not count as copies.",
+  "sample": {
+    "input": "7\nADD 4\nADD 8\nADD 2\nDROP\nADD 7\nDROP\nDROP",
+    "output": "1 4 3 4",
+    "explanation": "Adding 8 copies one ID and adding 2 copies two. Capacity stays at 4 through the removals. Only vehicle 4 remains."
+  },
+  "starter": "q = int(input())\nbuffer = [None]\nused = copied = 0\nfor _ in range(q):\n    command = input().split()\n    # command[0] is the operation. ADD also has command[1].",
+  "hint": "Treat `used` as the position for the next insertion. Do you need to allocate before writing to position `len(buffer)`?",
+  "why": "The occupied prefix always consists of the surviving IDs in insertion order. Resizing preserves exactly that prefix, then the append extends it. Dropping decreases the logical length only when positive. Capacities never decrease, so each power of two can contribute to the copy total just once.",
+  "solutions": [
+    {
+      "title": "Copy only live slots",
+      "note": "Doubling gives `O(q)` total time and `O(q)` worst-case space. At a resize the old and new arrays coexist briefly.",
+      "code": "q = int(input())\nbuffer = [None]\nused = copied = 0\nfor _ in range(q):\n    command = input().split()\n    if command[0] == \"ADD\":\n        if used == len(buffer):\n            larger = [None] * (2 * used)\n            for i in range(used):\n                larger[i] = buffer[i]\n            copied += used\n            buffer = larger\n        buffer[used] = int(command[1])\n        used += 1\n    elif used > 0:\n        used -= 1\n        buffer[used] = None\nlast = buffer[used - 1] if used else -1\nprint(used, len(buffer), copied, last)"
+    }
+  ],
+  "build": "Record copies during 1025 consecutive additions for growth by one and growth by doubling. The doubling version should copy 2047 entries. Plot the copy count after each addition, then try alternating additions and drops and watch which curve stops growing.",
+  "cases": [
+    [
+      "1\nDROP",
+      "0 1 0 -1"
+    ],
+    [
+      "1\nADD 6",
+      "1 1 0 6"
+    ],
+    [
+      "4\nADD 3\nADD 4\nDROP\nDROP",
+      "0 2 1 -1"
+    ],
+    [
+      "5\nADD 8\nADD 8\nADD 8\nADD 8\nADD 9",
+      "5 8 7 9"
+    ],
+    [
+      "6\nADD 1\nDROP\nDROP\nADD 2\nADD 3\nDROP",
+      "1 2 1 2"
+    ],
+    [
+      "6\nADD 4\nADD 8\nADD 7\nDROP\nADD 12\nADD 17",
+      "4 4 3 17"
+    ]
+  ]
+}

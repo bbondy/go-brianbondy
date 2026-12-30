@@ -1,0 +1,74 @@
+{
+  "unit": 1,
+  "title": "Keep paint off the instruments",
+  "goal": "Clip a moving rectangle to the part of the screen reserved for flight.",
+  "sections": [
+    {
+      "title": "The screen has two jobs",
+      "body": "A bit of exhaust drifting beyond the top of the sky could paint over the score. The physical canvas allows drawing there because our chart begins twelve pixels below its top. Define the flight area as a separate rectangle and draw only the portion inside it. This operation is called clipping.\n\nKeep the original object where it was. A partly visible cloud should slide into view at the same speed as before. Changing its stored position to fit the screen would stick the cloud to the edge."
+    },
+    {
+      "title": "Intersect two spans",
+      "body": "For a one-dimensional example, a studio is open on the interval `[9,17)` and a guest is free on `[15,19)`. Square brackets include the left endpoint. Round brackets exclude the right. The meeting begins when both are available and ends as soon as either becomes unavailable.\n\nJavaScript’s `Math.max` chooses the greatest argument. Its partner `Math.min` chooses the smallest. Both can take more than two numbers.",
+      "code": "const starts = [9, 15, 14];\nconst ends = [17, 19, 18];\nconst begin = Math.max(...starts);\nconst finish = Math.min(...ends);\nconsole.log(begin, finish);",
+      "caption": "The common window is `[15,17)`. If one guest arrives at 17 exactly, they share no time with the studio."
+    },
+    {
+      "title": "Move from one axis to two",
+      "body": "Any painted pixel needs a horizontal address inside both rectangles and a vertical address inside both rectangles. Treat the two axes independently. A positive horizontal width alone tells you nothing about the height.\n\nWhen a cloud begins at −3 and spans 5 pixels, its far boundary is still 2. Computing the far boundary after moving the start to zero would invent three extra pixels. Keep the original endpoints until the intersection is known."
+    }
+  ],
+  "task": "Write `clipRect` to return the visible part of the rectangle `[x,x+w) × [y,y+h)` inside `[0,W) × [0,H)` in sky coordinates.",
+  "input": "One JSON array `[x,y,w,h,W,H]`. All values are integers. Origins are between −4096 and 4096. Widths and heights are 1 to 4096.",
+  "output": "Print compact JSON `[left,top,width,height]`. If no pixel is visible, print `[]`.",
+  "sample": {
+    "input": "[-2,3,6,5,9,6]",
+    "output": "[0,3,4,3]",
+    "explanation": "The horizontal span −2 to 4 becomes 0 to 4. The vertical span 3 to 8 becomes 3 to 6. That leaves four columns and three rows."
+  },
+  "starter": "function clipRect(x, y, w, h, W, H) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(clipRect(...args)));\n});",
+  "hint": "Find the four endpoints of the intersection before turning them back into dimensions.",
+  "why": "Every common x is at least the larger left boundary and strictly less than the smaller right boundary. Equality of the boundaries leaves zero columns. Repeating the reasoning vertically proves that both differences must be positive.",
+  "solutions": [
+    {
+      "title": "Intersect edges",
+      "note": "A fixed number of comparisons handles every screen size.",
+      "code": "function clipRect(x, y, w, h, W, H) {\n  const left = Math.max(0, x);\n  const top = Math.max(0, y);\n  const right = Math.min(W, x + w);\n  const bottom = Math.min(H, y + h);\n  if (right <= left || bottom <= top) return [];\n  return [left, top, right - left, bottom - top];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(clipRect(...args)));\n});"
+    }
+  ],
+  "build": "Install `clipRect`. In the drawing code, try drawing a bright rectangle at `(-2,-2)` with size 5 × 5 through the kit’s `box` helper. You should see exactly 3 × 3 pixels of it at the top left of the chart and none in the instrument strip. Remove the test mark.",
+  "cases": [
+    [
+      "[0,0,1,1,1,1]",
+      "[0,0,1,1]"
+    ],
+    [
+      "[1,1,2,3,8,8]",
+      "[1,1,2,3]"
+    ],
+    [
+      "[-1,1,1,3,3,3]",
+      "[]"
+    ],
+    [
+      "[1,-3,3,2,2,1]",
+      "[]"
+    ],
+    [
+      "[1,0,1,1,1,1]",
+      "[]"
+    ],
+    [
+      "[-9,-9,20,20,3,3]",
+      "[0,0,3,3]"
+    ],
+    [
+      "[2,2,2,2,3,3]",
+      "[2,2,1,1]"
+    ],
+    [
+      "[0,6,10,1,4,6]",
+      "[]"
+    ]
+  ]
+}

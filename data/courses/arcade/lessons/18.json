@@ -1,0 +1,109 @@
+{
+  "unit": 3,
+  "title": "Bank a delivery exactly once",
+  "goal": "Represent cargo and completed deliveries so that a crash cannot duplicate or erase an ember.",
+  "sections": [
+    {
+      "title": "Give every ember one home",
+      "body": "At any moment an ember is waiting at its tile, held by the ferry or banked in the dock. A tempting design stores three separate lists. Dropping an item would require editing each affected list correctly. Instead store just the ID in the hold and a mask of banked IDs. Everything else belongs on its original tile.\n\nA crash empties the hold. Because a carried item was never banked, the renderer will immediately draw it at its original location. The banked mask is unchanged. That is exactly the recovery we want.",
+      "table": [
+        [
+          "Event",
+          "Cargo effect",
+          "Bank effect"
+        ],
+        [
+          "take",
+          "Hold an available ID if empty",
+          "None"
+        ],
+        [
+          "drop",
+          "Empty the hold",
+          "Add the carried ID if present"
+        ],
+        [
+          "hit",
+          "Empty the hold",
+          "None"
+        ],
+        [
+          "none",
+          "No change",
+          "No change"
+        ]
+      ]
+    },
+    {
+      "title": "Convert an ID to a flag",
+      "body": "The rock mask used four fixed weights. Ember IDs can vary, so compute the flag from the index. Shifting integer 1 left by k positions gives the bit with weight 2 to the power k for our small indices. The mask starts at zero. Testing with `&` reveals membership. Adding a flag with `|` twice has the same result as adding it once.\n\nThis independent example tracks seats by their zero-based row numbers. Ember IDs start at one, an important difference.",
+      "code": "let rows = 0;\nfor (const row of [0, 3, 3]) {\n  rows |= 1 << row;\n}\nconsole.log(rows, (rows & (1 << 3)) !== 0);",
+      "caption": "Rows 0 and 3 give mask 9. Repeating row 3 leaves the same value. Our exercises keep masks well inside JavaScript’s 32-bit bitwise range."
+    },
+    {
+      "title": "Protect the rule at its boundary",
+      "body": "The caller usually offers an ember only if the hold is free. Still, if a stale pickup arrives after an ember has been banked, respecting that pickup would make the same ID appear in two places at once. Reject it. A take with ID 0 means there was no candidate.\n\nThe useful invariant is that a carried ID never occurs in the banked mask. Check each event against it. A good rule preserves this condition even when an event is repeated."
+    }
+  ],
+  "task": "Write `transfer` for one event. ID 0 means empty or absent. ID k uses bit `k − 1` of the bank. A take succeeds only with an empty hold and a positive candidate that has not been banked. Ignore the candidate on other events.",
+  "input": "One JSON array `[held,bank,event,candidate]`. Held and candidate are integers 0 to 16. Bank ranges from 0 to 65535 and excludes the held ID. Event is `\"take\"`, `\"drop\"`, `\"hit\"` or `\"none\"`.",
+  "output": "Print compact JSON `[newHeld,newBank]` as two integers.",
+  "sample": {
+    "input": "[3,3,\"drop\",0]",
+    "output": "[0,7]",
+    "explanation": "Mask 3 already contains IDs 1 and 2. ID 3 adds weight 4, giving mask 7. The ferry is empty."
+  },
+  "starter": "function transfer(held, bank, event, candidate) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(transfer(...args)));\n});",
+  "hint": "Classify the event first. Never shift by a candidate or held ID of zero. A drop uses the old cargo to update the bank.",
+  "why": "A hit clears only cargo. A drop first sets its flag and then clears cargo. A take can create cargo only if the flag was absent. These operations preserve the rule that no ID is both banked and held. Repeating a drop on an empty hold does nothing.",
+  "solutions": [
+    {
+      "title": "Update the hold and mask together",
+      "note": "This makes two integers the complete cargo record. Each event takes constant time.",
+      "code": "function transfer(held, bank, event, candidate) {\n  if (event === \"hit\") return [0, bank];\n  if (event === \"drop\" && held > 0) {\n    return [0, bank | (1 << (held - 1))];\n  }\n  if (event === \"take\" && !held && candidate > 0) {\n    const flag = 1 << (candidate - 1);\n    if ((bank & flag) === 0) return [candidate, bank];\n  }\n  return [held, bank];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(transfer(...args)));\n});"
+    }
+  ],
+  "build": "Install `transfer`. Deliver one ember, return to its old spot and confirm it stays gone. Try chart three and watch the shutters exchange roles on pickup and delivery. You now have a working collection loop. Progress to the next chart becomes automatic in unit four.",
+  "cases": [
+    [
+      "[0,0,\"take\",1]",
+      "[1,0]"
+    ],
+    [
+      "[2,1,\"take\",4]",
+      "[2,1]"
+    ],
+    [
+      "[0,5,\"take\",3]",
+      "[0,5]"
+    ],
+    [
+      "[0,5,\"take\",2]",
+      "[2,5]"
+    ],
+    [
+      "[0,5,\"take\",0]",
+      "[0,5]"
+    ],
+    [
+      "[2,1,\"hit\",1]",
+      "[0,1]"
+    ],
+    [
+      "[0,9,\"drop\",3]",
+      "[0,9]"
+    ],
+    [
+      "[0,0,\"none\",3]",
+      "[0,0]"
+    ],
+    [
+      "[16,1,\"drop\",0]",
+      "[0,32769]"
+    ],
+    [
+      "[0,32768,\"take\",16]",
+      "[0,32768]"
+    ]
+  ]
+}

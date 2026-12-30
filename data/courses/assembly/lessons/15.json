@@ -1,0 +1,107 @@
+{
+  "unit": 3,
+  "title": "Measure the light in a row",
+  "goal": "Choose a loop that ends when no work remains and count the set bits of a word.",
+  "sections": [
+    {
+      "title": "Watch the data instead of the clock",
+      "body": "Sometimes you can stop as soon as a value becomes zero. Imagine asking how many binary digits it takes to write a positive integer without leading zeros. Discard one low bit per step and count the steps until nothing remains. Use zero digits for the special input zero in this experiment.\n\nThe value being reduced is now also the loop condition. For a positive integer a logical right shift by one produces a strictly smaller number, so the program must eventually reach zero. With signed data an arithmetic right shift of −1 would stay at −1 forever. The kind of shift is part of your termination argument.",
+      "code": "li a7, 5\necall\nli t0, 0\nagain:\n    beq a0, zero, done\n    srli a0, a0, 1\n    addi t0, t0, 1\n    j again\ndone:\nmv a0, t0\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "For input 16 the program visits 16, 8, 4, 2, 1 and 0, giving five digits. Only one of those five binary digits is a one. Length and brightness answer different questions."
+    },
+    {
+      "title": "Subtract one and inspect the changed region",
+      "body": "Consider a nonzero binary number ending in a run of zeros. Subtracting one borrows from the lowest one. That one turns to zero, the trailing zeros become ones and everything farther left stays the same. For `10110000` the result is `10101111`.\n\nThe following example prints the positions that changed by taking XOR of the two patterns. Work through the same example with AND on paper. Use a three-column table for the shared high prefix, the borrowed bit and the trailing zeros.",
+      "code": "li a7, 5\necall\naddi t0, a0, -1\nxor a0, a0, t0\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "For decimal 176, the printed result is 31, or `00011111`. For 177, only the last position changes and the result is 1.",
+      "table": [
+        [
+          "Part of the word",
+          "Original",
+          "One less"
+        ],
+        [
+          "Shared prefix",
+          "101",
+          "101"
+        ],
+        [
+          "Lowest one",
+          "1",
+          "0"
+        ],
+        [
+          "Lower positions",
+          "0000",
+          "1111"
+        ]
+      ]
+    }
+  ],
+  "task": "Compute the brightness of an eight-pixel row when every lit pixel contributes one unit. You may inspect one position at a time or arrange to visit only lit positions.",
+  "input": "One decimal integer from 0 through 255 inclusive.",
+  "output": "Print one integer from 0 through 8, the number of ones in the byte.",
+  "sample": {
+    "input": "176",
+    "output": "3",
+    "explanation": "The byte `10110000` has lit pixels at columns 0, 2 and 3. Its brightness is 3."
+  },
+  "starter": "li a7, 5\necall\nli t0, 0       # accumulated brightness\nagain:\n    beq a0, zero, done\n    # Update both the remaining row and the brightness.\n    # Add a jump once the remaining row gets smaller.\ndone:\nmv a0, t0\nli a7, 1\necall\nli a7, 10\necall",
+  "hint": "The lowest digit contributes either zero or one. An alternative is to remove exactly one lit pixel each iteration by comparing a word with the word just below it.",
+  "why": "In the shifting version, the total equals the ones in the consumed portion. Each step counts the next bit once. In the clearing version, v AND (v − 1) preserves the common high prefix and clears the lowest one with all lower positions remaining zero. One iteration therefore removes precisely one light. Both versions stop immediately on an empty row.",
+  "solutions": [
+    {
+      "title": "Count each digit as it leaves",
+      "note": "One iteration per significant bit gives at most eight trips around the loop.",
+      "code": "li a7, 5\necall\nli t0, 0\nagain:\n    beq a0, zero, done\n    andi t1, a0, 1\n    add t0, t0, t1\n    srli a0, a0, 1\n    j again\ndone:\nmv a0, t0\nli a7, 1\necall\nli a7, 10\necall"
+    },
+    {
+      "title": "Remove one lit pixel per iteration",
+      "note": "This loop does work proportional to the number of ones. A row with only its highest bit on takes just one trip.",
+      "code": "li a7, 5\necall\nli t0, 0\nagain:\n    beq a0, zero, done\n    addi t1, a0, -1\n    and a0, a0, t1\n    addi t0, t0, 1\n    j again\ndone:\nmv a0, t0\nli a7, 1\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Combine your programs from this unit into a row inspector. Read a row, mirror it and report the brightness of both versions. They must agree. Compare the step counts on 128, 1 and 255 to see how the chosen loop affects the cost.",
+  "cases": [
+    [
+      "0",
+      "0"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "128",
+      "1"
+    ],
+    [
+      "255",
+      "8"
+    ],
+    [
+      "254",
+      "7"
+    ],
+    [
+      "85",
+      "4"
+    ],
+    [
+      "24",
+      "2"
+    ],
+    [
+      "129",
+      "2"
+    ],
+    [
+      "7",
+      "3"
+    ],
+    [
+      "170",
+      "4"
+    ]
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "unit": 2,
+  "title": "Snap artwork to a pixel grid",
+  "goal": "Convert a signed subpixel position to a consistent drawing point, including ties.",
+  "sections": [
+    {
+      "title": "Keep a precise position and a rounded picture",
+      "body": "Imagine a star moving one quarter pixel per tick. Rounding its stored position back to a whole pixel after each tick would erase every step. If you keep the exact position and round only when you draw, the star crosses a pixel after four steps.\n\nThis is a form of fixed-point arithmetic. A fixed scale gives the stored integer a fractional interpretation. Here an integer of 17 represents 4.25 pixels. Addition works directly on the integers as long as both operands have the same scale.",
+      "code": "let stored = 0;\nfor (let tick = 1; tick <= 4; tick++) {\n  stored += 1;\n  console.log(stored, stored / 4);\n}",
+      "caption": "Stored values run from 1 to 4 while the corresponding pixel positions run from 0.25 to 1."
+    },
+    {
+      "title": "Specify a half-pixel decision",
+      "body": "A point halfway between two centres has no uniquely closest centre. A stable rule matters when an exhaust trail crosses the left edge. We choose the larger of the two integers at every exact tie. Thus −1.5 belongs to −1 and 1.5 belongs to 2.\n\nA useful trick is to draw the boundary around every possible answer on a number line. The integers that display as pixel 3 start at 2.5 inclusive and end at 3.5 exclusive. These shifted boundaries are one pixel apart. Think about which shift would align them with whole numbers.",
+      "table": [
+        [
+          "Quantity",
+          "Value at −1.75",
+          "Value at 1.75"
+        ],
+        [
+          "Floor, toward negative infinity",
+          "−2",
+          "1"
+        ],
+        [
+          "Truncation, toward zero",
+          "−1",
+          "1"
+        ],
+        [
+          "Nearest integer",
+          "−2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "title": "Keep layers together",
+      "body": "Round a sprite’s anchor once and place all its windows and fins at integer offsets from that anchor. If two layers use different rounding policies their distance can change by a pixel while the ferry moves. On a hull just eight pixels wide that jitter is visible.\n\nUse the unrounded centre for gameplay. A collision test based on the rounded sprite could report contact a fraction of a pixel too soon, then miss it again after a small reversal."
+    }
+  ],
+  "task": "Write `project`. Convert both quarter-pixel coordinates to the nearest pixel. At an exact half choose the numerically greater integer, including for negative coordinates.",
+  "input": "One JSON array `[qx,qy]`. Values are signed integer quarter pixels from −1,000,000 to 1,000,000.",
+  "output": "Print the compact JSON array `[x,y]` of rounded pixel coordinates. Represent zero as `0`.",
+  "sample": {
+    "input": "[10,-7]",
+    "output": "[3,-2]",
+    "explanation": "The exact location is 2.5, −1.75. The tie moves 2.5 up to 3, while −1.75 is closest to −2."
+  },
+  "starter": "function project(qx, qy) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(project(...args)));\n});",
+  "hint": "In quarter pixels, half a pixel is two units. Translate the boundaries before using floor division.",
+  "why": "The values mapped to integer k form the interval from `4k − 2` through `4k + 1` in quarter pixels. Adding two moves that interval to start at `4k`. Floor division by four then produces k for every value in it, including negative ones.",
+  "solutions": [
+    {
+      "title": "Shift the boundaries",
+      "note": "The same expression works on both sides of zero in any language with floor division.",
+      "code": "function project(qx, qy) {\n  return [Math.floor((qx + 2) / 4), Math.floor((qy + 2) / 4)];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(project(...args)));\n});"
+    },
+    {
+      "title": "Use the built-in tie rule",
+      "note": "JavaScript rounds half values toward positive infinity. Adding zero removes negative zero before returning. Check the tie policy before porting this version.",
+      "code": "function project(qx, qy) {\n  return [Math.round(qx / 4) + 0, Math.round(qy / 4) + 0];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(project(...args)));\n});"
+    }
+  ],
+  "build": "Install `project`. Step the ferry from rest while holding right. Write down the precise centre and the drawn centre for six ticks. Change only the drawing function to always round down, and observe that the instrument velocity is unchanged.",
+  "cases": [
+    [
+      "[0,0]",
+      "[0,0]"
+    ],
+    [
+      "[1,3]",
+      "[0,1]"
+    ],
+    [
+      "[-1,-2]",
+      "[0,0]"
+    ],
+    [
+      "[-3,-6]",
+      "[-1,-1]"
+    ],
+    [
+      "[6,7]",
+      "[2,2]"
+    ],
+    [
+      "[14,-10]",
+      "[4,-2]"
+    ],
+    [
+      "[1000000,-1000000]",
+      "[250000,-250000]"
+    ],
+    [
+      "[13,12]",
+      "[3,3]"
+    ]
+  ]
+}

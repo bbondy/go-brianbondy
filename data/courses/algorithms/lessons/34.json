@@ -1,0 +1,114 @@
+{
+  "unit": 7,
+  "title": "Match two route histories",
+  "goal": "Compare ordered sequences with repeated stops and compute the longest common subsequence without requiring contiguous matches.",
+  "sections": [
+    {
+      "title": "Keep the order, allow gaps",
+      "body": "A subsequence is obtained by deleting zero or more elements while keeping the remaining order. In `CART`, the letters `CAT` form a subsequence, even though A and T are separated. A substring would require consecutive positions. A set of shared letters loses both order and repetition.\n\nFor two words, define `length[i][j]` to be the best common subsequence length of their first `i` and `j` letters. If either prefix is empty, the answer is zero. With matching final letters we can extend a best common subsequence of the two shortened prefixes by that letter.",
+      "table": [
+        [
+          "CART against CAT",
+          "Empty",
+          "C",
+          "CA",
+          "CAT"
+        ],
+        [
+          "Empty",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "C",
+          "0",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "CA",
+          "0",
+          "1",
+          "2",
+          "2"
+        ],
+        [
+          "CAR",
+          "0",
+          "1",
+          "2",
+          "2"
+        ],
+        [
+          "CART",
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ]
+    },
+    {
+      "title": "Justify both branches",
+      "body": "If the final letters match, some optimum can pair them. If an optimum uses only one of those final positions, move its last matching partner in the other word to the end. If it uses neither, appending the matching pair would improve it. So extending the shorter-prefix optimum is exact.\n\nIf the final letters differ, they cannot both serve as the final matched pair. At least one final position is unused. Dropping one or the other and taking the larger answer covers both possibilities. The dependency pattern uses the cell above, the one to the left and the diagonal above-left."
+    },
+    {
+      "title": "Write two rows safely",
+      "body": "Build a fresh row for each character, reading the previous row for the top and diagonal entries. In Python, assigning `old = current` shares an existing list. Allocate a new `current` on the next pass before writing. The example computes only the row that adds R after CA.",
+      "code": "word = \"CAT\"\nold = [0, 1, 2, 2]\ncurrent = [0]\nfor j, letter in enumerate(word, 1):\n    if letter == \"R\":\n        current.append(old[j - 1] + 1)\n    else:\n        current.append(max(old[j], current[-1]))\nprint(current)",
+      "caption": "The extra R finds no partner, leaving `[0, 1, 2, 2]`. To print an actual common subsequence later, keep the entire table and follow matching diagonals backward."
+    }
+  ],
+  "task": "Two route revisions list stop IDs in visiting order. Count the largest number of visits that can be retained in both in the same order. Visits may be skipped on either route. Each occurrence can be matched at most once. Equal stop IDs may occur repeatedly.",
+  "input": "First `n m`, both from 1 to 1500. The next line has `n` stop IDs for the old route. The final line has `m` IDs for the new route. Each ID is an integer from 1 to 1000000000.",
+  "output": "Print the length of a longest common subsequence of visits.",
+  "sample": {
+    "input": "5 5\n1 2 1 3 4\n2 1 4 3 4",
+    "output": "4",
+    "explanation": "The visits 2, 1, 3, 4 appear in order on both routes. The new route skips its earlier 4. Keeping all five would require identical lists of length five."
+  },
+  "starter": "n, m = map(int, input().split())\nbefore = list(map(int, input().split()))\nafter = list(map(int, input().split()))\nprevious = [0] * (m + 1)\nfor stop in before:\n    current = [0]\n    # Append one answer for each prefix of the new route.\n    previous = current",
+  "hint": "Label the rows by prefixes of the old route and columns by prefixes of the new one. Which smaller prefixes remain if you match both last visits? Which remain if you skip just one?",
+  "why": "A matching pair of final visits can be used in some optimum by moving a final match to the end, or appending one if neither end was used. This leaves the diagonal subproblem. For unequal last visits at least one must be skipped. The two shorter prefixes cover every possibility. Empty prefixes give the base value zero.",
+  "solutions": [
+    {
+      "title": "Keep the previous and current rows",
+      "note": "The table takes `O(nm)` time. Using the shorter route for columns needs only `O(min(n, m))` extra space beyond the two input lists.",
+      "code": "n, m = map(int, input().split())\nbefore = list(map(int, input().split()))\nafter = list(map(int, input().split()))\nif len(after) > len(before):\n    before, after = after, before\n\nprevious = [0] * (len(after) + 1)\nfor stop in before:\n    current = [0]\n    for j, other in enumerate(after, 1):\n        if stop == other:\n            current.append(previous[j - 1] + 1)\n        else:\n            current.append(max(previous[j], current[-1]))\n    previous = current\nprint(previous[-1])"
+    }
+  ],
+  "build": "Compute the minimum number of insertions and deletions needed to transform one route into the other, with no replacement operation. If you preserve `k` common visits, exactly `n - k` deletions and `m - k` insertions suffice. Explain why preserving a longest subsequence minimizes the total.",
+  "cases": [
+    [
+      "1 1\n5\n5",
+      "1"
+    ],
+    [
+      "1 1\n1\n2",
+      "0"
+    ],
+    [
+      "3 3\n1 2 3\n3 2 1",
+      "1"
+    ],
+    [
+      "5 2\n7 7 7 7 7\n7 7",
+      "2"
+    ],
+    [
+      "3 6\n2 4 6\n1 2 3 4 5 6",
+      "3"
+    ],
+    [
+      "6 4\n1 2 3 2 4 1\n2 2 1 3",
+      "3"
+    ],
+    [
+      "4 3\n3 2 1 2\n1 2 3",
+      "2"
+    ]
+  ]
+}

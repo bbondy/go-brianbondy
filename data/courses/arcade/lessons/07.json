@@ -1,0 +1,76 @@
+{
+  "unit": 2,
+  "title": "Turn screen time into simulation ticks",
+  "goal": "Use a fixed step and a remainder to keep the game independent of display refresh rate.",
+  "sections": [
+    {
+      "title": "Two clocks in one game",
+      "body": "Have a ferry move one pixel per redraw. On a display showing 60 redraws per second the trip across 180 pixels takes three seconds. At 120 redraws per second it takes half that. The captain should feel the same controls on both displays.\n\nThe browser’s `requestAnimationFrame` schedules a callback before a repaint. The callback receives a timestamp in milliseconds. Ask for another callback at the end if you want to continue. In the kit, the browser clock decides when to show the next picture. A separate simulation clock advances in chunks of 20 milliseconds. One picture may show the result of several ticks.",
+      "code": "// Browser example. Report three gaps between frame callbacks.\nlet previous;\nlet left = 3;\nfunction measure(now) {\n  if (previous !== undefined) {\n    console.log(now - previous);\n    left--;\n  }\n  previous = now;\n  if (left > 0) requestAnimationFrame(measure);\n}\nrequestAnimationFrame(measure);",
+      "caption": "A first timestamp is a starting point. It has no previous timestamp to subtract. For our integer budget we round the timestamps before subtracting them."
+    },
+    {
+      "title": "Save the scraps",
+      "body": "Imagine a bakery bundling rolls in bags of six. If five rolls arrive each minute, throwing away each incomplete bag would lose the entire day’s work. Keep the unfinished bag and top it up when new rolls arrive.\n\nA fixed-step loop uses the same arithmetic. The accumulator holds time left from the previous frame. It never needs a fractional tick. Count complete ticks and keep only the unused milliseconds.",
+      "code": "let loose = 0;\nfor (const baked of [5, 5, 5]) {\n  const total = loose + baked;\n  const bags = Math.floor(total / 6);\n  loose = total % 6;\n  console.log(bags, loose);\n}",
+      "caption": "After three batches there are two filled bags and three loose rolls."
+    },
+    {
+      "title": "Recover from a stall",
+      "body": "If a callback turns up several seconds late, trying to simulate every missed tick can delay the next callback even further. Limit each gap to 100 milliseconds before adding it to the saved time. The ship briefly falls behind real time after a stall. In exchange we do at most five ticks per callback.\n\nPausing deserves a different rule. The kit discards paused time and takes a new starting timestamp on resume, so changing tabs cannot cost a hull."
+    }
+  ],
+  "task": "Write `tickBudget`. Clamp the new elapsed time to 100 milliseconds, combine it with the previous remainder, spend one tick per 20 milliseconds and keep the new remainder.",
+  "input": "One JSON array `[carry,elapsed]` of integers in milliseconds. Carry ranges from 0 to 19. Elapsed ranges from 0 to 1,000,000.",
+  "output": "Print the compact JSON array `[ticks,remainder]` for this callback.",
+  "sample": {
+    "input": "[13,52]",
+    "output": "[3,5]",
+    "explanation": "The 65 milliseconds buy 3 whole ticks, using 60 milliseconds and saving 5."
+  },
+  "starter": "function tickBudget(carry, elapsed) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(tickBudget(...args)));\n});",
+  "hint": "Apply the cap only to the incoming gap. Keep any time the previous callback already earned.",
+  "why": "By division with remainder, `20 × ticks + remainder` equals the saved time plus the accepted gap. The remainder stays in 0 through 19. Since the largest sum is 119, a single callback cannot owe six ticks. A cap on the whole sum would discard part of the previous remainder.",
+  "solutions": [
+    {
+      "title": "Divide the available time",
+      "note": "The arithmetic has a fixed cost, even after a long suspension.",
+      "code": "function tickBudget(carry, elapsed) {\n  const available = carry + Math.min(elapsed, 100);\n  return [Math.floor(available / 20), available % 20];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(tickBudget(...args)));\n});"
+    }
+  ],
+  "build": "Install `tickBudget`. Start the clock, turn on the flight instruments and compare the tick count about two seconds apart. Expect roughly 100 more ticks. Pause, wait, then press Step. Exactly one additional tick should appear.",
+  "cases": [
+    [
+      "[0,0]",
+      "[0,0]"
+    ],
+    [
+      "[0,19]",
+      "[0,19]"
+    ],
+    [
+      "[19,1]",
+      "[1,0]"
+    ],
+    [
+      "[1,19]",
+      "[1,0]"
+    ],
+    [
+      "[0,100]",
+      "[5,0]"
+    ],
+    [
+      "[19,1000]",
+      "[5,19]"
+    ],
+    [
+      "[18,99]",
+      "[5,17]"
+    ],
+    [
+      "[11,101]",
+      "[5,11]"
+    ]
+  ]
+}

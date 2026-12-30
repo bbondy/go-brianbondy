@@ -1,0 +1,103 @@
+{
+  "unit": 4,
+  "title": "Select the right load width",
+  "goal": "Use signed loads for measurements, unsigned loads for patterns and partial stores for updates.",
+  "sections": [
+    {
+      "title": "One byte can mean two different things",
+      "body": "The instruction `sb` stores only the lowest eight bits of its source. If you store 250, the byte becomes `fa`. If you store −6, the byte also becomes `fa`. Memory keeps the pattern. You have to tell the processor how to widen it when you bring it back.\n\nA signed byte load, `lb`, fills bits 31 through 8 with copies of bit 7. An unsigned byte load, `lbu`, fills them with zeros. Both loads recover exactly the same low byte. One treats it as a signed measurement from −128 through 127. The other treats it as a pattern numbered 0 through 255.",
+      "code": "li a7, 5\necall\nsb a0, 32(zero)\nli a7, 1\nlb a0, 32(zero)\necall\nlbu a0, 32(zero)\necall\nli a7, 10\necall",
+      "caption": "Try inputs 250, −6 and 506 in separate runs. They all leave the same low byte. Each run prints −6 followed by 250."
+    },
+    {
+      "title": "A halfword takes two bytes",
+      "body": "Use `sh` for a store of the low 16 bits. Load those bytes with `lh` to extend bit 15 or `lhu` to insert zeros. In this machine, halfwords begin at even addresses. A halfword at 64 spans bytes 64 and 65, while the next halfword begins at 66.\n\nA small store can replace part of an existing larger value. This is useful for a sensor report in which individual fields have their own byte boundaries. The untouched bytes retain their old values. Check the address arithmetic first. Replacing the wrong byte can yield a sensible-looking result with a completely different meaning.",
+      "code": "li t0, 0x1234\nsh t0, 64(zero)\nli t1, 0xab\nsb t1, 64(zero)\nlhu a0, 64(zero)\nli a7, 1\necall\nli a7, 10\necall",
+      "caption": "The halfword originally reads `0x1234`. Byte 64 becomes `ab` while byte 65 remains `12`. The unsigned load prints 4779, the decimal value of `0x12ab`.",
+      "table": [
+        [
+          "Access",
+          "Width",
+          "Allowed start",
+          "Load range"
+        ],
+        [
+          "lb / lbu",
+          "1 byte",
+          "Any byte",
+          "−128…127 / 0…255"
+        ],
+        [
+          "lh / lhu",
+          "2 bytes",
+          "Even",
+          "−32768…32767 / 0…65535"
+        ],
+        [
+          "lw",
+          "4 bytes",
+          "Multiple of 4",
+          "Full 32-bit word"
+        ]
+      ]
+    }
+  ],
+  "task": "A device reports a 16-bit reading, but the upper byte must be replaced with a fresh calibration byte. Store the original halfword, update only the higher byte and report the new pattern under both signed and unsigned interpretations.",
+  "input": "Two decimal integers `reading high`. The reading lies between 0 and 65535 and the new high byte lies between 0 and 255.",
+  "output": "Print the signed 16-bit interpretation on the first line and the unsigned 16-bit interpretation on the second.",
+  "sample": {
+    "input": "4660 255",
+    "output": "-204\n65332",
+    "explanation": "The original `0x1234` becomes `0xff34`. Its unsigned value is 65332 and its signed value is 65332 − 65536 = −204."
+  },
+  "starter": "li a7, 5\necall\nmv t0, a0\necall\n# The original reading is in t0, the new high byte in a0.\nli t1, 64\n# Write the two fields. Read the same pair twice.\nli a7, 1\necall\necall\nli a7, 10\necall",
+  "hint": "On a little-endian machine the high byte is at the address one greater than the low byte. Select the extension rule separately for each output.",
+  "why": "A halfword store keeps the original low byte at the base and the original high byte at base + 1. The single-byte update replaces only that second location. Reading the same two bytes with lh and lhu yields results that differ by 65536 exactly when bit 15 is one. No arithmetic is required to perform the sign conversion.",
+  "solutions": [
+    {
+      "title": "Patch a single byte in memory",
+      "note": "Observe that the stored pair stays unchanged through both loads.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nli t1, 64\nsh t0, 0(t1)\nsb a0, 1(t1)\nli a7, 1\nlh a0, 0(t1)\necall\nlhu a0, 0(t1)\necall\nli a7, 10\necall"
+    },
+    {
+      "title": "Reconstruct and extend in registers",
+      "note": "If no physical field update is required, keep the old low byte and append the new high byte above it. A shift pair sign-extends the packed result.",
+      "code": "li a7, 5\necall\nmv t0, a0\necall\nandi t0, t0, 255\nslli t1, a0, 8\nor t0, t0, t1\nslli t1, t0, 16\nsrai a0, t1, 16\nli a7, 1\necall\nmv a0, t0\necall\nli a7, 10\necall"
+    }
+  ],
+  "build": "Patch the low byte instead. Begin with 32768 and replace the low byte with 1. Verify −32767 and 32769. Try a single deliberately misaligned halfword load at address 65 in the debugger and read the alignment message.",
+  "cases": [
+    [
+      "0 0",
+      "0\n0"
+    ],
+    [
+      "65535 0",
+      "255\n255"
+    ],
+    [
+      "0 128",
+      "-32768\n32768"
+    ],
+    [
+      "65535 127",
+      "32767\n32767"
+    ],
+    [
+      "255 255",
+      "-1\n65535"
+    ],
+    [
+      "65280 1",
+      "256\n256"
+    ],
+    [
+      "2 200",
+      "-14334\n51202"
+    ],
+    [
+      "4660 18",
+      "4660\n4660"
+    ]
+  ]
+}

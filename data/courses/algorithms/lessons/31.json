@@ -1,0 +1,100 @@
+{
+  "unit": 7,
+  "title": "Count accessible walking routes",
+  "goal": "Define a dynamic programming state and combine counts along a grid with closed crossings.",
+  "sections": [
+    {
+      "title": "Separate the question from the choices",
+      "body": "A machine prints a strip using either one-unit or two-unit stamps. How many different ordered stamp sequences produce length 5? Listing them creates a branching tree. Many branches eventually ask how many ways remain to fill a strip of length 2. Dynamic programming gives a name to each such subproblem and solves it once.\n\nLet `ways[k]` count sequences filling exactly length `k`. Split them by their final stamp. A final one-unit stamp can follow any solution of length `k - 1`. A two-unit stamp can follow any solution of length `k - 2`. These two classes cannot overlap. The empty sequence is one way to fill length zero. That base value makes the first nonempty cases work.",
+      "code": "ways = [1, 1]\nfor length in range(2, 6):\n    ways.append(ways[length - 1] + ways[length - 2])\nprint(ways)",
+      "caption": "The list is `[1, 1, 2, 3, 5, 8]`. Each entry depends only on smaller indices, so increasing length is a valid evaluation order. Recording completed subproblems when requested recursively would be memoization. Filling them in order is tabulation."
+    },
+    {
+      "title": "A grid is a directed acyclic graph",
+      "body": "Number rows from top to bottom and columns from left to right. If every move goes right or down, the sum of row and column increases by one, so no walk can cycle. Processing each row from left to right, finishing one row before starting the next, places every possible predecessor before its destination.\n\nA blocked square has zero ways to enter. A reachable starting square has one empty path. Other paths can be classified by the direction of their final move. These disjoint groups can be counted by addition. Keep only remainders during the computation if the task asks for an answer modulo a fixed integer. Addition preserves those remainders.",
+      "table": [
+        [
+          "Open 3 × 3 grid except the centre",
+          "Column 1",
+          "Column 2",
+          "Column 3"
+        ],
+        [
+          "Row 1",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Row 2",
+          "1",
+          "Blocked",
+          "1"
+        ],
+        [
+          "Row 3",
+          "1",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    {
+      "title": "Reuse a row of memory",
+      "body": "Before updating a column, its old value belongs to the previous row. The value immediately to its left has already been updated and belongs to the current row. This timing lets one array play two roles. A blocked cell must overwrite the old count with zero, or paths could leak through a closure."
+    }
+  ],
+  "task": "Count the walking routes from the upper-left crossing to the lower-right crossing of a rectangular grid. A step moves one cell right or one cell down. `.` means open and `#` means blocked. Both endpoints must be open. On a single open cell the empty route counts once.",
+  "input": "Line 1 gives `h w`, both from 1 to 1000. Then `h` lines each contain exactly `w` grid characters without spaces.",
+  "output": "Print the number of valid routes modulo `1000000007`. Print zero if an endpoint is blocked or if no route exists.",
+  "sample": {
+    "input": "3 4\n....\n.#..\n....",
+    "output": "4",
+    "explanation": "The first row has counts 1, 1, 1, 1. The second has 1, 0, 1, 2. The last has 1, 1, 2, 4. The four final paths split according to their last step."
+  },
+  "starter": "h, w = map(int, input().split())\nmod = 1000000007\nways = [0] * w\nfor row in range(h):\n    cells = input()\n    for col, cell in enumerate(cells):\n        # Handle a closure, the starting point and ordinary crossings.\n        pass",
+  "hint": "Give the start one incoming route before processing the first row. Every closed crossing clears its count, including the start if blocked. Be careful that Python’s index −1 means the last column.",
+  "why": "Every nonempty valid path enters the final cell either from above or from the left. Removing that last step leaves a valid predecessor path, and every predecessor path extends uniquely. The groups are disjoint. Row order supplies the two correct counts. Closed cells erase both possibilities. Reducing after each addition preserves the final remainder.",
+  "solutions": [
+    {
+      "title": "One rolling row",
+      "note": "There are `h × w` cells and constant work per cell. Time is `O(hw)` and extra space is `O(w)`. The single initial 1 supplies the empty path if the start is open.",
+      "code": "h, w = map(int, input().split())\nmod = 1000000007\nways = [0] * w\nways[0] = 1\nfor _ in range(h):\n    for col, cell in enumerate(input()):\n        if cell == \"#\":\n            ways[col] = 0\n        elif col > 0:\n            ways[col] = (ways[col] + ways[col - 1]) % mod\nprint(ways[-1])"
+    }
+  ],
+  "build": "Add a separate reachability table and use it to recover one route. Do not assume a residue of zero always means unreachable. Try the sample with modulus 2, where four actual paths give zero. Verify your route still avoids the closed crossing.",
+  "cases": [
+    [
+      "1 1\n.",
+      "1"
+    ],
+    [
+      "1 1\n#",
+      "0"
+    ],
+    [
+      "1 5\n..#..",
+      "0"
+    ],
+    [
+      "3 2\n#.\n..\n..",
+      "0"
+    ],
+    [
+      "2 3\n...\n..#",
+      "0"
+    ],
+    [
+      "4 4\n....\n....\n....\n....",
+      "20"
+    ],
+    [
+      "3 3\n.#.\n...\n.#.",
+      "1"
+    ],
+    [
+      "20 20\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................",
+      "345263555"
+    ]
+  ]
+}

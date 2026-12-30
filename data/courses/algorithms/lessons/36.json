@@ -1,0 +1,100 @@
+{
+  "unit": 8,
+  "title": "Catch the express that leaves later",
+  "goal": "Index direct scheduled trips so a rider gets the earliest arrival available after their ready time.",
+  "sections": [
+    {
+      "title": "Milestone one, a single corridor",
+      "body": "Start the planner with one origin and one destination. Each trip carries a departure time and an arrival time on the same clock. The earliest departure you can board may be slower than a later express. A ride at minute 5 arriving at 30 loses to a ride at 9 arriving at 18 when both are available.\n\nTreat times as minutes on a continuous clock. A trip leaving at 23:55 and arriving at 00:10 the next day has times 1435 and 1450. Taking either value modulo 1440 before comparison would reverse their order. Carry the day in the numeric time and convert only for display.",
+      "code": "for minute in [485, 1435, 1450]:\n    day, within_day = divmod(minute, 1440)\n    hour, mins = divmod(within_day, 60)\n    print(day, f\"{hour:02d}:{mins:02d}\")",
+      "caption": "`divmod` returns the quotient and remainder. The last line reads `1 00:10`, with day zero representing the first day. `02d` pads the printed number to two digits."
+    },
+    {
+      "title": "Precompute the best of every tail",
+      "body": "A shop publishes a sequence of prices. If you can wait to buy, the best price from a particular date is the minimum over the suffix starting there. The final date has only its own price. At any earlier date choose between buying today and taking the best price already known for tomorrow onward.\n\nA suffix minimum resembles a prefix sum built from the opposite end. The combination here is minimum, so there is no subtraction. A query always ends at the final item. If you also need a witness, minimize pairs such as `(price, day)` to retain an explicit tie rule.",
+      "code": "prices = [9, 4, 6, 4, 8]\ntail = prices.copy()\nfor i in range(len(prices) - 2, -1, -1):\n    tail[i] = min(prices[i], tail[i + 1])\nprint(tail)",
+      "caption": "The result is `[4, 4, 4, 4, 8]`. Buying from day 3 onward still gives 4, even though day 3 itself costs 6."
+    },
+    {
+      "title": "Connect the indexes",
+      "body": "Sort trips by departure time and retain the original ID of every record. The boardable trips for one rider form a suffix because waiting is allowed. A lower bound, as in lesson 4, locates its first position. A precomputed summary can then select the best inside that suffix. Equal departures must all enter the candidate set.",
+      "table": [
+        [
+          "Ready minute",
+          "Candidate trips given 5→30, 9→18 and 15→28",
+          "Earliest arrival"
+        ],
+        [
+          "5",
+          "All three",
+          "18"
+        ],
+        [
+          "9",
+          "Last two",
+          "18"
+        ],
+        [
+          "10",
+          "Last only",
+          "28"
+        ],
+        [
+          "16",
+          "None",
+          "Unavailable"
+        ]
+      ]
+    }
+  ],
+  "task": "All scheduled trips travel along one corridor in the same direction. For each independent rider, choose a single trip departing at or after the rider’s ready time and arriving as early as possible. On equal arrival times choose the lowest original trip ID, even if that trip departs later.",
+  "input": "First `m q`, each from 1 to 200000. Then `m` unsorted lines of `depart arrive`, numbered from 1 in input order. Times are integer minutes with `0 ≤ depart < arrive ≤ 1000000000`. The final `q` lines each give a ready minute between 0 and 1000000000.",
+  "output": "Print `arrival tripID` for each rider on its own line, or `-1` alone if no service is boardable.",
+  "sample": {
+    "input": "4 5\n10 21\n3 30\n8 21\n15 25\n0\n8\n10\n11\n16",
+    "output": "21 1\n21 1\n21 1\n25 4\n-1",
+    "explanation": "Trip 2 departs first but arrives last. Trips 1 and 3 arrive at 21, so 1 wins when both are available. At minute 11 only trip 4 remains."
+  },
+  "starter": "from bisect import bisect_left\n\nm, q = map(int, input().split())\ntrips = []\nfor trip in range(1, m + 1):\n    depart, arrive = map(int, input().split())\n    trips.append((depart, arrive, trip))\n# Prepare departure keys and a suffix of winning (arrival, trip ID) pairs.\nfor _ in range(q):\n    ready = int(input())\n    # Answer one query.",
+  "hint": "Separate eligibility from quality. Departure decides whether the trip belongs to the suffix. Which two fields, and in what order, compare eligible trips?",
+  "why": "After sorting, lower bound finds the first departure at least as late as the rider’s ready time. Exactly the remaining suffix is eligible. Working backward, the best pair for one suffix is the minimum of its first pair and the next suffix’s best. Pair comparison minimizes arrival first and original ID second. A boundary at `m` means no eligible ride.",
+  "solutions": [
+    {
+      "title": "Lower bound plus suffix minimum",
+      "note": "Sorting and indexing cost `O(m log(m + 1))` time and `O(m)` memory. Each rider takes `O(log(m + 1))` time.",
+      "code": "from bisect import bisect_left\n\nm, q = map(int, input().split())\ntrips = []\nfor trip in range(1, m + 1):\n    depart, arrive = map(int, input().split())\n    trips.append((depart, arrive, trip))\ntrips.sort()\ndepartures = [depart for depart, arrive, trip in trips]\nbest = [(arrive, trip) for depart, arrive, trip in trips]\nfor i in range(m - 2, -1, -1):\n    best[i] = min(best[i], best[i + 1])\n\nfor _ in range(q):\n    position = bisect_left(departures, int(input()))\n    if position == m:\n        print(-1)\n    else:\n        print(*best[position])"
+    },
+    {
+      "title": "Sweep riders from latest to earliest",
+      "note": "When the whole batch is known, sort both trips and riders backward. Earlier riders can use every trip already considered. Update a single best pair as new trips become available, then restore rider order. Time is `O(m log(m + 1) + q log(q + 1))` and space is `O(m + q)`.",
+      "code": "m, q = map(int, input().split())\ntrips = []\nfor trip in range(1, m + 1):\n    depart, arrive = map(int, input().split())\n    trips.append((depart, arrive, trip))\ntrips.sort()\nriders = [(int(input()), i) for i in range(q)]\nanswers = [None] * q\nwinner = None\nfor ready, i in sorted(riders, reverse=True):\n    while trips and trips[-1][0] >= ready:\n        depart, arrive, trip = trips.pop()\n        if winner is None or (arrive, trip) < winner:\n            winner = (arrive, trip)\n    answers[i] = winner\nfor pair in answers:\n    if pair is None:\n        print(-1)\n    else:\n        print(*pair)"
+    }
+  ],
+  "build": "Create a corridor report showing the first boardable departure, earliest arrival and minutes saved by waiting for a faster ride. In the sample, a rider ready at 0 can save nine arrival minutes by waiting. Test a trip that crosses midnight and format both clock readings with day numbers.",
+  "cases": [
+    [
+      "1 3\n7 9\n6\n7\n8",
+      "9 1\n9 1\n-1"
+    ],
+    [
+      "2 2\n2 20\n3 4\n2\n4",
+      "4 2\n-1"
+    ],
+    [
+      "3 2\n10 15\n1 15\n8 15\n1\n9",
+      "15 1\n15 1"
+    ],
+    [
+      "3 3\n2 9\n2 7\n2 7\n2\n3\n0",
+      "7 2\n-1\n7 2"
+    ],
+    [
+      "2 2\n1435 1450\n1440 1449\n1435\n1441",
+      "1449 2\n-1"
+    ],
+    [
+      "4 4\n8 13\n1 2\n6 10\n5 7\n6\n0\n5\n8",
+      "10 3\n2 2\n7 4\n13 1"
+    ]
+  ]
+}

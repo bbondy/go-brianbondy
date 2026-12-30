@@ -1,0 +1,103 @@
+{
+  "unit": 2,
+  "title": "Undo and redo with stacks",
+  "goal": "Represent an editing history with two last-in, first-out containers and handle a new edit after an undo.",
+  "sections": [
+    {
+      "title": "The newest item leaves first",
+      "body": "A stack supports pushing an item on top and popping that same end. Think about nested parentheses. The most recent unmatched opening bracket is the only one a closing bracket can finish. A stack can store the positions of unfinished pairs. Python lists support `append` to push and `pop()` to remove and return the final item.\n\nLook at the index pairs in the order the closers arrive. The inside pair is finished first. Trying to pop an empty stack would raise an exception, so decide how an empty stack should behave in the particular task.",
+      "code": "openings = []\nfor index, symbol in enumerate(\"(())()\"):\n    if symbol == \"(\":\n        openings.append(index)\n    elif openings:\n        print(openings.pop(), index)\nprint(len(openings))",
+      "caption": "The matching pairs are `1 2`, `0 3` and `4 5`. The final zero means no openings remain. A full syntax checker would separately flag any close with no matching open."
+    },
+    {
+      "title": "Move a boundary through history",
+      "body": "Imagine a drawing program with strokes A, B and C. Undo C and then B. The drawing contains A, and the next action to redo must be B. Moving each undone stroke onto another stack reverses its order a second time. A redo can therefore use the same pop operation.\n\nAfter undoing to A, a new stroke D creates a different future. A linear editor discards the old redo choices on this edit, even if D happens to look like B. If you want branching history, keep a tree of alternatives instead.",
+      "table": [
+        [
+          "Operation",
+          "Applied, bottom to top",
+          "Undone, bottom to top"
+        ],
+        [
+          "Draw A, B, C",
+          "A B C",
+          "—"
+        ],
+        [
+          "Undo",
+          "A B",
+          "C"
+        ],
+        [
+          "Undo",
+          "A",
+          "C B"
+        ],
+        [
+          "Redo",
+          "A B",
+          "C"
+        ],
+        [
+          "Draw D",
+          "A B D",
+          "—"
+        ]
+      ]
+    },
+    {
+      "title": "Save the information you need to reverse",
+      "body": "For an integer change of `+7`, recording 7 is enough to undo it. A replacement like “set colour to blue” destroys the previous colour. An editor must save that value before changing it. Saving a copy of the whole document also works but can require much more space than recording a small reversible change."
+    }
+  ],
+  "task": "An editor adjusts a bus’s scheduled minute by signed offsets. `SHIFT d` applies a new offset and clears any redo history. `UNDO` reverses the latest applied shift. `REDO` reapplies the most recently undone shift still available. Ignore an undo or redo with no matching history. Time is an integer with no wrapping.",
+  "input": "The first line gives `start q`, with initial minute `start` from 0 to 1000000 and 1 to 200000 commands. Each following line contains one command. Offsets `d` range from −1000000 through 1000000, including zero. Use 64-bit totals.",
+  "output": "After every command print the current minute on its own line, including commands that change nothing.",
+  "sample": {
+    "input": "60 8\nSHIFT 5\nSHIFT -2\nUNDO\nUNDO\nREDO\nSHIFT 8\nREDO\nUNDO",
+    "output": "65\n63\n65\n60\n65\n73\n73\n65",
+    "explanation": "Undo twice returns to 60. Redo replays +5. The new +8 discards the pending −2, so the next redo has no effect."
+  },
+  "starter": "minute, q = map(int, input().split())\napplied = []\nundone = []\nfor _ in range(q):\n    command = input().split()\n    # Handle one edit, then report the current minute.",
+  "hint": "Read the undone stack from the top. Its first item must be the very next offset a redo should add. Which command makes that whole stack obsolete?",
+  "why": "The current minute equals the initial minute plus the sum of the applied stack. Moving an offset to the undone stack subtracts it. Moving it back adds it. A fresh shift starts a new future, so discarding all undone offsets restores the history rule. A zero shift is still a fresh edit.",
+  "solutions": [
+    {
+      "title": "Move offsets across the boundary",
+      "note": "Each command creates or moves at most one entry. Clearing a list may take time proportional to its length, but every destroyed entry was created earlier. Total time is `O(q)` and space is `O(q)`.",
+      "code": "minute, q = map(int, input().split())\napplied, undone = [], []\nfor _ in range(q):\n    command = input().split()\n    if command[0] == \"SHIFT\":\n        change = int(command[1])\n        minute += change\n        applied.append(change)\n        undone.clear()\n    elif command[0] == \"UNDO\" and applied:\n        change = applied.pop()\n        minute -= change\n        undone.append(change)\n    elif command[0] == \"REDO\" and undone:\n        change = undone.pop()\n        minute += change\n        applied.append(change)\n    print(minute)"
+    },
+    {
+      "title": "Keep a cursor in a history of values",
+      "note": "Since the entire edited state is one integer, recording snapshots is cheap. The cursor and last valid position mark the live history. This uses `O(q)` space and constant time per edit after allocation.",
+      "code": "minute, q = map(int, input().split())\nhistory = [minute] * (q + 1)\nposition = end = 0\nfor _ in range(q):\n    command = input().split()\n    if command[0] == \"SHIFT\":\n        history[position + 1] = history[position] + int(command[1])\n        position += 1\n        end = position\n    elif command[0] == \"UNDO\":\n        position = max(0, position - 1)\n    else:\n        position = min(end, position + 1)\n    print(history[position])"
+    }
+  ],
+  "build": "Add a `SET t` command that replaces the minute completely. Try setting 20 to 90, shifting −3 and undoing twice. You should return to 20. Write down which information each saved record must hold before extending the code.",
+  "cases": [
+    [
+      "4 2\nUNDO\nREDO",
+      "4\n4"
+    ],
+    [
+      "0 3\nSHIFT -5\nUNDO\nREDO",
+      "-5\n0\n-5"
+    ],
+    [
+      "10 5\nSHIFT 4\nUNDO\nSHIFT 0\nREDO\nUNDO",
+      "14\n10\n10\n10\n10"
+    ],
+    [
+      "3 6\nSHIFT 1\nSHIFT 2\nUNDO\nUNDO\nREDO\nREDO",
+      "4\n6\n4\n3\n4\n6"
+    ],
+    [
+      "7 4\nSHIFT 2\nSHIFT 2\nREDO\nUNDO",
+      "9\n11\n11\n9"
+    ],
+    [
+      "0 4\nSHIFT -1000000\nSHIFT -1000000\nUNDO\nSHIFT 1",
+      "-1000000\n-2000000\n-1000000\n-999999"
+    ]
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "unit": 4,
+  "title": "Resolve simultaneous contacts",
+  "goal": "Choose one event per tick using a documented order of precedence.",
+  "sections": [
+    {
+      "title": "What if everything happens together?",
+      "body": "The pilot reaches home just as a drone arrives. One piece of code awards the delivery, another empties the cargo and a third deducts a hull. If each runs independently, changing their order can change the score. The game needs a rule for which event occurred.\n\nSeparate detection from resolution. First sample contacts using the same end-of-tick positions. Then pass those facts to one function. It returns a single event. Cargo, hull and score systems react to that event. They can no longer disagree about whether the ferry made it home.",
+      "table": [
+        [
+          "Priority",
+          "Condition",
+          "Event"
+        ],
+        [
+          "1",
+          "Drone contact and no protection",
+          "hit"
+        ],
+        [
+          "2",
+          "At the dock with cargo",
+          "drop"
+        ],
+        [
+          "3",
+          "Empty hold with a nearby available ember",
+          "take"
+        ],
+        [
+          "4",
+          "Everything else",
+          "none"
+        ]
+      ]
+    },
+    {
+      "title": "The first applicable rule wins",
+      "body": "A priority list is easy to implement with early returns. A library kiosk might reject a closed branch before asking whether a particular book is available. Both facts can be true at once. Testing the higher priority first gives one clear answer.\n\nAn exception should be as narrow as the rule it modifies. A shield suppresses drone damage. The pilot can still deliver an ember during protection. Returning immediately just because a shield is active would also suppress that delivery.",
+      "code": "function borrow(open, available) {\n  if (!open) return \"closed\";\n  if (!available) return \"reserved\";\n  return \"take home\";\n}\nconsole.log(borrow(false, false));",
+      "caption": "The first matching rule returns \"closed\"."
+    },
+    {
+      "title": "Play the disagreement cases",
+      "body": "Testing one clean pickup, one clean delivery and one clean crash verifies that each event can happen. It does little to distinguish one ordering from another. Design pairs of tests that change only the protection count while a drone and the dock are both touching.\n\nThe shipped maps keep most hazards away from the tower. An explicit conflict rule still matters when you remix the patrol lanes or construct a synthetic test. A future change can then add a new lane without silently redefining a delivery."
+    }
+  ],
+  "task": "Write `contact`. Use the priority table to return exactly one event. A positive number of shield ticks cancels the danger of a drone for the current tick. A candidate of 0 means there is no available ember.",
+  "input": "One JSON array `[shield,touchingDrone,held,atDock,candidate]`. Shield is an integer 0 to 1000. TouchingDrone and atDock are booleans. Held and candidate are IDs 0 to 16, where 0 is empty. Treat the five facts as independent, even when unusual.",
+  "output": "Print a JSON string `\"hit\"`, `\"drop\"`, `\"take\"` or `\"none\"`, including quotes.",
+  "sample": {
+    "input": "[1,true,4,true,0]",
+    "output": "\"drop\"",
+    "explanation": "The final shield tick still protects the ferry. The ferry has cargo and touches the dock, so it delivers."
+  },
+  "starter": "function contact(shield, touchingDrone, held, atDock, candidate) {\n  // Write your rule here.\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(contact(...args)));\n});",
+  "hint": "Test the combination of a drone and zero shield first. Then ask what the cargo permits.",
+  "why": "After the first guard there is no damaging collision left to resolve. A loaded ferry can drop but cannot take, and an empty one can take but cannot drop. A final default covers all contact-free ticks. Returning once prevents a single tick from reporting two events.",
+  "solutions": [
+    {
+      "title": "Exit on the first event",
+      "note": "The guard order doubles as a readable policy for designers.",
+      "code": "function contact(shield, touchingDrone, held, atDock, candidate) {\n  if (touchingDrone && shield === 0) return \"hit\";\n  if (held && atDock) return \"drop\";\n  if (!held && candidate) return \"take\";\n  return \"none\";\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(contact(...args)));\n});"
+    }
+  ],
+  "build": "Install `contact`. Place a test patrol through an ember in your own kit by changing a lane in `cabinet.js`. Check how an unprotected pickup differs from the protected case. Restore the lane before tuning the damage rules.",
+  "cases": [
+    [
+      "[0,true,4,true,0]",
+      "\"hit\""
+    ],
+    [
+      "[0,true,0,false,3]",
+      "\"hit\""
+    ],
+    [
+      "[0,false,0,false,3]",
+      "\"take\""
+    ],
+    [
+      "[30,true,0,false,3]",
+      "\"take\""
+    ],
+    [
+      "[0,false,5,false,4]",
+      "\"none\""
+    ],
+    [
+      "[0,false,0,true,3]",
+      "\"take\""
+    ],
+    [
+      "[1,true,0,false,0]",
+      "\"none\""
+    ],
+    [
+      "[0,false,4,true,2]",
+      "\"drop\""
+    ],
+    [
+      "[0,false,0,false,0]",
+      "\"none\""
+    ]
+  ]
+}
