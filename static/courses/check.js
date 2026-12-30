@@ -2,6 +2,16 @@
 const CourseCheck = (() => {
   const done = CourseProgress.done;
 
+  function workspace(course, number) {
+    const project = course !== 'ccc' && course !== 'lab';
+    const root = course === 'lab' ? 'token-lab' : course;
+    const dir = project ? 'lessons/' + String(number).padStart(2, '0') : String(number);
+    const up = project ? '../../' : '../';
+    const guide = project ? '#guide' : course === 'ccc' ? '#setup' : '#kit';
+    const command = 'python3 ' + up + course + '.py ' + number + ' ';
+    return { root, dir, up, guide, command };
+  }
+
   async function load(course) {
     const tests = await fetch('/static/courses/' + course + '/checks.gz');
     if (!tests.ok) throw new Error('Checker unavailable');
@@ -55,7 +65,7 @@ const CourseCheck = (() => {
     const cases = problem.cases;
     const query = (selector) => root.querySelector(selector);
     const file = course + '.py';
-    const command = 'python3 ' + file + ' ' + number + ' ';
+    const folder = workspace(course, number);
     root.innerHTML = `
       <div class="row"><h2>Check your code</h2><strong class="completion"></strong></div>
       <p>Use any language. Run your program with the input below and paste what it prints. Your code and output stay on this device.</p>
@@ -69,7 +79,8 @@ const CourseCheck = (() => {
       <p class="feedback" role="status"></p>
       <details>
         <summary>Run all ${cases.length} tests on your computer</summary>
-        <p>Your program should read one case from standard input and print only the answer. Download <a class="download" download="${file}">${file}</a> once for this course. Save it beside your solution. Open a terminal there. The checker uses Python 3.</p>
+        <p>Keep one copy of <a class="download" download="${file}">${file}</a> in <code>${folder.root}/</code>. Save your program in <code>${folder.root}/${folder.dir}/</code> and open a terminal there. <a class="link" href="${folder.guide}" target="_blank" rel="noopener">Recommended folder setup ↗</a></p>
+        <p>The checker uses Python 3. Choose one example below. Your program should read one case from standard input and print only the answer.</p>
         <div class="commands"></div>
         <p>Replace everything after <code>${number}</code> with your usual run command. On Windows, use <code>py</code> and <code>.\\solution.exe</code>. Each case has a 10-second limit.</p>
         <label for="receipt">Completion code from a passing run</label>
@@ -86,18 +97,28 @@ const CourseCheck = (() => {
       ['Python 3', 'python3 solution.py', ''],
       ['JavaScript', 'node solution.js', ''],
     ];
-    if (course === 'assembly') examples.unshift(['Assembly with runner.py', 'python3 runner.py solution.s', '']);
-    if (course === 'arcade') examples.unshift(['Project kit', 'node run.js ' + number, '']);
-    if (course === 'database') examples.unshift(['Project kit', 'python3 run.py ' + number, '']);
-    if (course === 'emulator' && number === 30) examples.unshift(['Project kit', 'python3 replay.py', '']);
+    if (course === 'assembly') examples.unshift(['Assembly with runner.py', runCommand, '']);
     const primary = examples.findIndex(([, run]) => run === runCommand);
     if (primary > 0) examples.unshift(...examples.splice(primary, 1));
-    for (const [name, run, compile] of examples) {
+    function exampleCommand(name, text) {
       const label = document.createElement('small');
       label.textContent = name;
       const example = document.createElement('pre');
-      example.textContent = compile + command + run;
+      example.textContent = text;
       query('.commands').append(label, example);
+    }
+    for (const [name, run, compile] of examples) {
+      exampleCommand(name, compile + folder.command + run);
+    }
+    const kitCommand = {
+      arcade: 'node run.js ' + number,
+      database: 'python3 run.py ' + number,
+      emulator: number === 30 && 'python3 replay.py',
+      compiler: number === 30 && 'python3 chalk.py run',
+      algorithms: number === 40 && 'python3 planner.py',
+    }[course];
+    if (kitCommand) {
+      exampleCommand('Project kit only · run from ' + course + '/', 'python3 ' + file + ' ' + number + ' ' + kitCommand);
     }
     const completion = query('.completion');
     if (done(course, number)) completion.textContent = '✓ Code checks passed';
@@ -200,5 +221,5 @@ const CourseCheck = (() => {
       return finish();
     };
   }
-  return { done, mount, correct };
+  return { done, mount, correct, workspace };
 })();

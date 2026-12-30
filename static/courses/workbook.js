@@ -373,8 +373,24 @@
     </details>`;
   }
 
-  function setup() {
-    return `<p>${packLink()} to get the lessons, starter files, project kit and checker together. Extract the folder and open <code>START-HERE.html</code>. You can also download individual tools below.</p>
+  function setup(n) {
+    const { dir } = CourseCheck.workspace(id, n || 1);
+    const ext = { assembly: 's', arcade: 'js', renderer: 'cpp' }[id] || 'py';
+    return `<p>${packLink()} to get the lessons, starter files, project kit and checker together. Extract it into a folder called <code>${id}</code>. Open <code>START-HERE.html</code> for the offline lessons.</p>
+      ${n ? `<p>Work in <code>${id}/${dir}/</code>. <a class="link" href="#guide" target="_blank" rel="noopener">Recommended folder setup ↗</a></p>` :
+        `<h3>Recommended folder setup</h3>
+        <p>The workbook already has a folder for each lesson. Keep the checker and project files together at the top level. If you downloaded only the kit, add the checker and create the lesson folders yourself.</p>
+        <pre>${id}/
+├── ${id}.py
+├── practice.py
+${id === 'assembly' ? '├── runner.py\n' : ''}└── lessons/
+    ├── 01/
+    │   ├── solution.${ext}
+    │   ├── sample.txt
+    │   └── expected.txt
+    └── 02/
+        └── solution.${ext}</pre>
+        <p>Open a terminal in <code>${id}/</code> and run <code>cd lessons/01</code>. Complete the starter here. Compare your output with <code>expected.txt</code>. To start lesson 2, run <code>cd ../02</code>. Go back to the top level with <code>cd ../..</code> for project kit commands.</p>`}
       ${paragraphs(course.setup)}
       ${lessons[0].cpp ? `<h3>Using C++17</h3>
         <p>Save a C++ example as <code>example.cpp</code>. Compile and run it with the commands below. Examples supply their own data. For the exercise, use <code>solution.cpp</code> and pass the sample input to your compiled program. Recompile after edits.</p>
@@ -388,9 +404,10 @@
   }
 
   function practice(n) {
-    const run = 'python3 practice.py ' + n;
+    const { dir, up } = CourseCheck.workspace(id, n);
+    const run = 'python3 ' + up + 'practice.py ' + n;
     return `<details class="fold"><summary>Extra practice · generate new inputs</summary>
-      <p>Extract the <a class="link" href="${base}kit.zip" download="${id}-kit.zip">project kit</a> or the offline workbook. In that folder, put your program next to <code>practice.py</code> and <code>extra_cases.py</code>. Use Python 3.9 or later.</p>
+      <p>Use Python 3.9 or later in <code>${id}/${dir}/</code>. Leave <code>practice.py</code> and <code>extra_cases.py</code> together at the top level of the extracted <a class="link" href="${base}kit.zip" download="${id}-kit.zip">project kit</a> or workbook.</p>
       <p>A seed is a case number. Try predicting the output before checking it. Use the same seed with the same kit to replay a case. Some exercises have only a few possible inputs, so different seeds can repeat.</p>
       ${code(run + ' --seed 42', 'Print one input')}
       ${code(run + ' --seed 42 --answer', 'Print the expected output')}
@@ -407,8 +424,8 @@
         <h3>Inside the kit</h3>${paragraphs(course.kit)}
       </section>
       <section class="reading"><h2>Check a program</h2>
-        <p>Run your first solution with the sample input. Once its output matches, save the checker next to it. From that directory, run this command with Python 3.</p>
-        ${code('python3 ' + id + '.py 1 ' + course.command, 'Lesson 1')}
+        <p>Run these commands from <code>${id}/lessons/01/</code>. The path <code>../../</code> goes up two folders to the checker. Use Python 3 to run it, even if you write your answers in another language.</p>
+        ${code((id === 'renderer' ? 'c++ -std=c++17 solution.cpp -o solution\n' : '') + course.command + ' < sample.txt\n' + CourseCheck.workspace(id, 1).command + course.command, 'Lesson 1 · sample and checks')}
         <p>Replace <code>1</code> with the lesson number and everything that follows with your own run command. The checker starts a fresh process for each case. Each input ends with a newline. Output is compared exactly, allowing Windows line endings and an optional final newline.</p>
         <p>After all cases pass, paste the completion code in that lesson under <strong>Run all tests</strong>. You can also paste each case’s output in the lesson. Both methods save progress only in this browser. Complete every exercise to unlock a new case for your final program.</p>
       </section>
@@ -541,7 +558,7 @@
     return `<div class="eyebrow">Lesson ${n} of ${lessons.length} · Unit ${pad(d.unit)} · ${escape(u.title)}</div>
       <h1>${escape(d.title)}</h1>${paragraphs(d.goal)}
       ${coursePager(lessons, n, 'Lesson')}
-      <details class="fold"${n === 1 ? ' open' : ''}><summary>Setup and downloads</summary>${setup()}</details>
+      <details class="fold"${n === 1 ? ' open' : ''}><summary>Setup and downloads</summary>${setup(n)}</details>
       ${d.sections.map(section).join('')}
       ${d.trace ? `<p class="actions"><a class="link" href="#trace-${d.trace}">Step through an example from this lesson</a></p>` : ''}
       ${d.cpp ? companion(d.cpp) : ''}

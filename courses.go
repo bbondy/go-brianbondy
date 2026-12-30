@@ -49,7 +49,7 @@ var courseScripts = sync.OnceValue(func() map[string]string {
 	urls := make(map[string]string)
 	for _, path := range []string{
 		"js/course-progress.js", "courses/check.js", "courses/workbook.js",
-		"courses/pager.js", "courses/ccc/app.js",
+		"courses/pager.js", "courses/ccc/app.js", "courses/lab/app.js",
 	} {
 		url := "/static/" + path
 		body, err := os.ReadFile("static/" + path)

@@ -10,22 +10,22 @@ Open a terminal in the unzipped directory. Run the following command, then enter
 python3 runner.py hello.s
 ```
 
-Make a copy of `starter.s` called `solution.s`. Edit it in a plain-text editor. The runner reads signed decimal integers separated by spaces or newlines. To see execution in detail, use the second command instead of the first. The trace goes to standard error, leaving only the answer in standard output.
+Open `lessons/01/` in your terminal. If you only have the kit, create that folder and copy `starter.s` there as `solution.s`. The full workbook includes this starter. Edit it in a plain-text editor. The runner reads signed decimal integers separated by spaces or newlines. To see execution in detail, use the second command instead of the first. The trace goes to standard error, leaving only the answer in standard output.
 
 ```sh
-python3 runner.py solution.s
-python3 runner.py --trace solution.s
+python3 ../../runner.py solution.s
+python3 ../../runner.py --trace solution.s
 ```
 
 To check your work offline, download [assembly.py](https://brianbondy.com/courses/assembly.py) once. Save it beside the runner. Replace `1` with the exercise number. Paste the code from a passing run into that lesson to record progress in your browser.
 
 ```sh
-python3 assembly.py 1 python3 runner.py solution.s
+python3 ../../assembly.py 1 python3 ../../runner.py solution.s
 ```
 
 ## Make a picture
 
-The first command below runs a complete picture demo with no input. The second draws its eight decimal output lines in the terminal. Each `#` represents a lit LED.
+Return to the kit folder with `cd ../..`. The first command below runs a complete picture demo with no input. The second draws its eight decimal output lines in the terminal. Each `#` represents a lit LED.
 
 ```sh
 python3 runner.py diamond.s > diamond.out
@@ -36,7 +36,7 @@ When you finish lesson 30, try your drawing controller with the included pennant
 
 ```sh
 python3 draw.py encode badge.txt > picture.in
-python3 runner.py solution.s < picture.in > picture.out
+python3 runner.py lessons/30/solution.s < picture.in > picture.out
 python3 draw.py view picture.out
 ```
 

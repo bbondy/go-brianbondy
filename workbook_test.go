@@ -387,7 +387,7 @@ func TestOfflineWorkbooks(t *testing.T) {
 				require.True(t, seen[entry.Name])
 			}
 			doc := read("START-HERE.html")
-			require.Contains(t, doc, "python3 practice.py 1 --seed 42")
+			require.Contains(t, doc, "python3 ../../practice.py 1 --seed 42")
 			require.False(t, strings.Contains(doc, "<script"))
 			require.False(t, strings.Contains(doc, "#ZgotmplZ"))
 			require.Equal(t, book.info.Lessons, strings.Count(doc, `<article id="lesson-`))
@@ -398,6 +398,7 @@ func TestOfflineWorkbooks(t *testing.T) {
 			require.Equal(t, len(course.Units), strings.Count(doc, `<section id="trace-`))
 			for index, lesson := range course.Lessons {
 				prefix := fmt.Sprintf("lessons/%02d/", index+1)
+				require.Contains(t, doc, fmt.Sprintf("python3 ../../%s.py %d %s", id, index+1, course.Command))
 				require.Equal(t, lesson.Sample.Input+"\n", read(prefix+"sample.txt"))
 				require.Equal(t, lesson.Sample.Output+"\n", read(prefix+"expected.txt"))
 				if book.info.CPP {

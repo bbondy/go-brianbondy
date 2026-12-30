@@ -74,8 +74,8 @@
     },
     {
       "title": "Create a drawing other people can run",
-      "body": "The kit’s `draw.py` translates a short text drawing into command words. Use `python3 draw.py encode badge.txt` to see the numbers. Paste them into the debugger’s Input field or use the offline commands below. Save your controller as `solution.s` beside the runner. The viewer expects exactly eight decimal bytes and draws a dark pixel as a dot.\n\nThe file format uses x before y, as in an ordinary coordinate pair. The encoder packs y into the higher field for you. Draw your initials, a weather icon or a two-frame signal. For a second frame, change the drawing and start a new run. Track how many commands it takes to express your image.",
-      "code": "python3 draw.py encode badge.txt > picture.in\npython3 runner.py solution.s < picture.in > picture.out\npython3 draw.py view picture.out",
+      "body": "The kit’s `draw.py` translates a short text drawing into command words. Use `python3 draw.py encode badge.txt` to see the numbers. Paste them into the debugger’s Input field or use the offline commands below. Save your controller as `lessons/30/solution.s` and run the following commands from the top-level kit folder. The viewer expects exactly eight decimal bytes and draws a dark pixel as a dot.\n\nThe file format uses x before y, as in an ordinary coordinate pair. The encoder packs y into the higher field for you. Draw your initials, a weather icon or a two-frame signal. For a second frame, change the drawing and start a new run. Track how many commands it takes to express your image.",
+      "code": "python3 draw.py encode badge.txt > picture.in\npython3 runner.py lessons/30/solution.s < picture.in > picture.out\npython3 draw.py view picture.out",
       "caption": "Try changing the last command in badge.txt. Save it as a new drawing and repeat the three commands. Compare the two eight-line outputs to find exactly which row changed."
     }
   ],

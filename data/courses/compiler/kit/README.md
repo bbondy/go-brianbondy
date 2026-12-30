@@ -64,7 +64,7 @@ For the final exercise, download [compiler.py](https://brianbondy.com/courses/co
 python3 compiler.py 30 python3 chalk.py run
 ```
 
-For an earlier standalone exercise use its number and your usual program, for example `python3 compiler.py 7 python3 solution.py`. The kit’s internal tests help you combine the parts. They do not generate a site completion code.
+For an earlier standalone exercise, open its numbered folder. For example, run `python3 ../../compiler.py 7 python3 solution.py` from `lessons/07/`. The kit’s internal tests help you combine the parts. They do not generate a site completion code.
 
 ## Chalk reference
 

@@ -562,7 +562,13 @@ function lesson(n) {
 }
 function kit() {
   main.innerHTML =
-    '<div class="reader"><div class="pagehead"><div class="eyebrow">Local build · Python 3.12</div><h1>Train it yourself</h1><p class="lede">One small project, from a blank vocabulary to a local text generator. No pretrained weights, hosted inference or API key required.</p><div class="actions"><a class="btn" href="/static/courses/lab/kit.zip" download>Download Python kit</a><a class="link" href="#1">Start the course</a></div></div><section class="sheet"><h2>1. Start from the kit</h2><p>Unzip the folder, open a terminal in <code>token-lab</code> and use a fresh environment. The first file uses only Python. PyTorch supplies tensors and automatic differentiation for the larger build.</p>' +
+    '<div class="reader"><div class="pagehead"><div class="eyebrow">Local build · Python 3.12</div><h1>Train it yourself</h1><p class="lede">One small project, from a blank vocabulary to a local text generator. No pretrained weights, hosted inference or API key required.</p><div class="actions"><a class="btn" href="/static/courses/lab/kit.zip" download>Download Python kit</a><a class="link" href="#1">Start the course</a></div></div>' +
+    '<section class="sheet"><h2>Recommended folders for course checks</h2><p>Keep <a class="link" href="/courses/lab.py" download>lab.py</a> in <code>token-lab/</code>. For each challenge with code checks, make a folder with the challenge number. Save your standalone program inside it.</p>' +
+    block('token-lab/\n├── lab.py\n├── 1/\n│   └── solution.py\n└── 2/\n    └── solution.py') +
+    '<p>Start in <code>token-lab/</code>. The first command opens the challenge folder. The second runs its tests using the checker one level up. Substitute your own run command after the challenge number.</p>' +
+    block('cd 1\npython3 ../lab.py 1 python3 solution.py') +
+    '<p>Run <code>cd ..</code> to return to the main folder for the Python kit. Its starter tasks use a separate grader.</p></section>' +
+    '<section class="sheet"><h2>1. Start from the kit</h2><p>Unzip the folder, open a terminal in <code>token-lab</code> and use a fresh environment. The first file uses only Python. PyTorch supplies tensors and automatic differentiation for the larger build.</p>' +
     block(
       'python3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt\npython foundations.py\npython check.py --full',
     ) +

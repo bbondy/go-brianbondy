@@ -83,20 +83,21 @@ footer { margin-top:1.5rem; font-size:.9rem; color:var(--muted) }
   <h3>Try the first exercise</h3>
   <ol>
     <li>Open the <a href="#lesson-1">first lesson</a>. Work through its examples. In <code>lessons/01/</code> you’ll find <code>sample.txt</code>, <code>expected.txt</code> and <code>solution.{{.Extension}}</code>. The solution file is a starter for you to complete.</li>
-    <li>Copy the starter to this top-level folder and edit it here. Give your program the sample input. Compare what it prints with <code>expected.txt</code>. Before you copy the next starter, save your finished program in its lesson folder as <code>finished.{{.Extension}}</code> so you can reuse it.</li>
-    <li>Run these commands from this folder after making your changes. The first run uses the sample. The checker runs a new process for each additional case.</li>
+    <li>Edit the starter in its lesson folder. Leave <code>{{.ID}}.py</code> next to this workbook. All lessons use the same checker.</li>
+    <li>Open a terminal beside this workbook and run <code>cd lessons/01</code>. Run the commands below. Compare the sample result with <code>expected.txt</code>. The checker starts a new process for each additional case.</li>
   </ol>
   <pre>{{if eq .Extension "cpp"}}c++ -std=c++17 solution.cpp -o solution
-{{end}}{{.Command}} &lt; lessons/01/sample.txt
-python3 {{.ID}}.py 1 {{.Command}}</pre>
-  <p>Change both lesson numbers as you go. On Windows use Command Prompt, <code>py</code> for Python and <code>.\solution.exe</code> for compiled C++. You may substitute any command that reads one case from standard input. Print the requested text with no prompts. The checker allows a final newline.</p>
+{{end}}{{.Command}} &lt; sample.txt
+python3 ../../{{.ID}}.py 1 {{.Command}}</pre>
+  <p>The path <code>../../</code> goes up two folders. Move to the second lesson with <code>cd ../02</code> and use <code>2</code> in the checker command. Return to the top level with <code>cd ../..</code> for project kit commands. On Windows use Command Prompt, <code>py</code> for Python and <code>.\solution.exe</code> for compiled C++. You may substitute any command that reads one case from standard input. Print the requested text with no prompts. The checker allows a final newline.</p>
   <p>Save the passing code for each lesson. When you’re online, open that lesson on the site, expand the instructions for running all tests and paste the code. The final check unlocks there after every lesson passes. The quiz answers and debugging exercises are extra practice.</p>
   <h3 id="practice">Generate extra practice cases</h3>
-  <p>Use Python 3.9 or later in the top-level folder. A seed is a case number. Print an input and predict its output. Add <code>--answer</code> to see the expected result. Keep the same kit and seed to reproduce a case. Small exercises may repeat inputs.</p>
-  <pre>python3 practice.py 1 --seed 42
-python3 practice.py 1 --seed 42 --answer</pre>
+  <p>Stay in <code>lessons/01/</code> and use Python 3.9 or later. A seed is a case number. Print an input and predict its output. Add <code>--answer</code> to see the expected result. Keep the same kit and seed to reproduce a case. Small exercises may repeat inputs.</p>
+  <pre>python3 ../../practice.py 1 --seed 42
+python3 ../../practice.py 1 --seed 42 --answer</pre>
   <p>Try seeds 42 through 66 in order. Put your run command after <code>--</code>. On a mismatch, use the reported seed and <code>--count 1</code> to replay just that input. These optional runs are local. Only the regular checker prints completion codes.</p>
-  <pre>python3 practice.py 1 --seed 42 --count 25 -- {{.Command}}</pre>
+  <pre>python3 ../../practice.py 1 --seed 42 --count 25 -- {{.Command}}</pre>
+  <h3>Working on an exercise</h3>
   {{template "body" .Setup}}
   <h3>Inside the kit</h3>{{template "body" .Kit}}
   <p>Print this file with the answers closed for a blank workbook. Open any explanations or worked solutions you want to include before printing.</p>
@@ -137,14 +138,16 @@ python3 practice.py 1 --seed 42 --answer</pre>
   <h4>Sample input</h4><pre>{{.Sample.Input}}</pre>
   <h4>Sample output</h4><pre>{{.Sample.Output}}</pre>
   {{template "body" .Sample.Explanation}}
-  <p>Starter and sample files are in <code>{{.Dir}}</code>. After copying the starter to the top-level folder, complete it there. {{if eq $.Extension "cpp"}}Recompile before testing.{{end}}</p>
-  <pre>python3 {{$.ID}}.py {{.Number}} {{$.Command}}</pre>
+  <p>Complete the starter in <code>{{.Dir}}</code>. Run these commands in that folder. See <a href="#setup">recommended folder setup</a>.</p>
+  <pre>{{if eq $.Extension "cpp"}}c++ -std=c++17 solution.cpp -o solution
+{{end}}{{$.Command}} &lt; sample.txt
+python3 ../../{{$.ID}}.py {{.Number}} {{$.Command}}</pre>
   <details><summary>Extra practice</summary><p>Check 25 generated inputs. See <a href="#practice">how to replay a case</a>.</p>
-  <pre>python3 practice.py {{.Number}} --seed 42 --count 25 -- {{$.Command}}</pre></details>
+  <pre>python3 ../../practice.py {{.Number}} --seed 42 --count 25 -- {{$.Command}}</pre></details>
   {{if .CPP}}
-  <p>For C++17, copy <code>{{.Dir}}solution.cpp</code> to the top-level folder and edit it there. Compile before each check.</p>
+  <p>For C++17, edit <code>solution.cpp</code> in the same folder. Compile before each check.</p>
   <pre>c++ -std=c++17 solution.cpp -o solution
-python3 {{$.ID}}.py {{.Number}} ./solution</pre>
+python3 ../../{{$.ID}}.py {{.Number}} ./solution</pre>
   {{end}}
   <details><summary>Hint</summary>{{template "body" .Hint}}
     <details><summary>Why it works</summary>{{template "body" .Why}}</details>

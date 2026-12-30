@@ -57,6 +57,7 @@ function home() {
     <p>You can use any language you already know how to run. The optional examples use C++17.</p>
     <div class="actions">
       <a href="#${next?.number || 1}" class="btn">${action}</a>
+      <a class="link" href="#setup">Set up your folders</a>
       <small>${solved} of 40 solved</small>
     </div>
   </section>
@@ -80,9 +81,61 @@ function table(head, rows) {
     '</tbody></table></div>'
   );
 }
+function setup() {
+  const first = lessons[0].sample;
+  return `<div class="eyebrow">C++ to the CCC · Getting started</div>
+    <h1>Set up your folders</h1>
+    <p>Keep one checker for all 40 problems. Give each program its own numbered folder so you can call every file <code>solution.cpp</code> and keep your earlier work.</p>
+    <section class="sheet">
+      <h2>1. Make a home for your programs</h2>
+      <p>Create a folder called <code>ccc</code>. <a href="/courses/ccc.py" class="link" download>Download ccc.py</a> once and move it directly inside. Create folders <code>1</code> and <code>2</code> inside <code>ccc</code>. Add the remaining numbers as you go.</p>
+      <pre>ccc/
+├── ccc.py
+├── 1/
+│   ├── solution.cpp
+│   └── sample.txt
+└── 2/
+    └── solution.cpp</pre>
+      <p>Use your file manager or start in the folder where you keep your projects and run these commands. Skip folders you already created.</p>
+      ${sample('folders', 'mkdir ccc\ncd ccc\nmkdir 1\nmkdir 2\ncd 1', 'Create')}
+      <p>Open <code>ccc/1</code> in your editor. Save your answer to <a class="link" href="#1">problem 1</a> as <code>solution.cpp</code>. Keep optional C++ examples in a separate <code>example.cpp</code>.</p>
+    </section>
+    <section class="sheet">
+      <h2>2. Run the sample</h2>
+      <p>Open a terminal in <code>ccc/1</code>. If you just ran the folder commands, you’re already there. Save the following line in <code>sample.txt</code>.</p>
+      <div class="samples">${sample('input',first.input)}${sample('output',first.output,'Expected')}</div>
+      <p>On macOS or Linux, use a C++17 compiler to build your program. The second line feeds the sample file to the program as standard input.</p>
+      ${sample('the sample', 'c++ -std=c++17 solution.cpp -o solution\n./solution < sample.txt', 'Run')}
+      <p>You should see <code>${esc(first.output)}</code>. Recompile every time you change your C++ file. You can also run <code>./solution</code> and type the input yourself.</p>
+    </section>
+    <section class="sheet">
+      <h2>3. Check every case</h2>
+      <p>Stay in <code>ccc/1</code>. The checker needs Python 3, even if you write your program in another language.</p>
+      ${sample('1', 'python3 ../ccc.py 1 ./solution', 'Check problem')}
+      <p><code>../</code> goes up one folder to find the shared checker. The number <code>1</code> selects the tests for problem 1. Everything after it is the command the checker runs for each input. <code>./solution</code> runs the program in the current folder.</p>
+      <p>Open <strong>Run all tests on your computer</strong> under the problem and paste the completion code there after every case passes. Click <strong>Save progress</strong>. Your source stays on your computer. You can also check one output at a time on the page.</p>
+      <details class="fold"><summary>Using Python, JavaScript or another language</summary>
+        <p>In the same folder, save <code>solution.py</code> or <code>solution.js</code> and choose the matching line. Any command that reads one case from standard input and prints the answer works.</p>
+        ${sample('3', 'python3 ../ccc.py 1 python3 solution.py', 'Python')}
+        ${sample('with Node.js', 'python3 ../ccc.py 1 node solution.js', 'JavaScript')}
+      </details>
+      <details class="fold"><summary>Using Windows</summary>
+        <p>In Command Prompt, with the Python launcher and g++ on your path, run these commands from <code>ccc\\1</code>. In PowerShell, use <code>Get-Content sample.txt | .\\solution.exe</code> for the sample.</p>
+        ${sample('1', 'g++ -std=c++17 solution.cpp -o solution.exe\n.\\solution.exe < sample.txt\npy ..\\ccc.py 1 .\\solution.exe', 'Problem')}
+      </details>
+    </section>
+    <section class="sheet">
+      <h2>4. Move to problem 2</h2>
+      <p>Save the next program as <code>ccc/2/solution.cpp</code>. Starting in <code>ccc/1</code>, switch folders and change the test number too.</p>
+      ${sample('2', 'cd ../2\nc++ -std=c++17 solution.cpp -o solution\npython3 ../ccc.py 2 ./solution', 'Problem')}
+      <p>If Python cannot find <code>../ccc.py</code>, check your current folder with <code>pwd</code> on macOS or Linux, or <code>cd</code> in Command Prompt. From <code>ccc</code> itself, use <code>cd 2</code> first.</p>
+    </section>
+    <nav class="bar"><a href="#home">Outline</a><a class="btn" href="#1">Start problem 1 →</a></nav>`;
+}
 function guide() {
   return (
     '<div class="eyebrow">Field guide</div><h1>How to practise</h1>' +
+    '<a href="#setup" class="link">Set up your folders and run the checker</a>' +
     C.guide
       .map(
         ([h, p], i) =>
@@ -230,6 +283,7 @@ function lesson(n) {
   return `<div class="row"><div class="eyebrow">Problem ${n} of ${lessons.length} · Set ${pad(u.id)} · ${u.title}</div>${d.label ? '<span class="pill">' + d.label + '</span>' : ''}</div>
 <h1>${d.title}</h1>
 ${coursePager(lessons, n, 'Problem')}
+<p class="small">Work in <code>ccc/${n}/</code> · <a class="link" href="#setup">Recommended folder setup</a></p>
 ${d.tutorial ? '' : '<a href="#exam"><u>View all five contest problems</u></a>'}
 ${task(d)}
 ${cppExample(d)}
@@ -263,9 +317,9 @@ function render() {
   closeMenu();
   $('#search').value = '';
   nav(n);
-  page.innerHTML = n ? lesson(n) : id === 'guide' ? guide() : id === 'exam' ? exam() : home();
+  page.innerHTML = n ? lesson(n) : id === 'setup' ? setup() : id === 'guide' ? guide() : id === 'exam' ? exam() : home();
   if (n) CourseCheck.mount('ccc', n, () => nav(n));
-  document.title = (n ? lessons[n - 1].title : 'Practice') + ' | C++ to the CCC';
+  document.title = (n ? lessons[n - 1].title : id === 'setup' ? 'Set up your folders' : 'Practice') + ' | C++ to the CCC';
   document
     .querySelectorAll('header nav a')
     .forEach((a) => a.classList.toggle('current', a.hash === '#' + id));
