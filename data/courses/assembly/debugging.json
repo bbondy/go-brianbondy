@@ -1,0 +1,68 @@
+[
+  {
+    "title": "The club discount",
+    "report": "A club sells an adult ticket and a youth ticket. Both use the new base price after a 3-unit increase. The youth ticket then gets a 5-unit discount. The old base was 17. The till prints the adult price followed by the youth price. Only the youth price looks wrong. Predict the two lines before running this program.",
+    "broken": "li t0, 17       # yesterday’s base price\nmv t1, t0\naddi t0, t0, 3\naddi t1, t1, -5\nli a7, 1\nmv a0, t0\necall\nmv a0, t1\necall\nli a7, 10\necall",
+    "actual": "20\n12",
+    "expected": "20\n15",
+    "investigate": "Step through the first four instructions. Write `t0` and `t1` side by side after each. Immediately before subtracting the discount, do both registers hold the amount the price rule calls for? Try setting the increase to zero and compare the gap between prices.",
+    "diagnosis": "The adult register changes from 17 to 20, while the youth register still holds 17. The move made an independent copy. Just before applying a discount, both tickets must have the updated base price. Move the copy below the increase so the two prices agree at that point.",
+    "fixed": "li t0, 17       # yesterday’s base price\naddi t0, t0, 3\nmv t1, t0\naddi t1, t1, -5\nli a7, 1\nmv a0, t0\necall\nmv a0, t1\necall\nli a7, 10\necall",
+    "regression": "Set the old base to 42 and use an increase of 8. Keep the discount of 5. The two printed prices should be 50 and 45, five units apart."
+  },
+  {
+    "title": "The fading battery gauge",
+    "report": "A battery report stores a charge level from 0 through 31 in bits 4 through 0 of an eight-bit byte. The three upper bits are unrelated status lights. The diagnostic prints the level from report 133, then from 149. Read the bit patterns and predict whether each level can be recovered.",
+    "broken": "li t0, 0b1111\nli t1, 133\nli t2, 149\nli a7, 1\nand a0, t1, t0\necall\nand a0, t2, t0\necall\nli a7, 10\necall",
+    "actual": "5\n5",
+    "expected": "5\n21",
+    "investigate": "Switch the debugger to hexadecimal. Step through the three loads. Compare the low bytes `0x85` and `0x95` in `t1` and `t2`. Select each register to see the binary digits. Which single bit changes between these two reports? Inspect that same position in `t0` before stepping through the two AND operations.",
+    "diagnosis": "The first report has a zero in bit 4, so discarding that bit happens to preserve the correct value 5. The second report needs the 16 contributed by bit 4. The original mask keeps only four low bits. A five-bit level needs five low ones and zeros above them. Changing the shared mask repairs both reads.",
+    "fixed": "li t0, 0b11111\nli t1, 133\nli t2, 149\nli a7, 1\nand a0, t1, t0\necall\nand a0, t2, t0\necall\nli a7, 10\necall",
+    "regression": "Use reports 224 and 255. Each has all three status lights set. The levels must be 0 and 31. This tests both ends of the field without changing the status bits."
+  },
+  {
+    "title": "The second work order",
+    "report": "An engraver prices a two-piece order and then a three-piece order at four credits per piece. The receipts must show the cost of each order independently. The first total is right and the second is high. Predict the intermediate totals before changing the code.",
+    "broken": "li t0, 2          # number of orders\nli t1, 2          # size of first order\nli t2, 0\nli a7, 1\norder:\n    mv t3, t1\npiece:\n    addi t2, t2, 4\n    addi t3, t3, -1\n    bne t3, zero, piece\n    mv a0, t2\n    ecall\n    addi t1, t1, 1\n    addi t0, t0, -1\n    bne t0, zero, order\nli a7, 10\necall",
+    "actual": "8\n20",
+    "expected": "8\n12",
+    "investigate": "Stop on the instruction that copies the order size. Run to that line twice. Record `t1`, `t2` and `t3` on each visit. Then count the trips around the inner loop for the second order. Does the loop run too many times, or did the price start somewhere unexpected?",
+    "diagnosis": "The second order processes exactly three pieces, but it starts with eight credits already in `t2`. A per-order sum must start at zero on each entry to the outer body. The original initialization runs only once for the entire batch. Move it after the `order` label while keeping it outside the `piece` loop.",
+    "fixed": "li t0, 2          # number of orders\nli t1, 2          # size of first order\nli a7, 1\norder:\n    li t2, 0\n    mv t3, t1\npiece:\n    addi t2, t2, 4\n    addi t3, t3, -1\n    bne t3, zero, piece\n    mv a0, t2\n    ecall\n    addi t1, t1, 1\n    addi t0, t0, -1\n    bne t0, zero, order\nli a7, 10\necall",
+    "regression": "Start with one piece and process three orders, increasing the size by one each time. Expect 4, 8 and 12 on separate lines. A reset inside the piece loop would give 4 every time."
+  },
+  {
+    "title": "A swapped sensor reading",
+    "report": "Each sample record has two bytes in order, a sensor number and a reading. Records are stored consecutively. The first pair is (12, 63) and the second is (31, 88). The diagnostic should print the two sensor numbers. Trace which memory addresses are visited.",
+    "broken": "li t0, 96\nli t1, 12\nsb t1, 0(t0)\nli t1, 63\nsb t1, 1(t0)\nli t1, 31\nsb t1, 2(t0)\nli t1, 88\nsb t1, 3(t0)\n\nli t2, 2\nli a7, 1\nvisit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    addi t2, t2, -1\n    bne t2, zero, visit\nli a7, 10\necall",
+    "actual": "12\n63",
+    "expected": "12\n31",
+    "investigate": "Inspect bytes 96 through 99 after the stores. Label each one as an identifier or a reading. Put a stop line on the load and record the two addresses in `t0`. Which address was expected on the second visit, and was the original data at that address correct?",
+    "diagnosis": "The writes correctly place the two identifiers at 96 and 98. The pointer visits 96 and 97, reading the first record’s measurement as the second identifier. A pointer to the start of a record must advance by the full record width. Use a two-byte stride even though each load reads just one byte.",
+    "fixed": "li t0, 96\nli t1, 12\nsb t1, 0(t0)\nli t1, 63\nsb t1, 1(t0)\nli t1, 31\nsb t1, 2(t0)\nli t1, 88\nsb t1, 3(t0)\n\nli t2, 2\nli a7, 1\nvisit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 2\n    addi t2, t2, -1\n    bne t2, zero, visit\nli a7, 10\necall",
+    "regression": "Replace the four stored values with 250, 1, 201 and 2 in that order. Both sensor numbers are above 127. Expect 250 then 201, confirming both the stride and the unsigned load."
+  },
+  {
+    "title": "The courier surcharge",
+    "report": "A top-level caller computes two invoices for three parcels each. The first parcel price is 3 and the delivery fee is 6. The second parcel price is 20 and the delivery fee is 9. A helper calculates the price of three parcels. The caller must add each delivery fee just once. Predict both totals before running the code.",
+    "broken": "li t0, 6\nli a0, 3\njal ra, three_parcels\nadd a0, a0, t0\nli a7, 1\necall\n\nli t0, 9\nli a0, 20\njal ra, three_parcels\nadd a0, a0, t0\nli a7, 1\necall\nli a7, 10\necall\n\nthree_parcels:\n    slli t0, a0, 1\n    add a0, a0, t0\n    ret",
+    "actual": "15\n100",
+    "expected": "15\n69",
+    "investigate": "Stop immediately before and after each call. Record the fee, the returned subtotal and the contents of `t0`. Is the helper returning the correct price for the parcels? Which assumption by the caller happens to work for the first order?",
+    "diagnosis": "The helper correctly returns 9 and 60. Its temporary `t0` holds twice the parcel price. That is 6 in the first trial, exactly the fee by coincidence. The second call replaces 9 with 40. A caller cannot rely on a temporary register surviving a function call. Use a saved register for the fee in this top-level caller and let the helper use its temporaries freely.",
+    "fixed": "li s1, 6\nli a0, 3\njal ra, three_parcels\nadd a0, a0, s1\nli a7, 1\necall\n\nli s1, 9\nli a0, 20\njal ra, three_parcels\nadd a0, a0, s1\nli a7, 1\necall\nli a7, 10\necall\n\nthree_parcels:\n    slli t0, a0, 1\n    add a0, a0, t0\n    ret",
+    "regression": "Change the fees to 0 and 15. Keep the parcel prices 3 and 20. Expect 9 and 75. Then choose another temporary inside the helper and verify the same totals."
+  },
+  {
+    "title": "A misplaced drawing command",
+    "report": "A drawing tool receives coordinates in the order `x` then `y` and encodes a point toggle with zero in the unused data byte. The controller expects operation 3 in bits 15–14, `y` in 13–11 and `x` in 10–8. The diagnostic should print each encoded command as a decimal integer. Try the points (2, 2) and (5, 1). The first decoded position looks correct, but the second point lights up somewhere else.",
+    "broken": "li a0, 2\nli a1, 2\njal ra, encode\nli a7, 1\necall\nli a0, 5\nli a1, 1\njal ra, encode\nli a7, 1\necall\nli a7, 10\necall\n\nencode:\n    slli t0, a0, 11\n    slli t1, a1, 8\n    or t0, t0, t1\n    li t1, 49152\n    or a0, t0, t1\n    ret",
+    "actual": "53760\n59648",
+    "expected": "53760\n52480",
+    "investigate": "Step into `encode` with the second point. Write down the contributions of the first two shifts in hexadecimal. Which three-bit field should hold the larger coordinate? Run a third experiment changing `x` alone and measure how much the encoded number changes per column.",
+    "diagnosis": "The two arguments arrive as `x` in `a0` and `y` in `a1`. The original shifts place `x` in the row field and `y` in the column field. Equal coordinates make that mistake invisible in the first trial. The second command describes (1, 5). Shift `x` by 8 and `y` by 11 so the encoded fields match the wire format.",
+    "fixed": "li a0, 2\nli a1, 2\njal ra, encode\nli a7, 1\necall\nli a0, 5\nli a1, 1\njal ra, encode\nli a7, 1\necall\nli a7, 10\necall\n\nencode:\n    slli t0, a0, 8\n    slli t1, a1, 11\n    or t0, t0, t1\n    li t1, 49152\n    or a0, t0, t1\n    ret",
+    "regression": "Try (7, 0) and (0, 7). Expect 50944 and 63488. If those numbers appear in reverse order, the axes are still transposed."
+  }
+]

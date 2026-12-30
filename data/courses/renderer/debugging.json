@@ -1,0 +1,68 @@
+[
+  {
+    "title": "A cold window",
+    "report": "The image exporter takes pixels stored in red, green, blue field order. Each output line must list the red, green and blue intensities for one pixel, in that order. A gray test card looks right. A window that should glow orange looks blue. Predict both lines from the original pixel data, then run the exporter.",
+    "broken": "#include <iostream>\n\nstruct Pixel { int red, green, blue; };\n\nvoid writePixel(Pixel p) {\n    std::cout << p.blue << ' ' << p.green << ' ' << p.red << '\\n';\n}\n\nint main() {\n    Pixel gray{92,92,92};\n    Pixel window{230,94,18};\n    writePixel(gray);\n    writePixel(window);\n}",
+    "actual": "92 92 92\n18 94 230",
+    "expected": "92 92 92\n230 94 18",
+    "investigate": "Pause at entry to `writePixel` on the second call. Print `p.red` and `p.blue` to `std::cerr`. Which field holds 230 at that instant? Compare it with the first number sent to the output. Locate the first disagreement and try repairing just that line.",
+    "diagnosis": "The window enters the writer with red 230 and blue 18. The first emitted value is 18. The stream expressions reverse the outer two fields, and the gray test conceals the swap because those fields match. Preserve the RGB order at the point where the fields become text.",
+    "fixed": "#include <iostream>\n\nstruct Pixel { int red, green, blue; };\n\nvoid writePixel(Pixel p) {\n    std::cout << p.red << ' ' << p.green << ' ' << p.blue << '\\n';\n}\n\nint main() {\n    Pixel gray{92,92,92};\n    Pixel window{230,94,18};\n    writePixel(gray);\n    writePixel(window);\n}",
+    "regression": "Change the window to `{0,41,173}`. The repaired program should keep the gray line at `92 92 92` and print `0 41 173` on the second line."
+  },
+  {
+    "title": "A bent telescope",
+    "report": "A telescope mount turns every offset around the y axis by one quarter turn. In the horizontal plane, +x should point along −z after the turn, and +z should point along +x. The mount’s two test offsets are written as (x,z) pairs. Predict the rotated pairs and check whether each squared length survives.",
+    "broken": "#include <iostream>\n\nvoid turn(int x, int z) {\n    x = z;\n    z = -x;\n    std::cout << x << ' ' << z << '\\n';\n}\n\nint main() {\n    turn(4,4);\n    turn(6,-2);\n}",
+    "actual": "4 -4\n-2 2",
+    "expected": "4 -4\n-2 -6",
+    "investigate": "Draw a trace with columns for x and z. Record both immediately before and after each assignment for the second call. The input length squared is 40. At what point does the computation lose the information it needs for the final z? Try a repair and rerun both calls.",
+    "diagnosis": "The second call starts at (6,−2). After `x = z` the pair is (−2,−2). Both variables now hold the same old component. The next line negates −2 and produces 2 instead of −6. Save the original x before overwriting it. A rotation preserves squared length, which the broken result of 8 violates.",
+    "fixed": "#include <iostream>\n\nvoid turn(int x, int z) {\n    int oldX = x;\n    x = z;\n    z = -oldX;\n    std::cout << x << ' ' << z << '\\n';\n}\n\nint main() {\n    turn(4,4);\n    turn(6,-2);\n}",
+    "regression": "Change the second call to `turn(-7,0)`. The repaired result should be `0 7` on line two with squared length 49. The first line should remain `4 -4`."
+  },
+  {
+    "title": "A seam at the cut",
+    "report": "A sloping panel crosses the near plane at depth 3. Along its edge the texture coordinate u varies linearly from 6 at depth 1 to 24 at depth 7. Two neighboring faces visit that same edge in opposite orders. They must compute the same u where it is cut. Sketch the edge and predict the two lines before executing the code.",
+    "broken": "#include <cmath>\n#include <iostream>\n\nvoid sample(double z0, double u0, double z1, double u1) {\n    double t = (3-z0)/std::abs(z1-z0);\n    double u = u0 + t*(u1-u0);\n    std::cout << u << '\\n';\n}\n\nint main() {\n    sample(1,6,7,24);\n    sample(7,24,1,6);\n}",
+    "actual": "12\n36",
+    "expected": "12\n12",
+    "investigate": "Temporarily print `t` just before computing u. A point between the endpoints should have a parameter between 0 and 1. Record the sign of the numerator and denominator separately on the return trip. Which expression first produces an impossible parameter? Repair it and check both directions.",
+    "diagnosis": "The outward walk gives t=1/3. The return walk needs t=2/3, since depth decreases by 4 out of 6. Taking an absolute value removes the negative sign of the depth change while the numerator stays negative. That yields −2/3 and extrapolates past the starting u to 36. A signed change divided by the signed total gives the correct fraction in either direction.",
+    "fixed": "#include <cmath>\n#include <iostream>\n\nvoid sample(double z0, double u0, double z1, double u1) {\n    double t = (3-z0)/(z1-z0);\n    double u = u0 + t*(u1-u0);\n    std::cout << u << '\\n';\n}\n\nint main() {\n    sample(1,6,7,24);\n    sample(7,24,1,6);\n}",
+    "regression": "Use `sample(0,2,4,14)` and `sample(4,14,0,2)` instead. At depth 3 the first walk has traveled three quarters of its length. Both lines should read `11`."
+  },
+  {
+    "title": "A disappearing scan line",
+    "report": "The floor rasterizer evaluates one remaining edge across a six-pixel row. The other two edges already pass. At column zero the edge value is supplied by the caller. Every step right increases it by two. A sample passes strictly above zero. Work out the two six-character masks before running the program.",
+    "broken": "#include <iostream>\n#include <string>\n\nvoid row(int e) {\n    std::string mask(6,'.');\n    for (int x=0; x<6; ++x) {\n        if (e<=0) continue;\n        mask[x]='#';\n        e+=2;\n    }\n    std::cout << mask << '\\n';\n}\n\nint main() {\n    row(1);\n    row(-4);\n}",
+    "actual": "######\n......",
+    "expected": "######\n...###",
+    "investigate": "Trace `x` and `e` at loop entry for the first four columns of the second row. Check whether the edge value at column 1 has changed by two. Follow control flow after a failed test. Identify the action required on every attempted column, then repair the loop.",
+    "diagnosis": "On the second row column zero fails. The `continue` statement skips the update at the bottom, leaving e at −4 instead of −2 in column one. It never recovers. The invariant at column x is `e = start + 2x`. Put the edge step in the loop’s update clause, so it happens even when the current sample fails.",
+    "fixed": "#include <iostream>\n#include <string>\n\nvoid row(int e) {\n    std::string mask(6,'.');\n    for (int x=0; x<6; ++x, e+=2) {\n        if (e<=0) continue;\n        mask[x]='#';\n    }\n    std::cout << mask << '\\n';\n}\n\nint main() {\n    row(1);\n    row(-4);\n}",
+    "regression": "Set the second starting value to zero with `row(0)`. Exactly the first sample fails, giving `.#####` below the unchanged first line `######`."
+  },
+  {
+    "title": "The ghost of a shutter",
+    "report": "A camera records two independent frames at one pixel. At the start of every frame the pixel is empty. The first frame contains a wall W with reciprocal depth 3 and a closer shutter S with reciprocal depth 9. The shutter opens before the second frame, leaving only the wall. Predict the visible letter for each frame and reproduce the missing wall.",
+    "broken": "#include <iostream>\n\nstruct Pixel {\n    char color = '.';\n    int q = 0;\n    void clear() {\n        color = '.';\n    }\n    void draw(char ink, int depth) {\n        if (depth > q) {\n            color = ink;\n            q = depth;\n        }\n    }\n};\n\nint main() {\n    Pixel p;\n    for (int frame=0; frame<2; ++frame) {\n        p.clear();\n        p.draw('W',3);\n        if (frame==0) p.draw('S',9);\n        std::cout << p.color << '\\n';\n    }\n}",
+    "actual": "S\n.",
+    "expected": "S\nW",
+    "investigate": "Add a trace of `p.color` and `p.q` immediately after each call to `clear`. A freshly constructed pixel starts at a dot and zero. Compare the two snapshots before the wall arrives. Where does the first state mismatch appear? Try to restore the frame-start invariant while keeping the depth test strict.",
+    "diagnosis": "The second frame starts with a dot and reciprocal depth 9. The wall fails against a shutter that exists only in the previous frame. A clear operation must restore every piece of state that controls future writes. Reset both color and q. Changing the comparison to allow ties would still leave a farther wall hidden.",
+    "fixed": "#include <iostream>\n\nstruct Pixel {\n    char color = '.';\n    int q = 0;\n    void clear() {\n        color = '.';\n        q = 0;\n    }\n    void draw(char ink, int depth) {\n        if (depth > q) {\n            color = ink;\n            q = depth;\n        }\n    }\n};\n\nint main() {\n    Pixel p;\n    for (int frame=0; frame<2; ++frame) {\n        p.clear();\n        p.draw('W',3);\n        if (frame==0) p.draw('S',9);\n        std::cout << p.color << '\\n';\n    }\n}",
+    "regression": "Change `frame<2` to `frame<3`. With no shutter on either later frame, the repaired program should print `S`, `W`, `W` on successive lines. The third frame also checks that equal wall depths across frames remain visible."
+  },
+  {
+    "title": "A duplicated roof panel",
+    "report": "A mesh builder appends two independent triangular roof panels. Each panel supplies three heights in local corner order. Its face should fetch those same three heights from the combined mesh. Predict the two output lines and run the builder. The second roof appears at the wrong height.",
+    "broken": "#include <array>\n#include <iostream>\n#include <vector>\n\nstruct Mesh {\n    std::vector<int> heights;\n    std::vector<std::array<int,3>> faces;\n    void panel(int a, int b, int c) {\n        heights.insert(heights.end(), {a,b,c});\n        faces.push_back({0,1,2});\n    }\n};\n\nint main() {\n    Mesh mesh;\n    mesh.panel(3,5,4);\n    mesh.panel(8,11,9);\n    for (auto face : mesh.faces)\n        std::cout << mesh.heights.at(face[0]) << ' '\n                  << mesh.heights.at(face[1]) << ' '\n                  << mesh.heights.at(face[2]) << '\\n';\n}",
+    "actual": "3 5 4\n3 5 4",
+    "expected": "3 5 4\n8 11 9",
+    "investigate": "After both append calls, list all stored heights beside their zero-based positions. Next print each face’s three indices before fetching. Are the new heights present? Which three positions should the second face visit? Repair the earliest step where the stored data diverges from your plan.",
+    "diagnosis": "The height array correctly contains six entries. Both faces refer to positions 0, 1 and 2, so the fetch step faithfully repeats the first panel. Local indices must be translated to global mesh indices. The old vertex count is the first free global position. Capture it before insertion, then add it to each local corner number.",
+    "fixed": "#include <array>\n#include <iostream>\n#include <vector>\n\nstruct Mesh {\n    std::vector<int> heights;\n    std::vector<std::array<int,3>> faces;\n    void panel(int a, int b, int c) {\n        int base = int(heights.size());\n        heights.insert(heights.end(), {a,b,c});\n        faces.push_back({base,base+1,base+2});\n    }\n};\n\nint main() {\n    Mesh mesh;\n    mesh.panel(3,5,4);\n    mesh.panel(8,11,9);\n    for (auto face : mesh.faces)\n        std::cout << mesh.heights.at(face[0]) << ' '\n                  << mesh.heights.at(face[1]) << ' '\n                  << mesh.heights.at(face[2]) << '\\n';\n}",
+    "regression": "Append `mesh.panel(15,12,17)` after the other two panels. The three output lines should be `3 5 4`, `8 11 9` and `15 12 17`. Verify that the final face refers to indices 6, 7 and 8."
+  }
+]

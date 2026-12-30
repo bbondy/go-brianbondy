@@ -1,0 +1,57 @@
+[
+  {
+    "title": "The crooked tail fin",
+    "report": "A painter wants a left-facing ferry made by reflecting each row of an eight-pixel sprite. Columns run from 0 to 7. A strip is a pair `[left, width]`, painted to the right from its left edge. Each test draws just one reflected strip, given as a single pixel at column 2 or a fin covering columns 2 through 4. The fin comes out too far to the right.",
+    "broken": "function reflect(left, width) {\n  const start = 7 - left;\n  let row = \"\";\n  for (let x = 0; x < 8; x++) {\n    const ink = start <= x && x < start + width;\n    row += ink ? \"#\" : \".\";\n  }\n  return row;\n}\n\nfor (const [x, w] of [[2, 1], [2, 3]]) {\n  console.log(reflect(x, w));\n}",
+    "actual": ".....#..\n.....###",
+    "expected": ".....#..\n...###..",
+    "investigate": "Write `01234567` on paper. Under it write `76543210`. Trace the three painted columns from the first line to the second. Print `start` for both trials. It comes out as 5 twice. Which end of the reflected fin sits at column 5?",
+    "diagnosis": "Column 2 becomes column 5. The source columns to its right now lie to its left. The loop starts at 5 and paints rightward, so the extra pixels grow in the wrong direction. With width 1 the ends coincide and the bug disappears.\n\nThe leftmost destination pixel must come from the last source pixel. Its source column is `left + width - 1`, which gives 4 for the fin. Its reflection starts at 3. The same drawing loop can now paint to the right.",
+    "fixed": "function reflect(left, width) {\n  const last = left + width - 1;\n  const start = 7 - last;\n  let row = \"\";\n  for (let x = 0; x < 8; x++) {\n    const ink = start <= x && x < start + width;\n    row += ink ? \"#\" : \".\";\n  }\n  return row;\n}\n\nfor (const [x, w] of [[2, 1], [2, 3]]) {\n  console.log(reflect(x, w));\n}",
+    "regression": "Try `[[0, 2], [4, 4]]`. The outer edges should stay on screen. Expect `......##` followed by `####....`. Count the ink in each row to confirm that reflection preserves width."
+  },
+  {
+    "title": "The engine cuts out",
+    "report": "Both D and the right arrow steer right. A test pilot holds D, taps the right arrow with the other hand and releases the arrow. The engine cuts out while D is still down. In each independent trace `+` means press and `-` means release. Print 1 if either key is held after the trace, otherwise 0. Press notifications can repeat for a held key.",
+    "broken": "function right(trace) {\n  let active = false;\n  for (const event of trace) {\n    const key = event.slice(1);\n    if (key === \"D\" || key === \"Right\") {\n      active = event[0] === \"+\";\n    }\n  }\n  return Number(active);\n}\n\nconst trials = [\n  [\"+Right\", \"-Right\"],\n  [\"+D\", \"+Right\", \"-Right\"]\n];\nfor (const trial of trials) console.log(right(trial));",
+    "actual": "0\n0",
+    "expected": "0\n1",
+    "investigate": "Draw one column per physical key and update the columns after each event. Log `event` and `active` at the bottom of the loop. Immediately after `+Right` the two trials have identical program state. Does the paper record also agree at that point?",
+    "diagnosis": "The last event for either key overwrites the whole direction. After `+Right` both traces have `active = true`, yet only the second still has D down. The next event is identical, so the program has discarded information it needs to choose two different outcomes.\n\nRemember one Boolean per key. A release can then clear exactly the key it names. Setting a Boolean twice also makes a repeated press harmless. Combine the two values when reading the direction.",
+    "fixed": "function right(trace) {\n  const down = { D: false, Right: false };\n  for (const event of trace) {\n    const key = event.slice(1);\n    if (key === \"D\" || key === \"Right\") {\n      down[key] = event[0] === \"+\";\n    }\n  }\n  return Number(down.D || down.Right);\n}\n\nconst trials = [\n  [\"+Right\", \"-Right\"],\n  [\"+D\", \"+Right\", \"-Right\"]\n];\nfor (const trial of trials) console.log(right(trial));",
+    "regression": "Replace `trials` with `[[\"+Right\", \"+D\", \"-D\"], [\"+D\", \"+D\", \"-D\"]]`. Expect 1 then 0. A counter that increments on every press would get the repeated D wrong."
+  },
+  {
+    "title": "A nick in the corner",
+    "report": "One rock fills the square from 48 to 96 on both axes, measured in quarter pixels. The ferry extends 16 units left and right of its centre and 12 above and below. It starts at y = 35 and moves horizontally first, then down by 2. Touching an edge is safe, overlapping the rock is forbidden. Each trial prints the final centre. Both flights finish their horizontal move over part of the rock.",
+    "broken": "function fly(x, dx) {\n  const y = 35;\n  const nextX = x + dx;\n  const overRock = x + 16 > 48 && x - 16 < 96;\n  const nextY = overRock ? Math.min(y + 2, 48 - 12) : y + 2;\n  console.log(nextX, nextY);\n}\n\nfly(36, 2);\nfly(31, 2);",
+    "actual": "38 36\n33 37",
+    "expected": "38 36\n33 36",
+    "investigate": "Trace the second flight in two sketches. Draw the right edge before the horizontal move and again after it. Insert `console.log(x + 16, nextX + 16, overRock)` before computing `nextY`. The second flight prints `47 49 false`. Which sketch will the downward motion start from?",
+    "diagnosis": "The initial bottom edge is at 47. That gives the ferry room to slide horizontally. On the second flight the slide carries the right edge from 47 to 49. The downward test still looks at the old edge, allows y = 37 and puts the bottom at 49, one unit inside the rock.\n\nEach axis must use the position produced by the preceding move. Test both horizontal edges using `nextX`, then stop the centre at 36 whenever the horizontal spans overlap.",
+    "fixed": "function fly(x, dx) {\n  const y = 35;\n  const nextX = x + dx;\n  const overRock = nextX + 16 > 48 && nextX - 16 < 96;\n  const nextY = overRock ? Math.min(y + 2, 48 - 12) : y + 2;\n  console.log(nextX, nextY);\n}\n\nfly(36, 2);\nfly(31, 2);",
+    "regression": "Try `fly(33, -2)` and `fly(34, -2)`. The first clears the rock, and the second ends with its right edge exactly at 48. Both can descend fully. Expect `31 37` and `32 37`."
+  },
+  {
+    "title": "A slow personal best",
+    "report": "After a chart, a results panel prints the two fastest successful crossing times, quickest first. Times are positive integer ticks. Each row below is a separate session. The panel looks convincing for short trips, then a longer trip suddenly takes first place.",
+    "broken": "function podium(times) {\n  const ranked = times.slice();\n  ranked.sort();\n  console.log(ranked[0], ranked[1]);\n}\n\npodium([84, 79, 92]);\npodium([84, 79, 102]);",
+    "actual": "79 84\n102 79",
+    "expected": "79 84\n79 84",
+    "investigate": "Print `ranked.join(\",\")` just after sorting. The second order is `102,79,84`. In Node compare the results of `102 < 79` and `\"102\" < \"79\"`. Which comparison predicts the order on the panel?",
+    "diagnosis": "JavaScript’s default array sort compares string representations. The first differing character decides. That makes the 1 of 102 precede the 7 of 79. Equal-width positive times happened to have the same order as their decimal strings.\n\nPass a comparison function. A negative result places the first item earlier, zero gives a tie and a positive result puts the second earlier. Subtracting the two times gives exactly that sign for a fastest-first ranking.",
+    "fixed": "function podium(times) {\n  const ranked = times.slice();\n  ranked.sort((a, b) => a - b);\n  console.log(ranked[0], ranked[1]);\n}\n\npodium([84, 79, 92]);\npodium([84, 79, 102]);",
+    "regression": "Replace the sessions with `podium([108, 96, 96])` and `podium([1000, 923, 145])`. The two 96-tick crossings should share the panel. Expect `96 96` and then `145 923`."
+  },
+  {
+    "title": "The impossible return ticket",
+    "report": "The editor previews a single corridor from dock `D` to ember `*`. A dot is open. Amber `A` blocks the empty ferry and blue `B` blocks the loaded ferry. There is no detour. Each trial prints the empty trip distance and the loaded return distance, using −1 for a blocked trip. To keep redraws quick, a Map remembers earlier answers. One route is marked safe even though its return gate is closed.",
+    "broken": "const saved = new Map();\n\nfunction distance(row, loaded) {\n  const key = row;\n  if (saved.has(key)) return saved.get(key);\n  const closed = loaded ? \"B\" : \"A\";\n  const steps = row.includes(closed) ? -1 : row.length - 1;\n  saved.set(key, steps);\n  return steps;\n}\n\nfor (const row of [\"D..*\", \"D.B*\"]) {\n  console.log(distance(row, false), distance(row, true));\n}",
+    "actual": "3 3\n3 3",
+    "expected": "3 3\n3 -1",
+    "investigate": "Print `row` and `loaded` just above `const closed`. You see only the empty calls. Temporarily remove the early return and run again. Does the missing return trip now show up as blocked? Compare the arguments to the two calls for `\"D.B*\"` with the entries stored in `saved`.",
+    "diagnosis": "Both calls use the map text as their lookup key. On the first call the empty ferry can cross blue, so the cache saves 3. The loaded call finds the same entry and returns before testing its own gate. On open water this mistake is invisible.\n\nTwo requests that share a key must have the same answer. Encoding the chart text and cargo flag together makes the two states distinct. A later redraw of the same state can still reuse its answer.",
+    "fixed": "const saved = new Map();\n\nfunction distance(row, loaded) {\n  const key = JSON.stringify([row, loaded]);\n  if (saved.has(key)) return saved.get(key);\n  const closed = loaded ? \"B\" : \"A\";\n  const steps = row.includes(closed) ? -1 : row.length - 1;\n  saved.set(key, steps);\n  return steps;\n}\n\nfor (const row of [\"D..*\", \"D.B*\"]) {\n  console.log(distance(row, false), distance(row, true));\n}",
+    "regression": "Try `[\"DA*\", \"DAB*\", \"DA*\"]`. The loaded ferry can pass amber. Expect `-1 2`, `-1 -1` and `-1 2`. Check that the last row gets both answers from the cache."
+  }
+]

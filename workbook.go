@@ -48,6 +48,17 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 		return nil, fmt.Errorf("expected %d warmups for %s", info.Lessons, info.ID)
 	}
 	files := make(map[string][]byte)
+	var workshops []json.RawMessage
+	if err := readCourseJSON(source, "debugging.json", &workshops); err != nil {
+		return nil, err
+	}
+	units, ok := course["units"].([]any)
+	if !ok || len(workshops) != len(units) {
+		return nil, fmt.Errorf("expected one debugging workshop per unit for %s", info.ID)
+	}
+	for i, workshop := range workshops {
+		files[fmt.Sprintf("debug-%d.json", i+1)] = workshop
+	}
 	checks := make(map[int]practiceChecks)
 	var lessons []map[string]json.RawMessage
 	var rules strings.Builder

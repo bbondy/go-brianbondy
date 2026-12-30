@@ -54,6 +54,78 @@
       ${passed ? '<span class="passed" aria-label="Passed">✓</span>' : ''}</a>`;
   }
 
+  function unitLinks(number) {
+    return `<div class="actions">
+      <a class="link" href="#review-${number}">Review this unit</a>
+      <a class="link" href="#debug-${number}">Debug a program</a>
+    </div>`;
+  }
+
+  async function workshop(group) {
+    const number = group.lessons[0].unit;
+    page.innerHTML = `<div class="eyebrow">Unit ${pad(number)} · ${escape(group.title)}</div>
+      <div id="workshop"><p role="status">Loading debugging workshop…</p></div>`;
+    const root = page.querySelector('#workshop');
+    try {
+      const w = await read('debug-' + number + '.json');
+      if (!root.isConnected) return;
+      document.title = w.title + ' | ' + course.title;
+      root.innerHTML = `<h1>${escape(w.title)}</h1>
+        <section class="reading">
+          <h2>Bug report</h2>${paragraphs(w.report)}
+          <p>This ${escape(course.language)} program takes no input. Predict what it will actually print, then run it and find the first point where the result goes wrong.</p>
+          ${code(w.broken, 'Program to debug')}
+          ${code(w.expected, 'What a correct program should print')}
+        </section>
+        <section class="sheet">
+          <h2>Trace the bug</h2>
+          <label for="prediction">What will the original program print?</label>
+          <textarea id="prediction" spellcheck="false" rows="${Math.min(w.actual.split('\n').length + 1, 8)}"></textarea>
+          <div class="actions">
+            <button class="btn" type="button" data-predict>Check prediction</button>
+            ${button('evidence', 'output and clues', 'link')}
+          </div>
+          <p role="status"></p>
+          <div id="evidence" hidden>${code(w.actual, 'Actual output')}${paragraphs(w.investigate)}</div>
+        </section>
+        <section class="reading">
+          <h2>Repair and retest</h2>
+          <p>Make the smallest change you can. Run the failing example again and check that every line matches the intended result.</p>
+          ${button('repair', 'repair')}
+          <div id="repair" hidden>
+            <h3>What went wrong</h3>${paragraphs(w.diagnosis)}
+            ${code(w.fixed, 'Corrected program')}
+            <h3>Try a regression test</h3>${paragraphs(w.regression)}
+          </div>
+        </section>
+        <nav class="bar" aria-label="Workshop navigation">
+          <a href="#home">Outline</a><a href="#review-${number}">Review this unit</a>
+          <a href="#${group.lessons[0].number}">Unit ${number} lessons</a>
+        </nav>`;
+      const input = root.querySelector('#prediction');
+      const status = root.querySelector('[role=status]');
+      input.oninput = () => { status.textContent = ''; };
+      root.querySelector('[data-predict]').onclick = () => {
+        const prediction = input.value.replace(/\n$/, '');
+        if (!prediction) {
+          status.textContent = 'Enter a prediction or reveal the output to follow the trace.';
+        } else if (prediction === w.actual) {
+          status.textContent = 'Correct. Your prediction matches the original program. Now try to repair it.';
+        } else if (prediction === w.expected) {
+          status.textContent = 'That is the target after the repair. Trace the code as written first.';
+        } else {
+          const lines = prediction.split('\n');
+          const actual = w.actual.split('\n');
+          const mismatch = actual.findIndex((s, i) => s !== lines[i]);
+          status.textContent = 'Check line ' + (mismatch < 0 ? actual.length + 1 : mismatch + 1) + ' of your prediction. Spaces and capitalization count.';
+        }
+      };
+    } catch (error) {
+      console.error(error);
+      root.innerHTML = '<p role="alert">Could not load this workshop. Reload the page to try again.</p>';
+    }
+  }
+
   function outline() {
     const next = lessons.find((d) => !done(d.number));
     const count = lessons.filter((d) => done(d.number)).length;
@@ -79,7 +151,7 @@
         `<section class="sheet"><div class="eyebrow">Unit ${pad(i + 1)} · ${u.lessons.filter((d) => done(d.number)).length} / ${u.lessons.length} passed</div>
            <h3>${escape(u.title)}</h3>${paragraphs(u.goal)}
            <nav aria-label="Unit ${i + 1} lessons">${u.lessons.map((d) => lessonLink(d)).join('')}</nav>
-           ${u.lessons.every((d) => d.warmup) ? '<a class="link review-link" href="#review-' + (i + 1) + '">Review this unit</a>' : ''}
+           ${unitLinks(i + 1)}
          </section>`).join('')}</div>`;
   }
 
@@ -163,7 +235,9 @@
       <div class="row"><strong id="review-count" role="status">${reviewCount(group)}</strong>
         <button type="button" class="link" data-restart-review="${number}">Try this unit again</button>
       </div>
-      <section class="reading"><h2>Unit project</h2>${paragraphs(group.review)}</section>
+      <section class="reading"><h2>Unit project</h2>${paragraphs(group.review)}
+        <a class="link" href="#debug-${number}">Debug a program</a>
+      </section>
       <div class="bar"><a href="#home">Outline</a>
         <a class="btn" href="#${group.lessons[0].number}">Open lesson ${group.lessons[0].number}</a>
       </div>`;
@@ -239,9 +313,8 @@
       ${id === 'assembly' ? '<details class="fold" id="editor"><summary>Write and run assembly in the debugger</summary><div class="course-lab"></div></details>' : ''}
       <div id="checker"></div>${help(d)}
       <section class="reading"><h2>Build on it</h2>${paragraphs(d.build)}
-      ${n === u.lessons.at(-1).number ? '<h3>Unit project</h3>' + paragraphs(u.review) : ''}
+      ${n === u.lessons.at(-1).number ? '<h3>Unit project</h3>' + paragraphs(u.review) + unitLinks(d.unit) : ''}
       <div class="actions">
-        ${d === u.lessons.at(-1) && u.lessons.every((item) => item.warmup) ? '<a class="link" href="#review-' + d.unit + '">Review this unit</a>' : ''}
         <a href="#lab" class="link">Open ${escape(course.lab)}</a><a href="#guide" class="link">Project guide</a>
       </div></section>
       <nav class="bar" aria-label="Lesson navigation">
@@ -302,8 +375,9 @@
   function render(event) {
     const key = location.hash.slice(1);
     const d = lessons.find((item) => String(item.number) === key);
-    const review = units.find((u, i) => key === 'review-' + (i + 1) && u.lessons.every((item) => item.warmup));
-    const tab = d || review ? key : ['guide', 'lab'].includes(key) ? key : 'home';
+    const review = units.find((u, i) => key === 'review-' + (i + 1));
+    const debug = units.find((u, i) => key === 'debug-' + (i + 1));
+    const tab = d || review || debug ? key : ['guide', 'lab'].includes(key) ? key : 'home';
     if (typeof cleanup === 'function') cleanup();
     cleanup = null;
     menu.close();
@@ -321,6 +395,8 @@
           lab(editor.querySelector('.course-lab'), d, check);
         };
       }
+    } else if (debug) {
+      workshop(debug);
     } else if (review) {
       page.innerHTML = reviewUnit(review);
     } else if (tab === 'lab') {
@@ -331,7 +407,7 @@
     } else {
       page.innerHTML = tab === 'guide' ? guide() : outline();
     }
-    const title = review ? review.title : d ? d.title : tab === 'lab' ? course.lab : tab === 'guide' ? 'Guide' : 'Outline';
+    const title = (debug || review || d)?.title || (tab === 'lab' ? course.lab : tab === 'guide' ? 'Guide' : 'Outline');
     document.title = title + ' | ' + course.title;
     if (event) page.focus({ preventScroll: true });
     window.scrollTo(0, 0);

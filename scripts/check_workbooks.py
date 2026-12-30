@@ -61,23 +61,49 @@ def check_lesson(path):
     return len(lesson["solutions"]), count
 
 
+def check_workshop(args):
+    slug, workshop = args
+    with tempfile.TemporaryDirectory() as workspace:
+        for code, result in [("broken", "actual"), ("fixed", "expected")]:
+            command = prepare(slug, Path(workspace) / code, workshop[code])
+            run = subprocess.run(command, cwd=workspace, input=b"", capture_output=True, timeout=10)
+            actual = run.stdout.replace(b"\r\n", b"\n")
+            expected = workshop[result].encode()
+            if run.returncode or actual not in (expected, expected + b"\n"):
+                raise RuntimeError(f"{slug} {workshop['title']} ({code}): expected {expected!r}, "
+                                   f"got {actual!r}, stderr: {run.stderr[:500]!r}")
+    return 2
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("courses", nargs="*", help="Course IDs. Default: all project workbooks.")
     parser.add_argument("--jobs", type=int, default=3, help="Concurrent lessons")
-    parser.add_argument("--lesson", type=int, help="Check only this lesson number")
+    select = parser.add_mutually_exclusive_group()
+    select.add_argument("--lesson", type=int, help="Check only this lesson number")
+    select.add_argument("--debugging", action="store_true", help="Check unit debugging workshops only")
     args = parser.parse_args()
     total = [0, 0, 0]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for slug in args.courses or PROJECTS:
             if slug not in PROJECTS:
                 parser.error("Choose one of " + ", ".join(PROJECTS))
+            if args.debugging:
+                workshops = json.loads((ROOT / slug / "debugging.json").read_text(encoding="utf-8"))
+                runs = sum(pool.map(check_workshop, [(slug, w) for w in workshops]))
+                print(f"{slug}: {len(workshops)} workshops, {runs} passed", flush=True)
+                total[0] += len(workshops)
+                total[2] += runs
+                continue
             numbers = [args.lesson] if args.lesson else range(1, PROJECTS[slug]["lessons"] + 1)
             files = [ROOT / slug / "lessons" / f"{n:02d}.json" for n in numbers]
             programs, runs = map(sum, zip(*pool.map(check_lesson, files)))
             print(f"{slug}: {len(files)} lessons, {programs} programs, {runs} passed", flush=True)
             total = [total[0] + len(files), total[1] + programs, total[2] + runs]
-    print("All passed. {} lessons, {} programs, {} runs.".format(*total))
+    if args.debugging:
+        print(f"All passed. {total[0]} workshops, {total[2]} runs.")
+    else:
+        print("All passed. {} lessons, {} programs, {} runs.".format(*total))
 
 
 if __name__ == "__main__":

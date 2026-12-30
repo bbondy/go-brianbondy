@@ -685,9 +685,13 @@
 }
 
 .workbook .project-course {
-  & .review-link {
-    display: inline-block;
+  & .syllabus .actions,
+  & #workshop :is(.actions, label, .solution-button) {
     margin-top: 14px;
+  }
+  & #workshop textarea {
+    font-family: var(--mono);
+    resize: vertical;
   }
   & .warmup {
     margin: 28px 0;

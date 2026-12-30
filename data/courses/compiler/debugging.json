@@ -1,0 +1,68 @@
+[
+  {
+    "title": "An error caret drifts left",
+    "report": "A scanner helper reports the zero-based offset of the first question mark on each source line. The editor counts spaces from the original line, including indentation. Both trials contain the same expression, but the second begins with three spaces. Predict both positions.",
+    "broken": "def first_error(line):\n    text = line.strip()\n    for i, c in enumerate(text):\n        if c == \"?\":\n            return i\n    return -1\n\n\nfor source in [\"x+?\", \"   x+?\"]:\n    print(first_error(source))",
+    "actual": "2\n2",
+    "expected": "2\n5",
+    "investigate": "Before the loop, print `repr(line)` and `repr(text)` side by side. Compare their lengths. Then write out the first index that `enumerate` assigns to `x` in each trial. At what stage did the source position stop matching the editor?",
+    "diagnosis": "The second line loses all three leading spaces before enumeration starts. The scanner is counting positions in a different string from the one the editor displays. Every reported offset must refer to the original source. Iterate over the untouched line and let ordinary nonmatching characters consume their own positions.",
+    "fixed": "def first_error(line):\n    for i, c in enumerate(line):\n        if c == \"?\":\n            return i\n    return -1\n\n\nfor source in [\"x+?\", \"   x+?\"]:\n    print(first_error(source))",
+    "regression": "Use the lines `?ok` and `  n + ?` with two initial spaces before n. The offsets should be 0 and 6. A line with no question mark must still return −1."
+  },
+  {
+    "title": "A chain changes its meaning",
+    "report": "A scratch parser evaluates chains of plus and minus operators with positive integers as it reads them. Chalk groups both operators from the left. One of these two simple calculations disagrees with a desk calculator. Parenthesize the expected order first, then trace the recursive calls.",
+    "broken": "def value(words):\n    left = int(words[0])\n    if len(words) == 1:\n        return left\n    right = value(words[2:])\n    if words[1] == \"+\":\n        return left + right\n    return left - right\n\n\nfor source in [\"3 + 8 + 2\", \"18 - 7 - 4\"]:\n    print(value(source.split()))",
+    "actual": "13\n15",
+    "expected": "13\n7",
+    "investigate": "Print the current word list on entry to `value` and the two operands immediately before each subtraction. Which subtraction completes first in the second trial? Repeat with a single subtraction and see whether the discrepancy remains.",
+    "diagnosis": "The first subtraction to finish is 7 − 4. The outer call then calculates 18 − 3. A run of additions hides that reversal because regrouping additions leaves the sum unchanged. Each operator should consume the entire completed prefix on its left and just the next integer on its right. A running accumulator enforces that order.",
+    "fixed": "def value(words):\n    total = int(words[0])\n    for i in range(1, len(words), 2):\n        right = int(words[i + 1])\n        if words[i] == \"+\":\n            total += right\n        else:\n            total -= right\n    return total\n\n\nfor source in [\"3 + 8 + 2\", \"18 - 7 - 4\"]:\n    print(value(source.split()))",
+    "regression": "Use `20 - 6 + 3` and `20 + 6 - 3`. The two results should be 17 and 23. The first trial distinguishes left grouping from subtracting a complete sum."
+  },
+  {
+    "title": "Two declarations, one warning",
+    "report": "A name audit starts each trial with the name `fee` already declared. Each trial introduces a fresh name using a single variable as its initializer. The new binding should be visible only after its initializer has passed the audit. An accepted declaration prints `OK`. A missing name prints `UNKNOWN`. Predict the result of both trials.",
+    "broken": "def audit(target, source):\n    known = {\"fee\"}\n    known.add(target)\n    if source not in known:\n        return \"UNKNOWN\"\n    return \"OK\"\n\n\nprint(audit(\"tax\", \"fee\"))\nprint(audit(\"sum\", \"sum\"))",
+    "actual": "OK\nOK",
+    "expected": "OK\nUNKNOWN",
+    "investigate": "Print the sorted contents of `known` immediately before the membership test. Compare those names with the set available before this declaration began. Change the second source to a third, unrelated name and observe whether that changes the verdict.",
+    "diagnosis": "The second trial checks `sum` against a set that already includes `sum`. The declaration has granted its own initializer a name that did not exist when the statement began. The audit must examine the initializer against earlier declarations first. Register the target only after that check succeeds.",
+    "fixed": "def audit(target, source):\n    known = {\"fee\"}\n    if source not in known:\n        return \"UNKNOWN\"\n    known.add(target)\n    return \"OK\"\n\n\nprint(audit(\"tax\", \"fee\"))\nprint(audit(\"sum\", \"sum\"))",
+    "regression": "Use three fresh trials, declaring `a` from `a`, `b` from `fee` and `c` from `b`. Expect `UNKNOWN`, `OK` and `UNKNOWN`. The third check confirms that independent trials begin with just `fee`."
+  },
+  {
+    "title": "A jump lands too early",
+    "report": "A bytecode generator can place a debugging block anywhere in a listing. It inserts a `JMP` at the beginning of that block so normal execution skips the two tracing instructions and lands on `HALT`. It prints the jump it generated. Try an empty prefix and then a prefix containing two real instructions. All targets must be absolute zero-based instruction indices.",
+    "broken": "def skip_trace(prefix):\n    code = list(prefix)\n    site = len(code)\n    code.append(\"JMP ?\")\n    trace = [\"PUSH 44\", \"PRINT\"]\n    code.extend(trace)\n    code[site] = f\"JMP {1 + len(trace)}\"\n    code.append(\"HALT\")\n    return code[site]\n\n\nprint(skip_trace([]))\nprint(skip_trace([\"PUSH 9\", \"PRINT\"]))",
+    "actual": "JMP 3\nJMP 3",
+    "expected": "JMP 3\nJMP 5",
+    "investigate": "After appending `HALT`, print `list(enumerate(code))` inside the function. Compare the jump site, the index of `HALT` and their difference in both trials. Which of those quantities remains constant when you move the block?",
+    "diagnosis": "The jump travels three instructions from its own position in both listings. Its destination is index 3 in the first listing and index 5 in the second. A fixed distance is being written where the VM expects an absolute index. Use the current length of the whole listing just before `HALT` is appended. The jump then names the destination regardless of the prefix.",
+    "fixed": "def skip_trace(prefix):\n    code = list(prefix)\n    site = len(code)\n    code.append(\"JMP ?\")\n    trace = [\"PUSH 44\", \"PRINT\"]\n    code.extend(trace)\n    code[site] = f\"JMP {len(code)}\"\n    code.append(\"HALT\")\n    return code[site]\n\n\nprint(skip_trace([]))\nprint(skip_trace([\"PUSH 9\", \"PRINT\"]))",
+    "regression": "Extend the trace with `PUSH 45` followed by `PRINT`. Keep both prefixes. The generated jumps should now be `JMP 5` and `JMP 7`. Both must land on `HALT`."
+  },
+  {
+    "title": "After the branch",
+    "report": "A tiny machine has pushed a scratch value 80 and then a condition. `JZ` should consume the condition and take the branch on zero. The diagnostic prints `jump` for a taken branch or `next` for a fallthrough, followed by the remaining top of stack. Both routes must leave the scratch value intact and visible.",
+    "broken": "def test_branch(condition):\n    stack = [80, condition]\n    if stack[-1] == 0:\n        stack.pop()\n        route = \"jump\"\n    else:\n        route = \"next\"\n    print(route, stack[-1])\n\n\ntest_branch(0)\ntest_branch(-6)",
+    "actual": "jump 80\nnext -6",
+    "expected": "jump 80\nnext 80",
+    "investigate": "Record the stack length before the conditional and immediately before the print. The branch destination is correct in both trials. Does each route leave the same depth? Try a positive nonzero condition to find out whether the sign matters.",
+    "diagnosis": "Only the zero route removes the condition. The other path leaves its test on top of the scratch value, so the next instruction observes a different stack depth. `JZ` has the same stack effect on both paths. Pop once before making the decision and branch using that returned value.",
+    "fixed": "def test_branch(condition):\n    stack = [80, condition]\n    test = stack.pop()\n    if test == 0:\n        route = \"jump\"\n    else:\n        route = \"next\"\n    print(route, stack[-1])\n\n\ntest_branch(0)\ntest_branch(-6)",
+    "regression": "Change the scratch value to 37 and try conditions 1 and 0 in that order. The two lines should read `next 37` and `jump 37`."
+  },
+  {
+    "title": "Two prints on different lines",
+    "report": "Two lines of source each contain a print statement. Their bytecode has two identical `PRINT` instructions at different positions. The debugger receives the exact program counter of the instruction being inspected and should return its source line. The first lookup works. Check the second before looking at the mapping helper.",
+    "broken": "code = [\"PUSH 6\", \"PRINT\", \"PUSH 9\", \"PRINT\", \"HALT\"]\nsource_lines = [1, 1, 2, 2, 2]\n\n\ndef location(pc):\n    instruction = code[pc]\n    return source_lines[code.index(instruction)]\n\n\nprint(location(1))\nprint(location(3))",
+    "actual": "1\n1",
+    "expected": "1\n2",
+    "investigate": "Print `pc`, the instruction spelling and the index found by the helper for each trial. Look up the two `PUSH` instructions as a control. What property distinguishes the pair that works from the pair that fails?",
+    "diagnosis": "The instruction text `PRINT` has two legal positions. Searching by spelling always returns the first occurrence, so the second source line becomes inaccessible. The code and source map are already parallel arrays. Position `i` in either array describes the same emitted instruction. Use the supplied index directly.",
+    "fixed": "code = [\"PUSH 6\", \"PRINT\", \"PUSH 9\", \"PRINT\", \"HALT\"]\nsource_lines = [1, 1, 2, 2, 2]\n\n\ndef location(pc):\n    return source_lines[pc]\n\n\nprint(location(1))\nprint(location(3))",
+    "regression": "Change `PUSH 9` to `PUSH 6` and query indices 0, 2 and 3. The expected source lines are 1, 2 and 2. This verifies that repeated instructions with arguments work too."
+  }
+]

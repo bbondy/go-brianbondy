@@ -1,0 +1,57 @@
+[
+  {
+    "title": "A negative harvest",
+    "report": "An export shows negative stock for a large donation. This small reader sees just the two stock bytes from each packet. The least significant byte comes first. A packet can hold any whole number from 0 to 65535. The two readings below come from a volunteer who added one seed to a stock of 32767.",
+    "broken": "def read_stock(pair):\n    data = bytes.fromhex(pair)\n    return int.from_bytes(data, \"little\", signed=True)\n\nfor field in [\"ff 7f\", \"00 80\"]:\n    print(read_stock(field))",
+    "actual": "32767\n-32768",
+    "expected": "32767\n32768",
+    "investigate": "Inside the reader, print `data[0] + 256 * data[1]`. You should see 32767 and 32768. Compare that calculation with the return value for each field. At the first disagreement, what changed in the highest bit of the second byte?",
+    "diagnosis": "In `00 80` the high byte is 128. Its highest bit contributes 32768 in our unsigned field. A signed 16-bit interpretation gives that bit a weight of −32768 instead. Both interpretations agree as long as that bit stays clear.\n\nRead this field as unsigned. The byte order was already correct. Check the whole allowed range of a field before choosing how to decode it.",
+    "fixed": "def read_stock(pair):\n    data = bytes.fromhex(pair)\n    return int.from_bytes(data, \"little\", signed=False)\n\nfor field in [\"ff 7f\", \"00 80\"]:\n    print(read_stock(field))",
+    "regression": "Try `[\"01 80\", \"ff ff\", \"00 00\"]`. The results should be 32769, 65535 and 0. The middle reading exercises every bit at once."
+  },
+  {
+    "title": "The half-empty page",
+    "report": "The page picker sometimes opens a fresh page even when the next packet would fit. Its input gives the free gap in bytes on two 64-byte pages. All existing slots are occupied on both pages, so a new entry takes two bytes plus the binary record. The packet shown in hex is key 42, stock 5, label dill. Print `fit` if it can stay on the page and `split` otherwise.",
+    "broken": "def place(gap, record):\n    needed = 2 + len(record)\n    return \"fit\" if needed <= gap else \"split\"\n\npacket = \"2a0005000464696c6c\"\nfor gap in [24, 11]:\n    print(place(gap, packet))",
+    "actual": "fit\nsplit",
+    "expected": "fit\nfit",
+    "investigate": "Group the packet into two-digit pieces. Locate the two key bytes, two stock bytes, one length byte and four letters. Print `needed` and `len(bytes.fromhex(record))`. The program reports 20 and 9. Account for each of the 20 units it reserved.",
+    "diagnosis": "The stored body needs 9 bytes. Its display takes 18 characters because each byte contributes two hex digits. The picker charges for all 18 plus the slot. The larger gap conceals the excess charge, while the exact fit is rejected.\n\nConvert the display to bytes before measuring. The body and the two-byte directory entry now consume 11 bytes of the same gap.",
+    "fixed": "def place(gap, record):\n    needed = 2 + len(bytes.fromhex(record))\n    return \"fit\" if needed <= gap else \"split\"\n\npacket = \"2a0005000464696c6c\"\nfor gap in [24, 11]:\n    print(place(gap, packet))",
+    "regression": "Use `packet = \"0500080007706172736c6579\"` for parsley and gaps `[13, 14, 25]`. This body has 12 bytes. Expect `split`, `fit` and `fit`. The first page has space for the body alone."
+  },
+  {
+    "title": "The vanishing envelope",
+    "report": "A leaf lookup on page 6 returns a slot number for each present key. Slots count from zero. The catalogue must print the matching label, or `missing` for a key absent from this leaf. A full scan finds three envelopes. A customer using the index can only see two.",
+    "broken": "page = [\"chive\", \"anise\", \"leek\"]\nleaf = {11: 1, 23: 0, 32: 2}\n\nfor key in [11, 23, 32, 39]:\n    slot = leaf.get(key)\n    if slot:\n        print(page[slot])\n    else:\n        print(\"missing\")",
+    "actual": "anise\nmissing\nleek\nmissing",
+    "expected": "anise\nchive\nleek\nmissing",
+    "investigate": "Print `key, repr(slot), bool(slot)` just after the lookup. Focus on 23 and 39. The slot values differ, yet both truth tests print `False`. What happens if you look up `page[0]` directly?",
+    "diagnosis": "Key 23 resolves to 0, which points to chive. The missing key resolves to `None`. Both values are false in a Python condition, so the reader discards the valid address before touching the page.\n\nThe contract reserves only `None` for absence. Test for that sentinel explicitly. All valid slot numbers, including zero, can then reach the page.",
+    "fixed": "page = [\"chive\", \"anise\", \"leek\"]\nleaf = {11: 1, 23: 0, 32: 2}\n\nfor key in [11, 23, 32, 39]:\n    slot = leaf.get(key)\n    if slot is not None:\n        print(page[slot])\n    else:\n        print(\"missing\")",
+    "regression": "Change the leaf to `{11: 2, 23: 1, 32: 0}`. Keep the queries. Expect leek, anise, chive and missing on separate lines. If the failure moves to key 32, you’ve isolated the address as the deciding factor."
+  },
+  {
+    "title": "An order that survived cancellation",
+    "report": "An order form previews a private draft before the librarian decides whether to commit. The committed dictionary maps packet keys to `[stock, label]` pairs. Each trial starts with 17 seeds. It prints the preview stock, cancels the order by discarding the draft and then prints committed stock. The same order entered through two form controls produces different results.",
+    "broken": "def cancel(mode, amount):\n    committed = {8: [17, \"basil\"]}\n    draft = committed.copy()\n    if mode == \"replace\":\n        draft[8] = [amount, \"basil\"]\n    else:\n        draft[8][0] = amount\n    preview = draft[8][0]\n    del draft\n    print(preview, committed[8][0])\n\ncancel(\"replace\", 6)\ncancel(\"edit\", 6)",
+    "actual": "6 17\n6 6",
+    "expected": "6 17\n6 17",
+    "investigate": "Print `draft is committed` and `draft[8] is committed[8]` before either control runs. The first is false and the second true. Repeat immediately after the edit, before `del draft`. Which control changed the second answer? At which line did the committed stock first become 6?",
+    "diagnosis": "The outer copy has its own keys, but both dictionaries point to the same list. Replacing an entry in the draft gives it a new list. Editing element 0 writes through the shared reference, and deleting the draft cannot undo a write to that list.\n\nCopy every mutable pair when opening this small draft. The integers and strings inside are immutable, so no deeper copying is needed for this schema. Now an abandoned edit leaves the committed rows untouched.",
+    "fixed": "def cancel(mode, amount):\n    committed = {8: [17, \"basil\"]}\n    draft = {key: pair.copy() for key, pair in committed.items()}\n    if mode == \"replace\":\n        draft[8] = [amount, \"basil\"]\n    else:\n        draft[8][0] = amount\n    preview = draft[8][0]\n    del draft\n    print(preview, committed[8][0])\n\ncancel(\"replace\", 6)\ncancel(\"edit\", 6)",
+    "regression": "Try `cancel(\"edit\", 0)` and `cancel(\"replace\", 24)`. Expect `0 17` followed by `24 17`. Zero stock is a valid edit and cancellation must discard it just like any other."
+  },
+  {
+    "title": "A trade lost on restart",
+    "report": "A checkpoint at sequence 14 contains 21 seeds in one envelope. Each pair below is a validated, committed journal entry giving a sequence and the new absolute stock of that same envelope. One log starts fresh. The other still contains earlier history covered by the checkpoint. Reopening either log should print the latest sequence and stock after the same two new trades.",
+    "broken": "def reopen(history):\n    sequence, stock = 14, 21\n    for number, replacement in history:\n        if number <= sequence:\n            break\n        sequence, stock = number, replacement\n    print(sequence, stock)\n\nrecent = [(15, 30), (16, 12)]\nreopen(recent)\nreopen([(13, 7), (14, 21)] + recent)",
+    "actual": "16 12\n14 21",
+    "expected": "16 12\n16 12",
+    "investigate": "Add `print(\"visit\", number)` just inside the loop, before the comparison. The first trial visits 15 and 16. The second visits only 13. Where in the history is the first entry whose effects are absent from the checkpoint? Can the loop reach it?",
+    "diagnosis": "The checkpoint is already current through 14. Reading entry 13 must leave that state alone, but newer entries can follow it. The `break` exits the entire replay loop, leaving 15 and 16 unread.\n\nUse `continue` to skip one covered entry and inspect the next. In this validated history every later uncovered entry advances the sequence exactly once. The final state now depends on the committed trades regardless of how much old history remains.",
+    "fixed": "def reopen(history):\n    sequence, stock = 14, 21\n    for number, replacement in history:\n        if number <= sequence:\n            continue\n        sequence, stock = number, replacement\n    print(sequence, stock)\n\nrecent = [(15, 30), (16, 12)]\nreopen(recent)\nreopen([(13, 7), (14, 21)] + recent)",
+    "regression": "Keep the checkpoint. Replace both calls with `reopen([(14, 21)])` and `reopen([(14, 21), (15, 0)])`. Expect `14 21` then `15 0`. This tests the exact checkpoint boundary both alone and followed by a new trade."
+  }
+]

@@ -1,0 +1,90 @@
+[
+  {
+    "title": "The last departure",
+    "report": "A ticket kiosk lists the first bus leaving at or after the requested minute, or prints `NONE`. The sorted schedule has just three entries. Both riders say their tickets send them to a bus that has already gone, but only one can be right. Trace each lookup before touching the code.",
+    "broken": "def find(times, request):\n    lo, hi = 0, len(times) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if times[mid] < request:\n            lo = mid + 1\n        else:\n            hi = mid\n    return \"NONE\" if lo == len(times) else times[lo]\n\nfor minute in [18, 23]:\n    print(find([8, 18, 22], minute))",
+    "actual": "18\n22",
+    "expected": "18\nNONE",
+    "investigate": "List all four possible return positions, including the point just past the last element. Follow `lo` and `hi` for 23. At initialization, is the correct position still one of the candidates?",
+    "diagnosis": "With `hi = 2`, neither endpoint can ever reach position 3. The second search throws away positions 0 and 1 and stops at 2, even though 22 is too early.\n\nThe answer is an insertion position in `[0, len(times)]`. At each iteration, positions before lo have departures too early, and all array entries at or beyond hi already qualify. When the interval has positive width, the midpoint is strictly below hi, so it is safe to inspect even if hi is one past the array.",
+    "fixed": "def find(times, request):\n    lo, hi = 0, len(times)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if times[mid] < request:\n            lo = mid + 1\n        else:\n            hi = mid\n    return \"NONE\" if lo == len(times) else times[lo]\n\nfor minute in [18, 23]:\n    print(find([8, 18, 22], minute))",
+    "regression": "Try an empty schedule. Both riders should see `NONE`. Add only the bus at 23. Both searches should now find it. This also tests the no-iteration path and an exact match."
+  },
+  {
+    "title": "The night dispatch log",
+    "report": "A depot maintains the most recent three arrival codes. Once the log is full, adding another code evicts the oldest one. The audit line must always list the remaining codes from oldest to newest. The first two audits look fine. The third looks like a bus travelled backward in time.",
+    "broken": "slots = [\"-\"] * 3\nwrite = used = 0\nfor tag in \"WXYZ\":\n    slots[write] = tag\n    write = (write + 1) % len(slots)\n    used = min(used + 1, len(slots))\n    if used >= 2:\n        print(\"\".join(slots[:used]))",
+    "actual": "WX\nWXY\nZXY",
+    "expected": "WX\nWXY\nXYZ",
+    "investigate": "Draw the three physical slots. After writing Z, where will the next write happen? Count back `used` positions around the circle from that point. Do you land on the character the audit prints first?",
+    "diagnosis": "The writes are fine. After Z, the physical array reads Z X Y. The next write goes to slot 1, which holds X, the oldest survivor. Slicing from 0 confuses physical order with arrival order.\n\nThe oldest live slot is `used` steps behind the next write. Start there and take exactly `used` circular steps. With this calculation the partially full log uses the same rule as the full one.",
+    "fixed": "slots = [\"-\"] * 3\nwrite = used = 0\nfor tag in \"WXYZ\":\n    slots[write] = tag\n    write = (write + 1) % len(slots)\n    used = min(used + 1, len(slots))\n    if used >= 2:\n        start = write - used\n        print(\"\".join(slots[(start + i) % len(slots)] for i in range(used)))",
+    "regression": "Continue with letters P, Q and R. The three extra lines must be `YZP`, `ZPQ` and `PQR`. The last line alone cannot expose the defect because the physical and arrival orders agree again."
+  },
+  {
+    "title": "The inspection bay opens early",
+    "report": "Each inspection occupies one bay from its start minute up to, but excluding, its end minute. Reuse at the end minute is allowed. A manager buys bays according to the greatest number occupied at once. Are these two booking lists really equally expensive?",
+    "broken": "def capacity(jobs):\n    events = []\n    for start, end in jobs:\n        events.extend([(start, \"arrive\"), (end, \"leave\")])\n    busy = peak = 0\n    for time, action in sorted(events):\n        busy += 1 if action == \"arrive\" else -1\n        peak = max(peak, busy)\n    return peak\n\nprint(capacity([(1, 8), (4, 10)]))\nprint(capacity([(1, 8), (8, 10)]))",
+    "actual": "2\n2",
+    "expected": "2\n1",
+    "investigate": "Print the sorted events before the loop. The second list has two events at 8. Write down `busy` and `peak` after each. Is the order a consequence of the business rule or of how the event strings are spelled?",
+    "diagnosis": "Tuple sorting breaks time ties using the action text, so `arrive` happens before `leave`. The second booking briefly appears to overlap an inspection that has already finished. Recording a maximum preserves the phantom overlap.\n\nMake the ordering rule explicit. Sort by time first and then by whether this is an arrival. A departure has key False and sorts before True. Each booking has positive duration, so its own arrival is always earlier than its departure.",
+    "fixed": "def capacity(jobs):\n    events = []\n    for start, end in jobs:\n        events.extend([(start, \"arrive\"), (end, \"leave\")])\n    busy = peak = 0\n    for time, action in sorted(events, key=lambda e: (e[0], e[1] == \"arrive\")):\n        busy += 1 if action == \"arrive\" else -1\n        peak = max(peak, busy)\n    return peak\n\nprint(capacity([(1, 8), (4, 10)]))\nprint(capacity([(1, 8), (8, 10)]))",
+    "regression": "Try two inspections ending at 8 and two more starting at 8. The required capacity stays at two. Check all four events at the boundary, since changing only one adjacent pair can leave a phantom peak."
+  },
+  {
+    "title": "The station that vanished",
+    "report": "A station directory stores lowercase names in a prefix tree. `matches` must print the total number of names beginning with a query, including a name equal to the query itself. Each station is registered once. The directory works until a longer name is installed.",
+    "broken": "root = {}\nfor name in [\"oak\", \"oaks\", \"ore\", \"elm\"]:\n    node = root\n    for char in name:\n        node = node.setdefault(char, {})\n    node[\".\"] = True\n\ndef count(node):\n    if \".\" in node:\n        return 1\n    return sum(count(child) for char, child in node.items() if char != \".\")\n\ndef matches(prefix):\n    node = root\n    for char in prefix:\n        node = node.get(char, {})\n    print(count(node))\n\nmatches(\"el\")\nmatches(\"o\")",
+    "actual": "1\n2",
+    "expected": "1\n3",
+    "investigate": "Inspect `root['o']['a']['k']`. Draw the branches leading from this node. Does `count` make a recursive call for each letter branch? Try calling it with the node at `oak` and list the names it should discover.",
+    "diagnosis": "The period marks the end of a name, which may also have longer descendants. At oak the early return counts the end marker and stops before the s branch. It loses oaks.\n\nTreat the total as a sum of disjoint groups. There is either zero or one exact match. Every longer name begins with exactly one next letter. Add the recursive total for those letters, keeping the marker out of the recursion since it holds a Boolean.",
+    "fixed": "root = {}\nfor name in [\"oak\", \"oaks\", \"ore\", \"elm\"]:\n    node = root\n    for char in name:\n        node = node.setdefault(char, {})\n    node[\".\"] = True\n\ndef count(node):\n    exact = 1 if \".\" in node else 0\n    return exact + sum(count(child) for char, child in node.items() if char != \".\")\n\ndef matches(prefix):\n    node = root\n    for char in prefix:\n        node = node.get(char, {})\n    print(count(node))\n\nmatches(\"el\")\nmatches(\"o\")",
+    "regression": "Ask for `oak` and then `west`. Expect 2 and 0. Also ask for the empty prefix. It should include all four names, regardless of how many letters they share."
+  },
+  {
+    "title": "Two drivers report the same stop",
+    "report": "An emergency broadcast travels along directed radio links from A. Every reached stop must record its first receipt exactly once. The log can use queue order. At first the team blames a repeated link, but every pair appears just once.",
+    "broken": "from collections import deque\n\ndef broadcast(links):\n    todo = deque([\"A\"])\n    seen = set()\n    log = []\n    while todo:\n        here = todo.popleft()\n        seen.add(here)\n        log.append(here)\n        for other in links.get(here, []):\n            if other not in seen:\n                todo.append(other)\n    print(\"\".join(log))\n\nbroadcast({\"A\": [\"B\", \"C\"], \"B\": [\"D\"]})\nbroadcast({\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [\"D\"]})",
+    "actual": "ABCD\nABCDD",
+    "expected": "ABCD\nABCD",
+    "investigate": "Freeze the second run just after processing B. Which two stops are in the queue? Which ones are in `seen`? Before removing C, decide whether D is already committed to receiving the broadcast.",
+    "diagnosis": "After B, the queue contains C and D, but `seen` contains only A and B. C can therefore schedule a second delivery to D before its first delivery is processed. A log that records removals will report D twice.\n\nMark a stop the moment it joins the queue, including the initial stop. The set now means scheduled or delivered. No stop can enter twice, and the queue still processes the first receipt in breadth-first order.",
+    "fixed": "from collections import deque\n\ndef broadcast(links):\n    todo = deque([\"A\"])\n    seen = {\"A\"}\n    log = []\n    while todo:\n        here = todo.popleft()\n        log.append(here)\n        for other in links.get(here, []):\n            if other not in seen:\n                seen.add(other)\n                todo.append(other)\n    print(\"\".join(log))\n\nbroadcast({\"A\": [\"B\", \"C\"], \"B\": [\"D\"]})\nbroadcast({\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [\"D\"]})",
+    "regression": "Add the return links D → A and D → B to the second network. The circular links must terminate with the same four letters. Check that each stop joins the queue only once, even when A can reach itself again."
+  },
+  {
+    "title": "Connected until closing time",
+    "report": "The city joins stops into fare zones. Each agreement combines two whole groups permanently. The query prints `True` when two stops are now in the same zone. It should be impossible to lose an agreement while adding another.",
+    "broken": "parent = list(range(5))\n\ndef root(x):\n    while parent[x] != x:\n        x = parent[x]\n    return x\n\ndef join(a, b):\n    parent[a] = root(b)\n\njoin(1, 2)\nprint(root(1) == root(2))\njoin(1, 3)\nprint(root(1) == root(2))",
+    "actual": "True\nFalse",
+    "expected": "True\nTrue",
+    "investigate": "Sketch arrows from each stop to its parent after the first agreement and after the second. Which arrow was overwritten? Trace the path from stop 2 to its representative in each sketch.",
+    "diagnosis": "After joining 1 to 2, stop 1 is a child of stop 2. Replacing its arrow with 1 → 3 detaches it from 2. The new group now contains only stop 1 and stop 3.\n\nLink the representative of the first group to the representative of the second. Every previous path through the first root then reaches the second root. If the two roots are equal this simply stores the root's existing self-link. Balancing trees by size can make future searches faster, but is independent of this repair.",
+    "fixed": "parent = list(range(5))\n\ndef root(x):\n    while parent[x] != x:\n        x = parent[x]\n    return x\n\ndef join(a, b):\n    parent[root(a)] = root(b)\n\njoin(1, 2)\nprint(root(1) == root(2))\njoin(1, 3)\nprint(root(1) == root(2))",
+    "regression": "Join 3 to 4, then join 2 to 4 again. All four stops must have one representative and the redundant agreement must terminate. Count unique roots instead of assuming a particular stop represents the group."
+  },
+  {
+    "title": "Duplicate cargo",
+    "report": "A supply van has a weight allowance. Every pair below describes one indivisible parcel with a weight and a benefit. There is only one copy of each. The planner should print the highest total benefit that fits. A warehouse worker cannot find enough parcels for the second plan.",
+    "broken": "def load(limit):\n    best = [0] * (limit + 1)\n    for weight, value in [(2, 5), (3, 6)]:\n        for room in range(weight, limit + 1):\n            best[room] = max(best[room], best[room - weight] + value)\n    print(best[limit])\n\nload(3)\nload(4)",
+    "actual": "6\n10",
+    "expected": "6\n6",
+    "investigate": "Temporarily print `best` after every update in the first parcel's loop. When room reaches 4, which parcel explains the value already in cell 2? Find two distinct parcels that would justify cell 4.",
+    "diagnosis": "At room 2 the program assigns benefit 5 for the light parcel. At room 4 it reads that new 5 and adds another 5 for the same parcel. The larger job has accidentally become an unlimited supply problem.\n\nWalk capacities from large to small. The source index is always smaller because every weight is positive. Its entry therefore still describes only previous parcels. With capacity four, either parcel fits alone, and their combined weight of five does not.",
+    "fixed": "def load(limit):\n    best = [0] * (limit + 1)\n    for weight, value in [(2, 5), (3, 6)]:\n        for room in range(limit, weight - 1, -1):\n            best[room] = max(best[room], best[room - weight] + value)\n    print(best[limit])\n\nload(3)\nload(4)",
+    "regression": "Try limits 1, 5 and 6. The results must be 0, 11 and 11. More space cannot produce a third parcel. Also test a list containing two separate parcels with identical weights and benefits, where using both is legal."
+  },
+  {
+    "title": "An express that never runs",
+    "report": "A planner stores the earliest known arrival at each stop. Trips arrive strictly after departure. Riders can make an immediate transfer at the same minute. The planner should work with any input order. The two lists contain exactly the same trips. Why does one strand the rider at B?",
+    "broken": "def arrival(trips):\n    first = {\"A\": 0}\n    for u, v, start, finish in trips:\n        if u in first and first[u] <= start:\n            if v not in first or finish < first[v]:\n                first[v] = finish\n    print(first.get(\"C\", \"NONE\"))\n\nrides = [(\"A\", \"B\", 2, 7), (\"B\", \"C\", 7, 11)]\narrival(rides)\narrival(rides[::-1])",
+    "actual": "11\nNONE",
+    "expected": "11\n11",
+    "investigate": "Write down the contents of `first` as each ride is visited, in the order the code actually uses. At the moment the second run considers B → C, is there an entry for B? Does the loop ever revisit a rejected ride?",
+    "diagnosis": "The second run tests B → C while only A is reachable. Later it finds A → B, but the useful connection is already behind the scan. The failure is about processing order. The transfer comparison correctly accepts equality.\n\nProcess rides by increasing departure. A ride that makes a departure reachable must itself start strictly earlier, since every journey takes positive time. All supporting arrivals are therefore known at the instant of the test. Equal departures cannot depend on one another.",
+    "fixed": "def arrival(trips):\n    first = {\"A\": 0}\n    for u, v, start, finish in sorted(trips, key=lambda t: t[2]):\n        if u in first and first[u] <= start:\n            if v not in first or finish < first[v]:\n                first[v] = finish\n    print(first.get(\"C\", \"NONE\"))\n\nrides = [(\"A\", \"B\", 2, 7), (\"B\", \"C\", 7, 11)]\narrival(rides)\narrival(rides[::-1])",
+    "regression": "Add a direct service A → C leaving at 1 and arriving at 16. Both runs should still print 11. This catches an implementation that stops as soon as it finds any ride to C."
+  }
+]

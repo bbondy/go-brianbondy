@@ -54,6 +54,8 @@ Write at least 2 sections of focused, substantial instruction per lesson. The bo
 
 Include a [question with feedback](QUESTIONS.md) for each lesson in `questions.json`. These appear in the lesson and its unit review. Learners may skip them without affecting progress.
 
+Write a [debugging workshop](DEBUGGING.md) for every unit. Run the failing and repaired programs with `python3 scripts/check_workbooks.py --debugging`.
+
 ## Publication
 
 Register the course ID, title, icon, lesson count and English summary in catalog.json. The course ID must be a lowercase word and match the directory name. Run `make locales` and translate new French catalog entries. Run `python3 scripts/check_workbooks.py COURSE_ID` on the reviewed solution programs. Use `make test` to check lesson structure, case uniqueness, routes and download contents. After restarting the site, open the lab and try the unzipped kit.

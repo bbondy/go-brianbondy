@@ -203,10 +203,21 @@ func TestWorkbookContent(t *testing.T) {
 				})
 			}
 			require.Len(t, course.Units, lastUnit)
-			for _, u := range course.Units {
+			for index, u := range course.Units {
 				require.NotEmpty(t, u.Title)
 				require.NotEmpty(t, u.Goal)
 				require.NotEmpty(t, u.Review)
+				var workshop struct {
+					Title, Report, Broken, Actual, Expected, Investigate, Diagnosis, Fixed, Regression string
+				}
+				require.NoError(t, json.Unmarshal(files[fmt.Sprintf("debug-%d.json", index+1)], &workshop))
+				for _, text := range []string{workshop.Title, workshop.Report, workshop.Broken,
+					workshop.Actual, workshop.Expected, workshop.Investigate, workshop.Diagnosis,
+					workshop.Fixed, workshop.Regression} {
+					require.NotEmpty(t, strings.TrimSpace(text))
+				}
+				require.NotEqual(t, workshop.Actual, workshop.Expected)
+				require.NotEqual(t, workshop.Broken, workshop.Fixed)
 			}
 		})
 	}
