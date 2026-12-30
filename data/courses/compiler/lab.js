@@ -19,6 +19,12 @@ function scan(text, tokens) {
   if (sourceSize(text) > limits.chars) {
     throw new ChalkError('LIMIT', { i: limits.chars, word: '' }, 'Keep this example within 512 characters.');
   }
+  // Enforce the kit's source contract even inside comments.
+  const invalid = text.search(/[^\x00-\x7f]/u);
+  if (invalid !== -1) {
+    throw new ChalkError('LIMIT', { i: invalid, word: String.fromCodePoint(text.codePointAt(invalid)) },
+      'Chalk source uses ASCII characters only, including in comments.');
+  }
   let i = 0;
   while (i < text.length) {
     const start = i;

@@ -22,10 +22,16 @@ inline void ppm(std::ostream& out, const Frame& frame) {
 // 4. Visit both integer endpoints. Clip individual pixels.
 inline void line(Frame& f, int x0, int y0, int x1, int y1, RGB ink) {
     int n = std::max(std::abs(x1-x0), std::abs(y1-y0));
+    // Divide only after weighting the endpoints. Rounding i/n first can
+    // put an exact halfway point just below its intended position.
+    auto coordinate = [n](int a, int b, int i) {
+        if (n == 0) return a;
+        double numerator = double(n-i)*a + double(i)*b;
+        return int(std::floor(numerator/n + 0.5));
+    };
     for (int i = 0; i <= n; ++i) {
-        double t = n == 0 ? 0 : double(i)/n;
-        int x = int(std::floor(mix(x0, x1, t)+0.5));
-        int y = int(std::floor(mix(y0, y1, t)+0.5));
+        int x = coordinate(x0, x1, i);
+        int y = coordinate(y0, y1, i);
         int j = indexOf(x,y,f.w,f.h);
         if (j >= 0) f.color[j] = ink;
     }
@@ -182,9 +188,11 @@ inline double checker(UV uv) {
 
 // 27. Linear ramp from clear at 7 to solid haze at 19.
 inline RGB fog(RGB c, RGB haze, double z) {
-    double t = std::clamp((z-7)/12, 0.0, 1.0);
-    return {channel(mix(c.r,haze.r,t)), channel(mix(c.g,haze.g,t)),
-            channel(mix(c.b,haze.b,t))};
+    double k = std::clamp(z-7, 0.0, 12.0);
+    auto blend = [k](int a, int b) {
+        return channel(((12-k)*a + k*b)/12);
+    };
+    return {blend(c.r,haze.r), blend(c.g,haze.g), blend(c.b,haze.b)};
 }
 
 // 28. Read vertices by zero-based index in the given order.

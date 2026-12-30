@@ -40,7 +40,7 @@
       "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    long long total = 0, su = 0, sv = 0;\n    for (int i = 0; i < 3; ++i) {\n        long long w, q, u, v;\n        cin >> w >> q >> u >> v;\n        long long k = w * q;\n        total += k;\n        su += k * u;\n        sv += k * v;\n    }\n    cout << su / total << ' ' << sv / total << '\\n';\n}"
     }
   ],
-  "build": "Implement `texture` in the kit. The sample reciprocal `q` is already the denominator for normalized screen weights. Verify the corrected value on a receding floor, then compare the lab’s two interpolation modes.",
+  "build": "Implement `texture` in the kit and rebuild `checks.cpp`. Run `./checks 25`. For the receding floor above, the point 30 pixels below the horizon has weights `(0.25,0.75,0)` on the ends at depths 2 and 6 and an unused third corner. Its reciprocal depth is 0.25. Check that your function returns v = 2. A result of 3 points to a blend of raw surface coordinates.\n\nThe scene loop comes in lesson 30. For a picture now, select a floor pixel in Raster lab and toggle perspective correction. Which of the inspector’s values change?",
   "cases": [
     [
       "1 1 5 6\n1 1 6 9\n1 1 9 7",

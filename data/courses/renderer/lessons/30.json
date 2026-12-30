@@ -100,6 +100,22 @@
       "ZZZXX.\nZZXX..\nZXX...\nXX....\nX.....\n......"
     ],
     [
+      "4 4 2 1\nR -2 2 2 2 -2 2 -2 -2 2",
+      "....\nR...\nRR..\nRRR."
+    ],
+    [
+      "4 4 2 1\nQ -2 2 2 2 2 2 2 -2 2",
+      "QQQQ\n.QQQ\n..QQ\n...Q"
+    ],
+    [
+      "14 10 2 8\nL 12 -12 3 -21 -12 6 -7 -3 2\nB 0 -2 1 24 24 12 -12 0 6\nC -15 -18 6 15 -18 3 21 -12 6\nM -7 5 2 14 10 4 0 -5 2\nY -24 12 3 -9 -3 2 7 -13 2\nP -14 10 4 7 5 2 0 -5 2\nJ 0 -18 12 -1 4 1 12 0 12\nQ 6 -24 6 -2 12 4 3 -7 1",
+      "MMMMMMJPPPPPPP\n.MMMMMJPPPPPP.\n..MMMMJPPPPP..\n..MMMMMPPPPP..\n...MMMMPPPP...\n...BMMBBBP....\nY...BBBBQ.....\nYY...BBBP.....\nYYYY..BPQ.....\nYYYYY...QQ.CCC"
+    ],
+    [
+      "2 2 1 1\nG -1 1 1 -1 -1 1 1 1 1",
+      "G.\n.."
+    ],
+    [
       "8 6 6 4\nA -4 3 6 4 3 6 -4 -3 6\nB 4 3 6 4 -3 6 -4 -3 6\nC -2 -1 3 2 -1 3 0 1 2\nD -2 1 6 2 1 6 0 -1 3",
       "AAAAAAAB\nAAACCABB\nAACCCCBB\nACCCCCCB\nCCCCCCCC\nABBBBBBB"
     ]

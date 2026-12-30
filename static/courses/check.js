@@ -174,7 +174,7 @@ const CourseCheck = (() => {
       query('.saved').textContent =
         query('#receipt').value.trim().toLowerCase() === problem.code
           ? finish()
-          : 'Use the code printed after passing every case for this lesson.';
+          : 'Use the code printed after passing every case for this lesson. If your checker is older, download the latest copy and run it again.';
     };
 
     // Embedded teaching machines can provide a bounded, local runCase.

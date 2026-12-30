@@ -97,6 +97,22 @@
     [
       "5\nPUSH 1\nPUSH 3\nSUB\nJZ 0\nHALT",
       "0 1 2 3 4"
+    ],
+    [
+      "9\nPUSH 9\nPUSH -1\nSUB\nPUSH 10\nSUB\nJZ 7\nHALT\nHALT",
+      "0 1 2 3 4 5 7"
+    ],
+    [
+      "10\nPUSH -9\nPUSH 1\nSUB\nPUSH -10\nSUB\nJZ 7\nHALT\nHALT",
+      "0 1 2 3 4 5 7"
+    ],
+    [
+      "7\nPUSH 0\nPUSH 1\nJZ 3\nJZ 5\nJMP 4\nHALT",
+      "0 1 2 3 5"
+    ],
+    [
+      "7\nPUSH 1\nPUSH 0\nJZ 4\nJMP 3\nJZ 3\nHALT",
+      "0 1 2 4 5"
     ]
   ]
 }

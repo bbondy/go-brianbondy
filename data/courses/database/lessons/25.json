@@ -17,7 +17,7 @@
     },
     {
       "title": "Account for the whole torn suffix",
-      "body": "On reopening a file, keep enough information to discard both the incomplete lines and the partial final line. Appending the next transaction to an unfinished fragment can glue a new begin marker onto old text. A damaged combined line might then hide a good commit.\n\nThe kit validates every complete group before replacing a damaged tail. Its failure model permits a prefix of the last write. It treats a malformed, fully closed transaction as an error. All raw bytes belong either to accepted groups or to the retained suffix for diagnosis."
+      "body": "On reopening a file, keep enough information to discard both the incomplete lines and the partial final line. Appending the next transaction to an unfinished fragment can glue a new begin marker onto old text. A damaged combined line might then hide a good commit.\n\nThe kit validates every complete group before replacing a damaged tail. Its failure model permits a prefix of the last write. It treats a malformed, fully closed transaction as an error. On a successful reopen the kit removes the unfinished suffix and reports how many bytes it discarded. To examine those bytes yourself, save a copy of the planned frame and slice it at the same cut."
     }
   ],
   "task": "Write `committed_groups`. Group consecutive lines up to and including each complete `C ` line. Return the complete groups in order and all remaining lines separately. This function identifies boundaries. Validating individual frames is the role of lesson 24.",

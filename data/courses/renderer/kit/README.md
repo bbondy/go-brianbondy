@@ -11,7 +11,7 @@ c++ -std=c++17 -O2 -DREFERENCE main.cpp -o preview
 ./preview 27
 ```
 
-Open `hill.ppm` in a PPM viewer such as Preview on macOS or GIMP. Expect an 800 × 500 image of an observatory at dusk, with a green dome, copper windows, a telescope and a tiled floor. The optional argument sets the orbit angle in degrees. Try `./preview -45`. Every successful run writes the same filename. Save a copy before changing the view if you want to compare frames.
+Open `hill.ppm` in a PPM viewer such as Preview on macOS or GIMP. Expect an 800 × 500 image of an observatory at dusk, with a green dome, amber windows, a telescope and a tiled floor. The optional angle sets the orbit in degrees. Try `./preview -45`. Save a copy before changing the view. Each run of the same mode overwrites its previous image.
 
 ## Build your renderer
 
@@ -54,6 +54,27 @@ int main() {
 ```
 
 Run `c++ -std=c++17 outline.cpp -o outline`, then `./outline`. Inspect `outline.ppm`. Give the first endpoint a negative x and verify that the left edge is clipped cleanly.
+
+## Try the later stages before the scene is complete
+
+Use `c++ -std=c++17 checks.cpp -o checks` to test your own functions as you write them. Each numbered check below calls a helper directly. You can run it while `render` is still unfinished.
+
+| Command | Prediction |
+| --- | --- |
+| `./checks 25` | At the projected floor seam 30 pixels below the horizon, the corrected v coordinate is 2. |
+| `./checks 26` | At v = 0, moving u from 0.999 to 1.000 to 1.001 gives factors 1, 0.5 and 0.5. |
+| `./checks 27` | At depth 13 the channel halfway from 1 to 2 rounds up to 2. |
+| `./checks 29` | A single sample (255,2,3) at the bottom right of a black 4 × 2 frame resolves to (64,1,1) in the right output pixel. |
+
+For a picture before lesson 30, use the reference preview. Rebuild it after editing `scene.hpp`. Changes to your own `raster.hpp` affect the checks above and the final student build.
+
+```sh
+c++ -std=c++17 -O2 -DREFERENCE main.cpp -o preview
+./preview 27 --direct
+./preview 27
+```
+
+Compare `direct.ppm` with `hill.ppm` at the same zoom. The direct view uses 800 × 500 centers and focal length 725. It writes the pixels immediately. The second view doubles both dimensions and focal length, then averages each block of four samples. Both files show the same field of view. Look for intermediate edge colors along the rim of the dome. After lesson 30, run the same two commands with `./hill` in place of `./preview` to compare your implementation.
 
 ## From world space to a sample
 

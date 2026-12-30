@@ -75,6 +75,18 @@
     [
       "PUSH -1000000\nPUSH 1\nSUB\nCOUNT\nHALT",
       "ERROR RANGE"
+    ],
+    [
+      "PUSH 999999\nPUSH 2\nADD\nPRINT\nHALT",
+      "ERROR RANGE"
+    ],
+    [
+      "PUSH 999999\nPUSH 1\nADD\nPRINT\nPUSH -999999\nPUSH 1\nSUB\nPRINT\nHALT",
+      "1000000\n-1000000"
+    ],
+    [
+      "PUSH 9\nPUSH 8\nPRINT\nPRINT\nHALT",
+      "8\n9"
     ]
   ]
 }

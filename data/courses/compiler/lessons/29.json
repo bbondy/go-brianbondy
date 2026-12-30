@@ -30,8 +30,8 @@
           "Loop entry"
         ],
         [
-          "set x = x + 1;",
-          "Old value versus new binding"
+          "let x = 2; set x = x + 1; print x;",
+          "Reading the previous value before updating it"
         ]
       ]
     },
@@ -48,7 +48,7 @@
     "output": "2\n3",
     "explanation": "The loop snapshots its count as 2. The two visits print 2 and 3 while changing n to 4. Changing n has no effect on the number of visits."
   },
-  "starter": "import json\nimport sys\n\ntree = json.load(sys.stdin)\n\n\ndef interpret(program):\n    variables = {}\n    output = []\n\n    def expr(node):\n        # Return one checked integer.\n        pass\n\n    def block(statements):\n        # Execute selected statements and update variables and output.\n        pass\n\n    block(program)\n    return \"\\n\".join(output) or \"EMPTY\"",
+  "starter": "import json\nimport sys\n\ntree = json.load(sys.stdin)\n\n\ndef interpret(program):\n    variables = {}\n    output = []\n\n    def expr(node):\n        # Return one checked integer or raise ValueError(\"RANGE\").\n        pass\n\n    def block(statements):\n        # Execute selected statements and update variables and output.\n        # Raise ValueError(\"COUNT\") for an invalid repeat count.\n        pass\n\n    block(program)\n    return \"\\n\".join(output) or \"EMPTY\"\n\n\ntry:\n    print(interpret(tree))\nexcept ValueError as error:\n    print(\"ERROR\", error)",
   "hint": "Expression calls return integers. Statement calls change the table or output. For an if, evaluate the condition and choose the list of nodes before calling the block visitor.",
   "why": "Each expression visitor returns the value prescribed by its operator after evaluating the required children in order. Each statement then acts on exactly those values. Sharing the table across block calls preserves updates in branches. Evaluating a loop count into a local integer prevents assignments in the body from changing the iteration count. Deferred output gives the same error behaviour as the VM.",
   "solutions": [
@@ -95,6 +95,18 @@
     [
       "[[\"if\",[\"neg\",1],[[\"print\",3]],[]]]",
       "3"
+    ],
+    [
+      "[[\"repeat\",1001,[]]]",
+      "ERROR COUNT"
+    ],
+    [
+      "[[\"repeat\",[\"+\",1000000,1],[]]]",
+      "ERROR RANGE"
+    ],
+    [
+      "[[\"repeat\",1000,[]],[\"print\",[\"<\",4,4]],[\"print\",[\"+\",999999,1]],[\"print\",[\"-\",[\"neg\",999999],1]]]",
+      "0\n1000000\n-1000000"
     ]
   ]
 }

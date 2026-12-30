@@ -34,6 +34,18 @@ def pages():
     assert r.choose_page([13, 10, 10, 8], 9) == 1
     assert r.choose_page([8, 7], 9) == 2
 
+    # Three 18-byte bodies leave exactly ten bytes for the header and slots.
+    bodies = [r.encode([key, 4, "sunflowerseed"]) for key in (1, 2, 3)]
+    slot, full = r.insert_record(bodies[:2], bodies[2])
+    assert slot == 2 and full == bodies, "An exact fit should succeed"
+    image = r.pack_page(full)
+    assert r.page_ok(image) and r.unpack_page(image) == full
+    for size in (5, 26):
+        # Everything except the length obeys the page layout.
+        start = 64 - size
+        header = bytes([1, 1, start, 1, start, size])
+        assert not r.page_ok(header.ljust(64, b"\x00").hex())
+
 
 def indexes():
     rows = [[7, 0, "oat"], [2, 4, "rye"], [1, 5, "oat"], [8, 9, "mint"], BEAN]
@@ -70,6 +82,10 @@ def recovery():
     assert r.redo_indices(5, [4, 6]) is None
     assert r.open_snapshot("53443031010000000000") == [1, []]
     assert r.open_snapshot("53443031010000000100") is None
+
+    # The only surviving frame predates the snapshot and has a different stock.
+    stale_log = "B 1\nP 1 2 rye\nC 1 1\n"
+    assert r.recover(2, [[1, 7, "rye"]], stale_log) == [2, [[1, 7, "rye"]], 0]
 
     # Every byte prefix of a two-row move. A second write after repair
     # verifies that a partial line cannot consume the next good transaction.

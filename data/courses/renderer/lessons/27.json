@@ -65,7 +65,7 @@
       "code": "#include <iostream>\n#include <algorithm>\n\nusing namespace std;\n\nint main() {\n    int z, r, g, b, x, y, w;\n    cin >> z >> r >> g >> b >> x >> y >> w;\n    int k = clamp(z - 7, 0, 12);\n    auto fog = [&](int a, int c) {\n        return ((12 - k) * a + k * c + 6) / 12;\n    };\n    cout << fog(r, x) << ' ' << fog(g, y) << ' ' << fog(b, w) << '\\n';\n}"
     }
   ],
-  "build": "Implement `fog` with continuous depth. Use the kit haze color (104,144,177) in the final loop. Inspect a row of floor tiles at increasing depths and check that contrast fades toward the far side.",
+  "build": "Implement `fog` with continuous depth. Rebuild and run `./checks 27`. At depth 13, blending `(1,4,0)` toward `(2,6,10)` should give `(2,5,5)`. Try a fractional depth too. At 7.5 a channel starting at 0 and heading toward 120 should reach 5. An integer step count would keep it at zero.\n\nUse the kit haze color `(104,144,177)` in lesson 30. Until then, run the reference preview or inspect the floor in Raster lab. Compare the contrast between neighboring dark and light tiles near the viewer and farther away.",
   "cases": [
     [
       "1\n4 5 6\n9 8 7",
@@ -86,6 +86,22 @@
     [
       "13\n1 4 255\n2 3 0",
       "2 4 128"
+    ],
+    [
+      "7\n0 60 253\n230 241 194",
+      "0 60 253"
+    ],
+    [
+      "1000\n255 132 248\n207 155 244",
+      "207 155 244"
+    ],
+    [
+      "8\n0 75 115\n95 66 36",
+      "8 74 108"
+    ],
+    [
+      "14\n54 0 0\n0 0 0",
+      "23 0 0"
     ],
     [
       "8\n0 12 6\n6 0 0",

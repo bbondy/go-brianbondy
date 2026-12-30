@@ -99,6 +99,34 @@
     [
       "repeat 1 {repeat 2 {print -3;}}",
       "PUSH 1\nCOUNT\nSTORE $0\nLOAD $0\nJZ 23\nPUSH 2\nCOUNT\nSTORE $1\nLOAD $1\nJZ 18\nPUSH 3\nNEG\nPRINT\nLOAD $1\nPUSH 1\nSUB\nSTORE $1\nJMP 8\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 3\nHALT"
+    ],
+    [
+      "let z9=1000000; print z9-9;",
+      "PUSH 1000000\nSTORE z9\nLOAD z9\nPUSH 9\nSUB\nPRINT\nHALT"
+    ],
+    [
+      "print 01000001;",
+      "ERROR LEX"
+    ],
+    [
+      "print 3==3; print 9<4;",
+      "PUSH 3\nPUSH 3\nEQ\nPRINT\nPUSH 9\nPUSH 4\nLT\nPRINT\nHALT"
+    ],
+    [
+      "let print = 3;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "if 0 { print 3; } else { print 5; }",
+      "PUSH 0\nJZ 5\nPUSH 3\nPRINT\nJMP 7\nPUSH 5\nPRINT\nHALT"
+    ],
+    [
+      "repeat 0 { let forbidden = 2; }",
+      "ERROR NAME"
+    ],
+    [
+      "let 9=1;",
+      "ERROR SYNTAX"
     ]
   ]
 }

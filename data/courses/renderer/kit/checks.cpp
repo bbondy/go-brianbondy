@@ -40,7 +40,10 @@ int main(int argc, char** argv) {
     check(4, "line", [] {
         Frame f(4,3,{0,0,0});
         line(f,-1,0,3,2,{9,8,7});
-        return f.color[4].r == 9 && f.color[11].r == 9 && !f.color[0].r;
+        Frame tall(12,23,{0,0,0});
+        line(tall,0,0,11,22,{9,8,7});
+        return f.color[4].r == 9 && f.color[11].r == 9 && !f.color[0].r
+            && tall.color[15*12+8].r == 9 && !tall.color[15*12+7].r;
     });
     check(5, "sub", [] {
         Vec d = sub({3,2,1},{4,2,-5});
@@ -128,15 +131,21 @@ int main(int argc, char** argv) {
     check(25, "texture", [] {
         Screen a{0,0,1,{0,1}}, b{2,0,.5,{3,4}};
         auto p = texture({.5,.5,0},a,b,b,.75);
-        return closeTo(p.u,1) && closeTo(p.v,2);
+        // On the receding floor, seam 2 lies 30 pixels below the horizon.
+        Screen nearEnd{0, 60, .5, {0, 0}}, farEnd{0, 20, 1.0/6, {0, 4}};
+        Screen third{10, 20, 1.0/6, {1, 4}};
+        auto seam = texture({.25, .75, 0}, nearEnd, farEnd, third, .25);
+        return closeTo(p.u,1) && closeTo(p.v,2) && closeTo(seam.v,2);
     });
     check(26, "checker", [] {
-        return checker({-.25,0})==.5 && checker({1.5,-1})==1;
+        return checker({-.25,0})==.5 && checker({1.5,-1})==1
+            && checker({.999,0})==1 && checker({1,0})==.5 && checker({1.001,0})==.5;
     });
     check(27, "fog", [] {
         RGB a{1,4,0}, b{2,6,10};
         auto c = fog(a,b,13);
-        return c.r==2 && c.g==5 && c.b==5 && fog(a,b,20).b==10;
+        return c.r==2 && c.g==5 && c.b==5 && fog(a,b,20).b==10
+            && fog({54,0,0},{0,0,0},14).r==23;
     });
     check(28, "fetch", [] {
         Mesh m;
@@ -148,7 +157,8 @@ int main(int argc, char** argv) {
         Frame f(4,2,{0,0,0});
         f.color[7]={255,2,3};
         auto r = resolve(f);
-        return r.w==2 && r.h==1 && !r.color[0].r && r.color[1].r==64 && r.color[1].g==1;
+        return r.w==2 && r.h==1 && !r.color[0].r && r.color[1].r==64
+            && r.color[1].g==1 && r.color[1].b==1;
     });
     check(30, "render", [] {
         Mesh m;

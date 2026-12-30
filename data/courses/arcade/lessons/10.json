@@ -63,7 +63,7 @@
       "code": "function project(qx, qy) {\n  return [Math.round(qx / 4) + 0, Math.round(qy / 4) + 0];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(project(...args)));\n});"
     }
   ],
-  "build": "Install `project`. Step the ferry from rest while holding right. Write down the precise centre and the drawn centre for six ticks. Change only the drawing function to always round down, and observe that the instrument velocity is unchanged.",
+  "build": "Install `project`. Reset First light. With Flight instruments open, tap Right six separate times without launching. Record the precise centre at each tick and predict the pixel position. Step alone applies no thrust. Try rounding down in the drawing rule and compare the image and velocity. Restore your rounding rule and run `node test-flight.js 10`.",
   "cases": [
     [
       "[0,0]",

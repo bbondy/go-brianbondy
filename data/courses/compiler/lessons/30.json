@@ -5,7 +5,7 @@
   "sections": [
     {
       "title": "Your compiler and machine now share a contract",
-      "body": "A tiny language is useful when someone can write a new program in it without changing the implementation. That is your final goal. Pass a source file through the scanner, parser, name resolver and generator from lesson 28. Give the resulting instruction list to the engine from lesson 25. The caller sees only the final output or one error code.\n\nKeep the boundaries visible in your project. A listing mode should still stop before execution. A tree mode should still work on a syntactically valid file with unbound names. A run mode should do every required check. This prevents an unrelated tool from depending on a successful execution.\n\nYou can use one self-contained script for checking or the kit’s command-line driver with your completed modules. In the second case, the run command is `python3 chalk.py run`. The driver reads the source from standard input when you omit a filename.",
+      "body": "A tiny language is useful when someone can write a new program in it without changing the implementation. That is your final goal. Pass a source file through the scanner, parser, name resolver and generator from lesson 28. Give the resulting instruction list to the engine from lesson 25. The caller sees only the final output or one error code.\n\nKeep the boundaries visible in your project. A listing mode should still stop before execution. A tree mode should still work on a syntactically valid file with unbound names. A run mode should do every required check. This prevents an unrelated tool from depending on a successful execution.\n\nYou can use one self-contained script for checking or the kit’s command-line driver with your completed modules. In the second case, the run command is `python3 chalk.py run`. The driver reads the source from standard input when you omit a filename.\n\nTest the full source limit. Wrap the 1 in `print 1;` in 252 pairs of parentheses. That makes exactly 512 characters and should still print 1. In a recursive parser, each pair can take several Python calls to descend through the grammar. The starter and kit driver reserve at least 4096 levels of call depth for these bounded inputs. Keep that line if you combine your earlier stages in one Python file.",
       "table": [
         [
           "Result",
@@ -104,7 +104,7 @@
     "output": "1\n3\n6\n10",
     "explanation": "Each of four visits adds the next integer to sum. The running values are 1, then 1 + 2, then 3 + 3 and finally 6 + 4. HALT releases all four lines together."
   },
-  "starter": "import sys\n\n# Reuse scan, Parser, resolve, generate and execute from your project.\n\n\ndef run(source):\n    tokens = scan(source)\n    program = Parser(tokens).program()\n    resolve(program)\n    code = generate(program)\n    return execute(code)\n\n\ntry:\n    print(run(sys.stdin.read()))\nexcept ValueError as error:\n    print(\"ERROR\", error)",
+  "starter": "import sys\n\n# Allow several grammar calls per pair of parentheses in 512 characters.\nsys.setrecursionlimit(max(sys.getrecursionlimit(), 4096))\n\n# Reuse scan, Parser, resolve, generate and execute from your project.\n\n\ndef run(source):\n    tokens = scan(source)\n    program = Parser(tokens).program()\n    resolve(program)\n    code = generate(program)\n    return execute(code)\n\n\ntry:\n    print(run(sys.stdin.read()))\nexcept ValueError as error:\n    print(\"ERROR\", error)",
   "hint": "If your separate stages already pass their tests, look at the driver first. Pass the generated instruction list directly to the VM. Ensure no intermediate stage prints anything. A tiny source with a nested loop can exceed the step limit.",
   "why": "Scanning the entire file before parsing and resolving the complete tree before execution fixes the error priority. Expression emission preserves operand order and contributes one stack value. Statement translation consumes its temporaries, and patched jumps preserve the condition and loop rules. The VM enforces range, count and step checks at the point each operation executes. Keeping output private until HALT prevents a failing run from releasing partial results.",
   "solutions": [
@@ -191,6 +191,50 @@
     [
       "repeat 1000 {}",
       "EMPTY"
+    ],
+    [
+      "let z9=1000000; print z9-9;",
+      "999991"
+    ],
+    [
+      "let a=9; print a==9; print 0+a;",
+      "1\n9"
+    ],
+    [
+      "repeat 0 { print 41; } print 3<3; print 999999+1; print -999999-1;",
+      "0\n1000000\n-1000000"
+    ],
+    [
+      "let repeat=1;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "let 5=0;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "repeat 1000 {} repeat 427 {}",
+      "EMPTY"
+    ],
+    [
+      "repeat 1000 {} repeat 426 {} print 1; print 2; print 3; print 4;",
+      "ERROR STEPS"
+    ],
+    [
+      "if 1 { print 2; } else { print 3; }",
+      "2"
+    ],
+    [
+      "if 1 { } else { print -missing; }",
+      "ERROR NAME"
+    ],
+    [
+      "if 1 { print 1==2; print --4; } else { print 99; }",
+      "0\n4"
+    ],
+    [
+      "print ((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))));",
+      "1"
     ],
     [
       "let count=5;let value=3;\nrepeat count {\n  if value<12 {set value=value*2;} else {set value=value-5;}\n  print value;\n}",

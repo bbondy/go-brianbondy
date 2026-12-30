@@ -113,7 +113,8 @@ function deliveryScore(score, tripTicks, hulls, last) {
 
 // 23 · Know when the night is over
 function flightResult(hulls, bank, count, chart, charts) {
-  return "fly";
+  // Stop the preview at zero hulls while you work on lessons 21 and 22.
+  return hulls > 0 ? "fly" : "lost";
 }
 
 // 24 · Fit a growing score into small instruments

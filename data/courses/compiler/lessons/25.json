@@ -84,8 +84,8 @@
       "caption": "The first run reaches its halt on the final permitted step. The second needs one more fetch and fails. Use an ordinary loop around machine dispatch so the boundary is explicit."
     },
     {
-      "title": "A call to the machine is a useful test seam",
-      "body": "A bytecode fixture can test the machine even before the compiler is complete. Conversely, if the same fixture fails in your machine and works in the playground, you can inspect the runtime first. Finding a fault at a stage boundary is usually faster than debugging an entire source file at once.\n\nThe exercise assumes all instruction spellings, targets, stack accesses and variable loads are structurally valid. Preserve the dynamic checks for arithmetic, count and budget. The verifier from lesson 23 addresses a different problem and is not needed here."
+      "title": "Test the machine on its own",
+      "body": "A saved listing lets you test the machine before your compiler is complete. The kit includes `programs/price.code`. After implementing execute, run `python3 chalk.py vm programs/price.code`. Expect 39.\n\nThe playground takes Chalk source. Paste the contents of `programs/price.chalk` there and choose `Compile`. Compare the Bytecode tab with the listing, ignoring the displayed indices. If the listings agree but the output differs, step through both runs. Find the first instruction where either the stack or the variables differ.\n\nThe exercise assumes all instruction spellings, targets, stack accesses and variable loads are structurally valid. Preserve the dynamic checks for arithmetic, count and budget. The verifier from lesson 23 addresses a different problem and is not needed here."
     }
   ],
   "task": "Implement the full Chalk virtual machine using the instruction table. Execute at most 10000 instructions including HALT. Respect the checked integer range, COUNT limit, conditional semantics and buffered output. Run bytecode only. No source parsing is needed.",
@@ -106,7 +106,7 @@
       "code": "import sys\n\ndef checked(value):\n    if not -1000000 <= value <= 1000000:\n        raise ValueError(\"RANGE\")\n    return value\n\n\ndef binary(op, a, b):\n    if op == \"ADD\":\n        return checked(a + b)\n    if op == \"SUB\":\n        return checked(a - b)\n    if op == \"MUL\":\n        return checked(a * b)\n    if op == \"LT\":\n        return int(a < b)\n    if op == \"EQ\":\n        return int(a == b)\n    raise ValueError(\"CODE\")\n\n\ndef execute(code):\n    stack, variables, output = [], {}, []\n    pc = 0\n    for step in range(10000):\n        op, _, arg = code[pc].partition(\" \")\n        pc += 1\n        if op == \"HALT\":\n            return \"\\n\".join(output) or \"EMPTY\"\n        if op == \"PUSH\":\n            stack.append(int(arg))\n        elif op == \"LOAD\":\n            stack.append(variables[arg])\n        elif op == \"STORE\":\n            variables[arg] = stack.pop()\n        elif op == \"NEG\":\n            stack.append(-stack.pop())\n        elif op == \"PRINT\":\n            output.append(str(stack.pop()))\n        elif op == \"JMP\":\n            pc = int(arg)\n        elif op == \"JZ\":\n            if stack.pop() == 0:\n                pc = int(arg)\n        elif op == \"COUNT\":\n            if not 0 <= stack[-1] <= 1000:\n                raise ValueError(\"COUNT\")\n        else:\n            b = stack.pop()\n            a = stack.pop()\n            stack.append(binary(op, a, b))\n    raise ValueError(\"STEPS\")\n\ntry:\n    print(execute(sys.stdin.read().splitlines()))\nexcept ValueError as error:\n    print(\"ERROR\", error)"
     }
   ],
-  "build": "Run the kit’s example bytecode directly, then generate bytecode for a loop of your own. Compare the final output and number of visits to the loop head. On a count of n the head should normally be visited n + 1 times.",
+  "build": "In the kit folder run `python3 chalk.py code programs/stairs.chalk > stairs.code` and then `python3 chalk.py vm stairs.code`. Expect 1, 3, 6, 10, 15 and 21 on separate lines.\n\nPaste the contents of `programs/stairs.chalk` into the playground. Step through the bytecode and count visits to `LOAD $0` at index 7. Why does a loop with six iterations visit this instruction seven times? Try a count of zero and predict the number of visits before running it.",
   "cases": [
     [
       "HALT",
@@ -151,6 +151,38 @@
     [
       "PUSH -2\nJZ 4\nPUSH 1\nPRINT\nHALT",
       "1"
+    ],
+    [
+      "PUSH 999999\nPUSH 1\nADD\nPRINT\nPUSH -999999\nPUSH 1\nSUB\nPRINT\nHALT",
+      "1000000\n-1000000"
+    ],
+    [
+      "PUSH 0\nCOUNT\nPRINT\nPUSH 1000\nCOUNT\nPRINT\nPUSH 4\nPUSH 4\nLT\nPRINT\nHALT",
+      "0\n1000\n0"
+    ],
+    [
+      "PUSH 1427\nSTORE n\nLOAD n\nJZ 9\nLOAD n\nPUSH 1\nSUB\nSTORE n\nJMP 2\nPUSH 1\nPRINT\nPUSH 1\nPRINT\nPUSH 1\nPRINT\nHALT",
+      "1\n1\n1"
+    ],
+    [
+      "PUSH -999999\nPUSH 2\nSUB\nPRINT\nHALT",
+      "ERROR RANGE"
+    ],
+    [
+      "PUSH 1000000\nPUSH 1\nADD\nCOUNT\nPRINT\nHALT",
+      "ERROR RANGE"
+    ],
+    [
+      "PUSH 1427\nSTORE n\nLOAD n\nJZ 9\nLOAD n\nPUSH 1\nSUB\nSTORE n\nJMP 2\nPUSH 1\nPRINT\nPUSH 1\nPRINT\nPUSH 1\nPRINT\nJMP 16\nHALT",
+      "ERROR STEPS"
+    ],
+    [
+      "PUSH 7\nPUSH 0\nJZ 4\nJMP 3\nPUSH 4\nJZ 3\nPUSH 1\nPUSH 8\nLT\nPRINT\nPRINT\nPUSH 2\nPUSH 1\nEQ\nPRINT\nHALT",
+      "1\n7\n0"
+    ],
+    [
+      "PUSH 6\nPRINT\nPUSH -1\nCOUNT\nHALT",
+      "ERROR COUNT"
     ]
   ]
 }

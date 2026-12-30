@@ -58,7 +58,7 @@
       "code": "def make_leaves(entries, width):\n    ordered = sorted(entries, key=lambda item: item[0])\n    return [ordered[i:i + width] for i in range(0, len(ordered), width)]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(make_leaves(*args), separators=(\",\", \":\")))"
     }
   ],
-  "build": "Install `make_leaves`. In the lab insert keys 256 and 1 in that order. Compare the page slots with the leaf order. Add just enough rows to cross a four-entry boundary. Which existing addresses change when a fifth key is placed first in numeric order?",
+  "build": "Install `make_leaves`. Start with the lab’s six example packets. Add keys 256, 1 and 2 in that order, each with stock 1 and label `rye`. Commit each packet separately so the lab places them in that order. After the second commit, compare the page slots with the two full leaves. Which key moves to a third leaf after the ninth packet arrives? Does its page or slot change?",
   "cases": [
     [
       "[[],4]",

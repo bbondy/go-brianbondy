@@ -1,50 +1,78 @@
 """Run the backend workshop without needing a finished Chalk or Lumen-8 kit."""
 import argparse
 from pathlib import Path
+import re
 import sys
 
 from build_l8 import build
 
 
-def trace(source):
-    """Small teaching model of the workshop's subset. Each WAIT yields an image."""
-    code, labels = [], {}
-    for row in source.splitlines():
+BRANCHES = {"JMP", "JZ", "JNZ", "JC", "CALL"}
+WITH_BYTE = {"LDI", "LDX", "LDA", "STA", "ADDM", "ADD", "SUB", "XOR"}
+NO_OPERAND = {"TAX", "TXA", "RET", "STOP", "WAIT"}
+
+
+def assemble(source):
+    """Check the workshop subset, including instructions on untaken paths."""
+    rows, labels = [], {}
+    for number, row in enumerate(source.splitlines(), 1):
         line = row.split("#")[0].strip()
         if ":" in line:
             name, line = line.split(":", 1)
-            if not name.isidentifier() or name in labels:
-                raise ValueError(f"Invalid or repeated label {name}")
-            labels[name] = len(code)
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name) or name in labels:
+                raise ValueError(f"Line {number} has an invalid or repeated label {name}")
+            labels[name] = len(rows)
         if line.strip():
-            code.append(line.split())
-    if len(code) > 128:
-        raise ValueError("Cartridge too large")
+            rows.append((number, line.split()))
+    if not 1 <= len(rows) <= 128:
+        raise ValueError("Use 1 to 128 instructions")
+
+    code = []
+    for number, fields in rows:
+        op = fields[0].upper()
+        if op not in BRANCHES and op not in WITH_BYTE and op not in NO_OPERAND:
+            raise ValueError(f"Line {number} uses {op} outside the workshop instruction subset")
+        if len(fields) != (1 if op in NO_OPERAND else 2):
+            raise ValueError(f"Line {number} has the wrong operand count for {op}")
+        value = None
+        if op in BRANCHES:
+            # This model uses word indices, while the console stores byte addresses.
+            value = labels.get(fields[1])
+            if value is None or value >= len(rows):
+                raise ValueError(f"Line {number} needs a label pointing to an instruction")
+        elif op in WITH_BYTE:
+            token = fields[1]
+            if re.fullmatch(r"[0-9]+", token):
+                value = int(token, 10)
+            elif re.fullmatch(r"0[xX][0-9a-fA-F]+", token):
+                value = int(token, 16)
+            else:
+                raise ValueError(f"Line {number} needs an unsigned decimal or 0x hex operand")
+            if value > 255:
+                raise ValueError(f"Line {number} needs a byte from 0 to 255")
+        code.append((op, value))
+    return code
+
+
+def trace(source):
+    """Small teaching model of the workshop's subset. Each WAIT yields an image."""
+    code = assemble(source)
     ram = bytearray(256)
     stack = []
     a = x = carry = pc = 0
     for _ in range(100000):
         if not 0 <= pc < len(code):
             raise ValueError(f"Invalid fetch at word {pc}")
-        row = code[pc]
+        op, k = code[pc]
         pc = (pc + 1) % 128
-        op = row[0].upper()
-        if op in ("JMP", "JZ", "JNZ", "JC", "CALL"):
-            if len(row) != 2 or row[1] not in labels:
-                raise ValueError(f"Expected a label in {row}")
-            target = labels[row[1]]
+        if op in BRANCHES:
             if op == "CALL":
                 if len(stack) == 8:
                     raise ValueError("Return stack is full")
                 stack.append(pc)
             if op in ("JMP", "CALL") or (op == "JC" and carry) or (op == "JZ" and not a) or (op == "JNZ" and a):
-                pc = target
-        elif op in ("LDI", "LDX", "LDA", "STA", "ADDM", "ADD", "SUB", "XOR"):
-            if len(row) != 2:
-                raise ValueError(f"Expected one operand in {row}")
-            k = int(row[1], 16 if row[1].lower().startswith("0x") else 10)
-            if not 0 <= k < 256:
-                raise ValueError(f"Operand outside 0–255 in {row}")
+                pc = k
+        elif op in WITH_BYTE:
             if op == "LDI":
                 a = k
             elif op == "LDX":
@@ -59,8 +87,6 @@ def trace(source):
                 a, carry = (a - k) % 256, int(a >= k)
             else:
                 carry, a = divmod(a + (ram[k] if op == "ADDM" else k), 256)
-        elif len(row) != 1:
-            raise ValueError(f"Unexpected operands in {row}")
         elif op == "TAX":
             x = a
         elif op == "TXA":
@@ -73,8 +99,6 @@ def trace(source):
             return
         elif op == "WAIT":
             yield list(ram[240:])
-        else:
-            raise ValueError(f"Outside the workshop instruction subset: {op}")
     raise ValueError("Exceeded 100000 CPU steps on a small example")
 
 

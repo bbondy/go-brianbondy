@@ -95,6 +95,10 @@
     [
       "set0+=s9_9",
       "NAME set0\nNAME s9_9"
+    ],
+    [
+      "z az z9 let9 while_9 a0z if",
+      "NAME z\nNAME az\nNAME z9\nNAME let9\nNAME while_9\nNAME a0z\nKEY if"
     ]
   ]
 }

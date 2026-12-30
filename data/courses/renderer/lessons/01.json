@@ -17,9 +17,9 @@
     },
     {
       "title": "Guard the coordinate first",
-      "body": "Suppose a line extends one pixel past the right edge. On the top row, address 4 exists but belongs to the next row. Checking the finished address alone lets a stray mark appear on the left. A negative coordinate can cause the same problem in reverse.\n\nCheck each coordinate independently before indexing. For the exercises `cin` reads whitespace-separated fields. It skips line breaks between numbers. Use `cout` only for the requested answer.",
+      "body": "Keep the five-column image above. A line on the top row extends one pixel past the right edge to `(5,0)`. Flattening that position gives address 5, which belongs to `(0,1)`. Checking the finished address alone lets a stray mark appear on the left. A negative coordinate can cause the same problem in reverse.\n\nCheck each coordinate independently before indexing. For the exercises `cin` reads whitespace-separated fields. It skips line breaks between numbers. Use `cout` only for the requested answer.",
       "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int length, i;\n    cin >> length >> i;\n    if (0 <= i && i < length) {\n        cout << \"inside\\n\";\n    } else {\n        cout << \"outside\\n\";\n    }\n}",
-      "caption": "For input 5 5 this prints outside. Write both comparisons explicitly. C++ evaluates a chained comparison like 0 ≤ i < length in two separate steps."
+      "caption": "For input `5 5` this prints `outside`. C++ reads `0 <= i < length` as `(0 <= i) < length`. At i = 5 the first comparison gives true, which converts to 1. Comparing 1 with 5 then accepts the invalid index. Use `&&` to require both comparisons."
     }
   ],
   "task": "Map a cursor position into a row-major framebuffer. Reject a cursor outside the image.",

@@ -1,6 +1,6 @@
 # Learn Assembly
 
-Write RV32I integer assembly with the same teaching machine as the [course debugger](https://brianbondy.com/courses/assembly#lab). No processor board, compiler, extra packages or internet connection are required to run the kit. Use Python 3.8 or newer.
+Write RV32I integer assembly with the same teaching machine as the [course debugger](https://brianbondy.com/courses/assembly#lab). No processor board, compiler, extra packages or internet connection are required to run the kit. The runner needs Python 3.8 or newer. Use Python 3.9 or newer for the optional extra practice.
 
 ## First run
 

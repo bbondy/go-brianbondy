@@ -63,7 +63,7 @@
       "code": "function hullStep(hulls, shield, event) {\n  if (event === \"hit\") {\n    const remaining = hulls - 1;\n    return [remaining, remaining ? 75 : 0];\n  }\n  return [hulls, Math.max(0, shield - 1)];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(hullStep(...args)));\n});"
     }
   ],
-  "build": "Install `hullStep`. Hit a drone on chart two while carrying a light. Verify that the light returns to its tile and your ship starts at home with a shield. Pause to inspect the ring, then check the exact tick on which its count expires.",
+  "build": "Install `hullStep`. Hit a drone on chart two while carrying a light. Check that the light returns to its tile and the ferry starts at home with a shield. Pause, turn on Flight instruments and step through the last few shield ticks. Run `node test-flight.js 21` to check the shield and final loss. The starter already stops at zero hulls.",
   "cases": [
     [
       "[1,0,\"hit\"]",

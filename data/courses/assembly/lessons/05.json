@@ -75,7 +75,7 @@
       "code": "li a7, 5\necall\nmv t0, a0\necall\nor t0, t0, a0\nsltiu a0, t0, 8\nli a7, 1\necall\nli a7, 10\necall"
     }
   ],
-  "build": "Generalize the test to a display ten columns wide and six rows high. Check (8, 5), (9, 6) and (−1, 0). Only the first belongs. Think about whether the shorter combined-bit test would still be safe.",
+  "build": "Generalize the test to a display ten columns wide and six rows high. Check (8, 5), (9, 6) and (−1, 0). Only the first belongs.\n\nSuppose you combine the coordinates with bitwise `or` and compare the result with 10 using `sltiu`. Try (0, 6) and (9, 5). How does each result compare with testing the two bounds separately?",
   "cases": [
     [
       "0 0",
@@ -116,6 +116,10 @@
     [
       "5 4",
       "1"
+    ],
+    [
+      "0 -2147483648",
+      "0"
     ]
   ]
 }

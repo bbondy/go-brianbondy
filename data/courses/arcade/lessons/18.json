@@ -63,7 +63,7 @@
       "code": "function transfer(held, bank, event, candidate) {\n  if (event === \"hit\") return [0, bank];\n  if (event === \"drop\" && held > 0) {\n    return [0, bank | (1 << (held - 1))];\n  }\n  if (event === \"take\" && !held && candidate > 0) {\n    const flag = 1 << (candidate - 1);\n    if ((bank & flag) === 0) return [candidate, bank];\n  }\n  return [held, bank];\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(transfer(...args)));\n});"
     }
   ],
-  "build": "Install `transfer`. Deliver one ember, return to its old spot and confirm it stays gone. Try chart three and watch the shutters exchange roles on pickup and delivery. You now have a working collection loop. Progress to the next chart becomes automatic in unit four.",
+  "build": "Install `transfer`. Deliver one ember, return to its old spot and confirm it stays gone. Try chart three and watch the shutters exchange roles on pickup and delivery. Run `node test-flight.js 18` to check that the ferry keeps its cargo between events. Lesson 23 will unlock the next chart on delivery.",
   "cases": [
     [
       "[0,0,\"take\",1]",
@@ -104,6 +104,10 @@
     [
       "[0,32768,\"take\",16]",
       "[0,32768]"
+    ],
+    [
+      "[2,1,\"none\",0]",
+      "[2,1]"
     ]
   ]
 }

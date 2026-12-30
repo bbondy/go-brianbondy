@@ -27,7 +27,7 @@
     {
       "title": "Generate bytecode",
       "goal": "Emit instructions that evaluate expressions, choose a path and count down a loop.",
-      "review": "Complete generate. Run `python3 checks.py code` and map the branch destinations of the nested example back to their source statements. Every target must be an instruction index."
+      "review": "Complete generate and run `python3 checks.py code`. Then run `python3 chalk.py code programs/grid.chalk`. Find the jumps that exit the inner and outer loops. Which instruction does each jump land on? Count from zero, one index per instruction."
     },
     {
       "title": "Run a stack machine",

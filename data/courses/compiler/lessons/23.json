@@ -80,7 +80,7 @@
       "code": "import sys\n\ncode = sys.stdin.read().splitlines()\n\n\ndef valid(code):\n    incoming = {0: 0}\n    todo = [0]\n    while todo:\n        pc = todo.pop()\n        depth = incoming[pc]\n        op, _, arg = code[pc].partition(\" \")\n        if op == \"HALT\":\n            if depth != 0:\n                return False\n            continue\n        need = {\"ADD\": 2, \"PRINT\": 1, \"JZ\": 1}.get(op, 0)\n        if depth < need:\n            return False\n        change = {\"PUSH\": 1, \"JMP\": 0}.get(op, -1)\n        after = depth + change\n        targets = [int(arg)] if op == \"JMP\" else [pc + 1]\n        if op == \"JZ\":\n            targets.append(int(arg))\n        for target in targets:\n            if not 0 <= target < len(code):\n                return False\n            if target in incoming:\n                if incoming[target] != after:\n                    return False\n            else:\n                incoming[target] = after\n                todo.append(target)\n    return True\n\n\nprint(\"OK\" if valid(code) else \"ERROR CODE\")"
     }
   ],
-  "build": "Extend the table to LOAD, STORE, NEG and COUNT. Check that all bytecode your compiler creates passes this depth test. Change a single branch target to land immediately after a STORE and look for a conflicting arrival.",
+  "build": "Extend the table to LOAD, STORE, NEG and COUNT. Give SUB, MUL, LT and EQ the same depth rules as ADD. Each needs two values and leaves one in their place. Verify the listing your compiler emits for `repeat 2 { print 7; }`. Change the JZ target to the PRINT instruction. Trace both paths to PRINT. How many values are on the stack on each path?",
   "cases": [
     [
       "HALT",
@@ -123,8 +123,24 @@
       "ERROR CODE"
     ],
     [
+      "PUSH 3\nADD\nHALT",
+      "ERROR CODE"
+    ],
+    [
+      "PUSH -3\nPUSH 3\nADD\nPRINT\nHALT",
+      "OK"
+    ],
+    [
       "PUSH 0\nJZ 4\nPUSH 1\nJMP 5\nPUSH 2\nPRINT\nHALT",
       "OK"
+    ],
+    [
+      "PUSH 1\nJZ 3\nHALT\nPRINT\nHALT",
+      "ERROR CODE"
+    ],
+    [
+      "PUSH 1\nJZ 4\nPUSH 2\nJMP 5\nJMP 5\nJMP 5",
+      "ERROR CODE"
     ]
   ]
 }

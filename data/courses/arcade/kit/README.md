@@ -47,7 +47,7 @@ Press Launch. Use the arrow keys or WASD, or hold the touch controls. Hold two d
 
 Every delivery earns 100 points, plus up to 50 for speed. Each complete second of the trip reduces the speed bonus by five. The final delivery on a chart adds 25 per surviving hull. A crash keeps the trip timer running.
 
-With the playfield focused, Space launches or pauses and Escape pauses. While paused, tap a direction for a single tick of thrust or press Step to coast. Turn on Grid, Hitboxes and Flight instruments to study a near miss. Positions are in quarter pixels. A tick is 20 milliseconds. Fewer effects turns off the pulse, sparks and trail.
+With the playfield focused, Space launches or pauses and Escape pauses. While paused, tap a direction for one tick of thrust. Press Step to coast, even if you’re holding a direction. Turn on Grid, Hitboxes and Flight instruments to study a near miss. Last input shows the direction mask applied on the most recent tick. Last trip keeps the length of the most recent delivery while Trip starts again at zero. Positions are in quarter pixels. A tick is 20 milliseconds. Fewer effects turns off the pulse, sparks and trail.
 
 ## Build milestones
 
@@ -58,6 +58,8 @@ With the playfield focused, Space launches or pauses and Escape pauses. While pa
 | 13–18 | The ferry stops at solid walls. An ember can be picked up and banked. The gates swap on the return trip. |
 | 19–24 | Patrols move, crashes consume hulls, points accumulate and finishing a chart opens the next one. |
 | 25–30 | The workshop can edit charts, diagnose impossible trips and preview routes before a test flight. |
+
+Check a partial build with `node test-flight.js 9` after installing rules 1–9. Change the number to 10, 18, 20, 21 or 22 as you reach each of those lessons. Each run repeats the earlier checks. For example, lesson 20 tests a protected contact with a supplied shield value. Lesson 21 flies into a drone to test how the shield actually starts and expires.
 
 ## Workshop
 

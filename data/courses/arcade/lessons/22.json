@@ -63,7 +63,7 @@
       "code": "function deliveryScore(score, tripTicks, hulls, last) {\n  const seconds = Math.floor(tripTicks / 50);\n  const pace = Math.max(0, 50 - 5 * seconds);\n  const survival = last ? 25 * hulls : 0;\n  return score + 100 + pace + survival;\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(deliveryScore(...args)));\n});"
     }
   ],
-  "build": "Install `deliveryScore`. Record the trip ticks as the first delivery lands and calculate the score by hand. Then take longer than ten seconds on purpose. Compare what changes and what stays guaranteed. Design a scoring variant for a pilot who values exploration.",
+  "build": "Install `deliveryScore`. Turn on Flight instruments and deliver the ember on First light. Use Last trip to calculate your score by hand. Trip resets on delivery and starts counting again if you keep flying. Reset, take more than ten seconds of flight time and compare the scores. Run `node test-flight.js 22` for a timed crossing.",
   "cases": [
     [
       "[0,0,3,false]",

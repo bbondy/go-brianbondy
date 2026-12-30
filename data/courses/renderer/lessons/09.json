@@ -4,8 +4,45 @@
   "goal": "Compose a scale, rotation and translation in the intended order.",
   "sections": [
     {
+      "title": "Measure a turn on a circle",
+      "body": "Imagine the tip of a one-unit arrow tracing a circle. The length of the arc swept out by its tip measures the turn in radians. A full turn travels the circumference of that circle, `2π`. Half a turn is π radians and a quarter is π/2. Divide any angle in degrees by 360 and multiply by `2π` to get the same turn in radians. For example, 45° is one eighth of a revolution, so it is π/4.\n\nIn a top view, draw x to the right and positive z down the page. Start with the arrow along positive x. Turn it toward negative z by an angle a. Its x component is the cosine of a and its upward component is the sine. Upward here means negative z. The arrow that started along positive z turns by the same amount and stays perpendicular to the first.",
+      "table": [
+        [
+          "Turn",
+          "Radians",
+          "Arrow from +x, as (x,z)",
+          "Arrow from +z, as (x,z)"
+        ],
+        [
+          "0°",
+          "0",
+          "(1,0)",
+          "(0,1)"
+        ],
+        [
+          "45°",
+          "π/4",
+          "(√2/2,−√2/2)",
+          "(√2/2,√2/2)"
+        ],
+        [
+          "90°",
+          "π/2",
+          "(0,−1)",
+          "(1,0)"
+        ],
+        [
+          "180°",
+          "π",
+          "(−1,0)",
+          "(0,−1)"
+        ]
+      ],
+      "caption": "C++17 supplies `acos` in `<cmath>`. It returns the angle from 0 through π with the specified cosine. At half a turn the arrow points straight left, so `acos(-1.0)` gives π. Near a right angle the computed cosine may be tiny instead of exactly zero."
+    },
+    {
       "title": "Rotate two coordinates at a time",
-      "body": "A yaw turns around the vertical y axis. Trace one quarter turn with the convention that +x goes toward −z and +z goes toward +x. That maps `(x,z)` to `(z,−x)`. The sum of squares stays fixed, so a spinning telescope retains its length.\n\nFor an arbitrary angle a, the two rotated axes contribute `x′=cos(a)x+sin(a)z` and `z′=−sin(a)x+cos(a)z`. At a quarter turn cosine is zero and sine is one. The C++ functions take radians.",
+      "body": "A yaw turns around the vertical y axis. Trace one quarter turn with the convention that +x goes toward −z and +z goes toward +x. That maps `(x,z)` to `(z,−x)`. The sum of squares stays fixed, so a spinning telescope retains its length.\n\nThink of `(x,z)` as x copies of the first unit arrow plus z copies of the second. After a turn by a radians, the first arrow is `(cos(a),−sin(a))` and the second is `(sin(a),cos(a))`. Multiply each by its original coefficient and add. This gives `x′=cos(a)x+sin(a)z` and `z′=−sin(a)x+cos(a)z`.",
       "code": "#include <iostream>\n#include <cmath>\n\nusing namespace std;\n\nint main() {\n    double a = acos(-1.0) / 4;\n    double x = 1, z = 1;\n    cout << cos(a) * x + sin(a) * z << '\\n';\n}",
       "caption": "The 45-degree rotation brings (1,1) onto the positive x axis with length √2."
     },
@@ -87,6 +124,10 @@
     [
       "0 0 0\n8 5\n1 2 3",
       "1 2 3"
+    ],
+    [
+      "-100 -5 -32\n13 181907116\n-100 18 54",
+      "-1400 -47 -362"
     ],
     [
       "100 0 -100\n20 1000000000\n100 0 0",

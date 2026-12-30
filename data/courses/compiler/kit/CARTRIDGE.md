@@ -132,7 +132,9 @@ Run `python3 test_backend.py`. A correct solution passes 46 cartridges. Explain 
 
 ## Instruction card for the test machine
 
-Use the following subset in your solution. Operands are decimal or hex with a `0x` prefix. Put jump labels on separate lines, followed by a colon. Write a label name as the branch operand.
+Use the following subset in your solution. Write a byte from 0 through 255 using decimal digits or hex with a `0x` prefix. For example, `LDI 165` and `LDI 0xA5` load the same byte. Signs and digit separators are invalid.
+
+Start each label with an ASCII letter or underscore. Continue with ASCII letters, digits or underscores. Put the name on its own line followed immediately by a colon. Use the name alone as the branch operand. Every target must point to an instruction. The assembler checks the whole listing before the machine starts, including branches the example never takes.
 
 | Instruction | Effect |
 | --- | --- |

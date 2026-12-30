@@ -84,7 +84,7 @@ export function startChart(rules, chart, number = 1, count = 1, hulls = 3, score
   return {
     chart, number, count, hulls, score, objects, dock, embers,
     x: dock[0], y: dock[1], vx: 0, vy: 0, facing: 1,
-    ticks: 0, trip: 0, shield: 0, held: 0, bank: 0,
+    ticks: 0, trip: 0, lastTrip: null, input: 0, shield: 0, held: 0, bank: 0,
     mode: 'ready', event: 'none', burst: null, trail: [],
   };
 }
@@ -118,6 +118,7 @@ function move(rules, solids, axis, position, velocity, other) {
 export function tick(g, rules, mask) {
   g.ticks++;
   g.trip++;
+  g.input = mask;
   g.trail.unshift([g.x, g.y]);
   if (g.trail.length > 6) g.trail.pop();
 
@@ -153,6 +154,7 @@ export function tick(g, rules, mask) {
   } else if (g.event === 'drop') {
     const last = delivered(g) === g.embers.length;
     g.score = rules.deliveryScore(g.score, g.trip, g.hulls, last);
+    g.lastTrip = g.trip;
     g.trip = 0;
   }
   g.mode = rules.flightResult(g.hulls, g.bank, g.embers.length, g.number, g.count);
@@ -755,7 +757,8 @@ export function createCabinet(root, rules) {
     data.hidden = !view.debug;
     if (view.debug) {
       data.textContent = [
-        'Tick ' + g.ticks, 'Trip ' + g.trip, 'Input ' + mask(), 'Shield ' + g.shield,
+        'Tick ' + g.ticks, 'Trip ' + g.trip, 'Last trip ' + (g.lastTrip ?? '—'),
+        'Last input ' + g.input, 'Shield ' + g.shield,
         'Centre (' + g.x + ', ' + g.y + ')', 'Velocity (' + g.vx + ', ' + g.vy + ')',
         'Cargo ' + g.held, 'Bank ' + g.bank, 'Last event ' + g.event,
       ].join(' · ') + '\nCentre and velocity use quarter pixels and ticks.';

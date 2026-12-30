@@ -158,6 +158,7 @@ class Machine {
     this.pc = base;
     this.steps = 0;
     this.exit = false;
+    this.pausedAt = null;
   }
 
   get current() {
@@ -165,6 +166,7 @@ class Machine {
   }
 
   step() {
+    this.pausedAt = null;
     if (!this.current) throw new Error('PC ' + this.pc + ' has no instruction. Exit with a7 = 10 and ecall.');
     if (this.steps >= 100000) throw new Error('Stopped after 100,000 instructions. Check your loops.');
     const { op, args, line } = this.current;
@@ -224,6 +226,16 @@ class Machine {
     }
     this.pc = next;
     this.steps++;
+  }
+
+  runToLine(line) {
+    // A single li can expand to two instructions with the same source line.
+    const index = this.program.findIndex((instruction) => instruction.line === line);
+    if (index === -1) throw new Error('Choose a line with an instruction or clear the stop line.');
+    const target = base + 4 * index;
+    if (this.pausedAt === target) this.step();
+    while (!this.exit && this.pc !== target) this.step();
+    if (!this.exit) this.pausedAt = target;
   }
 
   finish() {
@@ -344,9 +356,13 @@ export function mount(root, lesson, check) {
     <p class="rv-status" role="status"></p>
     <div class="rv-debug">
       <div class="rv-next"></div>
-      <label for="rv-stop">Stop before source line</label>
-      <input type="number" id="rv-stop" min="1" step="1" placeholder="Optional">
-      <small>Set a line number to pause there. Run again to continue through a loop.</small>
+      <div class="actions">
+        <label for="rv-stop">Stop before source line</label>
+        <input type="number" id="rv-stop" min="1" step="1" placeholder="Optional">
+        <button class="rv-cursor" type="button">Use cursor line</button>
+      </div>
+      <small>Enter a number or place the cursor on an instruction and choose Use cursor line.
+      Run again to continue through a loop. Clear the number to run without stopping.</small>
     </div>
     <div class="row">
       <h3>Registers</h3>
@@ -498,9 +514,9 @@ export function mount(root, lesson, check) {
         while (machine.steps < target) machine.step();
       } else {
         if (!machine || machine.exit) machine = new Machine(assemble(source.value), input.value);
-        do {
-          machine.step();
-        } while (mode === 'run' && !machine.exit && machine.current?.line !== Number(stop.value));
+        if (mode === 'step') machine.step();
+        else if (stop.value) machine.runToLine(Number(stop.value));
+        else machine.finish();
       }
       status.textContent = machine.exit
         ? 'Program finished.'
@@ -580,6 +596,10 @@ export function mount(root, lesson, check) {
   $('.rv-reset').onclick = reset;
   $('.rv-step').onclick = () => execute('step');
   $('.rv-back').onclick = () => execute('back');
+  $('.rv-cursor').onclick = () => {
+    stop.value = source.value.slice(0, source.selectionStart).split('\n').length;
+    status.textContent = 'Run will pause before line ' + stop.value + '.';
+  };
   runButton.onclick = () => execute('run');
   source.oninput = input.oninput = reset;
   format.onchange = showRegisters;

@@ -68,6 +68,26 @@
     [
       "2\n0000",
       "STOP 2 0 0 0"
+    ],
+    [
+      "3\n01FE 1002 0000",
+      "STOP 6 0 0 1"
+    ],
+    [
+      "3\n0107 1107 0000",
+      "STOP 6 0 0 1"
+    ],
+    [
+      "3\n0180 107F 0000",
+      "STOP 6 255 0 0"
+    ],
+    [
+      "3\n0105 1600 0000",
+      "STOP 6 2 0 1"
+    ],
+    [
+      "3\n01A6 1600 0000",
+      "STOP 6 83 0 0"
     ]
   ],
   "starter": "budget = int(input())\nrom = bytes.fromhex(input())\na = x = c = pc = 0\nfor _ in range(budget):\n    # Fetch a word, advance the byte counter and decode the opcode.\n    pass"

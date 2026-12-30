@@ -63,7 +63,7 @@
       "code": "function contact(shield, touchingDrone, held, atDock, candidate) {\n  if (touchingDrone && shield === 0) return \"hit\";\n  if (held && atDock) return \"drop\";\n  if (!held && candidate) return \"take\";\n  return \"none\";\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(contact(...args)));\n});"
     }
   ],
-  "build": "Install `contact`. Place a test patrol through an ember in your own kit by changing a lane in `cabinet.js`. Check how an unprotected pickup differs from the protected case. Restore the lane before tuning the damage rules.",
+  "build": "Install `contact`. Run `node run.js 20` with `[0,true,0,false,3]`. Repeat with `[1,true,0,false,3]`. Predict which event wins each time, then run `node test-flight.js 20`. The starter kit gains a working shield in lesson 21. Until then you can test protection directly with these inputs.",
   "cases": [
     [
       "[0,true,4,true,0]",

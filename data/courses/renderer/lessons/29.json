@@ -45,7 +45,7 @@
       "code": "#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nint main() {\n    int w, h;\n    cin >> w >> h;\n\n    for (int y = 0; y < h; y += 2) {\n        vector<int> sums(w / 2);\n        for (int row = 0; row < 2; ++row) {\n            for (int x = 0; x < w; ++x) {\n                int v;\n                cin >> v;\n                sums[x / 2] += v;\n            }\n        }\n        for (int x = 0; x < w / 2; ++x) {\n            if (x) {\n                cout << ' ';\n            }\n            cout << (sums[x] + 2) / 4;\n        }\n        cout << '\\n';\n    }\n}"
     }
   ],
-  "build": "Write `resolve`. The high-resolution frame includes already shaded colors and background. Compare one frame rendered directly at 800 × 500 and another resolved from 1600 × 1000. Inspect the rim of the dome.",
+  "build": "Write `resolve`, rebuild and run `./checks 29`. Consider a black 4 × 2 frame with just its bottom-right sample changed to `(255,2,3)`. The output should contain a black pixel followed by `(64,1,1)`. If the left pixel changes, check your input stride.\n\nTry the comparison before implementing `render`. Compile `c++ -std=c++17 -O2 -DREFERENCE main.cpp -o preview`. Run `./preview 27 --direct` for `direct.ppm` at 800 × 500 with focal length 725 and no resolve. Run `./preview 27` for `hill.ppm`, resolved from 1600 × 1000 with focal length 1450. The framing should match. Compare the dome’s rim at the same zoom. Repeat with your own renderer after lesson 30.",
   "cases": [
     [
       "2 2\n0 0\n0 0",
@@ -66,6 +66,10 @@
     [
       "6 2\n1 0 1 1 1 1\n0 0 0 0 1 0",
       "0 1 1"
+    ],
+    [
+      "2 4\n0 1\n1 0\n13 12\n11 10",
+      "1\n12"
     ],
     [
       "2 2\n255 0\n0 255",

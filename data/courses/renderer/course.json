@@ -47,7 +47,7 @@
     },
     {
       "title": "Keep the spaces separate",
-      "body": "Use the same conventions from the first wireframe to the final image. The initial level camera faces world +z. At a pixel the two screen axes have opposite vertical orientation to the camera.",
+      "body": "Use a level camera facing world +z to check the basic signs. Its right axis points along +x and its up axis points along +y. Increasing screen y moves down the image. The observatory starts with a different view. The driver orbits the eye by 27° and looks down from height 4.4 toward the target at height 1.75. A point directly above the target can now change both camera height and depth.",
       "table": [
         [
           "Space",

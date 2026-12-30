@@ -70,7 +70,7 @@
       "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int u, v;\n    cin >> u >> v;\n\n    auto half = [](int x) {\n        return (x % 200 + 200) % 200 / 100;\n    };\n    cout << (half(u) == half(v) ? 100 : 50) << '\\n';\n}"
     }
   ],
-  "build": "Write `checker` for floating-point UVs with `floor`. Return 1 or 0.5. Double the number of tiles in the ground quad of `scene.hpp` and verify that the apparent square width halves.",
+  "build": "Write `checker` for floating-point UVs using `floor`. Rebuild the checks and run `./checks 26`. At v = 0, try u = 0.999, 1 and 1.001. The first factor is 1. The other two give 0.5 because the boundary belongs to the cell starting at 1.\n\nTo see smaller tiles before lesson 30, save the original preview. In `scene.hpp`, change the last argument of the floor’s `quad` call from 16 to 32. Recompile `c++ -std=c++17 -O2 -DREFERENCE main.cpp -o preview` and run `./preview 27`. Each tile now spans half as much floor. Restore 16 afterward. This preview uses the reference functions, while the numbered check runs your own helper.",
   "cases": [
     [
       "0 0",

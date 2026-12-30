@@ -7,13 +7,29 @@ Build the console that runs Beacon. Everything here works with standard Python 3
 1. Unzip the kit. Open a terminal in the directory that contains this file.
 2. Run `python3 assemble.py sweep.l8`. Copy the resulting words into the workbook’s Console lab. Select **Load program**, then **Frame**. One pixel should appear at (0, 3). The next frame moves it to (1, 3).
 3. Write stand-alone lesson exercises in `solution.py`. Copy reusable parts into `machine.py` as you go. The supplied machine methods deliberately raise errors until you implement them.
-4. Use `python3 test_machine.py` to check the milestones. The first failing test indicates a piece of the console that still needs work. Each test can run by itself, for example `python3 test_machine.py Tests.test_fetch`.
+4. Starting at lesson 6, run `python3 test_machine.py --through 6`. Increase that number as you progress. To isolate one test, run `python3 test_machine.py Tests.test_fetch`. After lesson 30, `python3 test_machine.py` runs the whole set.
 5. Run `python3 console.py sweep.l8`, then `python3 console.py beacon.l8`. Each Enter key advances one frame. For Beacon, enter `d` twice and press Enter six more times. You should catch the light at column 9. There is no real-time deadline in this player.
 6. Use `python3 replay.py < catch.txt` to check a saved run. The expected output is in `catch.expected`. Run the lesson 30 checker with `python3 emulator.py 30 python3 replay.py` after downloading the separate checker from the workbook.
 
 On Windows, use `py` for `python3` and run redirection commands in Command Prompt. Alternatively paste the three lines of catch.txt into the program. The lab accepts both Lumen-8 assembly and hex words. The terminal player reads assembly source.
 
 Open [CARTRIDGES.md](CARTRIDGES.md) to change a game's timing, build a delayed echo and search for the shortest solution to a lamp puzzle. You can run `python3 check_lamps.py` before you finish your emulator. Add `--cpu` to verify all 256 targets on your own machine.
+
+## One machine, several checkpoints
+
+Keep a copy of `machine.py` after each milestone. The lesson checker grades a small program through standard input. These kit tests call methods on your growing emulator. Use both. A correct answer to a stand-alone exercise can still leave a bug where two instructions interact.
+
+| Through lesson | What the tests now exercise |
+| --- | --- |
+| 6 | STOP, fetch faults and PC wrapping after the last word |
+| 10 | Register transfers, carry, shifts and an unknown opcode |
+| 15 | Separate ROM and RAM, indexed loads, memory addition, display rows, PLOT and CLEAR |
+| 18 | Branch decisions and the return stack, including faults |
+| 22 | Key reads, frame budgets and display persistence across WAIT |
+| 28 | Catching the first light in Beacon |
+| 30 | A delayed trail in Echo and a complete Lamp puzzle |
+
+When a test fails, read its short program in `test_machine.py`. Try those same words in the Console lab. Step once at a time and record the first difference. For a failure on the third instruction, check the state just after the second. A store may have written to the wrong address before the load even ran.
 
 ## Files and conventions
 

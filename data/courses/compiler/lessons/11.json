@@ -87,6 +87,22 @@
     [
       "print x ; print x ;",
       "[[\"print\",\"x\"],[\"print\",\"x\"]]"
+    ],
+    [
+      "let z9 = 90 ; print z9 ;",
+      "[[\"let\",\"z9\",90],[\"print\",\"z9\"]]"
+    ],
+    [
+      "set print = 9 ;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "let a = 9 ; set a = 3 ; print a ;",
+      "[[\"let\",\"a\",9],[\"set\",\"a\",3],[\"print\",\"a\"]]"
+    ],
+    [
+      "let 9 = 4 ;",
+      "ERROR SYNTAX"
     ]
   ]
 }

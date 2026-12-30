@@ -68,7 +68,7 @@
       "code": "function thrust(velocity, direction, limit) {\n  let next = velocity + direction;\n  if (direction === 0) {\n    next = velocity - Math.sign(velocity) * Math.min(2, Math.abs(velocity));\n  }\n  return Math.max(-limit, Math.min(limit, next));\n}\n\n// Run one case\nimport(\"node:fs\").then(({ readFileSync }) => {\n  const args = JSON.parse(readFileSync(0, \"utf8\"));\n  console.log(JSON.stringify(thrust(...args)));\n});"
     }
   ],
-  "build": "Install `thrust`. Hold right until the instruments show velocity 6. Release and inspect successive ticks. Expect 4, 2, then 0. Try a braking step of 1 in an experimental copy. Can you land on the ring as easily?",
+  "build": "Install `thrust`. Reset First light and turn on Flight instruments. Tap Right six separate times without launching. The ferry pauses after each tap. At velocity 6, press Step three times to coast. Look for 4, 2, then 0. Check the sequence with `node test-flight.js 9`. How would a braking step of 1 change your stopping distance?",
   "cases": [
     [
       "[0,0,6]",
