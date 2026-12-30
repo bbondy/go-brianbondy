@@ -61,7 +61,7 @@
       "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, gap\nli a7, 1\necall\nli a7, 10\necall\n\ngap:\n    sub a0, a0, a1\n    bge a0, zero, done\n    sub a0, zero, a0\ndone:\n    ret"
     }
   ],
-  "build": "Call gap from two different points to measure the two legs of a journey. Use positions −2, 5 and 1. Add the distances and expect 11. Keep any value needed across the second call somewhere the routine promises to preserve.",
+  "build": "Call gap from two different points to measure the two legs of a journey. Use positions −2, 5 and 1. Add the distances and expect 11. The middle position is needed for both legs. One way to protect it and the first distance is to reserve words at addresses 64 and 68. Let `gap` use registers only. The next lesson explores how callers keep values safe across calls.",
   "cases": [
     [
       "0 0",

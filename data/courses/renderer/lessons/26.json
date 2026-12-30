@@ -6,14 +6,45 @@
     {
       "title": "Find a cell from a coordinate",
       "body": "A checkerboard is a function from UV to brightness. Each unit interval from integer k inclusive to k+1 exclusive belongs to cell k. Use floor on each coordinate. A position just left of zero belongs to cell −1. Truncating toward zero would stretch cell zero across both sides of the origin.\n\nAn integer fixed-point coordinate needs the same care. When dividing signed hundredths by 100 in C++, a negative remainder signals that the truncated quotient needs one more step downward.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int n : {-101,-100,-1,0,99}) {\n        int cell=n/100-(n%100<0);\n        cout << cell << '\\n';\n    }\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int n : {-101, -100, -1, 0, 99}) {\n        int cell = n / 100 - (n % 100 < 0);\n        cout << cell << '\\n';\n    }\n}",
       "caption": "The cell indices are −2, −1, −1, 0 and 0. An exact negative boundary needs no correction."
     },
     {
       "title": "Alternate along both axes",
       "body": "Choose bright tiles wherever the sum of the two cell indices is even. Crossing one vertical or horizontal boundary changes that sum by one, toggling the brightness. Crossing diagonally through a corner changes both indices and preserves parity.\n\nThis pattern is an excellent projection test. On a flat floor receding into the distance, the squares shrink smoothly. A kink across a triangle diagonal often reveals that raw UV coordinates were blended on screen.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int y=0; y<3; ++y) {\n        for (int x=0; x<5; ++x)\n            cout << ((x+y)%2==0 ? '+' : '-');\n        cout << '\\n';\n    }\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int y = 0; y < 3; ++y) {\n        for (int x = 0; x < 5; ++x) {\n            cout << ((x + y) % 2 == 0 ? '+' : '-');\n        }\n        cout << '\\n';\n    }\n}",
       "caption": "Each row starts with a different sign from its neighbor."
+    },
+    {
+      "title": "When a distant checker turns into a solid color",
+      "body": "A floor may look correct nearby and suddenly become a uniform patch at a distance. Try drawing just one horizontal line of samples at v = 0.25. Imagine the projected tiles are so small that the next screen pixel lands two whole tile widths farther along u. Start at u = 0.25, a quarter tile past a boundary.\n\nEvery step skips the dim cell completely. Slide the view by one tile width and the entire row becomes dim, even though the floor still has equal areas of both colors. This is aliasing. A repeating pattern can appear to have a different frequency when the sample spacing hides part of it. Test the UV values and the sampling pattern separately before changing the checker function.",
+      "table": [
+        [
+          "First u",
+          "Step in u",
+          "Cell indices at four samples",
+          "Visible pattern"
+        ],
+        [
+          "0.25",
+          "2",
+          "0, 2, 4, 6",
+          "Bright throughout"
+        ],
+        [
+          "1.25",
+          "2",
+          "1, 3, 5, 7",
+          "Dim throughout"
+        ],
+        [
+          "0.25",
+          "1.5",
+          "0, 1, 3, 4",
+          "Bright, dim, dim, bright"
+        ]
+      ],
+      "caption": "What if you pair each sample in the first row with another exactly one tile to its right? One reads 100% and the other 50%, so their average is 75%. That pair captures both halves of this particular repeating pattern. Other spacings can still miss detail."
     }
   ],
   "task": "Look up a checker reflectance at signed texture coordinates in hundredths. Unit cells with even index sum are bright. The others are dim.",
@@ -24,19 +55,19 @@
     "output": "100",
     "explanation": "The cell is (−1,1), whose sum is even."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int u,v;\n    cin >> u >> v;\n    // Convert to signed floor cell indices before testing parity.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int u, v;\n    cin >> u >> v;\n\n    // Convert to signed floor cell indices before testing parity.\n}",
   "hint": "Ask where −0.01 belongs before choosing an integer division rule.",
   "why": "Truncation agrees with floor for nonnegative inputs and exact negative multiples of 100. Otherwise it is one too high. Correcting exactly the negative nonzero remainders handles those cells. Testing remainder equal to zero works for positive and negative even sums.",
   "solutions": [
     {
       "title": "Floor before parity",
       "note": "This works entirely in signed integer arithmetic.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int u,v;\n    cin >> u >> v;\n    auto cell=[](int n){ return n/100-(n%100<0); };\n    cout << ((cell(u)+cell(v))%2==0 ? 100 : 50) << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int u, v;\n    cin >> u >> v;\n\n    auto cell = [](int n) {\n        return n / 100 - (n % 100 < 0);\n    };\n    cout << ((cell(u) + cell(v)) % 2 == 0 ? 100 : 50) << '\\n';\n}"
     },
     {
       "title": "Repeat every two tiles",
       "note": "Reduce each input to a positive phase within a two-cell period. Matching half-periods give an even sum.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int u,v;\n    cin >> u >> v;\n    auto half=[](int x){ return (x%200+200)%200/100; };\n    cout << (half(u)==half(v) ? 100 : 50) << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int u, v;\n    cin >> u >> v;\n\n    auto half = [](int x) {\n        return (x % 200 + 200) % 200 / 100;\n    };\n    cout << (half(u) == half(v) ? 100 : 50) << '\\n';\n}"
     }
   ],
   "build": "Write `checker` for floating-point UVs with `floor`. Return 1 or 0.5. Double the number of tiles in the ground quad of `scene.hpp` and verify that the apparent square width halves.",

@@ -7,7 +7,7 @@
       "title": "Move a pattern without changing its order",
       "body": "A byte contains eight bits. A nibble is a group of four. A pair of quantities from 0 to 15 can share a byte if one occupies bits 7 through 4 and the other occupies bits 3 through 0. The two groups must not overlap.\n\nUse `slli d, a, k` to shift a word to the left by k positions, filling newly opened low positions with zeros. It multiplies an unsigned value by 2ᵏ if all the bits still fit. Any bits pushed past the left edge disappear. The immediate count can be 0 through 31.\n\nHere is a way to store two four-bit colour levels in a byte. The first level moves left four positions. The second one can now be combined with OR, since its ones all fit into those open positions.",
       "code": "li a7, 5\necall\nmv t0, a0\necall\nslli t0, t0, 4\nor a0, t0, a0\nli a7, 1\necall\nli a7, 10\necall",
-      "caption": "For input `9 6`, the high nibble becomes `10010000` and the low nibble is `00000110`. Together they give `10010110`, or 150. Each of the original values must be small enough for its field."
+      "caption": "For input `9 6` the nibbles are `1001` and `0110`. In their final byte positions they contribute `10010000` and `00000110`. Together they give `10010110`, or 150. Each of the original values must be small enough for its field."
     },
     {
       "title": "Line up the field before masking",

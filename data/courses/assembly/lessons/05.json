@@ -5,12 +5,12 @@
   "sections": [
     {
       "title": "A constant can be a comparison operand",
-      "body": "A drawer holds at most ten items. If a count can never be negative, the test for a spare position is simply `count < 10`. Where `slt` compares two registers, `slti` compares a register with an immediate. The comparison result is an ordinary register value, so another arithmetic instruction can read it.\n\nFor example, charging one extra ticket for a player younger than 12 takes one comparison followed by an addition. The program below starts at a price of 4. The comparison contributes either 0 or 1.",
+      "body": "A drawer holds at most ten items. If a count can never be negative, the test for a spare position is simply `count < 10`. Where `slt` compares two registers, `slti` compares a register with an immediate. The comparison result is an ordinary register value, so another arithmetic instruction can read it.\n\nImagine a practice game that gives every player four attempts and one bonus attempt to anyone younger than 12. You can calculate the allowance with one comparison and an addition. The comparison contributes either 0 or 1.",
       "code": "li a7, 5\necall\nslti t0, a0, 12\naddi a0, t0, 4\nli a7, 1\necall\nli a7, 10\necall",
       "caption": "For ages 11, 12 and 13, running the program separately gives 5, 4 and 4. The letter i refers to the literal 12. The number being compared still comes from a register."
     },
     {
-      "title": "Combine flags with and and or",
+      "title": "Require both conditions or accept either one",
       "body": "When two values are each 0 or 1, `and` gives 1 only when both are 1. `or` gives 1 when at least one is 1. These instructions work bit by bit. On single-bit flags their effects match ordinary logical conditions. On larger numbers their effects can surprise you. For example, 2 and 1 have no set bit in common.\n\nTry a cold-weather warning. Either of two sensors reading below zero should turn the warning on. The example keeps the first comparison result across the second read.",
       "code": "li a7, 5\necall\nslti t0, a0, 0\necall\nslti t1, a0, 0\nor a0, t0, t1\nli a7, 1\necall\nli a7, 10\necall",
       "caption": "The inputs `3 -2` and `-5 -4` both print 1. The pair `0 1` prints 0.",
@@ -71,7 +71,7 @@
     },
     {
       "title": "Check the union of the high bits",
-      "note": "For a power-of-two width, a valid coordinate has no bits set above its lowest three. Combining the two coordinates preserves any disallowed bit from either one.",
+      "note": "Both dimensions here are eight, so each valid coordinate fits in three bits. The same technique works on a square of side 2ᵏ using k low bits. Combining the two coordinates preserves any disallowed bit from either one.",
       "code": "li a7, 5\necall\nmv t0, a0\necall\nor t0, t0, a0\nsltiu a0, t0, 8\nli a7, 1\necall\nli a7, 10\necall"
     }
   ],

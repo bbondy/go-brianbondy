@@ -5,7 +5,7 @@
   "sections": [
     {
       "title": "Define the complete machine",
-      "body": "Your controller accepts an entire drawing as a series of integers. It starts with a blank 8 × 8 display, applies commands in order and prints the finished picture as eight decimal row values. The image stays visible in the debugger throughout. You can test the same program offline with the supplied drawing tools.\n\nThe first integer is a count. Each following command is a 16-bit word with four fields, `op y x value` in decreasing order of significance. Bit 7 of a row is the leftmost pixel. Coordinates start at zero in the upper left. To design your own command, calculate `op × 16384 + y × 2048 + x × 256 + value`.\n\nThe table fixes the behaviour of each action. Both lines include their starting pixel. A line ends when it reaches its requested length or the display edge, whichever comes first. No drawing action may change a different byte outside the display.",
+      "body": "Your controller accepts an entire drawing as a series of integers. It starts with a blank 8 × 8 display, applies commands in order and prints the finished picture as eight decimal row values. The image stays visible in the debugger throughout. You can test the same program offline with the supplied drawing tools.\n\nThe first integer is a count. Each following command is a 16-bit packet with four fields, `op y x value` in decreasing order of significance. Bit 7 of a row is the leftmost pixel. Coordinates start at zero in the upper left. To design your own command, calculate `op × 16384 + y × 2048 + x × 256 + value`.\n\nThe table fixes the behaviour of each action. Both lines include their starting pixel. A line ends when it reaches its requested length or the display edge, whichever comes first. Keep all drawing writes inside bytes 256 through 263.",
       "table": [
         [
           "op",
@@ -36,7 +36,7 @@
     },
     {
       "title": "Integrate one tested part at a time",
-      "body": "Begin with the count loop and output routine. Check an empty stream and one row replacement. Add the point toggle and repeat a toggle twice. Add horizontal strokes next. Verify your helper still receives the column in a0 and length in a1, and check where the destination address survives its return. Finally add vertical strokes, keeping the row pointer and the remaining command count separate.\n\nMake a table of the registers that each path may overwrite. If two paths need the same value, compute it before the branch. If a calculation is only relevant on one path, leave it there until the whole machine works. One shared exit from each command makes it easier to show that the count decreases exactly once.\n\nWhen a picture looks wrong, set a stop line on the decrement of the outer loop. Run to the end of each command and find the first unexpected row change. Inspect the field values from that command in decimal, then inspect the affected row in binary. Test the smallest sequence that reproduces the mistake.",
+      "body": "Begin with the count loop and output routine. Check an empty stream and one row replacement. Add the point toggle and repeat a toggle twice. Add horizontal strokes next. Verify your helper still receives the column in a0 and length in a1, and check where the destination address survives its return. Finally add vertical strokes, keeping the row pointer and the remaining command count separate.\n\nMake a table of the registers that each path may overwrite. If two paths need the same value, compute it before the branch. If a calculation is only relevant on one path, leave it there until the whole machine works. One shared exit from each command makes it easier to show that the count decreases exactly once.\n\nWhen a picture looks wrong, set a stop line on the decrement of the outer loop. Run to the end of each command and find the first unexpected row change. Inspect the field values from that command in decimal. Select the register holding the updated row to see its binary digits. The memory table itself shows hexadecimal. Test the smallest sequence that reproduces the mistake.",
       "table": [
         [
           "Test",
@@ -65,6 +65,10 @@
         [
           "Stroke from (7, 7)",
           "Only the last pixel changes"
+        ],
+        [
+          "Short downward stroke, input 1 37634",
+          "Only rows 2 and 3 show the value 16. Check that row 4 stays dark."
         ]
       ]
     },
@@ -139,6 +143,10 @@
     [
       "19\n32776 35080 37384 39688 41992 44296 46600 48904 16392 18439 20486 22533 24580 26627 28674 30721 8192 49152 65280",
       "127\n254\n252\n248\n0\n252\n254\n254"
+    ],
+    [
+      "3\n37634 23043 37634",
+      "0\n0\n16\n56\n0\n0\n0\n0"
     ],
     [
       "10\n7737 56063 27656 38664 61248 426 34822 29187 54272 14616",

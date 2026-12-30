@@ -6,14 +6,46 @@
     {
       "title": "Rotate two coordinates at a time",
       "body": "A yaw turns around the vertical y axis. Trace one quarter turn with the convention that +x goes toward −z and +z goes toward +x. That maps `(x,z)` to `(z,−x)`. The sum of squares stays fixed, so a spinning telescope retains its length.\n\nFor an arbitrary angle a, the two rotated axes contribute `x′=cos(a)x+sin(a)z` and `z′=−sin(a)x+cos(a)z`. At a quarter turn cosine is zero and sine is one. The C++ functions take radians.",
-      "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double a=acos(-1.0)/4;\n    double x=1,z=1;\n    cout << cos(a)*x+sin(a)*z << '\\n';\n}",
+      "code": "#include <iostream>\n#include <cmath>\n\nusing namespace std;\n\nint main() {\n    double a = acos(-1.0) / 4;\n    double x = 1, z = 1;\n    cout << cos(a) * x + sin(a) * z << '\\n';\n}",
       "caption": "The 45-degree rotation brings (1,1) onto the positive x axis with length √2."
     },
     {
       "title": "A pivot is a choice of origin",
       "body": "Imagine a small tower at position (10,0,0). Turning its local vertices around zero and then adding 10 to x spins it in place. Adding the offset first makes the same rotation swing the whole tower around the world origin.\n\nRepresent the sequence as `T(R(S(p)))` and read from inside out. A matrix would encode the same linear rotation as two rows of coefficients. Here each intermediate point stays visible.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x=3,z=1;\n    int old=x;\n    x=z;\n    z=-old;\n    cout << x+10 << ' ' << z << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int x = 3, z = 1;\n    int old = x;\n    x = z;\n    z = -old;\n    cout << x + 10 << ' ' << z << '\\n';\n}",
       "caption": "The result (11,−3) keeps the offset fixed. Saving old x prevents an accidental overwrite."
+    },
+    {
+      "title": "Rotate a door around its hinge",
+      "body": "A door on the observatory should turn around a hinge that sits several units from the model origin. The hinge runs vertically, so follow just the x and z coordinates from above. Let the hinge be H=(5,3) and the outer latch be L=(8,4). The latch starts three units to the right and one unit deeper than the hinge.\n\nA rotation about zero can still do this job. First subtract H so the hinge temporarily occupies the origin. Turn the resulting arrow and then add H to put the hinge back. A quarter turn takes the arrow (3,1) to (1,−3). The latch now sits at (6,0), and the squared distance from the hinge stays at ten throughout the turn.",
+      "table": [
+        [
+          "Stage",
+          "Hinge (x,z)",
+          "Latch (x,z)"
+        ],
+        [
+          "World position",
+          "(5,3)",
+          "(8,4)"
+        ],
+        [
+          "Subtract H",
+          "(0,0)",
+          "(3,1)"
+        ],
+        [
+          "Quarter turn",
+          "(0,0)",
+          "(1,−3)"
+        ],
+        [
+          "Add H",
+          "(5,3)",
+          "(6,0)"
+        ]
+      ],
+      "caption": "Where does the latch end up after one more identical turn? The current offset (1,−3) becomes (−3,−1). Adding (5,3) gives (2,2), directly across the hinge from the original latch. The hinge itself has never moved."
     }
   ],
   "task": "Place a vertex by uniform scaling, K quarter turns around y, then translation. One turn maps `(x,y,z)` to `(z,y,−x)`.",
@@ -24,14 +56,14 @@
     "output": "18 6 -5",
     "explanation": "Scale to (4,6,8), rotate to (8,6,−4), then add the offset."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x,y,z,s,k,a,b,c;\n    cin >> x >> y >> z >> s >> k >> a >> b >> c;\n    // Reduce the turn count before looping.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int x, y, z;\n    int scale, turns;\n    int tx, ty, tz;\n    cin >> x >> y >> z;\n    cin >> scale >> turns;\n    cin >> tx >> ty >> tz;\n    // Reduce the turn count before looping.\n}",
   "hint": "How many turns restore both x and z?",
   "why": "The four x,z pairs are `(x,z)`, `(z,−x)`, `(−x,−z)` and `(−z,x)`. The fifth repeats the first. Uniform scale commutes with this rotation. A translation generally does not.",
   "solutions": [
     {
       "title": "Cycle through the four poses",
       "note": "At most three turns are needed.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x,y,z,s,k,a,b,c;\n    cin >> x >> y >> z >> s >> k >> a >> b >> c;\n    for (int i=0; i<k%4; ++i) {\n        int old=x;\n        x=z;\n        z=-old;\n    }\n    cout << s*x+a << ' ' << s*y+b << ' ' << s*z+c << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int x, y, z;\n    int scale, turns;\n    int tx, ty, tz;\n    cin >> x >> y >> z;\n    cin >> scale >> turns;\n    cin >> tx >> ty >> tz;\n    for (int i = 0; i < turns % 4; ++i) {\n        int oldX = x;\n        x = z;\n        z = -oldX;\n    }\n    cout << scale * x + tx << ' ' << scale * y + ty << ' ' << scale * z + tz\n         << '\\n';\n}"
     }
   ],
   "build": "Use `sin` and `cos` in `model` for smooth yaw. The kit rotates the eye around the observatory. Verify that an eye initially at (0,4,−9) moves to (−9,4,0) after π/2 radians.",

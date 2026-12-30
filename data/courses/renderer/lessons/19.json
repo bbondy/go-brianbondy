@@ -6,14 +6,20 @@
     {
       "title": "An edge is linear in the sample",
       "body": "Expand an edge test as `E=dx(y−ay)−dy(x−ax)`. At fixed y, increasing x by one subtracts dy. No new multiplication is necessary. Moving down one row instead adds dx. Both increments depend only on the endpoints.\n\nAn edge descending by three rows loses three units each step to the right. A horizontal edge never changes along a scan line. Precomputing these differences can save work for every candidate pixel.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int e=7;\n    for (int x=0; x<5; ++x) {\n        cout << e << '\\n';\n        e-=3;\n    }\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int e = 7;\n    for (int x = 0; x < 5; ++x) {\n        cout << e << '\\n';\n        e -= 3;\n    }\n}",
       "caption": "The edge values are 7, 4, 1, −2, −5. The sample crosses the line between the third and fourth columns."
     },
     {
       "title": "Preserve the total",
       "body": "Store the three edge values in BC, CA, AB order. Advancing one pixel adds `(by−cy, cy−ay, ay−by)`. Those increments sum to zero. A constant sum provides an inexpensive check on a scan conversion loop.\n\nIn the kit a reference parameter lets `stepX` update the caller’s array in place. Pass by value and every pixel would accidentally reuse the first column’s weights.",
-      "code": "#include <iostream>\nusing namespace std;\n\nvoid advance(int& e,int delta) { e+=delta; }\nint main() {\n    int value=10;\n    advance(value,-4);\n    cout << value << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nvoid advance(int& e, int delta) {\n    e += delta;\n}\n\nint main() {\n    int value = 10;\n    advance(value, -4);\n    cout << value << '\\n';\n}",
       "caption": "The caller now sees 6. Removing the ampersand would leave 10."
+    },
+    {
+      "title": "Return to the left edge of the next row",
+      "body": "A loop that works on the first row can drift sideways on the second. Trace one edge from (1, 2) to (5, 4). Its horizontal change is 4 and its vertical change is 2. At the sample (0.5, 2.5), the edge value is `4 × 0.5 − 2 × (−0.5) = 3`. Each step right subtracts 2. Each step down adds 4.\n\nDraw four columns and put your pencil on the first value. At the end of a scan you need to go back left before dropping to the next row. A useful design keeps the first value in one variable and gives the horizontal walk a separate working copy. For debugging, evaluate the next row’s first sample directly from the endpoints as a second opinion.",
+      "code": "sample x   0.5   1.5   2.5   3.5\ny = 2.5      3 →   1 →  −1 →  −3\n             ↓\ny = 3.5      7 →   5 →   3 →   1",
+      "caption": "If the last value you tested was −3, why does adding 4 put you at 1 instead of 7? The vertical move keeps you in the rightmost column. Returning three columns left adds 6. Updating the saved row start directly gives 3 + 4 = 7."
     }
   ],
   "task": "Advance a set of three edge values K whole pixels to the right. Treat the values as independent accumulators even for synthetic inputs.",
@@ -24,14 +30,14 @@
     "output": "14 16 0",
     "explanation": "Each step adds (−2,5,−3). After three steps the total is still 30."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a,b,c,k,p,q,r;\n    cin >> a >> b >> c >> k >> p >> q >> r;\n    // Apply K identical increments without a loop.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    long long a, b, c, k, p, q, r;\n    cin >> a >> b >> c >> k >> p >> q >> r;\n\n    // Apply K identical increments without a loop.\n}",
   "hint": "Work out the coefficient of x for each oriented edge.",
   "why": "The terms containing y and the endpoint coordinates cancel when subtracting adjacent evaluations. A constant difference repeated K times equals K times that difference. A billion iterations would be wasteful and the product can exceed 32 bits.",
   "solutions": [
     {
       "title": "Jump along the scan line",
       "note": "Constant time and 64-bit signed accumulators.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a,b,c,k,p,q,r;\n    cin >> a >> b >> c >> k >> p >> q >> r;\n    cout << p+k*(b-c) << ' ' << q+k*(c-a) << ' '\n         << r+k*(a-b) << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    long long a, b, c, k, p, q, r;\n    cin >> a >> b >> c >> k >> p >> q >> r;\n\n    cout << p + k * (b - c) << ' '\n         << q + k * (c - a) << ' '\n         << r + k * (a - b) << '\\n';\n}"
     }
   ],
   "build": "Add `stepX` for a single step. Compare 20 successive updates against calling `edge` again at each column. Start each new row with a fresh evaluation to simplify the vertical advance.",

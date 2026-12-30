@@ -38,7 +38,7 @@
     },
     {
       "title": "Choose where to stop",
-      "body": "Testing at the top of the loop works even for an empty group, since a zero count goes directly to the end. If you know a group contains at least one value, you can put the test at the bottom. Now the block always runs once. It repeats only when the updated count is nonzero.\n\nHere is a count-down program that prints positive integers beginning with a supplied n. The count itself is the output, so the loop needs no additional storage. Notice that inside the block `ecall` still means print. To alternate input and output you would have to set `a7` explicitly for each operation.",
+      "body": "Testing at the top of the loop works even for an empty group, since a zero count goes directly to the end. If you know a group contains at least one value, you can put the test at the bottom. Now the block always runs once. It repeats only when the updated count is nonzero.\n\nHere is a countdown that prints n through 1. Use n from 1 through 10 for a short trace. The count itself is the output, so the loop needs no additional storage. Notice that inside the block `ecall` still means print. To alternate input and output you would have to set `a7` explicitly for each operation.",
       "code": "li a7, 5\necall\nli a7, 1\nagain:\n    ecall\n    addi a0, a0, -1\n    bne a0, zero, again\nli a7, 10\necall",
       "caption": "Use a positive input such as `3`. The three output lines are 3, 2 and 1. With a zero starting value this particular loop would walk away from zero and hit the runner’s step limit. Read the input bounds before choosing the loop shape."
     }
@@ -94,6 +94,10 @@
     [
       "91 64 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4",
       "91"
+    ],
+    [
+      "0 64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7",
+      "129"
     ]
   ]
 }

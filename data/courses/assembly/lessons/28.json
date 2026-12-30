@@ -5,7 +5,7 @@
   "sections": [
     {
       "title": "Choose what has to survive a call",
-      "body": "Operation 1 draws a horizontal line toward the right. Its value is a length from 1 through 8. The start pixel counts as the first pixel. Any portion outside the picture is clipped away. A horizontal line turns lights on and leaves any other lights alone. That makes a line an edit like a brush stroke, unlike a row replacement.\n\nReuse your segment routine from lesson 25. Its interface takes x in a0 and length in a1 and returns a mask in a0. Your main program also needs to know which byte to update when this call returns. Both the row address and the remaining command count are live across the call. Choose two saved registers for them. Extract all the needed fields before overwriting the command in a0.",
+      "body": "Operation 1 draws a horizontal line toward the right. Its value is a length from 1 through 8. The start pixel counts as the first pixel. Any portion outside the picture is clipped away. A horizontal line turns lights on and leaves any other lights alone. That makes a line an edit like a brush stroke, unlike a row replacement.\n\nReplace the entire `segment:` stub at the bottom of the starter with your routine from lesson 25. Copy only the routine, including its label once, and leave out its old caller. Its interface takes x in a0 and length in a1 and returns a mask in a0. Your main program also needs to know which byte to update when this call returns. Both the row address and the remaining command count are live across the call. Choose two saved registers for them. Extract all the needed fields before overwriting the command in a0.",
       "table": [
         [
           "Value",
@@ -51,7 +51,7 @@
     }
   ],
   "task": "Starting from a blank display, process a stream containing only horizontal commands, op 1. Each command turns on value pixels beginning at (x, y) and moving right, clipping at column 7. Preserve all previously lit pixels. Use your `segment` routine or write a fresh one.",
-  "input": "An integer n from 0 through 64 and then n packed commands. Bits 15–14 are 1, bits 13–11 are y, bits 10–8 are x and bits 7–0 are the length from 1 through 8.",
+  "input": "An integer n from 0 through 64 and then n packed commands. Bits 15–14 hold the binary pattern `01` for op 1. Bits 13–11 give y, bits 10–8 give x and bits 7–0 give the length from 1 through 8.",
   "output": "Print the eight final rows from top to bottom, one decimal byte per line.",
   "sample": {
     "input": "3\n20739 21251 32261",

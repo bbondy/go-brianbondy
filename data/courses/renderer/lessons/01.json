@@ -6,13 +6,19 @@
     {
       "title": "Follow one scan line",
       "body": "A display is a rectangle of tiny picture elements, or pixels. Our program keeps a color for each one in a framebuffer. Columns start at zero and grow rightward. Rows start at zero and grow downward. A frame 4 pixels wide and 3 tall has a bottom-right pixel at `(3,2)`.\n\nA C++ `vector` stores its elements in order. Put the top row first, then the second row, with no gaps. Moving right advances one element. Moving down skips a whole row. Draw the addresses on graph paper before typing the loop.",
-      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> cells(12);\n    for (int i=0; i<12; ++i) cells[i]=i;\n    for (int y=0; y<3; ++y) {\n        for (int x=0; x<4; ++x)\n            cout << cells[4*y+x] << ' ';\n        cout << '\\n';\n    }\n}",
+      "code": "#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nint main() {\n    vector<int> cells(12);\n    for (int i = 0; i < 12; ++i) {\n        cells[i] = i;\n    }\n    for (int y = 0; y < 3; ++y) {\n        for (int x = 0; x < 4; ++x) {\n            cout << cells[4 * y + x] << ' ';\n        }\n        cout << '\\n';\n    }\n}",
       "caption": "The last row reads 8, 9, 10, 11. Changing its first element writes offset 8."
+    },
+    {
+      "title": "Read a pixel address backward",
+      "body": "Imagine the debugger pauses just after your program changes element 13 of a five-column image. You expected a dot near the right edge and want to check its location. Start at the first element and count complete rows before the changed element. Two rows account for ten slots, leaving three steps to the right in the next row. Index 13 is therefore column 3 of row 2.\n\nInteger division by the width gives the number of whole rows. The remainder gives the position within that row. In C++ the operations are `13 / 5` and `13 % 5`. This little inverse calculation lets you relate a memory trace to a drawing even when the program prints only indices. Each number below denotes a complete pixel slot. The brackets mark the changed element. Its index stays 13 regardless of how many bytes its color occupies.",
+      "code": "           x=0   1    2    3    4\nrow 0       0    1    2    3    4\nrow 1       5    6    7    8    9\nrow 2      10   11   12  [13]  14\nrow 3      15   16   17   18   19",
+      "caption": "Does writing elements 14 and 15 draw a horizontal pair? No. Element 14 ends row 2 and element 15 begins row 3. Their addresses are neighbors in memory, but their columns are 4 and 0."
     },
     {
       "title": "Guard the coordinate first",
       "body": "Suppose a line extends one pixel past the right edge. On the top row, address 4 exists but belongs to the next row. Checking the finished address alone lets a stray mark appear on the left. A negative coordinate can cause the same problem in reverse.\n\nCheck each coordinate independently before indexing. For the exercises `cin` reads whitespace-separated fields. It skips line breaks between numbers. Use `cout` only for the requested answer.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int length, i;\n    cin >> length >> i;\n    if (0 <= i && i < length)\n        cout << \"inside\\n\";\n    else\n        cout << \"outside\\n\";\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int length, i;\n    cin >> length >> i;\n    if (0 <= i && i < length) {\n        cout << \"inside\\n\";\n    } else {\n        cout << \"outside\\n\";\n    }\n}",
       "caption": "For input 5 5 this prints outside. Write both comparisons explicitly. C++ evaluates a chained comparison like 0 ≤ i < length in two separate steps."
     }
   ],
@@ -24,14 +30,14 @@
     "output": "16",
     "explanation": "Two complete rows occupy 12 slots. Four more steps reach slot 16."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int w,h,x,y;\n    cin >> w >> h >> x >> y;\n    // Reject a bad column or row before flattening.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int w, h, x, y;\n    cin >> w >> h >> x >> y;\n    // Reject a bad column or row before flattening.\n}",
   "hint": "How many complete rows come before row Y?",
   "why": "A valid row Y owns exactly the half-open interval from `Y*W` through `(Y+1)*W` exclusive. Adding a column in [0,W) selects one of those entries uniquely. An invalid column might select a different valid row, so rejecting it is essential.",
   "solutions": [
     {
       "title": "Guard both axes",
       "note": "The largest index is 99,999,999, within a signed 32-bit integer.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int w,h,x,y;\n    cin >> w >> h >> x >> y;\n    if (x<0 || x>=w || y<0 || y>=h) cout << -1;\n    else cout << y*w+x;\n    cout << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int w, h, x, y;\n    cin >> w >> h >> x >> y;\n    if (x < 0 || x >= w || y < 0 || y >= h) {\n        cout << -1;\n    } else {\n        cout << y * w + x;\n    }\n    cout << '\\n';\n}"
     }
   ],
   "build": "Implement `indexOf` in `raster.hpp`. Compile the kit checks and run `./checks 1`. Test one extra point just to the left of row 1. It must leave row 0 untouched.",

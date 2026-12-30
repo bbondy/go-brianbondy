@@ -6,14 +6,20 @@
     {
       "title": "A pixel covers an area",
       "body": "A thin telescope railing can slip between widely spaced sample centers. Moving the camera slightly can make it blink on and off. Supersampling takes several measurements per output pixel. The average approximates the fraction covered by the railing.\n\nRender at twice the width and height and double the focal length. Each output pixel now receives four centers at quarter and three-quarter offsets. The geometry keeps the same framing. Each of the four samples needs its own depth test.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int y=0; y<2; ++y)\n        for (int x=0; x<2; ++x)\n            cout << (x+.5)/2 << ' ' << (y+.5)/2 << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int y = 0; y < 2; ++y) {\n        for (int x = 0; x < 2; ++x) {\n            cout << (x + 0.5) / 2 << ' ' << (y + 0.5) / 2 << '\\n';\n        }\n    }\n}",
       "caption": "The four positions form a small square around the old center."
     },
     {
       "title": "Use the high-resolution stride",
       "body": "For a destination at (x,y), the source block starts at (2x,2y). With source width S, row-major index i is `2y S+2x`. Its neighbors are i+1, i+S and i+S+1. Adding two instead of S accidentally samples the next block horizontally.\n\nAverage each color channel independently. A resolved color is ready for display, but a single averaged depth would not preserve the visibility decisions from the four independent samples.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int i=2,S=6;\n    for (int j : {i,i+1,i+S,i+S+1})\n        cout << j << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int i = 2, S = 6;\n    for (int j : {i, i + 1, i + S, i + S + 1}) {\n        cout << j << '\\n';\n    }\n}",
       "caption": "The inputs are at 2, 3, 8 and 9. The row below is six addresses away."
+    },
+    {
+      "title": "Resolve visibility before mixing colors",
+      "body": "Consider one output pixel on the edge of a roof. Its four smaller samples can see different objects. The sky panel B reaches every sample with a depth score of 8. A narrow post G covers the left column with score 10. A red roof R covers the top row with score 12. A higher score means a nearer surface.\n\nDraw each shape on a two-by-two square. The upper-left sample receives all three contributions, so the roof hides the post there. The lower-left sample can still see the post. Keep these visibility decisions while you shade the winners. The three visible colors are red (200, 0, 0), green (0, 160, 0) and blue (0, 0, 120).",
+      "code": "Candidates             Winners\nR G B    R B           R    R\n  G B      B           G    B",
+      "caption": "What RGB value reaches the display? Two red contributions, one green and one blue average to (100, 40, 30). Keeping only the best score for the entire pixel would give solid red and erase both lower samples. Their separate decisions explain the softer outline."
     }
   ],
   "task": "Downsample a grayscale frame by two on each axis. Average each disjoint 2 by 2 block and round once to nearest with halves up.",
@@ -24,19 +30,19 @@
     "output": "64 11",
     "explanation": "The first block sums to 255, the second to 42. Their means are 63.75 and 10.5."
   },
-  "starter": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int w,h;\n    cin >> w >> h;\n    vector<int> data(w*h);\n    for (int& v : data) cin >> v;\n    // Move the source row and column by two each time.\n}",
+  "starter": "#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nint main() {\n    int w, h;\n    cin >> w >> h;\n\n    vector<int> data(w * h);\n    for (int& v : data) {\n        cin >> v;\n    }\n\n    // Move the source row and column by two each time.\n}",
   "hint": "Add two to a block sum before dividing by four.",
   "why": "The even dimensions partition the source into nonoverlapping blocks. The top-left positions have even coordinates, so adding one to either coordinate stays in bounds. Each sample contributes to one output exactly once.",
   "solutions": [
     {
       "title": "Walk the flattened image",
       "note": "This uses the original stride and retains the full source buffer.",
-      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int w,h;\n    cin >> w >> h;\n    vector<int> data(w*h);\n    for (int& v : data) cin >> v;\n    for (int y=0; y<h; y+=2) {\n        for (int x=0; x<w; x+=2) {\n            int i=y*w+x;\n            int sum=data[i]+data[i+1]+data[i+w]+data[i+w+1];\n            if (x) cout << ' ';\n            cout << (sum+2)/4;\n        }\n        cout << '\\n';\n    }\n}"
+      "code": "#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nint main() {\n    int w, h;\n    cin >> w >> h;\n\n    vector<int> data(w * h);\n    for (int& v : data) {\n        cin >> v;\n    }\n\n    for (int y = 0; y < h; y += 2) {\n        for (int x = 0; x < w; x += 2) {\n            int i = y * w + x;\n            int sum = data[i] + data[i + 1] + data[i + w] + data[i + w + 1];\n            if (x) {\n                cout << ' ';\n            }\n            cout << (sum + 2) / 4;\n        }\n        cout << '\\n';\n    }\n}"
     },
     {
       "title": "Accumulate two rows",
       "note": "O(W) extra space permits output as soon as each source row pair arrives.",
-      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int w,h;\n    cin >> w >> h;\n    for (int y=0; y<h; y+=2) {\n        vector<int> sums(w/2);\n        for (int row=0; row<2; ++row)\n            for (int x=0; x<w; ++x) {\n                int v;\n                cin >> v;\n                sums[x/2]+=v;\n            }\n        for (int x=0; x<w/2; ++x) {\n            if (x) cout << ' ';\n            cout << (sums[x]+2)/4;\n        }\n        cout << '\\n';\n    }\n}"
+      "code": "#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nint main() {\n    int w, h;\n    cin >> w >> h;\n\n    for (int y = 0; y < h; y += 2) {\n        vector<int> sums(w / 2);\n        for (int row = 0; row < 2; ++row) {\n            for (int x = 0; x < w; ++x) {\n                int v;\n                cin >> v;\n                sums[x / 2] += v;\n            }\n        }\n        for (int x = 0; x < w / 2; ++x) {\n            if (x) {\n                cout << ' ';\n            }\n            cout << (sums[x] + 2) / 4;\n        }\n        cout << '\\n';\n    }\n}"
     }
   ],
   "build": "Write `resolve`. The high-resolution frame includes already shaded colors and background. Compare one frame rendered directly at 800 × 500 and another resolved from 1600 × 1000. Inspect the rim of the dome.",

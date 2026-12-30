@@ -11,7 +11,7 @@
     },
     {
       "title": "Replacement and editing have different contracts",
-      "body": "Operation 0 replaces the complete byte at row y. The value field is the new row. The previous row and x have no effect. For example, two assignments of 128 then 1 to row zero leave only the final 1.\n\nOperation 3 toggles a point. It uses x and y and ignores value. This operation must read the current row, apply a mask and write the result back. The order of the commands matters. A later replacement can erase a previous toggle, while a toggle after a replacement changes the new pattern.\n\nYou can debug with tiny streams. For a replacement at row 0 with x = 0 the command word is just the new byte. For a toggle at (0, 0) with value 0, the command is 49152. Trace the three examples below before coding.",
+      "body": "Operation 0 replaces the complete byte at row y. The value field is the new row. The previous row and x have no effect. For example, two assignments of 128 then 1 to row zero leave only the final 1.\n\nOperation 3 toggles a point. It uses x and y and ignores value. This operation must read the current row, apply a mask and write the result back. The order of the commands matters. A later replacement can erase a previous toggle, while a toggle after a replacement changes the new pattern.\n\nYou can debug with tiny streams. For a replacement at row 0 with x = 0 the command word is just the new byte. For a toggle at (0, 0) with value 0, the command is 49152. Trace the three examples below before coding. Remember to put the count before the commands. To try the first example, enter `2 1 49152`.",
       "table": [
         [
           "Sequence of words",
@@ -38,7 +38,7 @@
   ],
   "task": "Implement the first two actions of the controller. Accept a stream containing only op 0, which replaces row y with value, and op 3, which toggles point (x, y). A new run begins with a blank display. Ignore x for op 0 and ignore value for op 3, even when those fields contain nonzero numbers.",
   "input": "An integer n from 0 through 64 followed by n command words from 0 through 65535. Bits 15–14 are op (0 or 3), bits 13–11 are y, bits 10–8 are x and bits 7–0 are value.",
-  "output": "After every command has been applied, print the eight final row values once, top to bottom. Use one unsigned decimal byte per line.",
+  "output": "After the entire stream, print the eight final row values once, top to bottom. A count of zero still produces eight output lines. Use one unsigned decimal byte per line.",
   "sample": {
     "input": "3\n129 49152 65280",
     "output": "1\n0\n0\n0\n0\n0\n0\n1",

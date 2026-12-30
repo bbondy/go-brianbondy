@@ -5,7 +5,7 @@
   "sections": [
     {
       "title": "Design the wire format",
-      "body": "A laptop sending a drawing to a small controller needs a shared representation. Sending a whole image for each pixel change would repeat a lot of information. We’ll use one 16-bit command per drawing action. The two highest bits hold an operation code, often shortened to opcode. It chooses the action. The other parts tell the action where and how to work.\n\nHere is our field layout, with bit 15 at the left and bit 0 at the right. A vertical divider on paper is enough to separate the fields. The number of possible rows and columns tells us how wide each field should be. Eight possibilities require three bits. Four operations require two. That leaves eight bits for data.\n\nWe’ll enter words as decimal integers so every test uses the same input services you already know. The value is the whole combination of bits. There is no conversion to a string of binary digits inside the program.",
+      "body": "A laptop sending a drawing to a small controller needs a shared representation. Sending a whole image for each pixel change would repeat a lot of information. We’ll use one 16-bit command per drawing action. The two highest bits hold an operation code, often shortened to opcode. It chooses the action. The other parts tell the action where and how to work.\n\nHere is our field layout, with bit 15 at the left and bit 0 at the right. A vertical divider on paper is enough to separate the fields. The number of possible rows and columns tells us how wide each field should be. Eight possibilities require three bits. Four operations require two. That leaves eight bits for data.\n\nWe’ll enter each command as one decimal integer. The command occupies only the low 16 bits of a 32-bit register. When we say “command word” we mean this 16-bit packet. A machine word loaded with `lw` still occupies four bytes. There is no conversion to a string of binary digits inside the program.",
       "table": [
         [
           "Positions",
@@ -77,7 +77,7 @@
       ]
     }
   ],
-  "task": "Write a diagnostic decoder. Read one word and report all four fields, even if some would be unused by the drawing action. No drawing is required yet. This exercise permits every 16-bit pattern, including values that would be invalid as line lengths.",
+  "task": "Write a diagnostic decoder. Read one 16-bit command and report all four fields, even if some would be unused by the drawing action. No drawing is required yet. This exercise permits every 16-bit pattern, including values that would be invalid as line lengths.",
   "input": "One decimal integer `word` from 0 through 65535 inclusive.",
   "output": "Print four decimal integers on separate lines in this exact order, `op`, `y`, `x`, `value`.",
   "sample": {

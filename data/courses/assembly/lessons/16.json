@@ -53,7 +53,7 @@
   },
   "starter": "li a7, 5\necall\nli t0, 256\n# Store the input and use four byte loads.\nli a7, 1\n# Each ecall below prints the current a0.\necall\necall\necall\necall\nli a7, 10\necall",
   "hint": "Keep the base address in t0. Once you have stored the word, a0 is free to hold a different byte before each print.",
-  "why": "A little-endian word store places bits 7–0 at the base, 15–8 one byte later, 23–16 two bytes later and 31–24 three bytes later. Each lbu zero-extends exactly one of those byte patterns. The original sign can affect the top row of bits in the register without making any loaded byte negative.",
+  "why": "A little-endian word store places bits 7–0 at the base, 15–8 one byte later, 23–16 two bytes later and 31–24 three bytes later. Each lbu zero-extends exactly one of those byte patterns. Bit 31 of a negative input appears in the byte at address 259, the fourth displayed row. An unsigned byte load reports that row as a number from 128 through 255.",
   "solutions": [
     {
       "title": "Inspect adjacent byte offsets",

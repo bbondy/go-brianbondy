@@ -6,13 +6,44 @@
     {
       "title": "Where the edge crosses",
       "body": "An edge from A to B has depth `az+t(bz−az)`. To find the point at depth n, solve for `t=(n−az)/(bz−az)`. A crossing puts t between zero and one, even if the edge goes from far to near.\n\nFor an edge from depth −1 to 7 and near plane 1, t is 2/8. Keeping the visible portion avoids projecting through zero. Moving the original endpoint straight along z instead would distort the geometry.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double t=(1.0-(-1))/(7-(-1));\n    cout << t << ' ' << 8+(0-8)*t << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    double t = (1.0 - (-1)) / (7 - (-1));\n    cout << t << ' ' << 8 + (0 - 8) * t << '\\n';\n}",
       "caption": "The x coordinate travels one quarter of the way from 8 toward 0, reaching 6."
+    },
+    {
+      "title": "A rail viewed end-on",
+      "body": "Look at a rail from above. Its near endpoint is at (x,z)=(1,1) and its far endpoint at (5,5). Every point on it has x equal to z. From the camera at the origin the rail points directly away along a single ray. All its points should therefore land at the same horizontal position in the picture.\n\nPlace the near plane at z=3 and use focal length 12. Walking along the rail to that plane reaches (3,3). Sliding the near endpoint forward by changing its depth alone would create the point (1,3), which lies off the original rail. Compare the projected offsets from the image center to see how large the error becomes.",
+      "table": [
+        [
+          "Point",
+          "x",
+          "z",
+          "Horizontal offset in pixels"
+        ],
+        [
+          "Far endpoint",
+          "5",
+          "5",
+          "12"
+        ],
+        [
+          "True cut",
+          "3",
+          "3",
+          "12"
+        ],
+        [
+          "Depth changed alone",
+          "1",
+          "3",
+          "4"
+        ]
+      ],
+      "caption": "How long would the visible rail appear horizontally after that shortcut? It would stretch eight pixels from offset 4 to offset 12. The true horizontal span is zero. Clipping keeps the new endpoint on the original segment even when several world points project to one spot."
     },
     {
       "title": "Carry the paint along",
       "body": "A vertex also tells which place on a surface pattern belongs there. Call these two coordinates u and v. At a newly cut point interpolate them with the same t used for position. Otherwise a checkerboard can slide when the camera approaches.\n\nPostpone clipping in image x and y until we know the screen bounding box. Clipping the near plane comes first because even the projected coordinates depend on a safe z.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double t=.75;\n    for (double start : {4,8})\n        cout << start+(12-start)*t << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    double t = 0.75;\n    for (double start : {4, 8}) {\n        cout << start + (12 - start) * t << '\\n';\n    }\n}",
       "caption": "Two different attributes end at the same target 12. At t=0.75 their values are 10 and 11."
     }
   ],
@@ -24,14 +55,14 @@
     "output": "0 6",
     "explanation": "Depth advances three of six units, so each attribute is at its midpoint."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n,x,z,u,X,Z,U;\n    cin >> n >> x >> z >> u >> X >> Z >> U;\n    // Keep the common depth denominator until the last division.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int nearZ;\n    int x0, z0, u0;\n    int x1, z1, u1;\n    cin >> nearZ;\n    cin >> x0 >> z0 >> u0;\n    cin >> x1 >> z1 >> u1;\n    // Keep the common depth denominator until the last division.\n}",
   "hint": "Use the same numerator and denominator for both attribute changes.",
   "why": "The depth varies linearly with nonzero slope, giving a unique t. Substitution into each linear attribute yields its intersection value. Reversing endpoints reverses the sign of the denominator but changes t to 1−t, preserving the point.",
   "solutions": [
     {
       "title": "Interpolate differences",
       "note": "The guaranteed integer results make signed integer division exact.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n,x,z,u,X,Z,U;\n    cin >> n >> x >> z >> u >> X >> Z >> U;\n    auto cut = [&](int a,int b) {\n        return a+(b-a)*(n-z)/(Z-z);\n    };\n    cout << cut(x,X) << ' ' << cut(u,U) << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int nearZ;\n    int x0, z0, u0;\n    int x1, z1, u1;\n    cin >> nearZ;\n    cin >> x0 >> z0 >> u0;\n    cin >> x1 >> z1 >> u1;\n    auto cut = [&](int a, int b) {\n        return a + (b - a) * (nearZ - z0) / (z1 - z0);\n    };\n    cout << cut(x0, x1) << ' ' << cut(u0, u1) << '\\n';\n}"
     }
   ],
   "build": "Write `cut` for all coordinates and both UV components. Assign z directly to `nearZ` so later plane tests recognize it exactly. Check a crossing in each direction.",

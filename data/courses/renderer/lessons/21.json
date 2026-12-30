@@ -6,14 +6,51 @@
     {
       "title": "The midpoint trap",
       "body": "Place one point at depth 2 and another at depth 6. A point halfway along their projected segment generally lies closer than depth 4. The nearer end spreads farther across the image. Linear interpolation of the two depths on the screen gives the wrong answer.\n\nInstead interpolate `q=1/z`. At the screen midpoint the mean of 1/2 and 1/6 is 1/3, so the depth there is 3. The nearer sample has the larger q.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double q=.5/2+.5/6;\n    cout << 1/q << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    double q = 0.5 / 2 + 0.5 / 6;\n    cout << 1 / q << '\\n';\n}",
       "caption": "The correct midpoint depth is 3. A wall at 3.5 would be behind the segment at that pixel."
     },
     {
       "title": "Why reciprocals work",
       "body": "A plane away from the eye has equation `aX+bY+cZ=d` with nonzero d. Divide through by Z. Then `1/Z=(a X/Z + b Y/Z + c)/d`. The quantities X/Z and Y/Z are projected coordinates up to fixed viewport shifts and scales. This makes reciprocal depth affine on the screen.\n\nUse an exact common scale for the next exercise. If all vertex depths divide 120, each scaled reciprocal `120/z` is an integer. The kit instead keeps q in a double.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int z : {2,3,4,5})\n        cout << 120/z << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int z : {2, 3, 4, 5}) {\n        cout << 120 / z << '\\n';\n    }\n}",
       "caption": "The scaled values are 60, 40, 30 and 24."
+    },
+    {
+      "title": "Locate a real point on a projected beam",
+      "body": "Look down on a straight beam extending away from the camera. Its near end is at sideways position X = 0 and depth Z = 3. Its far end is at X = 12 and Z = 12. Ignore the viewport shift and use a focal length of one, so horizontal screen position is X divided by Z.\n\nMark a point a fifth of the way along the physical beam. Move one fifth of 12 sideways and one fifth of the depth change of 9 forward. The mark lands at (2.4, 4.8). It projects to 0.5, halfway across the entire visible span. Mark the physical halfway point as well. After projection it sits much farther to the right. A ruler on the picture measures a different fraction of the journey from a ruler on the beam.",
+      "table": [
+        [
+          "Physical fraction",
+          "X",
+          "Z",
+          "Screen X/Z"
+        ],
+        [
+          "0",
+          "0",
+          "3",
+          "0"
+        ],
+        [
+          "1/5",
+          "2.4",
+          "4.8",
+          "0.5"
+        ],
+        [
+          "1/2",
+          "6",
+          "7.5",
+          "0.8"
+        ],
+        [
+          "1",
+          "12",
+          "12",
+          "1"
+        ]
+      ],
+      "caption": "Which mark should a screen sample at 0.8 see? It lies over the physical midpoint at depth 7.5. Blend the endpoint reciprocals with screen weights 0.2 and 0.8. Each contributes 1/15. The total is 2/15, whose inverse is 7.5."
     }
   ],
   "task": "Interpolate scaled reciprocal depth at a sample. Use the area weights BC, CA, AB, and take the floor only after the weighted average.",
@@ -24,14 +61,14 @@
     "output": "42",
     "explanation": "The scaled reciprocals are 60, 40, 30. The weighted mean is 170/4=42.5."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a,b,c,x,y,z;\n    cin >> a >> b >> c >> x >> y >> z;\n    // Scale each inverse before weighting.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int a, b, c, x, y, z;\n    cin >> a >> b >> c >> x >> y >> z;\n\n    // Scale each inverse before weighting.\n}",
   "hint": "Convert each vertex to q before taking any average.",
   "why": "The screen-linear expression for 1/Z is reproduced by barycentric interpolation. The scale 120 can be moved inside the sum because it is constant. The final positive integer division floors once. Taking a reciprocal of the mean depth instead generally gives a different answer.",
   "solutions": [
     {
       "title": "Common units for reciprocals",
       "note": "Each division inside the sum is exact by the input guarantee.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a,b,c,x,y,z;\n    cin >> a >> b >> c >> x >> y >> z;\n    int sum=a*(120/x)+b*(120/y)+c*(120/z);\n    cout << sum/(a+b+c) << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int a, b, c, x, y, z;\n    cin >> a >> b >> c >> x >> y >> z;\n\n    int sum = a * (120 / x) + b * (120 / y) + c * (120 / z);\n    cout << sum / (a + b + c) << '\\n';\n}"
     }
   ],
   "build": "Add `reciprocal`. In the kit `Screen.q` already stores the unscaled inverse depth. Check endpoints and the midpoint of the 2-to-6 example. Inverting twice would incorrectly recover the linear depth average.",

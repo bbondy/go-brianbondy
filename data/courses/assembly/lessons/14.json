@@ -7,7 +7,7 @@
       "title": "Build a number one digit at a time",
       "body": "Imagine typing binary digits into a calculator. If the display says `101` and you type `1`, the display should become `1011`. A left shift by one creates the open position. OR with the new digit fills it. A digit of zero still matters because it moves the earlier digits left.\n\nThe following example reads a positive count followed by that many binary digits, highest digit first. Keep the count at most 16 for this experiment. The running value is called an accumulator. It summarizes the part of the stream processed so far.",
       "code": "li a7, 5\necall\nmv t0, a0\nli t1, 0\nagain:\n    ecall\n    slli t1, t1, 1\n    or t1, t1, a0\n    addi t0, t0, -1\n    bne t0, zero, again\nmv a0, t1\nli a7, 1\necall\nli a7, 10\necall",
-      "caption": "With `4 1 0 1 1`, the intermediate values are 1, 2, 5 and 11. Try dropping the final digit. The value before its arrival was 5."
+      "caption": "With `4 1 0 1 1`, the intermediate values are 1, 2, 5 and 11. Now enter `3 1 0 1`. Both the count and the digit list are shorter, and the result is 5. Leaving the count at 4 would request a missing fourth digit."
     },
     {
       "title": "Take digits from the other end",

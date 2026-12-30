@@ -13,7 +13,7 @@
       "title": "Use an index when you know the position",
       "body": "You can also jump straight to an element. The offset in a load instruction must be a literal. To use a variable index, compute the address using ordinary register arithmetic. One option is to add the base to the index and load from offset zero. Another is to keep the index in a register and use a small, known base as the immediate offset.\n\nThis example puts a sample word at 80, then reads one byte selected by an index from 0 through 3. The first element lives at 80, so an index of 0 must leave that address unchanged.",
       "code": "li a7, 5\necall\nli t0, 0x11223344\nsw t0, 80(zero)\naddi t1, a0, 80\nlbu a0, 0(t1)\nli a7, 1\necall\nli a7, 10\necall",
-      "caption": "Input 2 gives address 82 and returns 34, the decimal interpretation of `0x22`. Replace the last two lines of the calculation with `lbu a0, 80(a0)`. The machine uses the old index before it writes the loaded value.",
+      "caption": "Input 2 gives address 82 and returns 34, the decimal interpretation of `0x22`. Replace the pair `addi t1, a0, 80` and `lbu a0, 0(t1)` with the single instruction `lbu a0, 80(a0)`. The machine uses the old index before it writes the loaded value.",
       "table": [
         [
           "Index",
@@ -47,7 +47,7 @@
     "output": "1",
     "explanation": "Row 3 has value 16, whose only lit pixel is at column 3. The eight rows together draw a diagonal."
   },
-  "starter": "li t0, 256\nli t1, 264\nli a7, 5\n# Read eight bytes before reading x and y.\necall\nmv t2, a0       # x\necall           # y\n# Find the chosen byte and test one position.\nli a7, 1\necall\nli a7, 10\necall",
+  "starter": "li t0, 256\nli t1, 264\nli a7, 5\n# Insert your eight-row read and store loop here.\n\n# The picture is ready. Service 5 now reads the coordinates.\necall           # x\nmv t2, a0       # x\necall           # y\n# Find the chosen byte and test one position.\nli a7, 1\necall\nli a7, 10\necall",
   "hint": "Use the pointer after the last store to decide when the picture is complete. The coordinate y is an offset from the original base, even after that pointer moved.",
   "why": "Exactly eight stores fill consecutive addresses starting at 256. Row y then lives at 256 + y. The mask 128 shifted right by x selects its column. A nonzero masked value might equal 128 rather than 1, so normalize it with an unsigned comparison against zero before printing.",
   "solutions": [

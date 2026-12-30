@@ -6,13 +6,19 @@
     {
       "title": "Two similar triangles",
       "body": "Draw a ray from the eye through (x,z) in a top view. A virtual image plane at distance f intersects the ray at horizontal offset h. The small and large right triangles share an angle, so `h/f=x/z`. Rearranging gives `h=f x/z`. A more distant object occupies less of the image.\n\nMeasure f in pixels. Using the same f on both axes preserves square proportions, even in a wide image. A larger focal length magnifies the central region.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (double z : {2,4,8})\n        cout << 12*2/z << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (double z : {2, 4, 8}) {\n        cout << 12 * 2 / z << '\\n';\n    }\n}",
       "caption": "A point two units to the right appears 12, 6 and 3 pixels from center."
+    },
+    {
+      "title": "Find the width of the visible world",
+      "body": "Look down on a camera through a ceiling plan. A horizontal image 120 pixels wide reaches 60 pixels to either side of the optical axis, the direction straight ahead. With a focal length of 90 pixels, the ray through the right edge has horizontal displacement divided by depth equal to `60/90 = 2/3`. The left edge has the opposite slope.\n\nFollow those two boundary rays into the room. Six units ahead they reach x values −4 and 4. Twelve units ahead they reach −8 and 8. A wall can therefore fit in the picture at the far end of the room while extending outside it near the camera. This widening region is one reason a perspective image conveys distance.",
+      "code": "Top view       left edge    center    right edge\n\nz = 12        -8  *-----------+-----------*  8\n                     \\        |        /\nz =  6             -4  *------+------*  4\n                          \\   |   /\nz =  0                       eye",
+      "caption": "How far back must the camera stand to frame a centered wall ten units wide, parallel to the image plane? Each side needs five units of space. With slope 2/3 the minimum depth is `5 ÷ (2/3) = 7.5` units. At that depth its ends meet the image boundaries."
     },
     {
       "title": "Continuous image coordinates",
       "body": "Place the top-left corner of the image at (0,0). The center of a W by H image is `(W/2,H/2)` with real division. Camera up increases y, while a screen row increases downward. Subtract the vertical offset.\n\nA projected vertex can lie outside the image. Keep its coordinates so an edge can cross back into view. Depth zero is different. Division there has no meaning. We will cut triangles against a positive near plane.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double h=5;\n    cout << h/2 << ' ' << h/2-1 << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    double h = 5;\n    cout << h / 2 << ' ' << h / 2 - 1 << '\\n';\n}",
       "caption": "A height of five puts the center at 2.5, and a one-pixel upward offset reaches 1.5."
     }
   ],
@@ -24,14 +30,14 @@
     "output": "15 2",
     "explanation": "The center (4.5,2.5) shifts right 3 and up 1.5. Doubling gives (15,2)."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int w,h,f,x,y,z;\n    cin >> w >> h >> f >> x >> y >> z;\n    // Double the expression before integer division.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int width, height, focal;\n    int x, y, z;\n    cin >> width >> height >> focal;\n    cin >> x >> y >> z;\n    // Double the expression before integer division.\n}",
   "hint": "Double the screen center as well as the displacement.",
   "why": "Multiplying the pinhole equations by two leaves a center of (W,H). The divisibility promise makes both offset quotients exact. Computing x/z first would lose fractional slopes.",
   "solutions": [
     {
       "title": "Doubled viewport",
       "note": "Each coordinate takes one exact division.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int w,h,f,x,y,z;\n    cin >> w >> h >> f >> x >> y >> z;\n    cout << w+2*f*x/z << ' ' << h-2*f*y/z << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int width, height, focal;\n    int x, y, z;\n    cin >> width >> height >> focal;\n    cin >> x >> y >> z;\n    cout << width + 2 * focal * x / z << ' ' << height - 2 * focal * y / z\n         << '\\n';\n}"
     }
   ],
   "build": "Add `project` to the kit. Return ordinary continuous coordinates, `q=1/z` and the original UV pair. Draw a wireframe using only vertices with depth at least one. Move the camera back and check that the wireframe shrinks.",

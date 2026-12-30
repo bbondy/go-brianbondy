@@ -42,7 +42,7 @@
       ]
     }
   ],
-  "task": "A device reports a 16-bit reading, but the upper byte must be replaced with a fresh calibration byte. Store the original halfword, update only the higher byte and report the new pattern under both signed and unsigned interpretations.",
+  "task": "A device reports a 16-bit reading, but the upper byte must be replaced with a fresh calibration byte. Report the updated pattern under both signed and unsigned interpretations. First practise the memory operations by storing the original halfword and replacing only its higher byte. You can then compare your result with a version that keeps the fields in registers.",
   "input": "Two decimal integers `reading high`. The reading lies between 0 and 65535 and the new high byte lies between 0 and 255.",
   "output": "Print the signed 16-bit interpretation on the first line and the unsigned 16-bit interpretation on the second.",
   "sample": {

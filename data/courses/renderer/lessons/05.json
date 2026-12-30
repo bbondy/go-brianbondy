@@ -6,14 +6,20 @@
     {
       "title": "A point and an arrow",
       "body": "In the observatory scene x runs to the right from the initial front view, y points up and positive z goes away from that camera. A point locates a window. A vector describes a displacement, such as the move from its sill to its lintel. They share the same three-number representation.\n\nWhen a point moves by an arrow, add corresponding components. If the arrow points mostly down, its y component is negative. A sloping roof edge can change all three coordinates at once.",
-      "code": "#include <iostream>\nusing namespace std;\n\nstruct Vec { int x,y,z; };\nint main() {\n    Vec roof{4,7,-2}, move{-2,1,3};\n    Vec tip{roof.x+move.x,roof.y+move.y,roof.z+move.z};\n    cout << tip.x << ' ' << tip.y << ' ' << tip.z << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nstruct Vec {\n    int x, y, z;\n};\n\nint main() {\n    Vec roof{4, 7, -2}, move{-2, 1, 3};\n    Vec tip{roof.x + move.x, roof.y + move.y, roof.z + move.z};\n    cout << tip.x << ' ' << tip.y << ' ' << tip.z << '\\n';\n}",
       "caption": "The tip reaches (2,8,1). The move itself has no fixed position."
     },
     {
       "title": "Find the missing arrow",
       "body": "To recover an arrow d from endpoints A and B, solve `A+d=B` separately on each axis. The result is destination minus source. Translating both endpoints by any common offset T cancels because `(B+T)−(A+T)=B−A`.\n\nThis is why a wall can be moved without changing the direction it faces. Start both of its edge vectors at one corner. Swapping one subtraction later flips a lighting calculation.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a=7,b=-3;\n    for (int move : {-8,0,10})\n        cout << (b+move)-(a+move) << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int a = 7, b = -3;\n    for (int move : {-8, 0, 10}) {\n        cout << (b + move) - (a + move) << '\\n';\n    }\n}",
       "caption": "All three outputs are −10. Subtraction order determines the sign."
+    },
+    {
+      "title": "Walk around a closed window",
+      "body": "Trace the four sides of a window on a sloped roof. The bottom edge goes four units to the right. The next edge goes three units up and two units deeper into the scene. Although the sketch is flat, keep that depth change in your record. After two moves the total displacement is (4,3,2).\n\nThe opposite edges of this rectangular window have equal lengths and opposite directions. Adding the four arrows should bring you back to your starting point, wherever the window is mounted. That gives you a useful way to check a mesh by hand. Run around its boundary and add the displacements one component at a time. The sum around any closed loop must be zero.",
+      "code": "D ◄──────── C      A to B    ( 4,  0,  0)\n│           ▲      B to C    ( 0,  3,  2)\n│           │      C to D    (-4,  0,  0)\n▼           │      D to A    ( 0, -3, -2)\nA ────────► B",
+      "caption": "If the lower-left corner A is at (2,1,5), where is C? Both routes from A give (6,4,7). A trace that ends two units deeper than it began suggests a missing −2 on the return edge."
     }
   ],
   "task": "Find the two directed edges AB and AC of a 3D triangle.",
@@ -24,14 +30,14 @@
     "output": "3 0 -4\n-1 2 5",
     "explanation": "Both arrows start at (2,3,4). The second arrow goes left one, up two and forward five."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x,y,z;\n    cin >> x >> y >> z;\n    for (int i=0; i<2; ++i) {\n        int a,b,c;\n        cin >> a >> b >> c;\n        // Print the edge from the shared anchor.\n    }\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int x, y, z;\n    cin >> x >> y >> z;\n    for (int i = 0; i < 2; ++i) {\n        int a, b, c;\n        cin >> a >> b >> c;\n        // Print the edge from the shared anchor.\n    }\n}",
   "hint": "The second edge still begins at the first input point.",
   "why": "Adding the printed vector back to A must reconstruct the corresponding destination on all three axes. A coincident pair produces three zeros. Retaining A throughout avoids accidentally computing BC.",
   "solutions": [
     {
       "title": "Keep the shared origin",
       "note": "Only the anchor and current point need to be stored.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x,y,z;\n    cin >> x >> y >> z;\n    for (int i=0; i<2; ++i) {\n        int a,b,c;\n        cin >> a >> b >> c;\n        cout << a-x << ' ' << b-y << ' ' << c-z << '\\n';\n    }\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int x, y, z;\n    cin >> x >> y >> z;\n    for (int i = 0; i < 2; ++i) {\n        int a, b, c;\n        cin >> a >> b >> c;\n        cout << a - x << ' ' << b - y << ' ' << c - z << '\\n';\n    }\n}"
     }
   ],
   "build": "Write `sub` in `raster.hpp`. Its first parameter is the destination. Verify `sub(B,A)+A` recovers B using the kit’s vector addition. Translate all vertices of your wireframe and compare the two arrows.",

@@ -6,14 +6,42 @@
     {
       "title": "Inside all three half-planes",
       "body": "Each directed edge bounds a half-plane. A positive-area triangle is the intersection of its three inward half-planes. For a sample to pass, all three edge tests must accept. Swap B and C for negative area. Skip a zero-area face.\n\nTo sample integer-coordinate triangles at pixel centers, double each vertex coordinate and use odd integers `(2x+1,2y+1)` for the centers. Scaling both axes by two multiplies every determinant by four, preserving signs and exact ties.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i=0; i<4; ++i)\n        cout << 2*i+1 << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int i = 0; i < 4; ++i) {\n        cout << 2 * i + 1 << '\\n';\n    }\n}",
       "caption": "Centers 0.5 through 3.5 become 1, 3, 5 and 7 on the doubled grid."
     },
     {
       "title": "Trace one square",
       "body": "Take the positive triangle (0,0), (2,0), (0,2). The diagonal edge runs down and left. A center on x+y=2 belongs to the companion triangle because the diagonal is exclusive here. Only center (0.5,0.5) passes all three tests.\n\nFor small exercises it is useful to scan the full image. Once that version is trustworthy, compare its output with a bounded incremental walk. Matching masks prove the optimization preserved coverage for that input.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int y=0; y<2; ++y) {\n        for (int x=0; x<2; ++x)\n            cout << (2*x+1+2*y+1<4 ? '#' : '.');\n        cout << '\\n';\n    }\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int y = 0; y < 2; ++y) {\n        for (int x = 0; x < 2; ++x) {\n            cout << (2 * x + 1 + 2 * y + 1 < 4 ? '#' : '.');\n        }\n        cout << '\\n';\n    }\n}",
       "caption": "The rows are #. and .. . This shortcut relies on the particular diagonal."
+    },
+    {
+      "title": "Read a failed coverage test one edge at a time",
+      "body": "Take the triangle A = (1, 1), B = (5, 2), C = (2, 5) in ordinary screen units. Its signed double area is 15. A candidate at (4.5, 4.5) sits inside the bounding square, close to the far corner. Trace the three edge values before turning them into a single yes or no. The BC edge runs down and left by three units on each axis. From B the sample is half a unit left and two and a half units down, giving `−3 × 2.5 − 3 × (−0.5) = −6`.\n\nRecord the three values separately in a debugger. One negative result identifies which side excluded the point. If an interior point produces three negative results, check the traversal order of the triangle.",
+      "table": [
+        [
+          "Sample",
+          "AB",
+          "BC",
+          "CA",
+          "Result"
+        ],
+        [
+          "(2.5, 2.5)",
+          "4.5",
+          "6",
+          "4.5",
+          "Inside"
+        ],
+        [
+          "(4.5, 4.5)",
+          "10.5",
+          "−6",
+          "10.5",
+          "Outside"
+        ]
+      ],
+      "caption": "Both rows add up to 15. Does that prove both centers are inside? The signed pieces still add up outside the triangle because one piece subtracts excess area. The second center fails BC. Doubling the coordinates turns that −6 into −24, preserving the rejection."
     }
   ],
   "task": "Rasterize a single triangle into an ASCII mask using pixel centers, positive winding and the top-left rule from lesson 17. Ignore zero-area triangles. Accept either input winding.",
@@ -24,14 +52,14 @@
     "output": "###.\n##..\n#...",
     "explanation": "The diagonal admits centers with 3x+4y below 12 in continuous coordinates. The first row admits x=0.5, 1.5 and 2.5."
   },
-  "starter": "#include <iostream>\n#include <utility>\nusing namespace std;\n\nstruct Point { long long x,y; };\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft=b.y<a.y || (b.y==a.y && b.x>a.x);\n    return e>0 || (e==0 && topLeft);\n}\n\nint main() {\n    int w,h;\n    Point a,b,c;\n    cin >> w >> h >> a.x >> a.y >> b.x >> b.y >> c.x >> c.y;\n    // Double vertex coordinates. Fix winding before testing centers.\n}",
+  "starter": "#include <iostream>\n#include <utility>\n\nusing namespace std;\n\nstruct Point {\n    long long x, y;\n};\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft = b.y < a.y || (b.y == a.y && b.x > a.x);\n    return e > 0 || (e == 0 && topLeft);\n}\n\nint main() {\n    int w, h;\n    Point a, b, c;\n    cin >> w >> h >> a.x >> a.y >> b.x >> b.y >> c.x >> c.y;\n\n    // Double vertex coordinates. Fix winding before testing centers.\n}",
   "hint": "A sample on an edge still has to pass the other two edges. Handle zero area before relying on signs.",
   "why": "Inside a nondegenerate positive triangle all three signed subareas are nonnegative. Outside, at least one is negative. A zero subarea needs the direction test so adjacent faces cannot both paint the same diagonal. The doubled grid avoids approximate comparisons.",
   "solutions": [
     {
       "title": "Direct center tests",
       "note": "O(W×H) time with constant extra storage. This small reference mask is convenient for checking a faster implementation.",
-      "code": "#include <iostream>\n#include <utility>\nusing namespace std;\n\nstruct Point { long long x,y; };\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft=b.y<a.y || (b.y==a.y && b.x>a.x);\n    return e>0 || (e==0 && topLeft);\n}\n\nint main() {\n    int w,h;\n    cin >> w >> h;\n    auto read = []() {\n        long long x,y;\n        cin >> x >> y;\n        return Point{2*x,2*y};\n    };\n    Point a=read(), b=read(), c=read();\n    long long d=edge(a,b,c);\n    if (d<0) swap(b,c);\n    for (int y=0; y<h; ++y) {\n        for (int x=0; x<w; ++x) {\n            Point p{2*x+1,2*y+1};\n            bool hit=d!=0 && pass(a,b,edge(a,b,p))\n                          && pass(b,c,edge(b,c,p))\n                          && pass(c,a,edge(c,a,p));\n            cout << (hit ? '#' : '.');\n        }\n        cout << '\\n';\n    }\n}"
+      "code": "#include <iostream>\n#include <utility>\n\nusing namespace std;\n\nstruct Point {\n    long long x, y;\n};\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft = b.y < a.y || (b.y == a.y && b.x > a.x);\n    return e > 0 || (e == 0 && topLeft);\n}\n\nint main() {\n    int w, h;\n    cin >> w >> h;\n\n    auto read = []() {\n        long long x, y;\n        cin >> x >> y;\n        return Point{2 * x, 2 * y};\n    };\n    Point a = read();\n    Point b = read();\n    Point c = read();\n    long long d = edge(a, b, c);\n    if (d < 0) {\n        swap(b, c);\n    }\n\n    for (int y = 0; y < h; ++y) {\n        for (int x = 0; x < w; ++x) {\n            Point p{2 * x + 1, 2 * y + 1};\n            bool hit = d != 0\n                       && pass(a, b, edge(a, b, p))\n                       && pass(b, c, edge(b, c, p))\n                       && pass(c, a, edge(c, a, p));\n            cout << (hit ? '#' : '.');\n        }\n        cout << '\\n';\n    }\n}"
     }
   ],
   "build": "Implement `covered` and combine it with `bounds` and `stepX` in a practice scan loop. Draw both halves of a square into a buffer of counters. Every interior pixel should end at one.",

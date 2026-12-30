@@ -6,14 +6,20 @@
     {
       "title": "Separate geometry from connectivity",
       "body": "Two triangles cover a rectangular window. They share two corners, so four vertex records suffice. Store each face as three integer indices into a vertex array. This lets an edit to a shared corner move both faces together.\n\nThe order of each triple still encodes winding. The pair (0,1,2) and (0,2,3) traverses their shared diagonal in opposite directions. Sorting those IDs can flip a face and alter its lighting.",
-      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> heights={2,4,8,16};\n    for (int i : {2,0,3}) cout << heights.at(i) << '\\n';\n}",
+      "code": "#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nint main() {\n    vector<int> heights = {2, 4, 8, 16};\n    for (int i : {2, 0, 3}) {\n        cout << heights.at(i) << '\\n';\n    }\n}",
       "caption": "The three fetched heights are 8, 2, 16. The index is an address, distinct from the value stored there."
     },
     {
       "title": "When to split a seam",
       "body": "A vertex record includes both position and UV. Two faces may meet at the same physical point but require different surface coordinates. Give that point two records if a texture wraps there. Sharing a position alone is insufficient for sharing the full record.\n\nA useful mesh diagnostic is the number of face corners that fetch each vertex. A zero count identifies unused data. Repeated IDs within one face still count as separate fetches and may signal a degenerate face.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int counts[4]={};\n    for (int id : {0,1,2,0,2,3}) ++counts[id];\n    for (int count : counts) cout << count << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int counts[4] = {};\n    for (int id : {0, 1, 2, 0, 2, 3}) {\n        ++counts[id];\n    }\n    for (int count : counts) {\n        cout << count << '\\n';\n    }\n}",
       "caption": "Vertices 0 and 2 each participate twice. The other vertices participate once."
+    },
+    {
+      "title": "Unroll a tower to find a texture seam",
+      "body": "Wrap a printed band around the four sides of a square tower. Cut along one vertical corner and unroll the band on a desk. The top edge has five marks, numbered 0 through 4 from left to right, with the bottom edge directly beneath. When you fold it back around the tower the two ends meet. The physical corner is shared, but one end of the print needs u = 0 and the other needs u = 4.\n\nGive each mark its own vertex record. The top uses IDs 0 through 4 and the bottom uses 5 through 9. The first and last columns coincide in space after folding. Keeping them separate in the vertex table lets the last panel advance smoothly from 3 to 4 across the texture.",
+      "code": "Surface u       0     1     2     3     4\nTop IDs         0-----1-----2-----3-----4\n                |     |     |     |     |\nBottom IDs      5-----6-----7-----8-----9\nFolded pairs    0 meets 4     5 meets 9",
+      "caption": "What coordinate would the physical midpoint of the last panel get if you reused the first column’s records there? Blending 3 and 0 gives 1.5. The intended midpoint is 3.5. The two extra records preserve the print across eight physical corner positions."
     }
   ],
   "task": "Audit an indexed mesh. For each vertex count how many face corners reference it. Count repeated IDs separately.",
@@ -24,14 +30,14 @@
     "output": "0 1 1 2 2",
     "explanation": "Vertex 0 is unused. Both faces fetch 3 and 4."
   },
-  "starter": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int v,f;\n    cin >> v >> f;\n    vector<int> count(v);\n    // Read three indices for every face.\n}",
+  "starter": "#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nint main() {\n    int v, f;\n    cin >> v >> f;\n\n    vector<int> count(v);\n    // Read three indices for every face.\n}",
   "hint": "The sum of the output numbers must be three times F.",
   "why": "Initialize one counter for each possible index. After any prefix of corner reads, the counter at i equals its occurrences in that prefix. A single increment extends the invariant. No geometry lookup or duplicate elimination is required.",
   "solutions": [
     {
       "title": "Count references in one pass",
       "note": "O(V+F) time with O(V) auxiliary memory.",
-      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int v,f;\n    cin >> v >> f;\n    vector<int> count(v);\n    for (int i=0; i<3*f; ++i) {\n        int id;\n        cin >> id;\n        ++count[id];\n    }\n    for (int i=0; i<v; ++i) {\n        if (i) cout << ' ';\n        cout << count[i];\n    }\n    cout << '\\n';\n}"
+      "code": "#include <iostream>\n#include <vector>\n\nusing namespace std;\n\nint main() {\n    int v, f;\n    cin >> v >> f;\n\n    vector<int> count(v);\n    for (int i = 0; i < 3 * f; ++i) {\n        int id;\n        cin >> id;\n        ++count[id];\n    }\n    for (int i = 0; i < v; ++i) {\n        if (i) {\n            cout << ' ';\n        }\n        cout << count[i];\n    }\n    cout << '\\n';\n}"
     }
   ],
   "build": "Add `fetch` in the kit. Fetch each face’s full vertex records in order. Audit `quad` in `scene.hpp`. Its four new vertices should have reference counts 2, 1, 2, 1.",

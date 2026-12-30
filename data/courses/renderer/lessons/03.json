@@ -6,14 +6,20 @@
     {
       "title": "Make a file you can inspect",
       "body": "A portable pixmap in plain form starts with `P3`, then the width and height, then the largest channel value. The rest is a stream of decimal RGB triples in scan order. A 2 by 1 image has six channel numbers after the header. Separate fields with spaces or newlines. We put one pixel on each line for easy comparison.\n\nAn output stream parameter lets the same function write either a terminal or a file. The ampersand in `ostream&` passes the actual stream by reference.",
-      "code": "#include <iostream>\nusing namespace std;\n\nvoid red(ostream& dest) {\n    dest << \"P3\\n2 1\\n255\\n\";\n    dest << \"255 0 0\\n0 0 0\\n\";\n}\nint main() {\n    red(cout);\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nvoid red(ostream& dest) {\n    dest << \"P3\\n2 1\\n255\\n\";\n    dest << \"255 0 0\\n0 0 0\\n\";\n}\n\nint main() {\n    red(cout);\n}",
       "caption": "Redirect this program to red.ppm. The left pixel is red and the right pixel is black."
     },
     {
       "title": "Expand a tiny mask",
       "body": "A mask describes which pixels should show ink. A collection of short strings works well for a hand-built test. Iterating characters from left to right matches scan order. Use a character literal for a single symbol and a string literal for the text to emit.\n\nA file can have the right size and wrong orientation. Try an asymmetric mask. Flipping a diagonal in a square is obvious when only the upper-left corner should be lit.",
-      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    for (string row : {\"..X\",\"X..\"}) {\n        for (char c : row)\n            cout << (c=='X' ? 9 : 0);\n        cout << '\\n';\n    }\n}",
+      "code": "#include <iostream>\n#include <string>\n\nusing namespace std;\n\nint main() {\n    for (string row : {\"..X\", \"X..\"}) {\n        for (char c : row) {\n            cout << (c == 'X' ? 9 : 0);\n        }\n        cout << '\\n';\n    }\n}",
       "caption": "The two rows become 009 and 900. Neither padding nor a bottom-to-top scan is required."
+    },
+    {
+      "title": "Spot a shifted color channel",
+      "body": "An image viewer reads the pixel data of a plain PPM file as groups of three numbers. A line break separates two numbers just as a space does. It cannot tell the reader to start a fresh group if a value went missing. That makes a dropped channel particularly confusing. Every following color can appear wrong even when only one pixel was written incorrectly.\n\nConsider a strip of three lamps, red, green and blue from left to right. Its header gives width 3, height 1 and maximum channel 255. Count nine channel numbers after that header. The diagram groups the values for inspection. The separators and question mark are annotations you would leave out of a real PPM file.",
+      "code": "Original groups\n255   0   0  |   0 255   0  |   0   0 255\n      ^\n      omit this zero\n\nGroups after the omission\n255   0   0  | 255   0   0  |   0 255   ?",
+      "caption": "Which lamp gives the first visible clue if the reader displays complete triples before reporting an incomplete image? The first lamp still looks red because the green lamp supplied a zero. The second now looks red too. Only eight values remain, so the third triple cannot be completed."
     }
   ],
   "task": "Turn an observatory window stencil into a plain PPM file. Map `#` to amber `255 170 40` and `.` to dark blue `8 16 32`.",
@@ -24,14 +30,14 @@
     "output": "P3\n2 1\n255\n8 16 32\n255 170 40",
     "explanation": "The header describes two columns. Dark blue comes before amber."
   },
-  "starter": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int w,h;\n    cin >> w >> h;\n    // Emit the header.\n    for (int y=0; y<h; ++y) {\n        string row;\n        cin >> row;\n        // Emit the pixels of this row.\n    }\n}",
+  "starter": "#include <iostream>\n#include <string>\n\nusing namespace std;\n\nint main() {\n    int w, h;\n    cin >> w >> h;\n    // Emit the header.\n    for (int y = 0; y < h; ++y) {\n        string row;\n        cin >> row;\n        // Emit the pixels of this row.\n    }\n}",
   "hint": "Check the number of lines against `3 + W*H`.",
   "why": "Each input row contributes W triples. Processing rows in order puts pixel `(x,y)` at triple `y*W+x` after the header. The maximum value 255 describes the channel scale even if the image contains no amber pixels.",
   "solutions": [
     {
       "title": "Stream each row",
       "note": "Only one row of the mask is kept in memory.",
-      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int w,h;\n    cin >> w >> h;\n    cout << \"P3\\n\" << w << ' ' << h << \"\\n255\\n\";\n    for (int y=0; y<h; ++y) {\n        string row;\n        cin >> row;\n        for (char c : row)\n            cout << (c=='#' ? \"255 170 40\" : \"8 16 32\") << '\\n';\n    }\n}"
+      "code": "#include <iostream>\n#include <string>\n\nusing namespace std;\n\nint main() {\n    int w, h;\n    cin >> w >> h;\n    cout << \"P3\\n\" << w << ' ' << h << \"\\n255\\n\";\n    for (int y = 0; y < h; ++y) {\n        string row;\n        cin >> row;\n        for (char c : row) {\n            cout << (c == '#' ? \"255 170 40\" : \"8 16 32\") << '\\n';\n        }\n    }\n}"
     }
   ],
   "build": "Implement `ppm` in the kit using `frame.color` and `out`. Try a frame 3 wide by 2 high with amber at offset 3. The first pixel of the second row should light up.",

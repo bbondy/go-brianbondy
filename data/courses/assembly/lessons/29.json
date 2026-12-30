@@ -48,7 +48,7 @@
       "title": "Compute an end once or test both conditions",
       "body": "For a positive length you can choose the smaller of the requested end and the screen end once, then advance until you reach it. An equally valid loop keeps a remaining count and checks the display end separately. One version spends work before the loop, the other makes the stopping rules explicit in each iteration.\n\nTry this separate example of a bounded memory fill. Start with a count from 0 through 20. The program places 7 in no more than the first four bytes beginning at 40. A marker at address 44 should survive every legal input.",
       "code": "li a7, 5\necall\nli t0, 40\nli t1, 44\nli t2, 7\nli t3, 99\nsb t3, 44(zero)\nfill:\n    beq a0, zero, done\n    bgeu t0, t1, done\n    sb t2, 0(t0)\n    addi t0, t0, 1\n    addi a0, a0, -1\n    j fill\ndone:\nlbu a0, 44(zero)\nli a7, 1\necall\nli a7, 10\necall",
-      "caption": "Try counts 2, 4 and 11. The byte at 44 and the printed result should stay 99. Check the preceding four bytes too. An empty loop would pass the marker test while failing the useful work."
+      "caption": "Try counts 2, 4 and 11. The byte at 44 and the printed result should stay 99. To check the preceding four bytes, enter `40` in `Byte address` after the run. With a count of 2, expect `07 07 00 00` and then `63` in the next row. The table shows hexadecimal, so `63` means decimal 99. An empty loop would pass the marker test while failing the useful work."
     },
     {
       "title": "Keep the two loops independent",
@@ -56,7 +56,7 @@
     }
   ],
   "task": "Process only vertical commands, op 2, starting with a blank display. Turn on the point (x, y) and continue downward until the requested length is reached or row 7 has been painted. Preserve every other pixel and leave bytes outside 256–263 untouched.",
-  "input": "An integer n from 0 through 64 followed by n packed commands. Bits 15–14 are 2, bits 13–11 are y, bits 10–8 are x and bits 7–0 give a length from 1 through 8.",
+  "input": "An integer n from 0 through 64 followed by n packed commands. Bits 15–14 hold the binary pattern `10` for op 2. Bits 13–11 give y, bits 10–8 give x and bits 7–0 give a length from 1 through 8.",
   "output": "Print eight decimal row values, one per line, top to bottom. Inspect memory separately to verify that your strokes never change byte 264.",
   "sample": {
     "input": "2\n43014 46850",
@@ -78,7 +78,7 @@
       "code": "li a7, 5\necall\nmv s0, a0          # commands remaining\nnext_command:\n    beq s0, zero, report\n    li a7, 5\n    ecall\n    srli t0, a0, 11\n    andi t0, t0, 7\n    srli t1, a0, 8\n    andi t1, t1, 7\n    li t2, 128\n    srl t2, t2, t1\n    andi t3, a0, 255\n    li t4, 8\npaint:\n    beq t3, zero, advance\n    bgeu t0, t4, advance\n    lbu t5, 256(t0)\n    or t5, t5, t2\n    sb t5, 256(t0)\n    addi t0, t0, 1\n    addi t3, t3, -1\n    j paint\nadvance:\n    addi s0, s0, -1\n    j next_command\nreport:\nli t0, 256\nli t1, 264\nli a7, 1\nemit:\n    lbu a0, 0(t0)\n    ecall\n    addi t0, t0, 1\n    bltu t0, t1, emit\nli a7, 10\necall"
     }
   ],
-  "build": "Store 90 at address 264 before your command loop. Draw a length-eight line starting on the bottom row at column zero. Check both the expected output and the surviving marker in the debugger. Remove the marker before integrating the routine.",
+  "build": "Store 90 at address 264 before your command loop. Use `1 47112` to draw a length-eight line starting on the bottom row at column zero. Only the bottom row should print 128. The other seven rows should print zero. Inspect address 264 after the run. The surviving marker should read `5a` in hexadecimal. Remove the marker before integrating the routine.",
   "cases": [
     [
       "0",
@@ -111,6 +111,10 @@
     [
       "64\n32769 33025 33281 33537 33793 34049 34305 34561 34817 35073 35329 35585 35841 36097 36353 36609 36865 37121 37377 37633 37889 38145 38401 38657 38913 39169 39425 39681 39937 40193 40449 40705 40961 41217 41473 41729 41985 42241 42497 42753 43009 43265 43521 43777 44033 44289 44545 44801 45057 45313 45569 45825 46081 46337 46593 46849 47105 47361 47617 47873 48129 48385 48641 48897",
       "255\n255\n255\n255\n255\n255\n255\n255"
+    ],
+    [
+      "1\n37634",
+      "0\n0\n16\n16\n0\n0\n0\n0"
     ]
   ]
 }

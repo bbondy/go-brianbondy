@@ -6,14 +6,20 @@
     {
       "title": "A cheap rejection",
       "body": "A triangle lies between the smallest and largest x coordinates of its vertices, and likewise for y. The rasterizer can visit just this rectangle. Most triangles of the dome cover only a tiny fraction of the screen, so this saves substantial work.\n\nWe sample at `(x+0.5,y+0.5)` inside a pixel. Round the minimum down and the maximum up to bound all candidate pixels. The upper bound is exclusive. This may include extra candidates near fractional edges, which a later coverage test discards.",
-      "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double lo=1.8,hi=4.2;\n    for (int i=int(floor(lo)); i<int(ceil(hi)); ++i)\n        cout << i+.5 << '\\n';\n}",
+      "code": "#include <iostream>\n#include <cmath>\n\nusing namespace std;\n\nint main() {\n    double lo = 1.8, hi = 4.2;\n    for (int i = int(floor(lo)); i < int(ceil(hi)); ++i) {\n        cout << i + 0.5 << '\\n';\n    }\n}",
       "caption": "The four tested centers are 1.5, 2.5, 3.5 and 4.5. Only the middle two lie strictly between the limits."
     },
     {
       "title": "Clamp both ends",
       "body": "Consider a triangle entirely to the right of a screen of width 6. A range [9,13) should become [6,6), a zero-width loop. Clamping the two bounds independently to [0,W] gives a consistent result even when the entire shape is outside.\n\nCoordinates in this exercise are doubled to represent half pixels. Clamping them to nonnegative values before division lets integer arithmetic implement both floor and ceiling exactly.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int n : {2,3,4,5})\n        cout << n/2 << ' ' << (n+1)/2 << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int n : {2, 3, 4, 5}) {\n        cout << n / 2 << ' ' << (n + 1) / 2 << '\\n';\n    }\n}",
       "caption": "Even doubled coordinates have identical rounded bounds. Odd ones differ by one."
+    },
+    {
+      "title": "Can an eight-pixel search paint nothing?",
+      "body": "A thin strip of brass runs across the telescope. Its projected edges fall at x = 2.75 and 5.75, and y = 1.75 and 2.25. Sketch the strip on squared paper. Draw one dot at the center of each square. A square can touch the brass even when its dot misses completely.\n\nThe candidate rectangle includes columns 2 through 5 and rows 1 and 2. That gives eight places to look. Testing the center heights alone rules out all eight. The first row samples at 1.5, just above the strip, and the next at 2.5, just below. An empty result here is consistent with a correctly bounded search. Rendering the candidate box as a second debug image helps separate a faulty search from a genuinely thin detail.",
+      "code": "           Column index\n          2   3   4   5\ny = 1.50  ·   ·   ·   ·\ny = 1.75   ┌───────────┐\ny = 2.25   └───────────┘\ny = 2.50  ·   ·   ·   ·",
+      "caption": "What changes if the strip moves down by 0.30 pixels? Its vertical limits become 2.05 and 2.55, so the row at 2.5 now hits. The three centers at x = 3.5, 4.5 and 5.5 lie within the brass. The dot at 2.5 still misses its left edge."
     }
   ],
   "task": "Compute the candidate rectangle for a triangle. Floor each minimum, ceil each maximum, then clamp both x bounds to [0,W] and both y bounds to [0,H]. Include degenerate input.",
@@ -24,14 +30,14 @@
     "output": "0 1 5 4",
     "explanation": "The x span −1.5 to 6 clips to [0,5). The largest y is 3.5."
   },
-  "starter": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int w,h,a,b,c,d,e,f;\n    cin >> w >> h >> a >> b >> c >> d >> e >> f;\n    // Use min({a,c,e}) and max({a,c,e}) for x.\n}",
+  "starter": "#include <iostream>\n#include <algorithm>\n\nusing namespace std;\n\nint main() {\n    int w, h, a, b, c, d, e, f;\n    cin >> w >> h >> a >> b >> c >> d >> e >> f;\n\n    // Use min({a, c, e}) and max({a, c, e}) for x.\n}",
   "hint": "Clamp doubled values to [0,2W] or [0,2H] before halving.",
   "why": "Clamping commutes with these roundings because the frame limits are integers. Any pixel center in the triangle lies within both coordinate spans. Its integer index therefore lies inside the conservative half-open box, including exact boundary centers.",
   "solutions": [
     {
       "title": "Nonnegative halves",
       "note": "Clamping before division also avoids truncating a negative half incorrectly.",
-      "code": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int w,h,a,b,c,d,e,f;\n    cin >> w >> h >> a >> b >> c >> d >> e >> f;\n    cout << clamp(min({a,c,e}),0,2*w)/2 << ' '\n         << clamp(min({b,d,f}),0,2*h)/2 << ' '\n         << (clamp(max({a,c,e}),0,2*w)+1)/2 << ' '\n         << (clamp(max({b,d,f}),0,2*h)+1)/2 << '\\n';\n}"
+      "code": "#include <iostream>\n#include <algorithm>\n\nusing namespace std;\n\nint main() {\n    int w, h, a, b, c, d, e, f;\n    cin >> w >> h >> a >> b >> c >> d >> e >> f;\n\n    cout << clamp(min({a, c, e}), 0, 2 * w) / 2 << ' '\n         << clamp(min({b, d, f}), 0, 2 * h) / 2 << ' '\n         << (clamp(max({a, c, e}), 0, 2 * w) + 1) / 2 << ' '\n         << (clamp(max({b, d, f}), 0, 2 * h) + 1) / 2 << '\\n';\n}"
     }
   ],
   "build": "Implement `bounds` for ordinary `double` positions in the kit. Use `floor` and `ceil` before converting to integers. Try a triangle entirely above the screen and verify the height is zero.",

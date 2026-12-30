@@ -26,7 +26,7 @@
   },
   "starter": "li a7, 5\necall\nmv t0, a0\necall\n# t0 holds w and a0 holds b.\n# Keep any values needed again after doubling.\nli a7, 1\necall\nli a7, 10\necall",
   "hint": "Break each coefficient into powers of two. Another way to group the same terms is to start with w + b.",
-  "why": "Four copies of w plus one more make five. Two copies of b plus one more make three. None of the intermediate nonnegative values can exceed the final total, whose largest possible value is 800000. A different regrouping uses four copies of w + b, then adds w − b to shift the coefficients to five and three.",
+  "why": "Four copies of w plus one more make five. Two copies of b plus one more make three. When you build those two contributions separately, each intermediate result fits within the maximum total of 800000. Another approach forms `4 × (w + b)` and adds `w − b`. That subtotal can exceed the final answer. For `0 10` it reaches 40 before the difference of −10 brings it down to 30. Both steps still fit in a signed word.",
   "solutions": [
     {
       "title": "Build each contribution separately",
@@ -39,7 +39,7 @@
       "code": "li a7, 5\necall\nmv t0, a0\necall\nadd t1, t0, a0   # w + b\nsub t2, t0, a0   # w - b\nadd t1, t1, t1\nadd t1, t1, t1   # 4w + 4b\nadd a0, t1, t2   # 5w + 3b\nli a7, 1\necall\nli a7, 10\necall"
     }
   ],
-  "build": "Write two routines for pricing strips of nine LEDs. Try eight plus one, then three groups of three. Run each separately with input 11. Both should print 99. Count the actual steps before exit.",
+  "build": "Write two small programs that count the LEDs in a given number of nine-light strips. Try eight plus one, then three groups of three. Run each separately with input 11. Both should print 99. Count the actual steps before exit.",
   "cases": [
     [
       "0 0",

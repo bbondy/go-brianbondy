@@ -53,7 +53,7 @@
     },
     {
       "title": "Work out the range",
-      "body": "For a signed result, the largest magnitude of a product should fit the word or have a defined wrap rule. A 16-bit nonnegative count can have 16 significant binary digits. For a unit quantity between −32768 and 32767 the product with 65535 still fits a signed word. The final doubling after the last used digit might wrap, which is harmless if you never use that value.\n\nBy contrast, shifting a negative multiplier right arithmetically could keep filling the register with ones. Choose the operand that has a clear nonnegative range as the multiplier."
+      "body": "For a signed result, the largest magnitude of a product should fit the word or have a defined wrap rule. A 16-bit nonnegative count can have 16 significant binary digits. The most negative possible product is `-32768 × 65535 = -2147450880`. The largest positive product is `32767 × 65535 = 2147385345`. Both fit a signed 32-bit register.\n\nThe low-to-high scan doubles the adjustment after each digit. Even after 16 doublings the smallest possible value is `-32768 × 65536 = -2147483648`, exactly the signed lower bound. No doubling overflows for these inputs.\n\nShifting a negative multiplier right arithmetically can keep filling the register with ones. Choose the operand that has a clear nonnegative range as the multiplier."
     }
   ],
   "task": "Write a leaf routine `scale` for a display timer. It takes a signed adjustment per frame in a0 and a nonnegative frame count in a1. Return their product in a0. Use shifts and additions so a large count does not require tens of thousands of iterations. Include the caller and one printed result.",
@@ -70,7 +70,7 @@
   "solutions": [
     {
       "title": "Scan the multiplier from the low end",
-      "note": "The loop takes at most 16 iterations. The zero-count branch handles a full refund of zero frames without entering the body.",
+      "note": "The loop takes at most 16 iterations. With a frame count of zero the first branch returns the initial product of zero without entering the loop body.",
       "code": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, scale\nli a7, 1\necall\nli a7, 10\necall\n\nscale:\n    li t0, 0\nagain:\n    beq a1, zero, done\n    andi t1, a1, 1\n    beq t1, zero, advance\n    add t0, t0, a0\nadvance:\n    slli a0, a0, 1\n    srli a1, a1, 1\n    j again\ndone:\n    mv a0, t0\n    ret"
     },
     {

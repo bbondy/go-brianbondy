@@ -6,14 +6,20 @@
     {
       "title": "Compare two midpoints",
       "body": "Imagine a long tile with u=0 at depth 2 and u=12 at depth 6. Halfway across its projected image the surface point is only a quarter of the way along the tile. Interpolating u directly gives 6, whereas the surface coordinate should be 3.\n\nStore u and v at each vertex. During rasterization interpolate `u/z`, `v/z` and `1/z` separately. Divide the first two by the third. When all depths match, the common reciprocals cancel and ordinary interpolation is recovered.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double q=.5/2+.5/6;\n    double uq=.5*0/2+.5*12/6;\n    cout << uq/q << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    double q = 0.5 / 2 + 0.5 / 6;\n    double uq = 0.5 * 0 / 2 + 0.5 * 12 / 6;\n    cout << uq / q << '\\n';\n}",
       "caption": "The corrected coordinate is 3. The nearer end carries three times the influence of the farther one."
     },
     {
       "title": "Convert the weights",
       "body": "A surface point with world barycentric weights β projects to screen weights proportional to `βi zi`. This follows by substituting `X=Σβi Xi` and `Z=Σβi zi` into X/Z and grouping the factors of Xi/zi. Solve backward by multiplying the screen weights by `qi=1/zi` and normalizing their sum.\n\nThe overall scale of the screen weights cancels, as does any common scale on q. That lets the exercise use integer relative weights and integer reciprocal depths.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int nearWeight=2*9,farWeight=2*3;\n    cout << (nearWeight*4+farWeight*12)/(nearWeight+farWeight) << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int nearWeight = 2 * 9, farWeight = 2 * 3;\n    cout << (nearWeight * 4 + farWeight * 12) / (nearWeight + farWeight) << '\\n';\n}",
       "caption": "Equal screen weights with a 3 to 1 reciprocal ratio give coordinate 6."
+    },
+    {
+      "title": "Predict the floor seams before rendering",
+      "body": "Mark five equally spaced seams across a level floor. Their camera depths are 2, 3, 4, 5 and 6. Count the seams with a surface coordinate v starting at zero. One step in v means moving one unit farther across the floor. The camera looks straight ahead, so every seam has the same vertical offset below the eye.\n\nChoose the eye height and focal length so that their product is 120. A seam at depth z then projects `120/z` pixels below the horizon. Compute each position directly from the geometry. This gives you a reference for the texture without using a triangle’s weights. The nearest tile spans 20 screen pixels and the farthest only 4, even though they have identical dimensions in the scene.",
+      "code": "Surface v           0    1    2    3    4\nDepth z             2    3    4    5    6\nProjected seam     60   40   30   24   20\nEven screen steps  60   50   40   30   20",
+      "caption": "Which seam belongs 30 pixels below the horizon? Its depth is 120/30 = 4, so v is 2. Blending v in equal screen steps across the whole strip puts seam 3 there. If projected geometry agrees with the first row of positions but the paint follows the second, inspect the texture weights."
     }
   ],
   "task": "Recover a perspective-correct UV pair for a covered sample. For each corner multiply its relative screen weight by its scaled reciprocal depth, then use the resulting weights to interpolate both coordinates.",
@@ -24,14 +30,14 @@
     "output": "3 3",
     "explanation": "The corrected weights are 3, 1 and 0. The u and v numerators both equal 12."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long total=0,su=0,sv=0;\n    for (int i=0; i<3; ++i) {\n        long long w,q,u,v;\n        cin >> w >> q >> u >> v;\n        // Accumulate two numerators and their common denominator.\n    }\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    [[maybe_unused]] long long total = 0, su = 0, sv = 0;\n    for (int i = 0; i < 3; ++i) {\n        long long w, q, u, v;\n        cin >> w >> q >> u >> v;\n        // Accumulate two numerators and their common denominator.\n    }\n}",
   "hint": "If all q values equal 1 this should reduce to lesson 18 twice.",
   "why": "The corrected weights are proportional to screen weight times reciprocal depth. Dividing each sum by the same positive denominator makes the weights sum to one. Raw products may reach a trillion. Use 64-bit arithmetic from the start.",
   "solutions": [
     {
       "title": "Unnormalized weights",
       "note": "No floating-point approximation enters the final floor.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long total=0,su=0,sv=0;\n    for (int i=0; i<3; ++i) {\n        long long w,q,u,v;\n        cin >> w >> q >> u >> v;\n        long long k=w*q;\n        total+=k;\n        su+=k*u;\n        sv+=k*v;\n    }\n    cout << su/total << ' ' << sv/total << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    long long total = 0, su = 0, sv = 0;\n    for (int i = 0; i < 3; ++i) {\n        long long w, q, u, v;\n        cin >> w >> q >> u >> v;\n        long long k = w * q;\n        total += k;\n        su += k * u;\n        sv += k * v;\n    }\n    cout << su / total << ' ' << sv / total << '\\n';\n}"
     }
   ],
   "build": "Implement `texture` in the kit. The sample reciprocal `q` is already the denominator for normalized screen weights. Verify the corrected value on a receding floor, then compare the lab’s two interpolation modes.",

@@ -6,13 +6,19 @@
     {
       "title": "Distance from squared length",
       "body": "The horizontal components form a right triangle. Their squared lengths add. Combining that result with the vertical component gives `length(v)=sqrt(dot(v,v))`. Dividing each component by that same positive length preserves direction and makes the new squared length one.\n\nUse floating-point division for the kit. Dividing integers first discards the fractional part and can turn a perfectly good direction into a zero vector.",
-      "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double length=sqrt(3*3+4*4);\n    cout << 3/length << ' ' << 4/length << '\\n';\n}",
+      "code": "#include <iostream>\n#include <cmath>\n\nusing namespace std;\n\nint main() {\n    double length = sqrt(3 * 3 + 4 * 4);\n    cout << 3 / length << ' ' << 4 / length << '\\n';\n}",
       "caption": "The pair 0.6, 0.8 has squared length 0.36+0.64=1."
+    },
+    {
+      "title": "Move a fixed distance along a sloping rail",
+      "body": "The telescope rides on a rail whose displacement from base to tip is (6,8,0). The rail is ten units long. A motor command asks for three units of travel. Multiplying the full displacement by three would move the telescope thirty units, past the end of the rail.\n\nFirst find the displacement for one unit of travel. Dividing by ten gives (0.6,0.8,0). Now multiplying by three produces (1.8,2.4,0). The two components have squared lengths 3.24 and 5.76. Their sum is 9, so the move has exactly the requested length. You can keep the same unit direction for every motor command until the rail changes orientation.",
+      "code": "Side view, z stays fixed\n\nheight\n   8 |                   T (6,8)\n     |                 /\n     |              /\n     |           /\n 2.4 |      P (1.8,2.4)\n     |    /\n   0 B------+------------+---- x\n     0     1.8           6",
+      "caption": "Suppose the model is rebuilt with a rail twice as long and the same tilt. How far does the three-unit command move now? Still three units. Both components and the total length double before division, so the one-unit direction is unchanged."
     },
     {
       "title": "Keep the zero case explicit",
       "body": "The zero vector cannot be normalized. Give it a documented fallback value. This lets a collapsed face contribute zero direct light without contaminating the entire frame with invalid floating-point numbers.\n\nWhen an integer input has a perfect-square squared length, an exact representation is easy. Keep a common denominator equal to the length. Multiply a component by a chosen output scale before dividing.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int length=13;\n    cout << 100*5/length << ' ' << 100*12/length << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int length = 13;\n    cout << 100 * 5 / length << ' ' << 100 * 12 / length << '\\n';\n}",
       "caption": "Truncation yields 38 and 92. Scaling after division would give two zeros."
     }
   ],
@@ -24,14 +30,14 @@
     "output": "-384 0 923",
     "explanation": "The length is 13. Truncating −384.615… approaches zero."
   },
-  "starter": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    int x,y,z;\n    cin >> x >> y >> z;\n    int squared=x*x+y*y+z*z;\n    // Compute the length and guard zero.\n}",
+  "starter": "#include <iostream>\n#include <cmath>\n\nusing namespace std;\n\nint main() {\n    int x, y, z;\n    cin >> x >> y >> z;\n    [[maybe_unused]] int squared = x * x + y * y + z * z;\n    // Compute the length and guard zero.\n}",
   "hint": "Round the square root to an integer length before computing the exact signed quotients.",
   "why": "For nonzero v, `dot(v/L,v/L)=L²/L²=1`. Quantization can shorten that unit vector slightly. The perfect-square guarantee and small bounds make the nearest integer length unambiguous. A floor division on negative components would give an extra negative unit.",
   "solutions": [
     {
       "title": "Integral length and signed division",
       "note": "C++17 truncates integer division toward zero.",
-      "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    int x,y,z;\n    cin >> x >> y >> z;\n    int length=int(lround(sqrt(x*x+y*y+z*z)));\n    if (length==0) cout << \"0 0 0\\n\";\n    else cout << 1000*x/length << ' ' << 1000*y/length << ' '\n              << 1000*z/length << '\\n';\n}"
+      "code": "#include <iostream>\n#include <cmath>\n\nusing namespace std;\n\nint main() {\n    int x, y, z;\n    cin >> x >> y >> z;\n    int length = int(lround(sqrt(x * x + y * y + z * z)));\n    if (length == 0) {\n        cout << \"0 0 0\\n\";\n    } else {\n        cout << 1000 * x / length << ' ' << 1000 * y / length << ' '\n             << 1000 * z / length << '\\n';\n    }\n}"
     }
   ],
   "build": "Write `unit` using `double` in the kit, retaining fractional components and handling arbitrary lengths. Check `dot(unit(v),unit(v))` against 1 with tolerance `1e-8` for v=(1,2,3).",

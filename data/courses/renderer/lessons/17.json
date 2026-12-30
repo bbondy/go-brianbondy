@@ -6,14 +6,49 @@
     {
       "title": "A crack or a double write",
       "body": "Split a square into two triangles. A sample exactly on their shared diagonal gives zero in both edge functions. If both triangles reject zero, the background leaks through. If both accept, submission order can change the color. Assign the diagonal to one direction only.\n\nUse positive-area triangles in a y-down screen. For a sample off the line, a positive edge value passes and a negative value fails. The ownership rule only matters at zero.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int e : {-3,0,3})\n        cout << (e>0 ? \"inside\" : e<0 ? \"outside\" : \"tie\") << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int e : {-3, 0, 3}) {\n        cout << (e > 0 ? \"inside\" : e < 0 ? \"outside\" : \"tie\") << '\\n';\n    }\n}",
       "caption": "Only the middle line needs the edge’s direction."
     },
     {
       "title": "Recognize top and left edges",
       "body": "Following a clockwise boundary, a rising edge with `dy<0` is a left boundary. A horizontal edge pointing right is a top boundary. Include those two classes. Exclude downward edges and leftward horizontal edges at equality.\n\nOpposite traversals of a nonzero segment always disagree on this test. To share an edge exactly, adjacent triangles must also agree on its endpoint positions. The kit snaps projected coordinates to a fine common grid.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int dx : {-3,3})\n        cout << (dx>0 ? \"top\" : \"bottom\") << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int dx : {-3, 3}) {\n        cout << (dx > 0 ? \"top\" : \"bottom\") << '\\n';\n    }\n}",
       "caption": "A horizontal top edge runs from left to right in this convention."
+    },
+    {
+      "title": "Diagnose a seam that moves with the camera",
+      "body": "Two roof panels meet along a horizontal seam. On the upper panel, trace the seam from x = 6 back to x = 0. On the lower panel, trace it from 0 to 6. Assume all other edges pass for the sample at (3.5, 2.5). With both seam heights at 2.5, both edge tests give zero, so ownership decides which panel paints.\n\nNow imagine that separate projection calculations put the two copies of the seam a quarter pixel apart from the intended height in opposite directions. A horizontal edge has no vertical change, so its edge value is simply the horizontal change times the sample’s vertical displacement. Follow the signs when the panels pull apart and when they overlap.",
+      "table": [
+        [
+          "Upper seam y",
+          "Lower seam y",
+          "Upper E",
+          "Lower E",
+          "Owners"
+        ],
+        [
+          "2.50",
+          "2.50",
+          "0",
+          "0",
+          "Lower only"
+        ],
+        [
+          "2.25",
+          "2.75",
+          "−1.5",
+          "−1.5",
+          "Neither"
+        ],
+        [
+          "2.75",
+          "2.25",
+          "+1.5",
+          "+1.5",
+          "Both"
+        ]
+      ],
+      "caption": "Would accepting equality on every edge fix the second row? Neither value is zero, so that edit changes nothing there. It would give both panels ownership in the first row. Check that shared endpoints have identical projected coordinates before changing the tie rule."
     }
   ],
   "task": "Apply the top-left rule to one directed edge. Accept positive E, reject negative E. At zero accept rising edges and horizontal rightward edges only.",
@@ -24,14 +59,14 @@
     "output": "IN",
     "explanation": "The edge rises from y=5 to y=3, so its tie belongs to this triangle."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int ax,ay,bx,by,e;\n    cin >> ax >> ay >> bx >> by >> e;\n    // Test equality separately from the two strict signs.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int ax, ay, bx, by, e;\n    cin >> ax >> ay >> bx >> by >> e;\n\n    // Test equality separately from the two strict signs.\n}",
   "hint": "Compare the y coordinates before looking at x.",
   "why": "If dy is nonzero, negating it makes exactly one direction rise. If dy is zero, the nonzero dx changes sign and exactly one direction goes right. The two neighboring faces cannot both claim the same shared boundary through this edge.",
   "solutions": [
     {
       "title": "A single tie predicate",
       "note": "The strict results ignore the edge direction.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int ax,ay,bx,by,e;\n    cin >> ax >> ay >> bx >> by >> e;\n    bool owns=by<ay || (by==ay && bx>ax);\n    cout << (e>0 || (e==0 && owns) ? \"IN\" : \"OUT\") << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int ax, ay, bx, by, e;\n    cin >> ax >> ay >> bx >> by >> e;\n\n    bool owns = by < ay || (by == ay && bx > ax);\n    cout << (e > 0 || (e == 0 && owns) ? \"IN\" : \"OUT\") << '\\n';\n}"
     }
   ],
   "build": "Implement `accepts`. Construct both traversals of a diagonal and test zero. Repeat with a horizontal segment. Only one traversal of each pair should pass.",

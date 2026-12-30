@@ -11,7 +11,7 @@
     },
     {
       "title": "Choose a screen convention",
-      "body": "Display columns usually increase toward the right. Written binary positions increase toward the left. Pick a convention and keep it consistent across every operation. In this course the high bit of each row is the leftmost light. The rightmost light uses the low bit.\n\nTo see whether a light is on when you already know its mask, AND the row with that mask. The result is either zero or the mask itself. If you need a flag, `sltu t0, zero, t0` changes any nonzero word into 1. The example below inspects the second column from the left.",
+      "body": "Display columns usually increase toward the right. Written binary positions increase toward the left. Pick a convention and keep it consistent across every operation. In this course the high bit of each row is the leftmost light. The rightmost light uses the low bit.\n\nTo see whether a light is on when you already know its mask, AND the row with that mask. The result is either zero or the mask itself. If you need a flag, `sltu a0, zero, t0` asks whether zero is smaller than the unsigned value in `t0`. It writes 1 to `a0` for every nonzero result, including a set high bit. The example below inspects the second column from the left.",
       "code": "li a7, 5\necall\nandi t0, a0, 64\nsltu a0, zero, t0\nli a7, 1\necall\nli a7, 10\necall",
       "caption": "With input 65 the result is 1. Input 129 lights both outer columns and produces 0 here. Exercise the two edges separately before trusting a coordinate calculation.",
       "table": [

@@ -6,14 +6,45 @@
     {
       "title": "One path for every face",
       "body": "The final diagnostic image labels each visible face with a letter. Start with camera-space points safely in front. Project each vertex, keeping its own reciprocal depth. Compute the signed area, discard collapsed faces and swap entire vertices on a negative area. For each sample, use the same three oriented edges for coverage and interpolation.\n\nIn the full project add the world transform, light and clip stages before projection. After the depth test, sample the checker, shade and apply fog. The order matters. An invisible sample should never overwrite the current color.",
-      "code": "#include <iostream>\n#include <utility>\nusing namespace std;\n\nint main() {\n    int depth=0;\n    char pixel='.';\n    for (auto [q,id] : {pair{2,'A'},pair{5,'B'},pair{3,'C'}}) {\n        if (q<=depth) continue;\n        depth=q;\n        pixel=id;\n    }\n    cout << pixel << '\\n';\n}",
+      "code": "#include <iostream>\n#include <utility>\n\nusing namespace std;\n\nint main() {\n    int depth = 0;\n    char pixel = '.';\n    for (auto [q, id] : {pair{2, 'A'}, pair{5, 'B'}, pair{3, 'C'}}) {\n        if (q <= depth) {\n            continue;\n        }\n        depth = q;\n        pixel = id;\n    }\n    cout << pixel << '\\n';\n}",
       "caption": "B remains visible even after C arrives. One pixel’s history is independent of every other pixel."
     },
     {
       "title": "Compare fractions exactly",
       "body": "At a covered sample let E be the three subareas in BC, CA, AB order, D the positive double area and q the scaled vertex reciprocals. The sample value is `N/D` where `N=Σ Ei qi`. Comparing the rounded integer quotients can turn a true depth difference into a tie.\n\nStore the winning numerator and denominator per pixel. Compare `N×oldD` with `oldN×D`. Both denominators are positive, so cross multiplication preserves order. Clear each record to 0/1. Fractions need no reduction.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a=10,b=3,c=13,d=4;\n    cout << (a*d>c*b) << ' ' << (a/b>c/d) << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    long long a = 10, b = 3, c = 13, d = 4;\n    cout << (a * d > c * b) << ' ' << (a / b > c / d) << '\\n';\n}",
       "caption": "The exact comparison prints 1 because 10/3 exceeds 13/4. Integer division followed by comparison prints 0."
+    },
+    {
+      "title": "Find a depth bug that leaves the silhouette intact",
+      "body": "Suppose two opaque panels have identical projected corners. The first panel slopes in depth. The second is flat with a scaled reciprocal depth of 3 throughout. Pick a sample strictly inside both at (4.5, 1.5). For the sloping panel the positions arrive in negative winding, so the renderer exchanges its last two corners. The corrected positions and their original depth scores appear below.\n\nThe double area is 24. From the top-left corner the sample lies 3.5 units along a width of 6 and 0.5 units down a height of 4. Those fractions assign 14 parts to the right corner and 3 to the lower corner, leaving 7 at the top left. Record a position and depth score together whenever you reorder the face. A position-only swap preserves every edge test and can still reverse the visible winner.",
+      "table": [
+        [
+          "Corrected position",
+          "Parts of 24",
+          "Attached score",
+          "Position-only swap"
+        ],
+        [
+          "(1, 1)",
+          "7",
+          "3",
+          "3"
+        ],
+        [
+          "(7, 1)",
+          "14",
+          "1",
+          "6"
+        ],
+        [
+          "(1, 5)",
+          "3",
+          "6",
+          "1"
+        ]
+      ],
+      "caption": "Which panel should be visible here? The correct score is (21 + 14 + 18)/24 = 53/24, below 3. The flat panel wins. Exchanging positions alone gives (21 + 84 + 3)/24 = 4.5, so the sloping panel wrongly wins. Reverse the face’s submission winding to expose this failure without moving a single corner."
     }
   ],
   "task": "Render labeled opaque triangles. Project each point to `(W/2+F x/z, H/2−F y/z)`. Accept either winding, skip zero areas and apply lesson 20’s center and top-left rules. Interpolate reciprocal depth with screen barycentric weights. The largest reciprocal wins, with the first submitted face winning exact ties.",
@@ -24,14 +55,14 @@
     "output": "AAA.\nBA..\nBB..\nBBB.",
     "explanation": "A covers the upper-left half. B is closer and owns centers below its sloping top edge. At (0.5,1.5) both pass and B wins."
   },
-  "starter": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\nusing namespace std;\n\nstruct Point { long long x,y,q; };\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft=b.y<a.y || (b.y==a.y && b.x>a.x);\n    return e>0 || (e==0 && topLeft);\n}\n\nPoint read(int w,int h,int f) {\n    long long x,y,z;\n    cin >> x >> y >> z;\n    return {w+2*f*x/z,h-2*f*y/z,12/z};\n}\n\nint main() {\n    int w,h,f,n;\n    cin >> w >> h >> f >> n;\n    vector<string> frame(h,string(w,'.'));\n    vector<long long> num(w*h,0),den(w*h,1);\n    while (n--) {\n        char id;\n        cin >> id;\n        Point a=read(w,h,f), b=read(w,h,f), c=read(w,h,f);\n        // Normalize winding. Test odd pixel centers on the doubled grid.\n        // Compare sample depth ratios before writing a label.\n    }\n    for (auto& row : frame) cout << row << '\\n';\n}",
+  "starter": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nusing namespace std;\n\nstruct Point {\n    long long x, y, q;\n};\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft = b.y < a.y || (b.y == a.y && b.x > a.x);\n    return e > 0 || (e == 0 && topLeft);\n}\n\nPoint read(int w, int h, int f) {\n    long long x, y, z;\n    cin >> x >> y >> z;\n    return {w + 2 * f * x / z, h - 2 * f * y / z, 12 / z};\n}\n\nint main() {\n    int w, h, f, n;\n    cin >> w >> h >> f >> n;\n\n    vector<string> frame(h, string(w, '.'));\n    vector<long long> num(w * h, 0), den(w * h, 1);\n\n    while (n--) {\n        char id;\n        cin >> id;\n        [[maybe_unused]] Point a = read(w, h, f);\n        [[maybe_unused]] Point b = read(w, h, f);\n        [[maybe_unused]] Point c = read(w, h, f);\n        // Normalize winding. Test odd pixel centers on the doubled grid.\n        // Compare sample depth ratios before writing a label.\n    }\n    for (auto& row : frame) {\n        cout << row << '\\n';\n    }\n}",
   "hint": "Use `12/z` at each vertex. Keep the screen area as the sample denominator, and swap the entire record including q when fixing winding.",
   "why": "Doubling vertex coordinates preserves the exact boundary tests. Every covered sample has nonnegative subareas summing to D, so `0 < N ≤ 12D`. Coordinate differences are at most 128 on this grid, giving `D ≤ 32768`. Cross-products fit comfortably in signed 64-bit arithmetic. Inductively each stored fraction and label represent the earliest nearest face among those seen.",
   "solutions": [
     {
       "title": "A rational depth buffer",
       "note": "Scanning all samples for each face takes O(NWH) time and O(WH) storage. The kit’s larger images use bounded incremental scans.",
-      "code": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\nusing namespace std;\n\nstruct Point { long long x,y,q; };\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft=b.y<a.y || (b.y==a.y && b.x>a.x);\n    return e>0 || (e==0 && topLeft);\n}\n\nPoint read(int w,int h,int f) {\n    long long x,y,z;\n    cin >> x >> y >> z;\n    return {w+2*f*x/z,h-2*f*y/z,12/z};\n}\n\nint main() {\n    int w,h,f,n;\n    cin >> w >> h >> f >> n;\n    vector<string> frame(h,string(w,'.'));\n    vector<long long> num(w*h,0),den(w*h,1);\n    while (n--) {\n        char id;\n        cin >> id;\n        Point a=read(w,h,f), b=read(w,h,f), c=read(w,h,f);\n        long long area=edge(a,b,c);\n        if (!area) continue;\n        if (area<0) {\n            swap(b,c);\n            area=-area;\n        }\n        for (int y=0; y<h; ++y) {\n            for (int x=0; x<w; ++x) {\n                Point p{2*x+1,2*y+1,0};\n                long long u=edge(b,c,p), v=edge(c,a,p), t=edge(a,b,p);\n                if (!pass(b,c,u) || !pass(c,a,v) || !pass(a,b,t)) continue;\n                long long q=u*a.q+v*b.q+t*c.q;\n                int i=y*w+x;\n                if (q*den[i]<=num[i]*area) continue;\n                num[i]=q;\n                den[i]=area;\n                frame[y][x]=id;\n            }\n        }\n    }\n    for (auto& row : frame) cout << row << '\\n';\n}"
+      "code": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nusing namespace std;\n\nstruct Point {\n    long long x, y, q;\n};\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft = b.y < a.y || (b.y == a.y && b.x > a.x);\n    return e > 0 || (e == 0 && topLeft);\n}\n\nPoint read(int w, int h, int f) {\n    long long x, y, z;\n    cin >> x >> y >> z;\n    return {w + 2 * f * x / z, h - 2 * f * y / z, 12 / z};\n}\n\nint main() {\n    int w, h, f, n;\n    cin >> w >> h >> f >> n;\n\n    vector<string> frame(h, string(w, '.'));\n    vector<long long> num(w * h, 0), den(w * h, 1);\n\n    while (n--) {\n        char id;\n        cin >> id;\n        Point a = read(w, h, f);\n        Point b = read(w, h, f);\n        Point c = read(w, h, f);\n\n        long long area = edge(a, b, c);\n        if (!area) {\n            continue;\n        }\n        if (area < 0) {\n            swap(b, c);\n            area = -area;\n        }\n\n        for (int y = 0; y < h; ++y) {\n            for (int x = 0; x < w; ++x) {\n                Point p{2 * x + 1, 2 * y + 1, 0};\n                long long u = edge(b, c, p);\n                long long v = edge(c, a, p);\n                long long t = edge(a, b, p);\n                if (!pass(b, c, u) || !pass(c, a, v) || !pass(a, b, t)) {\n                    continue;\n                }\n\n                long long q = u * a.q + v * b.q + t * c.q;\n                int i = y * w + x;\n                if (q * den[i] <= num[i] * area) {\n                    continue;\n                }\n                num[i] = q;\n                den[i] = area;\n                frame[y][x] = id;\n            }\n        }\n    }\n    for (auto& row : frame) {\n        cout << row << '\\n';\n    }\n}"
     }
   ],
   "build": "Finish `render` using the Guide’s pipeline. Run all 30 checks, compile `main.cpp` and render the observatory from 27° and −45°. Compare the floor at both views. Add a second window or change the telescope tilt in `scene.hpp` and save your own final image.",

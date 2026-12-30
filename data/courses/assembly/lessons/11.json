@@ -57,7 +57,7 @@
     },
     {
       "title": "Take a fast path through the interior",
-      "note": "One unsigned branch accepts every usable input. Outside the range, a signed comparison chooses the nearer endpoint.",
+      "note": "One unsigned branch accepts every usable input. Outside the range, a signed comparison chooses the nearer endpoint. The branch `bge zero, zero, report` always succeeds because zero equals itself. It skips the replacement for the left edge.",
       "code": "li a7, 5\necall\nli t0, 8\nbltu a0, t0, report\nblt a0, zero, left\nli a0, 7\nbge zero, zero, report\nleft:\nli a0, 0\nreport:\nli a7, 1\necall\nli a7, 10\necall"
     }
   ],

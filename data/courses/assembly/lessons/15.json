@@ -11,7 +11,7 @@
     },
     {
       "title": "Subtract one and inspect the changed region",
-      "body": "Consider a nonzero binary number ending in a run of zeros. Subtracting one borrows from the lowest one. That one turns to zero, the trailing zeros become ones and everything farther left stays the same. For `10110000` the result is `10101111`.\n\nThe following example prints the positions that changed by taking XOR of the two patterns. Work through the same example with AND on paper. Use a three-column table for the shared high prefix, the borrowed bit and the trailing zeros.",
+      "body": "Consider a nonzero binary number ending in a run of zeros. Subtracting one borrows from the lowest one. That one turns to zero, the trailing zeros become ones and everything farther left stays the same. For `10110000` the result is `10101111`.\n\nThe following example prints a decimal mask of the positions that changed. Each 1 in the XOR result marks one changed bit. Work through the same example with AND on paper. Use a three-column table for the shared high prefix, the borrowed bit and the trailing zeros.",
       "code": "li a7, 5\necall\naddi t0, a0, -1\nxor a0, a0, t0\nli a7, 1\necall\nli a7, 10\necall",
       "caption": "For decimal 176, the printed result is 31, or `00011111`. For 177, only the last position changes and the result is 1.",
       "table": [
@@ -61,7 +61,7 @@
       "code": "li a7, 5\necall\nli t0, 0\nagain:\n    beq a0, zero, done\n    addi t1, a0, -1\n    and a0, a0, t1\n    addi t0, t0, 1\n    j again\ndone:\nmv a0, t0\nli a7, 1\necall\nli a7, 10\necall"
     }
   ],
-  "build": "Combine your programs from this unit into a row inspector. Read a row, mirror it and report the brightness of both versions. They must agree. Compare the step counts on 128, 1 and 255 to see how the chosen loop affects the cost.",
+  "build": "Combine your programs from this unit into a row inspector. Read a row, mirror it and report the brightness of both versions. They must agree. Compare the cost of counting just the original row for 128, 1 and 255. The shifting loop takes 8, 1 and 8 iterations. Predict the counts for the version that clears one lit pixel at a time.",
   "cases": [
     [
       "0",

@@ -71,7 +71,7 @@
       "code": "li a7, 5\necall\nori a0, a0, 0b01000000\nandi a0, a0, 0b11111101\nxori a0, a0, 0b00001000\nli a7, 1\necall\nli a7, 10\necall"
     }
   ],
-  "build": "Build a board reset command that keeps only the outer two switches. With input 255 it should print 129. Try inputs 129 and 126 to prove that the two retained switches were copied faithfully.",
+  "build": "Build a board reset command that keeps only the outer two switches. With input 255 it should print 129. Check each retained switch alone with 128 and 1. Then try 126, which should leave both off and print 0.",
   "cases": [
     [
       "0",

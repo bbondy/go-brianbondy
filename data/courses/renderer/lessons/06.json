@@ -6,13 +6,44 @@
     {
       "title": "Three products, one scalar",
       "body": "Given vectors a and b, the dot product is `ax bx + ay by + az bz`. With the unit x axis, it selects the x coordinate. With a general unit vector, it measures signed distance along that direction. A negative result means part of a points opposite b.\n\nTo see why, split a into a component along b and one perpendicular to it. For an axis pointing straight up, only the height survives. Rotating both vectors together preserves this measurement.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x=4,y=-3,z=5;\n    cout << x*0+y*1+z*0 << '\\n';\n    cout << x*x+y*y+z*z << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int x = 4, y = -3, z = 5;\n    cout << x * 0 + y * 1 + z * 0 << '\\n';\n    cout << x * x + y * y + z * z << '\\n';\n}",
       "caption": "The signed height is −3. The second line gives 50, the squared length by the Pythagorean theorem."
+    },
+    {
+      "title": "Separate forward motion from sideways motion",
+      "body": "A rail runs diagonally across the floor. A step of three units along x and four along z follows the rail for five units, since `3² + 4² = 5²`. Dividing both changes by five gives the one-unit forward direction `F = (3/5,0,4/5)`. An arrow of length one is also called a unit vector.\n\nSuppose a platform slides by `(4,0,−3)`. Its x component points partly along the rail. Its z component points partly back along it. The two contributions to the dot product are `12/5` and `−12/5`, which cancel exactly. The platform has moved five units in space while making no progress along the rail. A camera uses this same distinction to separate sideways movement from changes in depth.",
+      "table": [
+        [
+          "Move",
+          "x contribution",
+          "z contribution",
+          "Progress along F"
+        ],
+        [
+          "(3,0,4)",
+          "9/5",
+          "16/5",
+          "5"
+        ],
+        [
+          "(4,0,−3)",
+          "12/5",
+          "−12/5",
+          "0"
+        ],
+        [
+          "(7,0,1)",
+          "21/5",
+          "4/5",
+          "5"
+        ]
+      ],
+      "caption": "Why do the first and third moves advance equally far? The third is the first plus the sideways slide. Adding a displacement perpendicular to the rail contributes zero to the forward measurement, even though the endpoint changes."
     },
     {
       "title": "A plane through a point",
       "body": "A plane can be described by an anchor A and a nonzero perpendicular vector N, called a normal. The sign of `dot(P−A,N)` tells which side contains P. A zero result puts P on the plane. Stretching N by a positive factor preserves the sign.\n\nFor a camera looking along positive z, a plane one unit in front has A=(0,0,1) and N=(0,0,1). Its side test simplifies to `Pz−1`. We will use that shortcut for clipping.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int z : {0,1,4}) cout << z-1 << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int z : {0, 1, 4}) {\n        cout << z - 1 << '\\n';\n    }\n}",
       "caption": "The values −1, 0 and 3 describe a point behind the plane, a point on it and a point on its positive side."
     }
   ],
@@ -24,14 +55,14 @@
     "output": "3 FRONT",
     "explanation": "The displacement (3,7,3) yields 6+0−3."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long x,y,z,a,b,c,u,v,w;\n    cin >> x >> y >> z >> a >> b >> c >> u >> v >> w;\n    // Form P minus A before multiplying.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    long long ax, ay, az;\n    long long nx, ny, nz;\n    long long px, py, pz;\n    cin >> ax >> ay >> az;\n    cin >> nx >> ny >> nz;\n    cin >> px >> py >> pz;\n    // Form P minus A before multiplying.\n}",
   "hint": "Subtract the anchor before taking the dot product. Use 64-bit arithmetic.",
   "why": "Every in-plane displacement has dot product zero with N. A step of length k times N adds `k dot(N,N)`, whose sign agrees with k. The absolute sum can reach 60 billion, beyond a signed 32-bit integer.",
   "solutions": [
     {
       "title": "Signed plane value",
       "note": "All operands are wide before multiplication.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long x,y,z,a,b,c,u,v,w;\n    cin >> x >> y >> z >> a >> b >> c >> u >> v >> w;\n    long long d=(u-x)*a+(v-y)*b+(w-z)*c;\n    cout << d << ' ' << (d>0 ? \"FRONT\" : d<0 ? \"BACK\" : \"ON\") << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    long long ax, ay, az;\n    long long nx, ny, nz;\n    long long px, py, pz;\n    cin >> ax >> ay >> az;\n    cin >> nx >> ny >> nz;\n    cin >> px >> py >> pz;\n    long long score = (px - ax) * nx + (py - ay) * ny + (pz - az) * nz;\n    cout << score << ' ';\n    if (score > 0) {\n        cout << \"FRONT\";\n    } else if (score < 0) {\n        cout << \"BACK\";\n    } else {\n        cout << \"ON\";\n    }\n    cout << '\\n';\n}"
     }
   ],
   "build": "Add `dot` and check that `dot(v,v)` never goes negative for the kit’s scene vectors. For the right wall normal (1,0,0), predict which side of x=2 contains the camera at (0,4,−9).",

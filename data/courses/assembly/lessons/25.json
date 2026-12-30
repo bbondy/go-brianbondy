@@ -62,7 +62,7 @@
   },
   "starter": "li a7, 5\necall\nmv t0, a0\necall\nmv a1, a0\nmv a0, t0\njal ra, segment\nli a7, 1\necall\nli a7, 10\necall\n\nsegment:\n    # a0 is x, a1 is the requested length.\n    # Return the visible mask in a0.\n    ret",
   "hint": "Begin with a single selected pixel. What does OR do when the moving pixel reaches zero? An alternative is to combine two suffix masks.",
-  "why": "Starting at bit 7 − x, each one-bit right shift visits the next column. Once the mask falls off the right side, its later contributions are zero. OR accumulates the visible positions and cannot wrap them around. In the two-suffix version, the region beyond x + length appears in both suffixes and XOR removes it. The largest shift is 15, safely below 32.",
+  "why": "Starting at bit 7 − x, each one-bit right shift visits the next column. Once the mask falls off the right side, its later contributions are zero. OR accumulates the visible positions and cannot wrap them around. In the two-suffix version, every visible column at or beyond `x + length` appears in both suffixes and XOR removes it. The largest shift is 15, safely below 32.",
   "solutions": [
     {
       "title": "Move a single pixel across the row",

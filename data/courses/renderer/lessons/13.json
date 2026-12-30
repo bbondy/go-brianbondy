@@ -6,14 +6,20 @@
     {
       "title": "Visit the closing edge",
       "body": "A triangle is a loop. Walking from A to B and then B to C leaves out C to A. Initialize the previous vertex to C, then visit A, B and C in order. For each pair decide whether the open edge crosses the plane, and whether its destination belongs to the retained half-space.\n\nFor depths (0,3,4) at near depth 1, the first crossing is C toward A. A is discarded. The next crossing is A toward B, followed by B and C themselves. Four output vertices form a quadrilateral.",
-      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string prev=\"C\";\n    for (string cur : {\"A\",\"B\",\"C\"}) {\n        cout << prev << cur << '\\n';\n        prev=cur;\n    }\n}",
+      "code": "#include <iostream>\n#include <string>\n\nusing namespace std;\n\nint main() {\n    string prev = \"C\";\n    for (string cur : {\"A\", \"B\", \"C\"}) {\n        cout << prev << cur << '\\n';\n        prev = cur;\n    }\n}",
       "caption": "The loop emits CA, AB and BC in that order."
     },
     {
       "title": "Touching is different from crossing",
       "body": "Emit an intersection only when endpoints are strictly on opposite sides. An endpoint exactly on the plane gets emitted on its own visit. This prevents a boundary vertex appearing twice. The clipped shape can shrink to just an edge or a point.\n\nWhen all vertices are behind, the result is empty. When all are kept, the original order survives. Preserving the cyclic order lets the next step build correctly wound triangles.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int d : {-1,0,1})\n        cout << (d>=0 ? \"keep\" : \"discard\") << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    for (int d : {-1, 0, 1}) {\n        cout << (d >= 0 ? \"keep\" : \"discard\") << '\\n';\n    }\n}",
       "caption": "Signed distance zero belongs to the visible half-space."
+    },
+    {
+      "title": "Watch a rectangle turn into a pentagon",
+      "body": "To practice a boundary walk, try a paper rectangle before returning to triangles. Put corners A=(0,0), B=(6,0), C=(6,4) and D=(0,4) on graph paper. Keep the region where `x + y ≥ 2`. This cuts off just A. The boundary line meets the left side at L=(0,2) and the bottom side at M=(2,0).\n\nTrace the paper around its rim starting just before A. Your pencil leaves the kept region at L. Lift it until reaching M, then continue through B, C and D. The newly cut side runs straight from L to M. The original edge connecting them through A is gone. Following the rim in order gives the new polygon a boundary that never crosses itself.",
+      "code": "y\n4   D-----------------C\n    |                 |\n2   L                 |\n    |  \\              |\n0   A-----M-----------B\n    0     2           6    x\n\nKept boundary   L → M → B → C → D → L",
+      "caption": "How many distinct corners remain, and how much area did the cut remove? Five corners remain. Removing A and adding L and M increases the count by one. The discarded right triangle has legs of length two and area two, leaving 22 of the original 24 square units."
     }
   ],
   "task": "Trace the near-plane clipper using labels. For each directed edge, append its two-letter name if its endpoints strictly straddle the plane. Then append the destination’s letter if its depth is at least N.",
@@ -24,14 +30,14 @@
     "output": "A AB BC C",
     "explanation": "CA stays inside. AB exits. BC reenters and reaches C."
   },
-  "starter": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int n,z[3];\n    cin >> n >> z[0] >> z[1] >> z[2];\n    string names=\"ABC\";\n    for (int i=0; i<3; ++i) {\n        int prev=(i+2)%3;\n        // Record a strict crossing before any destination label.\n    }\n}",
+  "starter": "#include <iostream>\n#include <string>\n\nusing namespace std;\n\nint main() {\n    int n, z[3];\n    cin >> n >> z[0] >> z[1] >> z[2];\n    string names = \"ABC\";\n    for (int i = 0; i < 3; ++i) {\n        [[maybe_unused]] int prev = (i + 2) % 3;\n        // Record a strict crossing before any destination label.\n    }\n}",
   "hint": "Subtract N from each depth. When is the product of the two signed differences negative?",
   "why": "Every surviving endpoint is emitted once as a destination. Each strict crossing contributes one new vertex because depth is linear. No other interior point can lie on the boundary unless the whole edge does, in which case both endpoints already survive.",
   "solutions": [
     {
       "title": "Cyclic labels",
       "note": "Appending spaces only between emissions handles even a single retained point.",
-      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int n,z[3];\n    cin >> n >> z[0] >> z[1] >> z[2];\n    string names=\"ABC\", out;\n    auto emit = [&](string label) {\n        if (!out.empty()) out+=' ';\n        out+=label;\n    };\n    for (int i=0; i<3; ++i) {\n        int j=(i+2)%3;\n        if ((z[j]-n)*(z[i]-n)<0) emit(string(1,names[j])+names[i]);\n        if (z[i]>=n) emit(string(1,names[i]));\n    }\n    cout << (out.empty() ? \"EMPTY\" : out) << '\\n';\n}"
+      "code": "#include <iostream>\n#include <string>\n\nusing namespace std;\n\nint main() {\n    int n, z[3];\n    cin >> n >> z[0] >> z[1] >> z[2];\n    string names = \"ABC\", out;\n    auto emit = [&](string label) {\n        if (!out.empty()) {\n            out += ' ';\n        }\n        out += label;\n    };\n    for (int i = 0; i < 3; ++i) {\n        int prev = (i + 2) % 3;\n        if ((z[prev] - n) * (z[i] - n) < 0) {\n            emit(string(1, names[prev]) + names[i]);\n        }\n        if (z[i] >= n) {\n            emit(string(1, names[i]));\n        }\n    }\n    cout << (out.empty() ? \"EMPTY\" : out) << '\\n';\n}"
     }
   ],
   "build": "Add `clip`. Replace emitted edge names with `cut` results and destination names with complete vertices. Confirm the output sizes for all eight patterns of strict inside and outside vertices.",

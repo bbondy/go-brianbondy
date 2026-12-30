@@ -6,14 +6,51 @@
     {
       "title": "Opposite edges are the key",
       "body": "Draw P inside triangle ABC and join it to each corner. Three smaller triangles fill the original. The subtriangle opposite A has double area `E(B,C,P)`. Divide by total double area D to get the first barycentric weight. Cycle the letters for the other two.\n\nAt A the opposite subtriangle fills the whole face. The other two collapse. That gives weights (1,0,0), which should recover A’s own attribute. Pairing AB with A instead would assign the wrong corner.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double area=12;\n    for (int e : {3,3,6}) cout << e/area << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    double area = 12;\n    for (int e : {3, 3, 6}) {\n        cout << e / area << '\\n';\n    }\n}",
       "caption": "The weights 0.25, 0.25 and 0.5 give half the influence to C."
     },
     {
       "title": "Reconstruct a screen-linear value",
       "body": "An affine function on the screen looks like `f(x,y)=mx+ny+k`. The three weights reproduce x and y by weighted sums, and they sum to one so they reproduce k too. Multiplying each corner value by its weight therefore gives the exact value of any such function.\n\nThis works for a paint gradient attached to the image. Surface patterns in perspective need an additional step. Keep the raw subareas as integers when the checked output needs a single final division.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a=20,b=40,c=100;\n    cout << (3*a+3*b+6*c)/12 << '\\n';\n}",
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int a = 20, b = 40, c = 100;\n    cout << (3 * a + 3 * b + 6 * c) / 12 << '\\n';\n}",
       "caption": "The sample brightness is 65. Dividing each area by 12 as an integer first would lose every contribution."
+    },
+    {
+      "title": "Use position itself as a test attribute",
+      "body": "You can check the weights before choosing any paint. Take a right triangle with A at (1, 1), B at (7, 1) and C at (1, 5). Place P at (3, 2). Its enclosing triangle has base 6 and height 4, giving double area 24. The vertical edge CA has length 4, and P lies 2 units to its right. That gives a double area of 8 opposite B. The horizontal base gives 6 opposite C. The remaining 10 belongs to A.\n\nNow pretend each vertex stores its x coordinate as a color channel. Repeat with its y coordinate. A working interpolator should recover P in both directions. This check catches a permutation of the three weights even when their sum still looks perfect.",
+      "table": [
+        [
+          "Corner",
+          "Raw weight",
+          "Weight × x",
+          "Weight × y"
+        ],
+        [
+          "A",
+          "10",
+          "10",
+          "10"
+        ],
+        [
+          "B",
+          "8",
+          "56",
+          "8"
+        ],
+        [
+          "C",
+          "6",
+          "6",
+          "30"
+        ],
+        [
+          "Sum",
+          "24",
+          "72",
+          "48"
+        ]
+      ],
+      "caption": "What happens if you exchange the weights for B and C? The x sum drops to 60 and the y sum rises to 56. Dividing by 24 recovers (2.5, 2⅓), which misses P. The original sums recover exactly (3, 2)."
     }
   ],
   "task": "Interpolate a screen-space grayscale gradient at a sample using its three opposite-edge areas.",
@@ -24,14 +61,14 @@
     "output": "100",
     "explanation": "The weighted sum is 40+160+600=800, divided by 8."
   },
-  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a,b,c,x,y,z;\n    cin >> a >> b >> c >> x >> y >> z;\n    // Form the weighted numerator before dividing.\n}",
+  "starter": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int a, b, c, x, y, z;\n    cin >> a >> b >> c >> x >> y >> z;\n\n    // Form the weighted numerator before dividing.\n}",
   "hint": "The total area is already present as the sum of three pieces.",
   "why": "Expanding `E(B,C,P)+E(C,A,P)+E(A,B,P)` cancels every term containing P, leaving D. Dividing the weighted sum once by D preserves all fractional contributions until the requested floor.",
   "solutions": [
     {
       "title": "One shared denominator",
       "note": "The numerator is at most 765 million.",
-      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a,b,c,x,y,z;\n    cin >> a >> b >> c >> x >> y >> z;\n    cout << (a*x+b*y+c*z)/(a+b+c) << '\\n';\n}"
+      "code": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int a, b, c, x, y, z;\n    cin >> a >> b >> c >> x >> y >> z;\n\n    cout << (a * x + b * y + c * z) / (a + b + c) << '\\n';\n}"
     }
   ],
   "build": "Write `weights` in the kit using floating-point division. For any nonzero triangle test all three corners and the centroid. At the centroid each weight should be within `1e-8` of one third.",
