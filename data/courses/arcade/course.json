@@ -67,6 +67,10 @@
     {
       "title": "Make this cabinet yours",
       "body": "Save a copy of the working kit. Pick a change with a measurable result. A wider hull should still fit through every intended passage. A faster ferry should still stop on the near side of a thin wall. A new patrol must leave a safe window both ways. Edit your copy, design a failing test, then play the same route with the old and new rules. Ask a second pilot which change they can actually feel."
+    },
+    {
+      "title": "Bonus project · Program a test pilot",
+      "body": "A chart can have a clear route and still send the ferry straight into a drone. Build a program that chooses a safe sequence of moves. Your planner will need the position of the ship, its cargo, the delivered embers and the phase of the patrols. Keep the earliest arrival for each complete state.\n\nOpen Test pilot below the game. On Cinder bridge, try `R12`. Jump to tick 75, go back one tick and turn on Show boundaries. Try changing when the flight crosses the rail. The seven-tick difference between first contact and coming to rest matters at every turn.\n\nThe project kit includes a six-part workshop in `PILOT.md`, a command-line flight verifier and a separate reference planner. Start with `node trace.js 1 R11 L11` after finishing your game rules. For the graph search behind the planner, try lessons 27–30 of Algorithms and Data Structures."
     }
   ],
   "references": [

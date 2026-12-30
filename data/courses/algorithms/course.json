@@ -77,6 +77,10 @@
     {
       "title": "Timetable notation",
       "body": "Throughout the planner, time is an integer minute on one continuous clock. Use `485` for 08:05 and `1450` for 00:10 the following day. Waiting is free. Arriving exactly at departure time permits a transfer. A trip is a single directed ride with a fixed departure and a strictly later arrival. Parallel trips are separate choices.\n\nFor the route exercises, number trips from one in input order. Scan by departure minute, then by trip ID. Replace a recorded arrival only when it gets strictly earlier. This makes equal-time journeys reproducible. It does not promise the fewest transfers. Try adding that requirement as a separate extension once your planner passes."
+    },
+    {
+      "title": "Bonus project · A timetable with moving hazards",
+      "body": "Use your shortest-path search to program the pilot of Ember Ferry in Build a Retro Arcade Game. Try the Test pilot panel below its game. A move like `R3` travels three tiles to the right, accelerating and braking. `W7` waits seven ticks. On First light, the route `R11 L11` delivers an ember on tick 183. On Cinder bridge, `R12` hits a drone on tick 75.\n\nCreate a graph whose vertices remember where you are, which cargo you carry and where the drones are in their repeating cycles. Compare two visits to the same tile at different times. Where is waiting dangerous? How would you prove it is safe to discard a visit? The arcade kit includes `PILOT.md` with the exact model. You can test routes directly on the website without completing the arcade kit."
     }
   ],
   "lab": "Route tracer",

@@ -461,6 +461,12 @@ function draw(ctx, sky, g, rules, view) {
   ctx.restore();
 }
 
+// Replay from snapshots without touching the player's active game.
+export function createViewer(canvas, rules) {
+  const ctx = canvas.getContext('2d'), sky = skyBackdrop();
+  return (state, boxes) => draw(ctx, sky, state, rules, {quiet: true, boxes, grid: boxes});
+}
+
 // Part 4. The chart editor uses the same coordinate convention as the game.
 const names = { '.': 'Sky', '#': 'Stone', D: 'Dock', '*': 'Ember', A: 'Amber', B: 'Blue' };
 const palette = { '.': '#1f2243', '#': '#48678d', D: cyan, '*': gold, A: '#f6a742', B: '#7ab4ff' };

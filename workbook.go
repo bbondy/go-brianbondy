@@ -139,6 +139,8 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 		assets["runner.py"] = "kit/runner.py"
 	case "arcade":
 		assets["cabinet.js"] = "kit/cabinet.js"
+		assets["flight.js"] = "kit/flight.js"
+		assets["video.js"] = "kit/video.js"
 		assets["lab.css"] = "kit/lab.css"
 		rules.WriteString("export const rules = { " + strings.Join(names, ", ") + " };\n")
 		files["rules.js"] = []byte(rules.String())

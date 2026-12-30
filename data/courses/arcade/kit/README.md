@@ -71,6 +71,10 @@ Once the course rules are in place, run `node test-flight.js`. This optional int
 
 To read the engine, start at `tick` in `cabinet.js`. It calls the movement rules, samples contacts, chooses one event and updates the pilot. The renderer reads that state. `planChart` builds the workshop’s routes. `createCabinet` handles browser events and the clock. `lab.css` gives the controls their layout.
 
+## Build a test pilot
+
+Read [PILOT.md](PILOT.md) after completing the game. Design a controller that flies an entire route without a hit. Try the command `node trace.js 1 R11 L11` and expect delivery at tick 183. Open Test pilot below the game to replay a route and inspect the state before any event.
+
 ## Try a new mechanic
 
 Give the ferry a heavier load. Make its straight-line speed limit 5 while loaded and 6 while empty. On a fresh copy of the first chart, measure the difference in return time and bonus points. Play the last chart and check whether the patrol windows still feel fair. The original replay now targets the old handling, so design a new input tape for the changed ship.

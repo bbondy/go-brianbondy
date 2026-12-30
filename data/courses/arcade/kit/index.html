@@ -30,6 +30,8 @@
       const { createCabinet } = await import('./cabinet.js');
       const { rules } = await import('./rules.js');
       createCabinet(root, rules);
+      const { installReplay } = await import('./video.js');
+      installReplay(root, rules);
     } catch (error) {
       root.textContent = 'Check your local server and the latest changes to rules.js. ' + error.message;
       console.error(error);

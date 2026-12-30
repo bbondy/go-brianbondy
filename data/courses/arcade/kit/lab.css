@@ -207,3 +207,42 @@
     padding: 6px;
   }
 }
+
+.course-lab .ef-pilot label {
+  display: block;
+  font-size: .93rem;
+  font-weight: 600;
+  margin-top: .8rem;
+}
+.course-lab .ef-pilot [data-input],
+.course-lab .ef-pilot [data-readout],
+.course-lab .ef-pilot pre {
+  display: block;
+  width: 100%;
+  font: .9rem/1.6 var(--fixed);
+  color: var(--ink);
+  background: var(--tint);
+  border: 1px solid var(--frame);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.course-lab .ef-pilot [data-time] {
+  display: block;
+  width: 100%;
+  padding: 0;
+  accent-color: var(--accent);
+  margin: 6px 0;
+}
+.course-lab .ef-pilot [data-status] {
+  font-weight: 600;
+  color: var(--accent);
+}
+.course-lab .ef-pilot .ef-actions label {
+  margin-top: 0;
+}
+.course-lab .ef-pilot [data-boxes] {
+  accent-color: var(--accent);
+}
