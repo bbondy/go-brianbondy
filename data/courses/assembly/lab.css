@@ -91,6 +91,70 @@
     margin-top: 6px;
   }
 
+  & .rv-inspector {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    & [hidden] {
+      display: none;
+    }
+    & .actions,
+    & .rv-all-bytes {
+      margin: 12px 0;
+    }
+    & :is(button, input, select, summary):focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 3px;
+    }
+    & :is(.rv-word-status, .rv-feedback:not(:empty)) {
+      margin: 12px 0;
+      color: var(--heading-color);
+      font-weight: 650;
+    }
+    & :is(.rv-tape, .rv-guess, .rv-word-choice) {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 6px;
+      font: 1rem/1.5 var(--mono);
+    }
+    & .rv-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      list-style: none;
+      gap: 6px;
+      padding: 0;
+      margin: 10px 0 16px;
+    }
+    & .rv-fields li {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px;
+      margin: 0;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+    }
+    & .rv-fields li:nth-child(odd) {
+      background: var(--accent-soft);
+    }
+    & .rv-fields code {
+      background: transparent;
+      color: var(--heading-color);
+      padding: 0;
+      font: 700 .9rem/1.55 var(--mono);
+      white-space: normal;
+      max-width: 100%;
+    }
+    & .rv-encoding .row {
+      padding: 12px;
+      margin: 12px 0 6px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+    }
+  }
+
   & .rv-registers {
     margin: 12px 0;
     display: grid;

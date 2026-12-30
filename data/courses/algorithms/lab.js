@@ -235,6 +235,45 @@ function plot({ n, rides }, { from, to, time, backward }, frame, closed) {
 
 export function mount(root) {
   root.innerHTML = `
+    <div class="path-switch" role="group" aria-label="Route tracer activities">
+      <button type="button" data-timetable aria-pressed="true">Timetable · Departures</button>
+      <button type="button" data-pathfinder aria-pressed="false">Pathfinder · Hops vs minutes</button>
+    </div>
+    <div data-schedule></div><div data-paths hidden></div>`;
+  const timetable = root.querySelector('[data-timetable]');
+  const pathfinder = root.querySelector('[data-pathfinder]');
+  const schedule = root.querySelector('[data-schedule]');
+  const paths = root.querySelector('[data-paths]');
+  mountTimetable(schedule);
+  let loading = false;
+  let ready = false;
+  function switchTo(showPaths) {
+    timetable.setAttribute('aria-pressed', !showPaths);
+    pathfinder.setAttribute('aria-pressed', showPaths);
+    schedule.hidden = showPaths;
+    paths.hidden = !showPaths;
+  }
+  timetable.onclick = () => switchTo(false);
+  pathfinder.onclick = async () => {
+    switchTo(true);
+    if (ready || loading) return;
+    loading = true;
+    paths.innerHTML = '<p role="status">Loading Pathfinder…</p>';
+    try {
+      const { mountPaths } = await import('./paths.js');
+      mountPaths(paths);
+      ready = true;
+    } catch (error) {
+      console.error(error);
+      paths.innerHTML = '<p role="alert">Could not load Pathfinder. Reload the page to try again.</p>';
+    } finally {
+      loading = false;
+    }
+  };
+}
+
+function mountTimetable(root) {
+  root.innerHTML = `
     <p>Follow one scheduled ride at a time. Watch how an express overtakes a local, then close a trip to see which transfers disappear. Use <a class="link" href="#37">lesson 37</a> for the forward scan and <a class="link" href="#38">lesson 38</a> for the backward scan.</p>
     <section class="route-tool">
       <div class="route-settings">

@@ -63,7 +63,7 @@
       "code": "from heapq import heappop, heappush\nfrom math import inf\n\nn, m, source = map(int, input().split())\nedges = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v, cost = map(int, input().split())\n    edges[u].append((v, cost))\n\ndistance = [inf] * (n + 1)\ndistance[source] = 0\npending = [(0, source)]\nwhile pending:\n    elapsed, u = heappop(pending)\n    if elapsed != distance[u]:\n        continue\n    for v, cost in edges[u]:\n        offer = elapsed + cost\n        if offer < distance[v]:\n            distance[v] = offer\n            heappush(pending, (offer, v))\nprint(*(d if d != inf else -1 for d in distance[1:]))"
     }
   ],
-  "build": "Store the edge responsible for each strict improvement and reconstruct a route to a chosen target. Check its summed duration and verify every reachable edge obeys `distance[v] ≤ distance[u] + weight`. If all weights become one, compare distances with a BFS.",
+  "build": "Store the edge responsible for each strict improvement and reconstruct a route to a chosen target. Check its summed duration and verify every reachable edge obeys `distance[v] ≤ distance[u] + weight`. If all weights become one, compare distances with a BFS.\n\nIn Route tracer, choose Pathfinder and switch Hillside express to Least time. Step until stop 2 has two offers. Predict which one gets processed and when the other disappears. Try your program on the lesson 29 input under `Try this map with your lesson programs`. Continue the workshop in `paths/README.md` to check every parent chain.",
   "cases": [
     [
       "1 0 1",

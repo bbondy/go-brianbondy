@@ -147,7 +147,7 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 	if info.ID == "emulator" {
 		// The debugger and the downloadable kit use the same cartridge sources.
 		cartridges := make(map[string]string)
-		for _, name := range []string{"beacon", "sweep", "lamp", "echo"} {
+		for _, name := range []string{"beacon", "sweep", "lamp", "echo", "passage"} {
 			body, err := fs.ReadFile(source, "kit/"+name+".l8")
 			if err != nil {
 				return nil, err
@@ -173,6 +173,10 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 
 	assets := map[string]string{"lab.js": "lab.js", "lab.css": "lab.css"}
 	switch info.ID {
+	case "algorithms":
+		assets["paths.js"] = "paths.js"
+	case "emulator":
+		assets["passage.js"] = "passage.js"
 	case "compiler":
 		assets["lumen.js"] = "lumen.js"
 	case "assembly":
@@ -181,6 +185,7 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 		assets["cabinet.js"] = "kit/cabinet.js"
 		assets["flight.js"] = "kit/flight.js"
 		assets["video.js"] = "kit/video.js"
+		assets["workshop.js"] = "kit/workshop.js"
 		assets["lab.css"] = "kit/lab.css"
 		rules.WriteString("export const rules = { " + strings.Join(names, ", ") + " };\n")
 		files["rules.js"] = []byte(rules.String())

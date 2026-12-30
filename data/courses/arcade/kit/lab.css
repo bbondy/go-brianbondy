@@ -49,6 +49,10 @@
 .course-lab .ef-game .ef-board {
   aspect-ratio: 2 / 1;
   cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .course-lab .ef-game .ef-score {
   font: 600 0.9rem/1.5 var(--fixed);
@@ -164,12 +168,102 @@
 .course-lab .ef-game .ef-editor .ef-actions {
   margin-top: 14px;
 }
-.course-lab .ef-game .ef-workspace {
+.course-lab .ef-game [hidden] {
+  display: none;
+}
+.course-lab .ef-game .ef-workshop {
+  overflow-wrap: anywhere;
+}
+.course-lab .ef-game .ef-workshop :is(button, summary, label, select) {
+  min-height: 44px;
+}
+.course-lab .ef-game .ef-workshop summary {
+  padding: 9px 0;
+  line-height: 1.5;
+  margin: 0;
+}
+.course-lab .ef-game summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.course-lab .ef-game .ef-tools {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--frame);
+}
+.course-lab .ef-game .ef-paint {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 208px;
-  gap: 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 6px;
+  margin: 12px 0;
+}
+.course-lab .ef-game .ef-paint button {
+  padding: 6px 3px;
+  line-height: 1.4;
+}
+.course-lab .ef-game .ef-paint button span {
+  display: inline-grid;
+  place-content: center;
+  font: 800 1rem/1 var(--fixed);
+  background: #192346;
+  color: #fff;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 4px;
+  border: 1px solid #7383aa;
+}
+.course-lab .ef-game .ef-paint [data-tile="#"] span { background: #405677; }
+.course-lab .ef-game .ef-paint [data-tile="D"] span { background: #43f9e9; color: #111332; }
+.course-lab .ef-game .ef-paint [data-tile="*"] span { background: #ffcb57; color: #111332; }
+.course-lab .ef-game .ef-paint [data-tile="A"] span { background: #f6a742; color: #111332; }
+.course-lab .ef-game .ef-paint [data-tile="B"] span { background: #7ab4ff; color: #111332; }
+.course-lab .ef-game .ef-history {
+  margin-top: 10px;
+}
+.course-lab .ef-game .ef-coordinates {
+  margin-right: auto;
+  font: .86rem/1.5 var(--fixed);
+  color: var(--ink);
+}
+.course-lab .ef-game .ef-workshop label {
+  display: flex;
+  gap: 8px;
   align-items: center;
-  margin-top: 14px;
+  cursor: pointer;
+  font-size: .9rem;
+  margin: 0;
+}
+.course-lab .ef-game .ef-distances {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.course-lab .ef-game .ef-check {
+  border-block: 1px solid var(--frame);
+  padding: 14px 0;
+  margin: 10px 0 14px;
+}
+.course-lab .ef-game .ef-check .ef-report {
+  margin: 0 0 10px;
+}
+.course-lab .ef-game .ef-hint {
+  margin-bottom: 12px;
+}
+.course-lab .ef-game .ef-turns {
+  font: .84rem/1.6 var(--fixed);
+}
+.course-lab .ef-game .ef-feedback {
+  color: var(--ink);
+  font-size: .9rem;
+  padding: 10px;
+  border-left: 3px solid var(--accent);
+  background: var(--tint);
+  border-radius: 4px;
+}
+.course-lab .ef-game .ef-feedback:empty {
+  display: none;
 }
 .course-lab .ef-game .ef-map {
   white-space: pre;
@@ -187,11 +281,29 @@
   overflow-x: auto;
 }
 @media (max-width: 735px) {
-  .course-lab .ef-game .ef-workspace {
-    grid-template-columns: minmax(0, 1fr);
+  .course-lab .ef-game .ef-paint {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .course-lab .ef-game .ef-workshop .ef-row button,
+  .course-lab .ef-game .ef-workshop .ef-actions button {
+    flex: auto;
+    padding-inline: 8px;
+  }
+  .course-lab .ef-game .ef-plot {
+    width: 100%;
   }
 }
 @media (max-width: 585px) {
+  .course-lab .ef-game .ef-paint button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .course-lab .ef-game .ef-coordinates {
+    width: 100%;
+  }
   .course-lab .ef-game .ef-pad {
     width: 100%;
   }
@@ -239,6 +351,7 @@
 .course-lab .ef-pilot [data-status] {
   font-weight: 600;
   color: var(--accent);
+  scroll-margin-top: 4rem;
 }
 .course-lab .ef-pilot .ef-actions label {
   margin-top: 0;

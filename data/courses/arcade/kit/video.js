@@ -59,7 +59,9 @@ export function installReplay(root, rules) {
   const drawRecord = engine.createViewer(canvas, rules);
   const drafts = starts.slice();
   engine.charts.forEach((item, i) => chart.add(new Option(item.name, i)));
-  let timer = null, records = [];
+  const workshop = String(engine.charts.length);
+  let timer = null, records = [], custom;
+  const activeChart = () => chart.value === workshop ? custom.chart : engine.charts[+chart.value];
 
   function stop() {
     clearInterval(timer);
@@ -89,13 +91,15 @@ export function installReplay(root, rules) {
   function clear() {
     stop();
     result.hidden = true;
-    status.textContent = 'Target for the reference pilot · ' + targetTimes[+chart.value] + ' ticks';
+    status.textContent = chart.value === workshop
+      ? 'Workshop copy · Edit the tape or replay the planned route.'
+      : 'Target for the reference pilot · ' + targetTimes[+chart.value] + ' ticks';
   }
 
   function test() {
     clear();
     try {
-      const {records: run, events, success} = traceTape(engine, rules, engine.charts[+chart.value], tape.value);
+      const {records: run, events, success} = traceTape(engine, rules, activeChart(), tape.value);
       const last = run.length - 1;
       records = run;
       time.max = last;
@@ -122,11 +126,13 @@ export function installReplay(root, rules) {
     }
   }
 
+  const example = () => chart.value === workshop ? custom.tape : sampleTapes[+chart.value];
+
   function reveal(value) {
     find('[data-example]').hidden = !value;
     show.textContent = value ? 'Hide example route' : 'Reveal example route';
     show.setAttribute('aria-expanded', String(value));
-    find('pre').textContent = value ? sampleTapes[+chart.value] : '';
+    find('pre').textContent = value ? example() : '';
   }
 
   chart.onchange = () => {
@@ -140,7 +146,7 @@ export function installReplay(root, rules) {
   };
   show.onclick = () => reveal(find('[data-example]').hidden);
   find('[data-try]').onclick = () => {
-    tape.value = drafts[+chart.value] = sampleTapes[+chart.value];
+    tape.value = drafts[+chart.value] = example();
     test();
   };
   find('[data-run]').onclick = test;
@@ -154,11 +160,28 @@ export function installReplay(root, rules) {
     timer = setInterval(() => display(+time.value + 1), 20);
   };
   panel.ontoggle = () => { if (!panel.open) stop(); };
+  // Each transfer carries a copy. Later edits to the map must leave this
+  // replay intact until the learner asks to record a new one.
+  function loadWorkshop(event) {
+    const detail = event.detail;
+    if (!custom) chart.add(new Option('Workshop flight', workshop));
+    custom = { chart: { rows: detail.rows.slice(), rails: [] }, tape: detail.tape };
+    drafts[workshop] = detail.tape;
+    chart.value = workshop;
+    chart.onchange();
+    panel.open = true;
+    test();
+    if (!result.hidden) jump(0);
+    status.scrollIntoView({ block: 'start' });
+    (result.hidden ? tape : play).focus({ preventScroll: true });
+  }
+  root.addEventListener('ember-replay', loadWorkshop);
   const visibility = () => { if (document.hidden) stop(); };
   document.addEventListener('visibilitychange', visibility);
   chart.onchange();
   return () => {
     stop();
+    root.removeEventListener('ember-replay', loadWorkshop);
     document.removeEventListener('visibilitychange', visibility);
   };
 }

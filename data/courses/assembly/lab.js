@@ -248,6 +248,252 @@ export function run(source, input) {
   return new Machine(assemble(source), input).finish();
 }
 
+// The inspector uses the same expanded operands as the simulator. It builds
+// words one field at a time from bit 31 down to bit 0, independently of the VM.
+const functions = {
+  add: 0, sub: 0, sll: 1, slt: 2, sltu: 3, xor: 4, srl: 5, sra: 5, or: 6, and: 7,
+  addi: 0, slli: 1, slti: 2, sltiu: 3, xori: 4, srli: 5, srai: 5, ori: 6, andi: 7,
+  lb: 0, lh: 1, lw: 2, lbu: 4, lhu: 5, sb: 0, sh: 1, sw: 2, jalr: 0,
+  beq: 0, bne: 1, blt: 4, bge: 5, bltu: 6, bgeu: 7,
+};
+
+function inspectWord({ op, line, args, text }, index) {
+  const pc = base + 4 * index;
+  const fields = [];
+  const [a, b, c] = args;
+  const format = forms.get(op);
+  let word = 0, remaining = 32, layout, note;
+  function put(name, width, number, meaning) {
+    const value = number & ((1 << width) - 1);
+    const high = remaining - 1;
+    remaining -= width;
+    fields.push({ name, high, low: remaining, meaning, bits: value.toString(2).padStart(width, '0') });
+    word = word * (2 ** width) + value;
+  }
+  const regField = (role, number) => put(role, 5, number, names[number] + ' (x' + number + ')');
+  const opcode = (n, group) => put('opcode', 7, n, group);
+  const funct3 = () => put('funct3', 3, functions[op], 'part of the ' + op + ' selector');
+  const high = () => put('funct7', 7, ['sub', 'sra', 'srai'].includes(op) ? 32 : 0, 'upper selector for ' + op);
+  function distance(target) {
+    const d = target - pc;
+    note = 'Target ' + target + ' minus PC ' + pc + ' gives ' + (d > 0 ? '+' : '') + d +
+      ' bytes. Bit 0 is always zero and takes no space in the word.';
+    return d;
+  }
+  if (format === 'rrr') {
+    layout = 'R';
+    note = 'Read rs1 and rs2, then write rd. The register numbers take five bits each.';
+    high();
+    regField('rs2', c);
+    regField('rs1', b);
+    funct3();
+    regField('rd', a);
+    opcode(0x33, 'register arithmetic and logic');
+  } else if (format === 'ru') {
+    layout = 'U';
+    note = 'Shift the upper field left by 12 to get 0x' + hex(b << 12) +
+      (op === 'auipc' ? ', then add PC ' + pc + '.' : '.');
+    put('upper', 20, b, 'upper field ' + b);
+    regField('rd', a);
+    opcode(op === 'lui' ? 0x37 : 0x17, op === 'lui' ? 'load upper' : 'add upper to PC');
+  } else if (format === 'rrl') {
+    layout = 'B';
+    const d = distance(c);
+    put('imm[12]', 1, d >> 12, 'direction sign');
+    put('imm[10:5]', 6, d >> 5, 'distance bits 10 through 5');
+    regField('rs2', b);
+    regField('rs1', a);
+    funct3();
+    put('imm[4:1]', 4, d >> 1, 'distance bits 4 through 1');
+    put('imm[11]', 1, d >> 11, 'distance bit 11');
+    opcode(0x63, 'conditional branch');
+  } else if (op === 'jal') {
+    layout = 'J';
+    const d = distance(b);
+    note += a ? ' The saved link is ' + (pc + 4) + '.' : ' Writing to x0 discards the link.';
+    put('imm[20]', 1, d >> 20, 'direction sign');
+    put('imm[10:1]', 10, d >> 1, 'distance bits 10 through 1');
+    put('imm[11]', 1, d >> 11, 'distance bit 11');
+    put('imm[19:12]', 8, d >> 12, 'distance bits 19 through 12');
+    regField('rd', a);
+    opcode(0x6f, 'jump and link');
+  } else if (format === 'ra' && op.startsWith('s')) {
+    layout = 'S';
+    note = 'Store from rs2. Add the signed byte offset ' + c + ' to rs1. Its twelve bits appear in two groups.';
+    put('imm[11:5]', 7, c >> 5, 'upper seven offset bits');
+    regField('rs2', a);
+    regField('rs1', b);
+    funct3();
+    put('imm[4:0]', 5, c, 'lower five offset bits');
+    opcode(0x23, 'store');
+  } else if (op === 'ecall') {
+    layout = 'SYSTEM';
+    note = 'ECALL has a fixed word. The course reads a7 at run time to decide which service to provide.';
+    put('funct12', 12, 0, 'fixed zero for ecall');
+    put('rs1', 5, 0, 'fixed zero');
+    put('funct3', 3, 0, 'environment call or breakpoint');
+    put('rd', 5, 0, 'fixed zero');
+    opcode(0x73, 'system');
+  } else {
+    layout = 'I';
+    if (format === 'rrs') {
+      note = 'The shift count uses five bits. The high seven bits help select the kind of shift.';
+      high();
+      put('shamt', 5, c, 'shift by ' + c);
+    } else {
+      note = 'Signed immediate ' + c + ' uses the twelve bits at the top of the instruction.';
+      if (op === 'jalr') note += ' Add it to rs1 and clear bit 0 to find the target.';
+      else if (format === 'ra') note += ' Add it to rs1 to find the load address.';
+      put('imm[11:0]', 12, c, 'signed value ' + c);
+    }
+    regField('rs1', b);
+    funct3();
+    regField('rd', a);
+    if (op === 'jalr') opcode(0x67, 'indirect jump and link');
+    else if (format === 'ra') opcode(0x03, 'load');
+    else opcode(0x13, 'arithmetic and logic with an immediate');
+  }
+  const bytes = [0, 8, 16, 24].map((shift) => hex((word >>> shift) & 255, 2)).join(' ');
+  return { pc, line, text, layout, word, bytes, fields, note };
+}
+
+export function machineWords(source) {
+  return assemble(source).map(inspectWord);
+}
+
+function checkWord(input, row) {
+  const guess = input.trim();
+  let value;
+  if (/^(0x)?[0-9a-f]{8}$/i.test(guess)) value = parseInt(guess, 16);
+  else if (/^[0-9a-f]{2}(\s+[0-9a-f]{2}){3}$/i.test(guess)) {
+    value = parseInt(guess.split(/\s+/).reverse().join(''), 16);
+  } else return 'Use eight hex digits for the word or four hex bytes separated by spaces.';
+  if (value === row.word) return '';
+  const bit = 31 - Math.clz32(value ^ row.word);
+  const part = row.fields.find((f) => bit >= f.low && bit <= f.high);
+  return 'Check ' + part.name + '. The highest bit that differs is ' + bit + '.';
+}
+
+function wordInspector(root, source) {
+  const find = (selector) => root.querySelector(selector);
+  const panel = find('.rv-word-view');
+  const status = find('.rv-word-status');
+  const picker = find('.rv-word-choice');
+  const previous = find('.rv-prev');
+  const next = find('.rv-next-word');
+  const predict = find('.rv-predict');
+  const form = find('form');
+  const guess = find('.rv-guess');
+  const result = find('.rv-encoding');
+  const tape = find('.rv-tape');
+  const feedback = find('.rv-feedback');
+  let snapshot, rows, index;
+
+  function reveal() {
+    result.hidden = false;
+    form.hidden = true;
+    const row = rows[index];
+    feedback.textContent = 'Word 0x' + hex(row.word) + '. Bytes ' + row.bytes + '.';
+    if (!next.disabled) next.focus();
+    else if (!previous.disabled) previous.focus();
+    else predict.focus();
+  }
+
+  function display(i) {
+    index = i;
+    const row = rows[i];
+    picker.selectedIndex = i;
+    previous.disabled = i === 0;
+    next.disabled = i === rows.length - 1;
+    status.textContent = row.layout + ' format · PC ' + row.pc + ' · source line ' + row.line +
+      ' · ' + (i + 1) + ' of ' + rows.length;
+    find('.rv-expanded').textContent = row.text;
+    find('.rv-format').textContent = row.note;
+    const list = find('.rv-fields');
+    list.replaceChildren();
+    for (const field of row.fields) {
+      const item = document.createElement('li');
+      const span = field.high === field.low ? 'Bit ' + field.low : 'Bits ' + field.high + '–' + field.low;
+      for (const [tag, value] of [['small', span], ['strong', field.name], ['code', field.bits], ['small', field.meaning]]) {
+        const el = document.createElement(tag);
+        el.textContent = value;
+        item.append(el);
+      }
+      list.append(item);
+    }
+    find('.rv-word').textContent = '0x' + hex(row.word);
+    find('.rv-byte').textContent = row.bytes;
+    find('.rv-byte-range').textContent = 'Addresses ' + row.pc + '–' + (row.pc + 3);
+    result.hidden = predict.checked;
+    form.hidden = !predict.checked;
+    guess.value = '';
+    feedback.textContent = '';
+    find('.rv-all-bytes').open = false;
+    find('.rv-copy-bytes').textContent = 'Copy all bytes';
+  }
+
+  function read(machine, force = false, cursor = false) {
+    if (!force && !machine) {
+      panel.hidden = true;
+      status.textContent = 'Choose Read editor or use the debugger to refresh the words.';
+      return;
+    }
+    try {
+      if (snapshot !== source.value) {
+        panel.hidden = true;
+        rows = machineWords(source.value);
+        picker.replaceChildren();
+        rows.forEach((row, i) => picker.add(new Option(row.pc + ' · ' + row.text, i)));
+        tape.value = rows.map((row) => row.bytes).join('\n');
+        snapshot = source.value;
+      }
+      let i = machine ? (machine.pc - base) / 4 - Number(machine.exit) : 0;
+      if (cursor) {
+        const line = source.value.slice(0, source.selectionStart).split('\n').length;
+        i = rows.findIndex((row) => row.line === line);
+        if (i < 0) throw new Error('Place the cursor on a line with an instruction.');
+      }
+      if (!rows[i]) throw new Error('No word at this PC. Choose Read editor to see the program.');
+      panel.hidden = false;
+      display(i);
+    } catch (error) {
+      panel.hidden = true;
+      status.textContent = error.message;
+    }
+  }
+
+  find('.rv-read').onclick = () => read(null, true);
+  find('.rv-at-cursor').onclick = () => read(null, true, true);
+  picker.onchange = () => display(picker.selectedIndex);
+  previous.onclick = () => display(index - 1);
+  next.onclick = () => display(index + 1);
+  predict.onchange = () => display(index);
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const error = checkWord(guess.value, rows[index]);
+    if (error) {
+      feedback.textContent = error;
+      guess.focus();
+      guess.select();
+    } else {
+      reveal();
+      feedback.textContent = 'Correct. ' + feedback.textContent;
+    }
+  };
+  find('.rv-reveal').onclick = reveal;
+  find('.rv-copy-bytes').onclick = async (event) => {
+    const button = event.currentTarget;
+    try {
+      await navigator.clipboard.writeText(tape.value);
+      button.textContent = 'Copied all bytes';
+    } catch {
+      tape.select();
+      button.textContent = 'Selected. Use your copy command.';
+    }
+  };
+  return read;
+}
+
 const demos = [
   {
     title: 'Read and double',
@@ -303,6 +549,25 @@ pair:
     addi t0, t0, 1
     addi t1, t1, -1
     blt t0, t1, pair
+li a7, 10
+ecall`,
+  },
+  {
+    title: 'Machine code · stripe',
+    input: '',
+    code: `# Paint three LED rows with a shifting stripe. No input. Expect 48.
+li t0, 256
+li t1, 192
+li t2, 3
+paint:
+    sb t1, 0(t0)
+    srli t1, t1, 1
+    addi t0, t0, 1
+    addi t2, t2, -1
+    bne t2, zero, paint
+lbu a0, -1(t0)
+li a7, 1
+ecall
 li a7, 10
 ecall`,
   },
@@ -364,6 +629,55 @@ export function mount(root, lesson, check) {
       <small>Enter a number or place the cursor on an instruction and choose Use cursor line.
       Run again to continue through a loop. Clear the number to run without stopping.</small>
     </div>
+    <details class="fold rv-inspector">
+      <summary>Machine code · inspect the bytes</summary>
+      <p>See the RV32I instructions behind your source. Read editor starts at the first word.
+      Step and Run follow the debugger. Choosing a word here leaves the machine untouched.</p>
+      <div class="actions">
+        <button type="button" class="rv-read">Read editor</button>
+        <button type="button" class="rv-at-cursor">Inspect cursor line</button>
+      </div>
+      <p class="rv-word-status" role="status"></p>
+      <div class="rv-word-view" hidden>
+        <label>Instruction address and expanded source
+          <select class="rv-word-choice"></select>
+        </label>
+        <div class="actions">
+          <button type="button" class="rv-prev">Previous word</button>
+          <button type="button" class="rv-next-word">Next word</button>
+        </div>
+        <p><code class="rv-expanded"></code></p>
+        <p class="rv-format"></p>
+        <strong>Fields from bit 31 down to bit 0</strong>
+        <ol class="rv-fields"></ol>
+        <label><input type="checkbox" class="rv-predict"> Predict each word before seeing its bytes</label>
+        <form hidden>
+          <label>Eight hex digits or four bytes in address order
+            <input class="rv-guess" autocomplete="off" maxlength="32" spellcheck="false" autocapitalize="off">
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn">Check prediction</button>
+            <button type="button" class="rv-reveal">Reveal word</button>
+          </div>
+        </form>
+        <div role="status" class="rv-feedback"></div>
+        <div class="rv-encoding">
+          <div class="row">
+            <strong>Word <code class="rv-word"></code></strong>
+            <span><span class="rv-byte-range"></span> <code class="rv-byte"></code></span>
+          </div>
+          <small>The least significant byte comes first in memory. Compare the rightmost hex pair with the first byte.</small>
+          <details class="rv-all-bytes">
+            <summary>All program bytes</summary>
+            <label>One instruction per line, starting at address 4096
+              <textarea rows="5" class="rv-tape" spellcheck="false" readonly></textarea>
+            </label>
+            <button type="button" class="rv-copy-bytes">Copy all bytes</button>
+          </details>
+        </div>
+      </div>
+      <small>Try the stripe demo in the Debugger tab. Open ENCODING.md in the project kit to build your own encoder.</small>
+    </details>
     <div class="row">
       <h3>Registers</h3>
       <select aria-label="Register display">
@@ -413,6 +727,14 @@ export function mount(root, lesson, check) {
   let watched = 10;
   let changed = false;
   let checkButton;
+
+  const inspector = $('.rv-inspector');
+  let inspect;
+  inspector.ontoggle = () => {
+    if (!inspector.open) return;
+    if (!inspect) inspect = wordInspector(inspector, source);
+    inspect(machine, true);
+  };
 
   function button(parent, label, action) {
     const el = document.createElement('button');
@@ -495,6 +817,7 @@ export function mount(root, lesson, check) {
     if (machine?.access && $('.rv-follow').checked) addr.value = machine.access.addr;
     showRegisters();
     showMemory();
+    if (inspector.open && inspect) inspect(machine);
   }
 
   function reset() {

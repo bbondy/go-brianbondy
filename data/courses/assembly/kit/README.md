@@ -64,7 +64,7 @@ Make your own drawing in a new text file. You can include up to 64 commands, one
 
 The encoder only packages your instructions. Your program interprets them. Enter the resulting numbers directly in the browser debugger to watch each update.
 
-## Bonus workshop after lesson 30
+## Bonus workshop · Make an LED flipbook
 
 Make a compressed LED flipbook. Start with the supplied sailboat, watch a seed bloom and launch a rocket. Then build a decoder in `animation.s` and use your own controller to draw the frames.
 
@@ -75,6 +75,18 @@ python3 flipbook.py show films/launch.txt
 ```
 
 The default player prints stills. The optional `--live` flag plays once in a terminal with ANSI cursor movement. Follow [ANIMATION.md](ANIMATION.md) for the format, the assembly exercises and five local checks. Keep `answers/` for after your attempt. The project is optional and needs no additional software.
+
+## Bonus workshop · Build an RV32I encoder
+
+Open [ENCODING.md](ENCODING.md) after lesson 30. Follow a program from text to fields to four-byte instructions. In the debugger, open **Machine code · inspect the bytes** to see the same layout and check predictions. The offline workshop needs Python 3.9 or newer. Try these commands from the kit folder.
+
+```sh
+python3 words.py show examples/stripe.s --answer
+python3 runner.py examples/stripe.s
+python3 words.py check 1
+```
+
+The first command shows the expanded program. The second interprets the source and prints 48. The third points you to the first function in `encoder.py`. Finish seven stages and 133 checks, then recover a missing listing from [a file of bytes](examples/mystery.hex.txt). The encoded words are displayed as text. No native code execution or toolchain installation is needed.
 
 ## Reference card
 

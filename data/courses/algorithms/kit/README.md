@@ -2,6 +2,10 @@
 
 Use this kit with Algorithms and Data Structures. The project takes place on a small fictional transit network. All times and routes are original examples. The text files work with any programming language. The helper scripts require Python 3.9 or newer and use the standard library.
 
+## Explore a map before adding departure times
+
+After lesson 22, open [Pathfinder](paths/README.md) to put the fewest-ride route on a sign. After lesson 29, test how much time an extra change can save. The optional workshop contains four maps, a starter, a worked solution and an independent checker. On the website, open **Route tracer → Pathfinder** to inspect each queue operation on those maps.
+
 ## See a completed itinerary
 
 Open a terminal inside the extracted kit directory. Try a replay before writing any code.

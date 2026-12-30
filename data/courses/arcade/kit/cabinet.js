@@ -1,6 +1,8 @@
 // Ember Ferry. The numbered rules in rules.js are the programs you build.
 // The simulation, renderer and controls are separate so you can test a
 // flight in Node without a window or a running animation.
+import { workshopMarkup, workshop, formatIssue, explainIssue } from './workshop.js';
+
 const COLS = 16, ROWS = 8, TILE = 12;
 const W = COLS * TILE, H = ROWS * TILE, STRIP = 12;
 const HX = 16, HY = 12; // Half of the ferry hitbox in quarter pixels.
@@ -162,22 +164,16 @@ export function tick(g, rules, mask) {
 
 // Part 2. Test both directions of travel in a workshop chart.
 export function planChart(rules, rows) {
-  if (rows.length !== ROWS || rows.some(line => line.length !== COLS)) {
-    return { error: 'Use exactly eight rows of sixteen characters.' };
-  }
-  const errors = {
-    shape: 'Every chart row must have the same length.',
-    symbol: 'Use only . # A B D and * with no spaces.',
-    dock: 'Place exactly one home ring (D).',
-    lights: 'Place between one and sixteen embers (*).',
-    gate: 'Keep one tile of separation between gates and the dock or an ember, even diagonally.',
-  };
+  const issue = formatIssue(rows);
+  if (issue) return issue;
   const status = rules.inspectChart(rows);
-  if (status !== 'ok') return { error: errors[status] };
+  if (status !== 'ok') return explainIssue(status, rows);
   const objects = rules.markers(rows);
   const dock = objects.find(([, , t]) => t === 'D');
   const embers = objects.filter(([, , t]) => t === '*').map(([x, y]) => [x, y]);
-  if (!dock || !embers.length) return { error: 'The planner needs a dock and an ember.' };
+  if (!dock || !embers.length) {
+    return { error: 'The planner needs one dock and at least one ember. In the kit, finish the map reader in lesson 2.' };
+  }
   const out = rules.distanceField(rows, dock[0], dock[1], false);
   const back = rules.distanceField(rows, dock[0], dock[1], true);
   const [visits, blocked, total] = rules.itinerary(embers, out, back);
@@ -189,7 +185,7 @@ export function planChart(rules, rows) {
       back: rules.turns(rules.traceRoute(back, x, y)).reverse(),
     };
   });
-  return { embers, routes, blocked, total };
+  return { embers, routes, blocked, total, fields: { out, back } };
 }
 
 // Part 3. Pixel art. These shapes, palettes and terrain are yours to edit.
@@ -469,160 +465,7 @@ export function createViewer(canvas, rules) {
   return (state, boxes) => draw(ctx, sky, state, rules, {quiet: true, boxes, grid: boxes});
 }
 
-// Part 4. The chart editor uses the same coordinate convention as the game.
-const names = { '.': 'Sky', '#': 'Stone', D: 'Dock', '*': 'Ember', A: 'Amber', B: 'Blue' };
-const palette = { '.': '#1f2243', '#': '#48678d', D: cyan, '*': gold, A: '#f6a742', B: '#7ab4ff' };
-
-function drawBoard(canvas, rows, path) {
-  const ctx = canvas.getContext('2d');
-  const size = canvas.width / COLS;
-  ctx.fillStyle = navy;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 19px monospace';
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const c = rows[y]?.[x];
-      ctx.fillStyle = Object.hasOwn(palette, c) ? palette[c] : red;
-      ctx.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-      if (c !== '.' && c !== '#') {
-        ctx.fillStyle = navy;
-        ctx.fillText(c ?? '?', (x + 0.5) * size, y * size + 22);
-      }
-    }
-  }
-  if (path.length < 2) return;
-  const centre = v => (v + 0.5) * size;
-  ctx.beginPath();
-  for (const [x, y] of path) ctx.lineTo(centre(x), centre(y));
-  ctx.strokeStyle = white;
-  ctx.lineWidth = 3;
-  ctx.setLineDash([5, 4]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  for (const [x, y] of path.slice(1, -1)) {
-    ctx.fillStyle = white;
-    ctx.fillRect(centre(x) - 4, centre(y) - 4, 8, 8);
-  }
-}
-
-function workshop(root, rules, listen, fly, pause) {
-  const at = selector => root.querySelector(selector);
-  const editor = at('.ef-editor');
-  const board = at('.ef-board');
-  const data = at('.ef-map');
-  const plot = at('.ef-plot');
-  const leg = at('.ef-leg');
-  const report = at('.ef-report');
-  const launch = at('.ef-test');
-  const undo = at('.ef-undo');
-  const copy = at('.ef-copy');
-  const brushes = [...root.querySelectorAll('.ef-paint button')];
-  const history = [];
-  let brush = '#', rows, plan;
-
-  function showRoute() {
-    const route = plan.routes?.[Number(plot.value)];
-    const path = route?.[leg.value] || [];
-    drawBoard(board, rows, path);
-    at('.ef-turns').textContent = path.length
-      ? 'Waypoints (column, row) · ' + path.map(([x, y]) => '(' + x + ', ' + y + ')').join(' → ')
-      : '';
-  }
-
-  function refresh() {
-    rows = data.value.replace(/\n$/, '').split('\n');
-    copy.textContent = 'Copy chart';
-    undo.disabled = !history.length;
-    plan = planChart(rules, rows);
-    const selected = plot.value;
-    plot.replaceChildren();
-    let message;
-    if (plan.error) {
-      message = plan.error;
-    } else {
-      plan.routes.forEach((route, i) => {
-        const [x, y] = plan.embers[route.id - 1];
-        plot.add(new Option('Ember ' + route.id + ' at (' + x + ', ' + y + ') · ' +
-          route.a + ' out, ' + route.b + ' back', String(i)));
-      });
-      if (selected && Number(selected) < plan.routes.length) plot.value = selected;
-      if (plan.blocked.length) {
-        const reason = { out: 'no way out', back: 'no way back', both: 'blocked both ways' };
-        message = plan.blocked.map(([id, why]) =>
-          'Ember ' + id + ' at (' + plan.embers[id - 1].join(', ') + ') has ' +
-          (why === 'both' ? 'no route either way' : reason[why]) + '.'
-        ).join(' ');
-      } else if (!plan.routes.length) {
-        message = 'Finish the itinerary rule to unlock custom flights.';
-      } else {
-        message = plan.total + ' tile moves for all deliveries. Visit in order · ' +
-          plan.routes.map(r => r.id).join(' → ') + '.';
-      }
-    }
-    launch.disabled = !!plan.error || !!plan.blocked?.length || !plan.routes?.length;
-    at('.ef-routes').hidden = !plan.routes?.length;
-    report.textContent = message;
-    showRoute();
-  }
-
-  function remember() {
-    history.push(data.value);
-    if (history.length > 80) history.shift();
-  }
-
-  function selectBrush(mark) {
-    brush = mark;
-    for (const button of brushes) {
-      button.setAttribute('aria-pressed', String(button.dataset.tile === mark));
-    }
-  }
-  for (const button of brushes) listen(button, 'click', () => selectBrush(button.dataset.tile));
-  listen(board, 'click', event => {
-    const rect = board.getBoundingClientRect();
-    const x = Math.floor((event.clientX - rect.left) * COLS / rect.width);
-    const y = Math.floor((event.clientY - rect.top) * ROWS / rect.height);
-    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;
-    if (rows.length !== ROWS || rows.some(line => line.length !== COLS) ||
-        rows.join('').split('D').length !== 2) {
-      report.textContent = 'Before painting, fix the size and place one D using the text rows.';
-      return;
-    }
-    const changed = rules.paint(rows, x, y, brush).join('\n');
-    if (changed !== data.value) {
-      remember();
-      data.value = changed;
-    }
-    refresh();
-  });
-  listen(editor, 'toggle', () => { if (editor.open) pause(); });
-  listen(data, 'beforeinput', remember);
-  listen(data, 'input', refresh);
-  listen(plot, 'change', showRoute);
-  listen(leg, 'change', showRoute);
-  listen(undo, 'click', () => {
-    if (history.length) data.value = history.pop();
-    refresh();
-  });
-  listen(at('.ef-restore'), 'click', () => {
-    remember();
-    data.value = charts[2].rows.join('\n');
-    refresh();
-  });
-  listen(copy, 'click', async () => {
-    try {
-      await navigator.clipboard.writeText(data.value);
-      copy.textContent = 'Copied';
-    } catch {
-      data.select();
-      copy.textContent = 'Copy the selected rows';
-    }
-  });
-  listen(launch, 'click', () => fly(rows.slice()));
-  selectBrush(brush);
-  data.value = charts[2].rows.join('\n');
-  refresh();
-}
+// Part 4. See workshop.js for visual editing, route previews and files.
 
 // Part 5. Browser shell. All input is scoped to one cabinet. Closing the
 // lab removes the listeners and cancels its animation.
@@ -658,6 +501,7 @@ export function createCabinet(root, rules) {
             <button type="button" class="ef-action">Launch</button>
             <button type="button" class="ef-step">Step</button>
             <button type="button" class="ef-reset">Reset</button>
+            <button type="button" class="ef-edit" hidden>Edit chart</button>
           </div>
           <div class="ef-pad" role="group" aria-label="Steer the ferry">
             ${directions.map(([name, arrow, bit]) => `<button type="button" aria-label="${name}" data-bit="${bit}">${arrow}</button>`).join("")}
@@ -676,36 +520,7 @@ export function createCabinet(root, rules) {
       <p class="ef-tips">Avoid red drones. A hit sends you home and returns any loose cargo.
         A blue gate lets an empty ferry pass. An amber gate lets a loaded one pass.
         Solid bars block flight and broken outlines mark an opening.</p>
-      <details class="ef-editor">
-        <summary>Chart workshop</summary>
-        <p>Choose a brush and tap a tile, or edit the eight rows directly. Use one dock and 1–16 embers.
-          Leave a tile between any gate and the dock or an ember. Test flights have no patrols.</p>
-        <div class="ef-paint" role="group" aria-label="Choose a tile brush">
-          ${Object.entries(names).map(([symbol, name]) => `<button type="button" data-tile="${symbol}">${symbol} ${name}</button>`).join("")}
-        </div>
-        <div class="ef-workspace">
-          <canvas class="ef-board" width="512" height="256" aria-label="Chart preview. Edit the same tiles in the chart rows."></canvas>
-          <textarea class="ef-map" wrap="off" rows="8" aria-label="Chart rows" autocapitalize="off"
-            spellcheck="false" autocomplete="off" maxlength="480"></textarea>
-        </div>
-        <p class="ef-report" role="status"></p>
-        <div class="ef-routes">
-          <div class="ef-row">
-            <select class="ef-plot" aria-label="Preview a delivery"></select>
-            <select class="ef-leg" aria-label="Preview a leg">
-              <option value="out">Outward</option><option value="back">Return</option>
-            </select>
-          </div>
-          <small class="ef-turns"></small>
-        </div>
-        <div class="ef-actions">
-          <button type="button" class="ef-test">Test flight</button>
-          <button type="button" class="ef-undo">Undo</button>
-          <button type="button" class="ef-restore">Restore example</button>
-          <button type="button" class="ef-copy">Copy chart</button>
-        </div>
-        <small>Copy your chart before leaving. This draft lasts only while the workshop page is open.</small>
-      </details>
+      ${workshopMarkup}
     </div>`;
 
   const el = selector => root.querySelector(selector);
@@ -798,6 +613,7 @@ export function createCabinet(root, rules) {
   function loadChart(number, hulls = 3, points = 0) {
     const workshop = number === 0;
     picker.value = String(number);
+    el('.ef-edit').hidden = !workshop;
     g = startChart(rules, workshop ? custom : charts[number - 1],
       workshop ? 1 : number, workshop ? 1 : charts.length, hulls, points);
   }
@@ -900,7 +716,7 @@ export function createCabinet(root, rules) {
     reset();
     play.scrollIntoView({ block: 'nearest' });
     canvas.focus({ preventScroll: true });
-  }, pause);
+  }, pause, charts[2].rows, rows => planChart(rules, rows));
 
   return () => {
     scope.abort();

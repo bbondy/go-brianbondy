@@ -3,11 +3,11 @@
   "intro": "Make a computer light a single pixel. Start by changing one number in a register, then learn how a handful of shifts, jumps and memory writes can draw an entire image. You’ll write RISC-V assembly, step through it in a debugger and build a drawing language for an 8 × 8 LED display.",
   "prerequisites": "You should be comfortable adding integers and following a short sequence of steps. No assembly, electronics or special hardware required. The browser has everything you need. The offline runner needs a text editor and Python 3.8 or newer. Use Python 3.9 or newer for the optional extra practice.",
   "language": "RISC-V assembly (RV32I)",
-  "setup": "Open the debugger in a lesson. It starts with the exercise skeleton and sample input. Edit the assembly, then use `Step` to watch one instruction or `Run` to see your output. Use `Run all checks` after the sample matches. The editor remembers each draft until you reload. Copy your work into a local file to keep it.\n\nFor an offline session, unzip the kit and open a terminal in that folder. Run `python3 runner.py hello.s`, type `21` and press Enter. You should see `42`. Save your exercise as `solution.s` and use `python3 runner.py solution.s`. The extra `--trace` option shows the executed instructions on the terminal’s error stream.\n\nWe use real RV32I operations with a small classroom environment for reading and printing numbers. Only the instructions and syntax in the guide are supported. These programs need the course runner or debugger to use our input, output and exit services.\n\nAfter lesson 30, try the optional LED animation workshop. From the kit folder, run `python3 flipbook.py show films/harbor.txt` to see a sailboat cross the display. Open `ANIMATION.md` to build your own assembly decoder and test it in five stages.",
+  "setup": "Open the debugger in a lesson. It starts with the exercise skeleton and sample input. Edit the assembly, then use `Step` to watch one instruction or `Run` to see your output. Use `Run all checks` after the sample matches. The editor remembers each draft until you reload. Copy your work into a local file to keep it.\n\nFor an offline session, unzip the kit and open a terminal in that folder. Run `python3 runner.py hello.s`, type `21` and press Enter. You should see `42`. Save your exercise as `solution.s` and use `python3 runner.py solution.s`. The extra `--trace` option shows the executed instructions on the terminal’s error stream.\n\nWe use real RV32I operations with a small classroom environment for reading and printing numbers. Only the instructions and syntax in the guide are supported. These programs need the course runner or debugger to use our input, output and exit services.\n\nAfter lesson 30, try the optional LED animation workshop. From the kit folder, run `python3 flipbook.py show films/harbor.txt` to see a sailboat cross the display. Open `ANIMATION.md` to build your own assembly decoder and test it in five stages.\n\nTo explore real instruction bytes, open `Machine code · inspect the bytes` inside the debugger. The optional workshop in `ENCODING.md` uses Python 3.9 or newer. Run `python3 words.py show examples/stripe.s --answer` in the kit to see the same bytes offline.",
   "command": "python3 runner.py solution.s",
   "project": "Build a controller for an 8 × 8 LED matrix. Each row fits in one byte, and changing a single bit flips one light. Write routines to change a row, clip a line at the display edge and interpret a stream of drawing commands. The debugger shows bytes 256 through 263 as an image while you work.\n\nKeep your finished routines in separate source files. In the last unit, combine the useful parts into one program with a shared input loop and one exit. Use `draw.py` from the kit to design your own image and turn your drawing instructions into a new test.",
   "lab": "Debugger",
-  "kit": "Includes the portable runner, two programs to step through, an exercise skeleton, a drawing-command encoder, an example picture and an output viewer. Open README.md for examples and a reference card.",
+  "kit": "Includes the portable runner, two programs to step through, an exercise skeleton, a drawing-command encoder, an example picture and an output viewer. Open README.md for examples and a reference card. After lesson 30, try `ANIMATION.md` to animate a picture or `ENCODING.md` to build a machine-code encoder.",
   "units": [
     {
       "title": "A machine with 32 registers",
@@ -81,6 +81,11 @@
       "title": "Bonus workshop · Make an LED flipbook",
       "body": "A film is a sequence of pictures held for different amounts of time. Reuse the LED bytes at addresses 256 through 263. A mask tells the decoder which rows have changed since the previous picture. An XOR byte for each selected row tells you which lights to flip.\n\nTry the three-line input below in the debugger with `animation.s` from the kit as you work through `ANIMATION.md`. There are two packets. The first lights the top left pixel for one tick. The second moves it one place right and lights the bottom right pixel for two ticks. The decoder should print eight unsigned rows per tick, 24 lines in all.\n\nThe offline player can turn drawings from your lesson 30 controller into a film. Run `python3 flipbook.py check animation.s 1` for the first milestone and omit the final number to check the full decoder. This project is optional and independent of lesson progress.",
       "code": "2\n1 128 128\n2 129 192 1"
+    },
+    {
+      "title": "Bonus workshop · From assembly to bytes",
+      "body": "A single source line can become two machine instructions. Put the example below in the editor and open `Machine code · inspect the bytes`. Choose `Read editor`. Look at the first two words. The assembler loads 4096 and then subtracts 2048. Both words point to the same source line. Change 2048 to 2047 and read the editor again. Which instruction has moved to address 4100?\n\nThe leftmost bit in a field is its most significant bit. Read the fields in order from bit 31 to bit 0. Each group of four bits makes a hex digit. The byte at the lowest address holds the rightmost two hex digits. Select `Predict each word` and try an answer as eight hex digits or four spaced bytes. This is independent of the lesson checker.\n\nFor a backward jump, load the `Machine code · stripe` demo in the Debugger tab and select the branch at address 4124. Its target is the store at 4108. Work out the difference and find where the sign bit went. The inspector reads the source without executing the encoded bytes.\n\nOpen `ENCODING.md` in the kit to build an encoder for all 38 course instructions. Run `python3 words.py check 1` to start. Seven stages lead to a final challenge where only the program bytes survive. Recover a source file that produces the same bytes, then use the course runner to test your interpretation.",
+      "code": "li t1, 2048\naddi a0, t1, -4\nli a7, 1\necall\nli a7, 10\necall"
     }
   ],
   "references": [
@@ -95,6 +100,14 @@
     {
       "title": "RISC-V assembly programmer’s manual · pseudoinstructions and syntax",
       "url": "https://github.com/riscv-non-isa/riscv-asm-manual/blob/main/src/asm-manual.adoc"
+    },
+    {
+      "title": "RISC-V ISA manual · instruction formats and encodings",
+      "url": "https://github.com/riscv/riscv-isa-manual/blob/main/src/unpriv/rv-32-64g.adoc"
+    },
+    {
+      "title": "RISC-V ISA manual · instruction length and byte order",
+      "url": "https://github.com/riscv/riscv-isa-manual/blob/main/src/unpriv/intro.adoc"
     }
   ]
 }

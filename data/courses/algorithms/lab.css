@@ -189,3 +189,287 @@
     gap: 8px;
   }
 }
+
+.course-lab .path-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: var(--panel-bg);
+  padding: 4px;
+  margin-bottom: 16px;
+
+  & button {
+    min-height: 44px;
+    padding: 7px;
+    border-radius: 8px;
+    line-height: 1.35;
+  }
+  & [aria-pressed="true"] {
+    color: var(--panel-bg);
+    background: var(--accent-color);
+  }
+}
+
+.course-lab .pathfinder {
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+
+  & button {
+    min-height: 44px;
+  }
+  & button:disabled,
+  & select:disabled {
+    color: var(--ink-soft);
+    background: transparent;
+    opacity: .62;
+    cursor: default;
+  }
+  & :is(select, textarea) {
+    box-sizing: border-box;
+    min-height: 46px;
+    display: block;
+    margin-top: 4px;
+  }
+  & .path-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(84px, 1fr)) auto;
+    align-items: end;
+    gap: 8px 14px;
+    margin: 18px 0 10px;
+  }
+  & label {
+    min-width: 0;
+    margin: 0;
+  }
+  & .path-editor {
+    font-size: .94rem;
+  }
+  & .path-editor label {
+    margin-block: 10px;
+  }
+  & textarea {
+    resize: vertical;
+    font: 16px/1.45 var(--mono);
+  }
+  & [role="alert"]:not(:empty) {
+    margin-block: 10px;
+    font-weight: 700;
+  }
+  & .path-switch {
+    margin-bottom: 8px;
+  }
+  & .path-actions,
+  & .path-position,
+  & .path-key,
+  & [data-frontier] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+  }
+  & .path-actions {
+    margin: 12px 0 4px;
+    justify-content: center;
+  }
+  & .path-actions button {
+    padding-inline: 10px;
+  }
+  & [data-index] {
+    min-width: 13ch;
+  }
+  & .path-position input {
+    flex: 1 1 100px;
+    height: 40px;
+  }
+  & .path-event {
+    padding: 12px 14px;
+    border-left: 4px solid var(--accent-color);
+    background: var(--accent-soft);
+    font-size: .95rem;
+    line-height: 1.5;
+    min-height: 3em;
+    margin: 5px 0 18px;
+  }
+  & .path-live,
+  & .path-pair {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+    gap: 14px 22px;
+  }
+  & .path-map svg {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    color: var(--ink-soft);
+  }
+  & svg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  & svg polygon {
+    fill: currentColor;
+  }
+  & svg text {
+    fill: var(--heading-color);
+    font: 650 18px var(--mono);
+    text-anchor: middle;
+  }
+  & svg rect,
+  & svg circle {
+    fill: var(--panel-bg);
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  & svg .stop text {
+    font-size: 22px;
+  }
+  & svg .reached circle {
+    fill: var(--accent-soft);
+    stroke: var(--heading-color);
+  }
+  & svg .on-route {
+    color: var(--accent-color);
+  }
+  & svg .on-route path {
+    stroke-width: 6;
+  }
+  & svg .on-route circle {
+    fill: currentColor;
+  }
+  & svg .on-route text {
+    fill: var(--accent-color);
+  }
+  & svg .stop.on-route text {
+    fill: var(--panel-bg);
+  }
+  & svg .checking {
+    color: var(--heading-color);
+  }
+  & svg .checking path {
+    stroke-width: 4;
+    stroke-dasharray: 8 7;
+  }
+  & svg .checking rect {
+    stroke-width: 3;
+    fill: var(--accent-soft);
+  }
+  & svg .stop .ring {
+    fill: none;
+    stroke: var(--heading-color);
+    stroke-width: 3;
+  }
+  & .path-key {
+    justify-content: center;
+    margin-top: 8px;
+  }
+  & .path-key span::before {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    width: 21px;
+    margin-right: 5px;
+    border-top: 3px dashed var(--heading-color);
+  }
+  & .path-key span:first-child::before {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--heading-color);
+  }
+  & .path-key span:last-child::before {
+    border-top: 5px solid var(--accent-color);
+  }
+  & .path-state h3 {
+    margin: 0;
+  }
+  & [data-frontier] {
+    gap: 5px;
+    margin: 7px 0;
+    min-height: 32px;
+    font-size: .85rem;
+    line-height: 1.35;
+  }
+  & [data-frontier] span {
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--panel-border);
+  }
+  & [data-frontier] span:first-child {
+    background: var(--accent-soft);
+    border-color: var(--accent-color);
+  }
+  & [data-frontier] span.stale {
+    border-style: dashed;
+    color: var(--ink-soft);
+  }
+  & table {
+    font-size: .88rem;
+    margin: 10px 0;
+  }
+  & :is(th, td) {
+    text-align: center;
+    padding: 4px;
+  }
+  & tbody th {
+    background: transparent;
+  }
+  & tr.current {
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+  & tr.checked th {
+    text-decoration: underline dashed 2px;
+    text-underline-offset: 4px;
+  }
+  & .path-goal {
+    padding: 12px 0;
+    border-block: 1px solid var(--panel-border);
+    margin-top: 12px;
+  }
+  & .path-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    margin-block: 12px;
+  }
+  & .path-pair > div {
+    padding-left: 12px;
+    border-left: 3px solid var(--accent-mid);
+  }
+  & .path-pair pre {
+    user-select: all;
+  }
+}
+
+@container (max-width: 640px) {
+  .course-lab .pathfinder {
+    & .path-settings {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 8px;
+    }
+    & .path-settings label:first-child {
+      grid-column: 1 / -1;
+    }
+    & .path-live,
+    & .path-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .path-actions {
+      gap: 4px 8px;
+    }
+    & .path-actions button {
+      padding-inline: 5px;
+    }
+    & .path-board {
+      padding: 11px;
+    }
+    & .path-key {
+      gap: 4px 8px;
+    }
+  }
+}

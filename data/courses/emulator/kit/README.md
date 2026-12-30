@@ -15,6 +15,10 @@ On Windows, use `py` for `python3` and run redirection commands in Command Promp
 
 Open [CARTRIDGES.md](CARTRIDGES.md) to change a game's timing, build a delayed echo and search for the shortest solution to a lamp puzzle. You can run `python3 check_lamps.py` before you finish your emulator. Add `--cpu` to verify all 256 targets on your own machine.
 
+## Program a scrolling river
+
+Open [PASSAGE.md](PASSAGE.md) to build **Night Passage** in four stages. Draw a moving river, test collisions and find a route through twelve gates. Copy `passage_start.txt` to `mine.l8`. Keep `passage.l8` intact for the level generator. Run `python3 test_passage.py` for the supplied game or add `--cpu` to try your own implementation of the console.
+
 ## One machine, several checkpoints
 
 Keep a copy of `machine.py` after each milestone. The lesson checker grades a small program through standard input. These kit tests call methods on your growing emulator. Use both. A correct answer to a stand-alone exercise can still leave a bug where two instructions interact.
@@ -35,7 +39,7 @@ When a test fails, read its short program in `test_machine.py`. Try those same w
 
 * assemble.py translates labels to even byte addresses. Write one instruction per line. Use uppercase or lowercase mnemonics, decimal or 0x-prefixed hexadecimal operands, and # for comments. Labels are case sensitive. The operand byte of an instruction without an argument is zero. The interpreter ignores this unused byte.
 * machine.py is your implementation. The console, tests and replay adapter use it. Preserve the method and field names. The state at reset is zero with an empty stack. Each call to step attempts one instruction and returns a status string. The host stops after FAULT, LIMIT or STOP. A WAIT ends only the current frame.
-* sweep.l8, beacon.l8, echo.l8 and lamp.l8 are original cartridges. Modify a copy, rerun the assembler and compare your machine with the browser before and after your change.
+* sweep.l8, beacon.l8, echo.l8, lamp.l8 and passage.l8 are original cartridges. Modify a copy, rerun the assembler and compare your machine with the browser before and after your change.
 * Read the online Guide for the complete instruction reference, bit order and worked traces. A copy of the reference is included as reference.txt.
 
 ## Design experiments

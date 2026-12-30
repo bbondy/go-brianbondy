@@ -1,3 +1,5 @@
+import { mountRiver } from './passage.js';
+
 // Lumen-8 reference interpreter. State advances only when step() is called.
 // Export the transition function for cartridge tests independently of the UI.
 const names = new Map([
@@ -137,6 +139,7 @@ export function mount(root, lesson, check, course) {
     'Sweep': [course.cartridges.sweep, 'Press Frame twice. Watch the light travel across row 3. Change ADD 1 to ADD 2 in the source editor. Predict which columns the light will skip.'],
     'Lamp lock': [course.cartridges.lamp, 'Start with Still and press Frame. Match the middle row to the top pattern. Choose Left or Right and press Frame to move the lower pointer one column. Each landing flips a lamp. The eight columns wrap around. Can you solve it in eight moves?'],
     'Echo': [course.cartridges.echo, 'Choose Right and advance one frame. Choose Still, then advance four more. The lower light repeats the upper light’s position four frames later. Watch memory page 10 to see how it remembers.'],
+    'Night Passage': [course.cartridges.passage, 'Steer the boat through twelve gates. Choose Right and press Frame once, then choose Still. The first opening arrives on frame 8. Open the game workshop to change the level.'],
     'Overflow': ['LDI 254\nADD 3\nJC carry\nSTOP\ncarry: STA 0xF0\nSTOP', 'Press Step twice. Why does adding three turn 254 into one? Predict whether JC will skip the first STOP.'],
     'Mirror pixels': ['again: LDI 1\nLDX 2\nPLOT\nXOR 15\nPLOT\nWAIT\nJMP again', 'Advance one frame to see the pair. XOR flips four column bits. Predict where the other light will land if you change the starting column.'],
     'Nested calls': ['LDI 2\nCALL outer\nSTOP\nouter: CALL inner\nADD 1\nRET\ninner: SHL\nRET', 'Step to each CALL and write down the return address. Check the stack after each RET. Which change to A happens first?'],
@@ -147,6 +150,7 @@ export function mount(root, lesson, check, course) {
   root.innerHTML = `
     <label>Cartridge preset <select data-presets></select></label>
     <p data-task></p>
+    <details class="fold" data-river></details>
     <div class="l8-console sheet">
       <div>
         <div class="row"><h2>Lumen-8</h2><span class="eyebrow" data-status></span></div>
@@ -216,6 +220,7 @@ export function mount(root, lesson, check, course) {
   const syntax = el('[data-syntax]');
   let cpu, rom, keys = 0, frame = 0, breakpoint = null;
   let history = [], timer = null, lastKey = 0, running;
+  let tape = [];
   for (let i = 0; i < 256; i += 16) page.add(new Option(hex(i) + ' – ' + hex(i + 15), i));
   for (const name of Object.keys(presets)) preset.add(new Option(name, name));
 
@@ -248,7 +253,9 @@ export function mount(root, lesson, check, course) {
       'Lamp lock': 'Moves · ' + cpu.ram[1] + '   Lamps · ' + hex(cpu.ram[0xF8]),
       'Echo': 'Column · ' + cpu.ram[0] + '   Next slot · ' + cpu.ram[1],
     };
-    el('[data-score]').textContent = counters[running] || '';
+    el('[data-score]').textContent = isRiver()
+      ? `Gates · ${cpu.ram[3]}/12   Column · ${cpu.pc < 4 && !frame ? '–' : cpu.ram[0]}${tape.length ? '   Recording · ' + tape.length + ' frames' : ''}`
+      : counters[running] || '';
     el('.l8-registers').innerHTML = ['pc', 'a', 'x', 'c'].map((key) =>
       `<div><small>${key.toUpperCase()}</small><strong>${hex(cpu[key])}</strong>${cpu[key]}</div>`).join('');
     el('[data-stack]').textContent = 'Return addresses · ' + (cpu.stack.map(hex).join(' → ') || 'empty');
@@ -283,6 +290,7 @@ export function mount(root, lesson, check, course) {
 
   function boot() {
     pause();
+    tape = [];
     history = [];
     cpu = reset();
     frame = 0;
@@ -292,7 +300,11 @@ export function mount(root, lesson, check, course) {
     draw();
   }
 
-  function load() {
+  function isRiver() {
+    return running === 'Night Passage' || running === 'My river';
+  }
+
+  function load(name) {
     pause();
     try {
       rom = parse(source.value);
@@ -301,7 +313,7 @@ export function mount(root, lesson, check, course) {
       return;
     }
     el('[data-error]').textContent = '';
-    running = programs.get(source.value.trim().toUpperCase().replace(/\s+/g, ' '));
+    running = name || programs.get(source.value.trim().toUpperCase().replace(/\s+/g, ' '));
     el('[data-task]').textContent = running ? presets[running][1] :
       'Custom program loaded. Use Step to inspect each instruction or Frame to run until WAIT or STOP.';
     breakpoint = null;
@@ -337,15 +349,25 @@ export function mount(root, lesson, check, course) {
       history.push({ cpu: { ...cpu, ram: cpu.ram.slice(), stack: [...cpu.stack] }, frame, lastKey });
       if (history.length > 256) history.shift();
       if (!frame || cpu.status === 'WAIT') {
+        if (tape.length) direction(tape[frame]);
         frame++;
         lastKey = keys;
       }
       step(cpu, rom, lastKey);
-      if (cpu.status === 'WAIT') break;
+      if (cpu.status === 'WAIT') {
+        if (tape.length === frame) {
+          pause();
+          tape = [];
+          direction(0);
+          note.textContent = 'Recording finished. Continue manually or load another recording.';
+        }
+        break;
+      }
       if (cpu.status !== 'RUN') {
         pause();
         note.textContent = cpu.status === 'FAULT' ?
           'Fault. Check the last fetch, opcode and stack bounds.' :
+          isRiver() ? (cpu.ram[5] === 1 ? 'You reached the harbor!' : 'Hit a gate. Reset and try again.') :
           running === 'Lamp lock' ? 'Pattern matched! Try a new target in the editor.' :
           running === 'Beacon' ? 'Missed the light! Press Reset to try again.' : 'Program stopped.';
         break;
@@ -373,6 +395,7 @@ export function mount(root, lesson, check, course) {
   el('[data-back]').onclick = () => {
     pause();
     if (!history.length) return;
+    tape = [];
     ({ cpu, frame, lastKey } = history.pop());
     el('[data-note]').textContent = 'Rewound one instruction.';
     draw();
@@ -401,8 +424,22 @@ export function mount(root, lesson, check, course) {
     editor.value = drafts.get(preset.value) ?? original;
     syntax.textContent = editor.value === original ? '' : 'Preset loaded. Assemble to run your edited draft.';
     source.value = assemble(original);
-    load();
+    load(preset.value);
   };
+  mountRiver(el('[data-river]'), course.cartridges.passage, assemble, (text, keys) => {
+    const name = 'My river';
+    if (!presets[name]) preset.add(new Option(name, name));
+    presets[name] = [text, 'Your custom Night Passage layout. Use Reset to stop a recording and take the controls.'];
+    drafts.delete(name);
+    preset.value = name;
+    preset.onchange();
+    el('[data-river]').open = false;
+    el('.l8-console').scrollIntoView({ block: 'nearest' });
+    if (keys.length) {
+      tape = keys;
+      play();
+    }
+  });
   rate.onchange = () => {
     if (!timer) return;
     pause();

@@ -68,7 +68,7 @@
       "code": "from collections import deque\n\nn, m, source, target = map(int, input().split())\nforward = [[] for _ in range(n + 1)]\nreverse = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    u, v = map(int, input().split())\n    forward[u].append(v)\n    reverse[v].append(u)\n\nremaining = [-1] * (n + 1)\nremaining[target] = 0\nqueue = deque([target])\nwhile queue:\n    v = queue.popleft()\n    for u in reverse[v]:\n        if remaining[u] == -1:\n            remaining[u] = remaining[v] + 1\n            queue.append(u)\n\nprint(remaining[source])\nif remaining[source] >= 0:\n    path = [source]\n    while path[-1] != target:\n        u = path[-1]\n        path.append(min(v for v in forward[u]\n                        if remaining[v] == remaining[u] - 1))\n    print(*path)"
     }
   ],
-  "build": "Keep the target fixed and answer a batch of starting stops. Reverse the edges and compute distances from the target once. A valid next hop must reduce that distance by one. Confirm the sample’s source has two valid next hops and chooses the smaller.",
+  "build": "Keep the target fixed and answer a batch of starting stops. Reverse the edges and compute distances from the target once. A valid next hop must reduce that distance by one. Confirm the sample’s source has two valid next hops and chooses the smaller.\n\nOpen Route tracer, choose Pathfinder and select Tied arrivals. Try Fewest rides. Move the first arrow below the second in Edit map and minutes. Should the route change? Open `Try this map with your lesson programs` to test both inputs, then start `paths/README.md` in the kit.",
   "cases": [
     [
       "1 0 1 1",

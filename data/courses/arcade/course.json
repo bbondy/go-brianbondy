@@ -57,8 +57,13 @@
     },
     {
       "title": "A chart you can edit",
-      "body": "Paste these eight rows into the workshop. Go through the blue B gate on the way out. Come back through the amber A gate. Replace the A with a rock and inspect the return distances before flying. Use `.` for sky, `#` for stone, `*` for an ember and `D` for the dock. Keep shutters at least one clear tile away from the dock and each ember, including diagonals. Workshop charts have no drones.",
+      "body": "Open Chart workshop below the game. Expand Edit or paste the eight rows and paste this chart. Go through the blue B gate on the way out. Come back through the amber A gate. Replace the A with stone and inspect Return with Show distances. Use `.` for sky, `#` for stone, `*` for an ember and `D` for the dock. Leave a gap of at least one tile between a shutter and any dock or ember, even diagonally. Workshop charts have no drones.",
       "code": ".......#........\n.......B........\n.......#........\n..D....#.....*..\n.......#........\n.......A........\n.......#........\n.......#........"
+    },
+    {
+      "title": "Bonus project · Design a level",
+      "body": "Choose Repair puzzle in Chart workshop. A stone ridge cuts the harbour in two. Can you add a single amber gate to bring the ferry home? Predict both distances before you paint. Try Test flight and press Launch to fly it yourself. Replay planned flight sends the same design to Test pilot, where you can inspect each tick and try a faster route.\n\nUse New chart to design a two-delivery harbour. Save the layout with Download chart before you leave. Open chart reads the file in either the course or your own kit. In the kit, follow `LEVELS.md` to build and test a level after installing the thirty rules.",
+      "code": "node chart.js examples/sluice.txt\nnode test-workshop.js"
     },
     {
       "title": "Diagnose a strange flight",

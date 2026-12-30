@@ -1,0 +1,137 @@
+# Night Passage. Steer through twelve gates on a 16 by 8 river.
+# RAM[0] column, [1] frame, [2] cooldown, [3] score,
+# [4] gates launched, [5] outcome (0 playing, 1 home, 2 crash),
+# [6] left half of the bottom row before the boat is drawn.
+LDI 7
+STA 0
+# Each gate has two adjacent openings. The second may wrap to zero.
+LDI 8
+STA 16
+LDI 10
+STA 17
+LDI 13
+STA 18
+LDI 14
+STA 19
+LDI 11
+STA 20
+LDI 8
+STA 21
+LDI 5
+STA 22
+LDI 3
+STA 23
+LDI 2
+STA 24
+LDI 5
+STA 25
+LDI 8
+STA 26
+LDI 6
+STA 27
+
+frame:
+LDA 1
+ADD 1
+STA 1
+KEY
+SUB 1
+JZ left
+SUB 1
+JNZ scroll
+LDA 0
+ADD 1
+JMP wrap
+left:
+LDA 0
+SUB 1
+wrap:
+AND 15
+STA 0
+
+# Scroll the water down. Start at the bottom to keep sources intact.
+scroll:
+LDA 252
+STA 254
+LDA 253
+STA 255
+LDA 250
+STA 252
+LDA 251
+STA 253
+LDA 248
+STA 250
+LDA 249
+STA 251
+LDA 246
+STA 248
+LDA 247
+STA 249
+LDA 244
+STA 246
+LDA 245
+STA 247
+LDA 242
+STA 244
+LDA 243
+STA 245
+LDA 240
+STA 242
+LDA 241
+STA 243
+LDI 0
+STA 240
+STA 241
+
+LDA 2
+JZ launch
+SUB 1
+STA 2
+JMP boat
+launch:
+LDA 4
+SUB 12
+JZ boat
+LDI 255
+STA 240
+STA 241
+LDA 4
+TAX
+LDA_X 16
+LDX 0
+PLOT
+ADD 1
+PLOT
+LDA 4
+ADD 1
+STA 4
+LDI 2
+STA 2
+
+boat:
+LDA 254
+STA 6
+LDA 0
+LDX 7
+PLOT
+JC crash
+LDA 6
+JZ next
+LDA 3
+ADD 1
+STA 3
+SUB 12
+JNZ next
+LDI 1
+STA 5
+STOP
+next:
+WAIT
+JMP frame
+
+# The collision erased a wall pixel. Restore it before freezing.
+crash:
+PLOT
+LDI 2
+STA 5
+STOP

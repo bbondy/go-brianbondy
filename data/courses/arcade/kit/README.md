@@ -63,15 +63,24 @@ Check a partial build with `node test-flight.js 9` after installing rules 1–9.
 
 ## Workshop
 
-Open Chart workshop below the game. Choose a brush and click a tile, or edit the text. Each chart has eight rows of sixteen characters. Keep one dock (`D`), one to sixteen embers (`*`), open sky (`.`), stone (`#`), and optional amber or blue gates (`A` or `B`). Leave at least one cell of separation between any gate and a dock or ember, even diagonally.
+Open **Chart workshop** below the game. Start with **Repair puzzle** or **New chart**. Choose a brush and tap a tile. Drag Stone or Sky to draw lines. With the board focused, arrows move, Space paints and keys 1–6 choose brushes. On a narrow screen, use **Paint by coordinates**.
 
-Try replacing the A gate in the example with stone. A ferry can leave but cannot come back. Undo the edit and compare the outward and return paths using the selectors. The planner counts steps along the grid. It excludes diagonals and patrols. Use Test flight, then Launch, to try the map. **Copy the chart before leaving or reloading** to save a draft. Paste those eight rows into the editor to recover or share a map.
+Compare **Outward** and **Return** using **Show distances**. The planner counts steps along the grid. Workshop charts have no patrols. **Test flight** loads a copy into the game. Press **Launch** to fly it. **Replay planned flight** sends a copy to Test pilot for a tick-by-tick check.
+
+**Download chart** before leaving or reloading, even if the level is unsolved. **Open chart** reads eight rows of sixteen symbols from a local text file. You can also paste those rows into the text editor.
+
+Follow [The lock keeper](LEVELS.md) to repair a broken crossing, design a two-delivery harbour and beat the route planner. Once all thirty rules work, use Node.js 18 or newer to verify a map and run the workshop tests.
+
+```sh
+node chart.js examples/sluice.txt
+node test-workshop.js
+```
 
 ## Test the finished cabinet
 
 Once the course rules are in place, run `node test-flight.js`. This optional integration test replays a sequence of real inputs through four charts. It checks delivery timing, an intentional string of crashes and the workshop’s route diagnostics. The successful campaign reaches 1,285 points. Tests assume the original charts and tuning. Keep a passing copy before changing the game design.
 
-To read the engine, start at `tick` in `cabinet.js`. It calls the movement rules, samples contacts, chooses one event and updates the pilot. The renderer reads that state. `planChart` builds the workshop’s routes. `createCabinet` handles browser events and the clock. `lab.css` gives the controls their layout.
+To read the engine, start at `tick` in `cabinet.js`. It calls the movement rules, samples contacts, chooses one event and updates the pilot. The renderer reads that state. `planChart` builds the routes for the editor in `workshop.js`. `createCabinet` handles browser events and the clock. `lab.css` gives the controls their layout.
 
 ## Build a test pilot
 

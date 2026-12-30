@@ -325,7 +325,7 @@ func TestWorkbookDownloads(t *testing.T) {
 			if id == "emulator" {
 				var lab struct{ Cartridges map[string]string }
 				require.NoError(t, json.Unmarshal(files["course.json"], &lab))
-				require.Len(t, lab.Cartridges, 4)
+				require.Len(t, lab.Cartridges, 5)
 				for name, source := range lab.Cartridges {
 					body, err := fs.ReadFile(kit, name+".l8")
 					require.NoError(t, err)

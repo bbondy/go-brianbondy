@@ -1,0 +1,21 @@
+# Copy this file to mine.l8 before editing.
+# RAM[0] boat column, RAM[1] frame count, RAM[2] launch cooldown,
+# RAM[3] safe gates, RAM[4] launched gates, RAM[5] result.
+LDI 7
+STA 0
+
+# Stage 3. Initialize addresses 16 through 27 from your level plan here.
+
+frame:
+# Stage 1. Advance the clock and steer once using KEY.
+
+# Stage 2. Clear the screen for now.
+# Stage 3. Replace CLEAR with the scroll, timer and gate launch.
+CLEAR
+
+# Stage 4. Is the bottom row a gate? Remember this before plotting.
+# Stage 2. Draw the boat on row 7.
+# Stage 4. Test the collision bit immediately and update the score.
+
+WAIT
+JMP frame
