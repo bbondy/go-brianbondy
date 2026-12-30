@@ -4,10 +4,10 @@
   "prerequisites": "Bring a language in which you can use loops, functions and lists. The examples run on Python 3.9 or later with no extra packages. You can learn the byte and assembly notation here. No electronics, prior assembly or game files required.",
   "language": "Python 3",
   "command": "python3 solution.py",
-  "setup": "Make a folder and extract the project kit. For each checked exercise, save a stand-alone program called `solution.py`. Run `python3 solution.py` in that folder and paste the sample input. For multi-line input you can save a file and use `python3 solution.py < sample.txt` in a POSIX shell. On Windows, use `py` in Command Prompt. Print only the requested output.\n\nFor the longer project, keep a second file called `machine.py`. The kit includes a skeleton. Add the parts you learn without pasting the one-off input and output code. The lab takes program words such as `0104 0000`, not Python. Press Load program after pasting them.",
-  "project": "Lumen-8 is a small 8-bit console designed for this workbook. You will build its CPU, addressing logic, return stack, input latch and 16 × 8 display. Its two original cartridges come with source code. Try Beacon in the Console lab now. Select Right, press Frame twice, choose Still and press Frame six more times. The catches counter should reach one.\n\nThe exercises start as small stand-alone tests. Their Build on it sections tell you what to transplant into the machine. The last exercise accepts an entire program and a recording of button presses. Your emulator should reproduce a game exactly, even on a computer that runs it a thousand times faster.",
+  "setup": "Make a folder and extract the project kit. For each checked exercise, save a stand-alone program called `solution.py`. Run `python3 solution.py` in that folder and paste the sample input. For multi-line input you can save a file and use `python3 solution.py < sample.txt` in a POSIX shell. On Windows, use `py` in Command Prompt. Print only the requested output.\n\nFor the longer project, keep a second file called `machine.py`. The kit includes a skeleton. Add the parts you learn without pasting the one-off input and output code. The lab accepts Lumen-8 assembly and program words. For source such as `LDI 4` on one line and `STOP` on the next, select Assemble and load. For the equivalent words `0104 0000`, select Load program. In either case, Step twice and look at A.",
+  "project": "Lumen-8 is a small 8-bit console designed for this workbook. You will build its CPU, addressing logic, return stack, input latch and 16 × 8 display. Its four original cartridges come with editable source code. Try Beacon in the Console lab now. Select Right, press Frame twice, choose Still and press Frame six more times. The catches counter should reach one.\n\nThe exercises start as small stand-alone tests. Their Build on it sections tell you what to transplant into the machine. The last exercise accepts an entire program and a recording of button presses. Your emulator should reproduce a game exactly, even on a computer that runs it a thousand times faster.",
   "lab": "Console lab",
-  "kit": "The kit contains a commented machine skeleton, two source cartridges, a two-pass assembler, a turn-based terminal player, a replay adapter, a saved catch, the machine reference and seven milestone tests. Start with `python3 assemble.py sweep.l8`. Load its output in the lab and predict the first two frames. The command `python3 test_machine.py` will initially report missing methods. Work toward passing one test at a time.",
+  "kit": "The kit contains a commented machine skeleton, four source cartridges, a two-pass assembler, a turn-based terminal player, a replay adapter, a saved catch, the machine reference and nine milestone tests. Start with `python3 assemble.py sweep.l8`. Load its output in the lab and predict the first two frames. The command `python3 test_machine.py` will initially report missing methods. Work toward passing one test at a time. Open `CARTRIDGES.md` for a workshop on delayed motion and a lamp puzzle. Can you write a player that solves every target?",
   "units": [
     {
       "title": "Bytes and cartridges",
@@ -170,6 +170,61 @@
     {
       "title": "Debug by the first difference",
       "body": "Run the smallest failing cartridge in your emulator and the lab. Compare PC before fetch, opcode and operand, A, X, C, stack and any changed byte. A mismatch in the address before the opcode usually implicates the preceding instruction. If all values match until the first WAIT, check whether your host preserved RAM and advanced to the next input.\n\nA blank screen after a fast run may be correct. Two PLOT instructions at the same location cancel. Step up to the second and look at the display between them. For the Beacon catch, inspect C immediately after the second PLOT, before another instruction changes it."
+    },
+    {
+      "title": "Assemble a loop",
+      "body": "A label names the byte at which the next instruction begins. During its first pass the assembler records each name and counts two bytes per instruction. Blank lines and comments beginning with `#` cost nothing. A second pass replaces label references with addresses. This lets you jump forward to a name whose value was unknown when you wrote the jump.\n\nPaste this into Lumen-8 source and choose Assemble and load. Predict the addresses of `pulse` and `dark`. The first Frame lights one pixel. How many instructions does the second Frame run?",
+      "code": "LDI 1\npulse: STA 0xF0\nWAIT\nJMP dark\n# A label can appear by itself.\ndark:\nXOR 255\nJMP pulse",
+      "caption": "pulse is 02 and dark is 08, both in hex. After WAIT the PC is 06. Frame two executes JMP, XOR, JMP, STA and WAIT. Watch address F0 alternate between 01 and FE. Add a WAIT before dark and inspect the new operand in the first JMP."
+    },
+    {
+      "title": "Cartridge bench · Echo",
+      "body": "A chase effect needs a history. Echo stores four previous columns in a ring, a fixed array whose index returns to zero after its final slot. Choose Echo and memory page 10. Press Right and Frame, then Still and Frame four times. Watch which byte gets replaced before the echo first moves.\n\nThe code uses X twice, first as the slot number in `LDA_X 16` and then as the row in `PLOT`. Why load the slot again? Follow X through both operations, then try deleting the second `LDA 1` and `TAX`.",
+      "table": [
+        [
+          "Frame",
+          "Write slot (hex)",
+          "Read column",
+          "New column"
+        ],
+        [
+          "1",
+          "10",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "11",
+          "0",
+          "1"
+        ],
+        [
+          "3",
+          "12",
+          "0",
+          "1"
+        ],
+        [
+          "4",
+          "13",
+          "0",
+          "1"
+        ],
+        [
+          "5",
+          "10",
+          "1",
+          "1"
+        ]
+      ],
+      "caption": "With X still set to 5, the write goes to 15 hex, outside the four-slot ring. Undo one step after STA_X to see the stray byte disappear."
+    },
+    {
+      "title": "Cartridge bench · Lamp lock",
+      "body": "Move a pointer around an eight-column ring. Each landing flips a bit. The upper pattern is the goal and the middle row records your landings. The pointer starts at zero. Press Still and Frame to inspect the puzzle before you move. Move left once and predict both the pointer and the byte at F8.\n\nAn automatic player needs two pieces of state, the pointer column and the lamp byte. Search from `(0, 0)`, putting both possible moves at the back of a queue. Mark a state visited when you first add it. Why might marking just the lamp byte discard a useful move?",
+      "code": "column = (column + direction) % 8\nlamps ^= 0x80 >> column",
+      "caption": "One step left reaches column 7 and flips bit 0, so F8 reads 01. Two positions with the same lamps can have different next moves. The kit workshop shows how to find the shortest route and replay it on the real machine."
     }
   ]
 }

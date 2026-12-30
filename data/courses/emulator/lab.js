@@ -9,12 +9,53 @@ const names = new Map([
   [0x31, 'WAIT'], [0x32, 'PLOT'], [0x33, 'CLEAR'],
 ]);
 const hex = (n) => n.toString(16).toUpperCase().padStart(2, '0');
+const takesByte = new Set([1, 2, 3, 4, 5, 6, 16, 17, 18, 19, 20, 23, 32, 33, 34, 35, 36]);
+const opcodes = new Map([...names].map(([op, name]) => [name, op]));
 const mnemonic = (op, k) => {
   const name = names.get(op);
   if (!name) return 'UNKNOWN';
-  return name + ([1, 2, 3, 4, 5, 6, 16, 17, 18, 19, 20, 23, 32, 33, 34, 35, 36].includes(op)
+  return name + (takesByte.has(op)
     ? ' ' + hex(k) : '');
 };
+
+// Match the downloadable assembler. Resolve forward references after we know
+// the address of each label and the last valid branch destination.
+export function assemble(text) {
+  const labels = new Map(), program = [];
+  for (const [index, line] of text.split(/\r\n?|\n/).entries()) {
+    const at = 'Line ' + (index + 1);
+    let body = line.split('#', 1)[0].trim();
+    const colon = body.indexOf(':');
+    if (colon >= 0) {
+      const name = body.slice(0, colon);
+      if (!/^[A-Za-z_][A-Za-z_0-9]*$/.test(name)) throw new Error(at + ' needs a valid label before the colon.');
+      if (labels.has(name)) throw new Error(at + ' repeats the label ' + name + '.');
+      labels.set(name, program.length * 2);
+      body = body.slice(colon + 1).trim();
+    }
+    if (body) program.push({ at, fields: body.split(/\s+/) });
+  }
+  if (!program.length || program.length > 128) throw new Error('Use 1 to 128 instructions.');
+  return program.map(({ at, fields }) => {
+    const name = fields[0].toUpperCase(), op = opcodes.get(name);
+    if (op === undefined) throw new Error(at + ' has an unknown instruction, ' + name + '.');
+    const needs = takesByte.has(op);
+    if (fields.length !== (needs ? 2 : 1)) {
+      throw new Error(at + ' uses ' + name + ', which takes ' + (needs ? 'one operand.' : 'no operands.'));
+    }
+    if (!needs) return hex(op) + '00';
+    const token = fields[1];
+    let value;
+    if (labels.has(token)) value = labels.get(token);
+    else if (/^([0-9]+|0x[0-9a-f]+)$/i.test(token)) value = Number(token);
+    else throw new Error(at + ' has an unknown label or number, ' + token + '.');
+    if (value > 255) throw new Error(at + ' needs a byte from 0 to 255.');
+    if (op >= 0x20 && op <= 0x24 && (value % 2 || value >= program.length * 2)) {
+      throw new Error(at + ' must point to an even byte address inside the program.');
+    }
+    return hex(op) + hex(value);
+  }).join(' ');
+}
 
 export function parse(text) {
   const words = text.trim().split(/\s+/);
@@ -90,18 +131,22 @@ export function step(cpu, rom, keys) {
   }
 }
 
-const presets = {
-  'Beacon': '0107 0400 0109 0401 3000 1303 1101 211A 1101 2222 0300 1001 201E 0300 1101 130F 0400 3300 0207 0300 3200 0302 0700 0301 3200 2344 0800 1107 215C 0302 1001 0402 3100 2008 3200 0100 0402 0301 1005 130F 0401 0303 1001 0403 3100 2008 0000',
-  'Sweep': '0203 3300 0300 3200 1001 130F 0400 3100 2002',
-  'Overflow': '01FE 1003 2308 0000 04F0 0000',
-  'Mirror pixels': '0101 0202 3200 120F 3200 3100 2000',
-  'Nested calls': '0102 2406 0000 240C 1001 2500 1500 2500',
-};
-
-export function mount(root) {
+export function mount(root, lesson, check, course) {
+  const presets = {
+    'Beacon': [course.cartridges.beacon, 'Catch the falling light with the bottom pixel. Choose Right and press Frame twice, then Still and six more frames. Each catch moves the next light five columns to the right. A miss stops the console.'],
+    'Sweep': [course.cartridges.sweep, 'Press Frame twice. Watch the light travel across row 3. Change ADD 1 to ADD 2 in the source editor. Predict which columns the light will skip.'],
+    'Lamp lock': [course.cartridges.lamp, 'Start with Still and press Frame. Match the middle row to the top pattern. Choose Left or Right and press Frame to move the lower pointer one column. Each landing flips a lamp. The eight columns wrap around. Can you solve it in eight moves?'],
+    'Echo': [course.cartridges.echo, 'Choose Right and advance one frame. Choose Still, then advance four more. The lower light repeats the upper light’s position four frames later. Watch memory page 10 to see how it remembers.'],
+    'Overflow': ['LDI 254\nADD 3\nJC carry\nSTOP\ncarry: STA 0xF0\nSTOP', 'Press Step twice. Why does adding three turn 254 into one? Predict whether JC will skip the first STOP.'],
+    'Mirror pixels': ['again: LDI 1\nLDX 2\nPLOT\nXOR 15\nPLOT\nWAIT\nJMP again', 'Advance one frame to see the pair. XOR flips four column bits. Predict where the other light will land if you change the starting column.'],
+    'Nested calls': ['LDI 2\nCALL outer\nSTOP\nouter: CALL inner\nADD 1\nRET\ninner: SHL\nRET', 'Step to each CALL and write down the return address. Check the stack after each RET. Which change to A happens first?'],
+  };
+  const programs = new Map(Object.entries(presets).map(([name, [text]]) => [assemble(text), name]));
+  const drafts = new Map();
   root.classList.add('lumen');
   root.innerHTML = `
-    <p>Catch the falling light with the bottom pixel. Choose a direction and advance one frame, or press Play. Each catch moves the next light five columns to the right. The edges wrap. A miss stops the console.</p>
+    <label>Cartridge preset <select data-presets></select></label>
+    <p data-task></p>
     <div class="l8-console sheet">
       <div>
         <div class="row"><h2>Lumen-8</h2><span class="eyebrow" data-status></span></div>
@@ -148,9 +193,17 @@ export function mount(root) {
       </div>
     </div>
     <section class="sheet">
-      <h2>Load a cartridge</h2>
+      <h2>Write a cartridge</h2>
+      <p>Use one instruction per line. Write numbers in decimal or with a <code>0x</code> prefix for hex. Try a loop with <code>again: WAIT</code> on one line and <code>JMP again</code> on the next. The guide lists all instructions.</p>
+      <label>Lumen-8 source<textarea spellcheck="false" rows="12" data-assembly></textarea></label>
+      <div class="actions">
+        <button class="btn" data-assemble>Assemble and load</button>
+        <button data-restore>Restore preset source</button>
+      </div>
+      <p class="small">Changes stay in this lab until you leave. Save a copy in a .l8 file to keep it. Reset restarts the loaded program.</p>
+      <p data-syntax role="status"></p>
+      <h3>Try machine code</h3>
       <p>Each word holds a two-digit opcode and a two-digit operand. Edit a preset, paste the words produced by the kit assembler, or try <code>0104 0203 3200 0000</code>. Loading resets the console.</p>
-      <label>Preset<select data-presets></select></label>
       <label>Program words<textarea spellcheck="false" rows="5" data-source></textarea></label>
       <button class="btn" data-load>Load program</button>
       <p data-error role="alert"></p>
@@ -159,9 +212,10 @@ export function mount(root) {
   const canvas = el('canvas'), ctx = canvas.getContext('2d');
   const source = el('[data-source]'), romList = el('[data-rom]');
   const rate = el('[data-rate]'), page = el('[data-page]');
-  const preset = el('[data-presets]');
+  const preset = el('[data-presets]'), editor = el('[data-assembly]');
+  const syntax = el('[data-syntax]');
   let cpu, rom, keys = 0, frame = 0, breakpoint = null;
-  let history = [], timer = null, lastKey = 0, isGame;
+  let history = [], timer = null, lastKey = 0, running;
   for (let i = 0; i < 256; i += 16) page.add(new Option(hex(i) + ' – ' + hex(i + 15), i));
   for (const name of Object.keys(presets)) preset.add(new Option(name, name));
 
@@ -189,7 +243,12 @@ export function mount(root) {
     el('[data-back]').disabled = !last;
     el('[data-play]').textContent = timer ? 'Pause' : 'Play';
     el('[data-status]').textContent = 'Frame ' + frame + ' · ' + cpu.status;
-    el('[data-score]').textContent = isGame ? 'Catches · ' + cpu.ram[3] : '';
+    const counters = {
+      'Beacon': 'Catches · ' + cpu.ram[3],
+      'Lamp lock': 'Moves · ' + cpu.ram[1] + '   Lamps · ' + hex(cpu.ram[0xF8]),
+      'Echo': 'Column · ' + cpu.ram[0] + '   Next slot · ' + cpu.ram[1],
+    };
+    el('[data-score]').textContent = counters[running] || '';
     el('.l8-registers').innerHTML = ['pc', 'a', 'x', 'c'].map((key) =>
       `<div><small>${key.toUpperCase()}</small><strong>${hex(cpu[key])}</strong>${cpu[key]}</div>`).join('');
     el('[data-stack]').textContent = 'Return addresses · ' + (cpu.stack.map(hex).join(' → ') || 'empty');
@@ -242,7 +301,9 @@ export function mount(root) {
       return;
     }
     el('[data-error]').textContent = '';
-    isGame = source.value.trim() === presets.Beacon;
+    running = programs.get(source.value.trim().toUpperCase().replace(/\s+/g, ' '));
+    el('[data-task]').textContent = running ? presets[running][1] :
+      'Custom program loaded. Use Step to inspect each instruction or Frame to run until WAIT or STOP.';
     breakpoint = null;
     romList.replaceChildren();
     for (let i = 0; i < rom.length; i += 2) {
@@ -285,7 +346,8 @@ export function mount(root) {
         pause();
         note.textContent = cpu.status === 'FAULT' ?
           'Fault. Check the last fetch, opcode and stack bounds.' :
-          isGame ? 'Missed the light! Press Reset to try again.' : 'Program stopped.';
+          running === 'Lamp lock' ? 'Pattern matched! Try a new target in the editor.' :
+          running === 'Beacon' ? 'Missed the light! Press Reset to try again.' : 'Program stopped.';
         break;
       }
       if (attempts === 127) {
@@ -315,9 +377,30 @@ export function mount(root) {
     el('[data-note]').textContent = 'Rewound one instruction.';
     draw();
   };
-  el('[data-load]').onclick = load;
+  el('[data-load]').onclick = () => { syntax.textContent = ''; load(); };
+  el('[data-assemble]').onclick = () => {
+    try {
+      source.value = assemble(editor.value);
+    } catch (error) {
+      syntax.textContent = error.message + ' The previous program is still loaded.';
+      return;
+    }
+    load();
+    syntax.textContent = 'Loaded ' + rom.length + ' bytes. Use the console above to step through the program.';
+  };
+  editor.oninput = () => {
+    drafts.set(preset.value, editor.value);
+    syntax.textContent = 'Source edited. Assemble to run these changes.';
+  };
+  el('[data-restore]').onclick = () => {
+    editor.value = presets[preset.value][0];
+    editor.oninput();
+  };
   preset.onchange = () => {
-    source.value = presets[preset.value];
+    const [original] = presets[preset.value];
+    editor.value = drafts.get(preset.value) ?? original;
+    syntax.textContent = editor.value === original ? '' : 'Preset loaded. Assemble to run your edited draft.';
+    source.value = assemble(original);
     load();
   };
   rate.onchange = () => {

@@ -1,0 +1,50 @@
+# Lamp lock. Match row 4 to the target in row 1.
+# Each move toggles a lamp. The pointer occupies row 6.
+# RAM[0] holds the pointer column, RAM[1] counts moves.
+LDI 0xA5
+STA 0xF2
+
+# The target stays in the left byte of row 1. X marks the row.
+frame:
+KEY
+SUB 1
+JZ left
+SUB 1
+JNZ pointer
+LDA 0
+ADD 1
+JMP move
+
+left:
+LDA 0
+SUB 1
+
+move:
+AND 7
+STA 0
+LDX 4
+PLOT
+LDA 1
+ADD 1
+STA 1
+
+pointer:
+LDI 0
+STA 0xFC
+LDA 0
+LDX 6
+PLOT
+
+# Compare two memory bytes without a compare instruction.
+LDA 0xF2
+XOR 0xFF
+ADD 1
+ADDM 0xF8
+JZ solved
+WAIT
+JMP frame
+
+solved:
+LDI 0xFF
+STA 0xFE
+STOP

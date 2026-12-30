@@ -399,7 +399,7 @@
       const check = await checker;
       if (!root.isConnected) return;
       root.replaceChildren();
-      cleanup = module.mount(root, d, check);
+      cleanup = module.mount(root, d, check, course);
     } catch (error) {
       console.error(error);
       root.textContent = 'Could not open the lab. Reload the page to try again.';

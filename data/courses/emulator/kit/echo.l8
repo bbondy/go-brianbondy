@@ -1,0 +1,42 @@
+# Echo. Two lights, four frames apart.
+# RAM[0] = the current column. RAM[1] = next slot, 0 to 3.
+# Four past columns live in RAM[16] through RAM[19].
+frame:
+KEY
+SUB 1
+JZ left
+SUB 1
+JNZ draw
+LDA 0
+ADD 1
+JMP wrap
+left:
+LDA 0
+SUB 1
+wrap:
+AND 15
+STA 0
+
+draw:
+CLEAR
+LDA 0
+LDX 2
+PLOT
+
+# Read the oldest position before overwriting its slot.
+LDA 1
+TAX
+LDA_X 16
+LDX 5
+PLOT
+
+LDA 1
+TAX
+LDA 0
+STA_X 16
+TXA
+ADD 1
+AND 3
+STA 1
+WAIT
+JMP frame

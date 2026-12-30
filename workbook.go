@@ -118,6 +118,18 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 		lessons = append(lessons, lesson)
 	}
 	course["lessons"] = lessons
+	if info.ID == "emulator" {
+		// The debugger and the downloadable kit use the same cartridge sources.
+		cartridges := make(map[string]string)
+		for _, name := range []string{"beacon", "sweep", "lamp", "echo"} {
+			body, err := fs.ReadFile(source, "kit/"+name+".l8")
+			if err != nil {
+				return nil, err
+			}
+			cartridges[name] = string(body)
+		}
+		course["cartridges"] = cartridges
+	}
 	var err error
 	files["course.json"], err = json.Marshal(course)
 	if err != nil {

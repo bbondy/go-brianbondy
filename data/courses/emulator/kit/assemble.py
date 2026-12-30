@@ -1,5 +1,6 @@
 """Two passes over Lumen-8 source. All operands are decimal, 0x hex, or labels."""
 from pathlib import Path
+import re
 import sys
 
 # mnemonic: (opcode, needs operand)
@@ -23,7 +24,7 @@ def assemble(text):
         row = row.split("#")[0].strip()
         if ":" in row:
             name, row = row.split(":", 1)
-            if not name.isidentifier() or name in labels:
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name) or name in labels:
                 raise ValueError(f"Line {line_no} has an invalid or repeated label")
             labels[name] = 2 * len(instructions)
         if row.strip():
@@ -38,10 +39,14 @@ def assemble(text):
         arg = 0
         if len(fields) == 2:
             data = fields[1]
-            try:
-                arg = labels[data] if data in labels else int(data, 0)
-            except ValueError:
-                raise ValueError(f"Line {line_no} has an unknown label or number") from None
+            if data in labels:
+                arg = labels[data]
+            elif re.fullmatch(r"[0-9]+", data):
+                arg = int(data, 10)
+            elif re.fullmatch(r"0[xX][a-fA-F0-9]+", data):
+                arg = int(data, 16)
+            else:
+                raise ValueError(f"Line {line_no} has an unknown label or number")
             if not 0 <= arg <= 255:
                 raise ValueError(f"Operand on line {line_no} does not fit in a byte")
             if op in ("JMP", "JZ", "JNZ", "JC", "CALL") and (arg % 2 or arg >= 2 * len(instructions)):

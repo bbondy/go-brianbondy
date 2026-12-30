@@ -244,6 +244,17 @@ func TestWorkbookDownloads(t *testing.T) {
 			require.NoError(t, err)
 			_, err = kit.Open("README.md")
 			require.NoError(t, err)
+			if id == "emulator" {
+				var lab struct{ Cartridges map[string]string }
+				require.NoError(t, json.Unmarshal(files["course.json"], &lab))
+				require.Len(t, lab.Cartridges, 4)
+				for name, source := range lab.Cartridges {
+					body, err := fs.ReadFile(kit, name+".l8")
+					require.NoError(t, err)
+					require.NotEmpty(t, source)
+					require.Equal(t, string(body), source)
+				}
+			}
 			for _, file := range kit.File {
 				require.NotContains(t, file.Name, "__pycache__")
 				f, err := file.Open()
