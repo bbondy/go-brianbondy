@@ -39,7 +39,9 @@ func TestProjectPages(t *testing.T) {
 		html := courseRequest(t, info.Path()).Body.String()
 		require.Contains(t, html, `href="`+siteURL+info.Path()+`"`)
 		require.Contains(t, html, fmt.Sprintf(`data-course="%s" data-lessons="%d"`, info.ID, info.Lessons))
-		require.Contains(t, html, `src="/static/courses/workbook.js"`)
+		requireCourseScript(t, html, "js/course-progress.js")
+		requireCourseScript(t, html, "courses/check.js")
+		requireCourseScript(t, html, "courses/workbook.js")
 		require.Contains(t, html, `href="/static/courses/`+info.ID+`/lab.css"`)
 		require.NotContains(t, html, "accounts.google.com")
 	}

@@ -3,8 +3,10 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -25,10 +27,18 @@ func courseRequest(t *testing.T, path string) *httptest.ResponseRecorder {
 	return w
 }
 
+func requireCourseScript(t *testing.T, body, path string) {
+	t.Helper()
+	script := courseRequest(t, "/static/"+path).Body.Bytes()
+	sum := sha256.Sum256(script)
+	require.Contains(t, body, fmt.Sprintf(`src="/static/%s?v=%x"`, path, sum[:8]))
+	require.NotContains(t, body, `src="/static/`+path+`"`)
+}
+
 func TestCoursePages(t *testing.T) {
 	for _, path := range []string{"/courses", "/courses/ccc", "/courses/token-lab"} {
 		body := courseRequest(t, path).Body.String()
-		require.Contains(t, body, `src="/static/js/course-progress.js"`)
+		requireCourseScript(t, body, "js/course-progress.js")
 		require.Contains(t, body, "Progress is saved in this browser only.")
 		require.NotContains(t, body, "accounts.google.com")
 		top, _, ok := strings.Cut(body, `<div class="mainBody">`)
@@ -43,7 +53,7 @@ func TestCoursePages(t *testing.T) {
 			require.Contains(t, body, `href="/courses/ccc"`)
 			require.Contains(t, body, `href="/courses/token-lab"`)
 		} else {
-			require.Contains(t, body, `src="/static/courses/check.js"`)
+			requireCourseScript(t, body, "courses/check.js")
 			require.Contains(t, body, `class="course-nav"`)
 		}
 	}

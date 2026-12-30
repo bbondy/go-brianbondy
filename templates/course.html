@@ -29,7 +29,7 @@
   </header>
   {{template "courseProgress" .}}
   <noscript>Enable JavaScript to use this workbook and check your work.</noscript>
-  <script src="/static/courses/check.js" defer></script>
+  <script src="{{index .Scripts "courses/check.js"}}" defer></script>
   {{if eq .ShareUrl "/courses/ccc"}}
     <dialog id="index" aria-labelledby="index-title">
       <div class="row"><h2 id="index-title">Challenge sets</h2><button id="close">Close</button></div>
@@ -49,7 +49,7 @@
     <main id="page" class="project-course" data-id="{{.Course.ID}}" tabindex="-1">
       <h1>{{.Title}}</h1><p role="status">Loading lessons…</p>
     </main>
-    <script src="/static/courses/workbook.js" defer></script>
+    <script src="{{index .Scripts "courses/workbook.js"}}" defer></script>
   {{else}}
     <dialog id="index" aria-labelledby="index-title">
       <div class="row"><h2 id="index-title">Challenges</h2><button id="close">Close</button></div>

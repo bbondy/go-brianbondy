@@ -1,8 +1,10 @@
 package main
 
 import (
+	"crypto/sha256"
 	_ "embed"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -37,7 +39,27 @@ type courseView struct {
 	data.SimpleMarkdownPage
 	Course  courseInfo
 	Catalog []courseInfo
+	Scripts map[string]string
 }
+
+// App Engine gives static files the same Last-Modified time across releases.
+// Version the shared scripts by content so an older progress API cannot be
+// reused with a newer workbook. Read the files once per process.
+var courseScripts = sync.OnceValue(func() map[string]string {
+	urls := make(map[string]string)
+	for _, path := range []string{"js/course-progress.js", "courses/check.js", "courses/workbook.js"} {
+		url := "/static/" + path
+		body, err := os.ReadFile("static/" + path)
+		if err != nil {
+			log.Printf("Versioning %s: %v", path, err)
+		} else {
+			sum := sha256.Sum256(body)
+			url += "?v=" + hex.EncodeToString(sum[:8])
+		}
+		urls[path] = url
+	}
+	return urls
+})
 
 var catalog = func() []courseInfo {
 	var courses []courseInfo
@@ -58,7 +80,7 @@ func coursePage(course courseInfo) http.HandlerFunc {
 				Title: course.Title, Description: course.Description,
 				MarkdownSlug: "courses", ShareUrl: r.URL.Path,
 			},
-			Course: course, Catalog: catalog,
+			Course: course, Catalog: catalog, Scripts: courseScripts(),
 		}
 		if err := executeTemplate(w, name, &page); err != nil {
 			log.Printf("Error executing %s template: %v", name, err)
