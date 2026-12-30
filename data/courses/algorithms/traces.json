@@ -1,0 +1,939 @@
+[
+  {
+    "lesson": 4,
+    "title": "Find the first alarm",
+    "intro": "The sensor log is `[3, 8, 8, 8, 11, 18, 27, 28, 31]`. Find the first reading of at least 8. Indices start at zero. Search `[lo, hi)` while `lo < hi`. Each round uses line 1, then exactly one branch. `//` rounds down and `-` means unset.",
+    "listing": [
+      "mid = (lo + hi) // 2",
+      "if log[mid] < 8, set lo = mid + 1",
+      "otherwise, set hi = mid"
+    ],
+    "labels": [
+      "lo",
+      "hi",
+      "mid"
+    ],
+    "initial": [
+      "0",
+      "9",
+      "-"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which index do you inspect first?",
+        "focus": 2,
+        "values": [
+          "0",
+          "9",
+          "4"
+        ],
+        "explain": "The midpoint of the boundaries is 4.5. Rounding down picks index 4."
+      },
+      {
+        "line": 3,
+        "prompt": "Where does the upper boundary move?",
+        "focus": 1,
+        "values": [
+          "0",
+          "4",
+          "4"
+        ],
+        "explain": "The reading is 11, high enough to trigger the alarm. Index 4 remains a possible answer at the boundary while we search earlier positions."
+      },
+      {
+        "line": 1,
+        "prompt": "Which index splits the remaining four readings?",
+        "focus": 2,
+        "values": [
+          "0",
+          "4",
+          "2"
+        ],
+        "explain": "Halving the interval from 0 to 4 puts the next probe at 2."
+      },
+      {
+        "line": 3,
+        "prompt": "The probe matches the threshold. What is the new hi?",
+        "focus": 1,
+        "values": [
+          "0",
+          "2",
+          "2"
+        ],
+        "explain": "Equality proves that this reading qualifies. An earlier one may qualify too, so keep searching to the left."
+      },
+      {
+        "line": 1,
+        "prompt": "Where does the next probe land?",
+        "focus": 2,
+        "values": [
+          "0",
+          "2",
+          "1"
+        ],
+        "explain": "The boundary halfway from 0 to 2 is 1. This index also holds an 8."
+      },
+      {
+        "line": 3,
+        "prompt": "How many indices still lie below hi?",
+        "focus": 1,
+        "values": [
+          "0",
+          "1",
+          "1"
+        ],
+        "explain": "Setting hi to 1 leaves just index 0 to examine."
+      },
+      {
+        "line": 1,
+        "prompt": "What is the last index inspected?",
+        "focus": 2,
+        "values": [
+          "0",
+          "1",
+          "0"
+        ],
+        "explain": "The integer midpoint of 0 and 1 is 0. This is the final unknown reading."
+      },
+      {
+        "line": 2,
+        "prompt": "At which index does the alarm first sound?",
+        "focus": 0,
+        "values": [
+          "1",
+          "1",
+          "0"
+        ],
+        "explain": "The reading 3 falls below 8. Move lo past it. The boundaries meet at index 1, the first qualifying reading."
+      }
+    ],
+    "experiment": "Change the alarm to require a reading strictly above 8. Which branch condition changes, and where do the boundaries meet?",
+    "answer": "Use `log[mid] <= 8` on line 2. The probes visit indices 4, 2 and 3. The last two readings equal 8, so both are discarded. The boundaries meet at index 4, where the reading is 11."
+  },
+  {
+    "lesson": 8,
+    "title": "Load a three-slot conveyor",
+    "intro": "A conveyor holds three parcels in slots 0, 1 and 2. The oldest sits at `head`. Add at `(head + count) % 3` if there is space. A pickup clears the oldest slot and advances head by one slot, wrapping at 3. A full belt rejects arrivals. A dash marks an empty slot.",
+    "listing": [
+      "Add N",
+      "Add P",
+      "Add Q",
+      "Pickup",
+      "Add R",
+      "Pickup",
+      "Pickup",
+      "Pickup"
+    ],
+    "labels": [
+      "head",
+      "count",
+      "slot 0",
+      "slot 1",
+      "slot 2"
+    ],
+    "initial": [
+      "2",
+      "1",
+      "-",
+      "-",
+      "M"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many parcels are on the belt now?",
+        "focus": 1,
+        "values": [
+          "2",
+          "2",
+          "N",
+          "-",
+          "M"
+        ],
+        "explain": "M occupies slot 2. The next slot wraps from 3 to 0, so N fits beside M in queue order."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the count after P arrives?",
+        "focus": 1,
+        "values": [
+          "2",
+          "3",
+          "N",
+          "P",
+          "M"
+        ],
+        "explain": "The new parcel goes into slot 1. All three slots are now in use."
+      },
+      {
+        "line": 3,
+        "prompt": "Which letter occupies slot 2 after this attempt?",
+        "focus": 4,
+        "values": [
+          "2",
+          "3",
+          "N",
+          "P",
+          "M"
+        ],
+        "explain": "The insertion formula points to slot 2, which still holds the oldest parcel. The full check protects M from being overwritten."
+      },
+      {
+        "line": 4,
+        "prompt": "Which slot index now holds the oldest parcel?",
+        "focus": 0,
+        "values": [
+          "0",
+          "2",
+          "N",
+          "P",
+          "-"
+        ],
+        "explain": "Pickup removes M from slot 2. Advancing and wrapping brings the head to N in slot 0."
+      },
+      {
+        "line": 5,
+        "prompt": "Which letter occupies slot 2 after the arrival?",
+        "focus": 4,
+        "values": [
+          "0",
+          "3",
+          "N",
+          "P",
+          "R"
+        ],
+        "explain": "There are two parcels starting at slot 0. R goes into the space that M left. The rejected Q never entered the queue."
+      },
+      {
+        "line": 6,
+        "prompt": "Which slot index becomes the head?",
+        "focus": 0,
+        "values": [
+          "1",
+          "2",
+          "-",
+          "P",
+          "R"
+        ],
+        "explain": "N arrived before P and R. Removing N makes its neighbor P the oldest parcel."
+      },
+      {
+        "line": 7,
+        "prompt": "How many parcels are left?",
+        "focus": 1,
+        "values": [
+          "2",
+          "1",
+          "-",
+          "-",
+          "R"
+        ],
+        "explain": "P leaves. Only R remains, in slot 2."
+      },
+      {
+        "line": 8,
+        "prompt": "Where does the head point after the last pickup?",
+        "focus": 0,
+        "values": [
+          "0",
+          "0",
+          "-",
+          "-",
+          "-"
+        ],
+        "explain": "Removing R advances 2 to 0. The count tells us this slot is empty."
+      }
+    ],
+    "experiment": "Move the first pickup to just before Q arrives. Which arrival is rejected now, and what is the pickup order for the whole run?",
+    "answer": "M leaves before Q arrives, so Q takes slot 2. The belt is full when R arrives. The pickup order is M, N, P, Q."
+  },
+  {
+    "lesson": 14,
+    "title": "Measure the busiest minutes",
+    "intro": "A museum lends audio guides. On each line, take returns and new loans together, then count the minutes until the next change. A span starts at its left minute and ends just before its right minute. Track guides in use, highest simultaneous use and total minutes spent at that highest level so far.",
+    "listing": [
+      "1 to 3     lend 2",
+      "3 to 5     return 1, lend 1",
+      "5 to 7     return 2, lend 1",
+      "7 to 9     lend 1",
+      "9 to 10    lend 1",
+      "10 to 12   return 2, lend 1"
+    ],
+    "labels": [
+      "in use",
+      "peak",
+      "minutes"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many minutes have we spent at the peak?",
+        "focus": 2,
+        "values": [
+          "2",
+          "2",
+          "2"
+        ],
+        "explain": "The two loans last through a span of length 3 − 1 = 2. The peak first appears at minute 1."
+      },
+      {
+        "line": 2,
+        "prompt": "What peak do we record after this handoff?",
+        "focus": 1,
+        "values": [
+          "2",
+          "2",
+          "4"
+        ],
+        "explain": "A return makes room for the next loan at the same minute. The count stays at two for another two minutes."
+      },
+      {
+        "line": 3,
+        "prompt": "How many guides are in use during this span?",
+        "focus": 0,
+        "values": [
+          "1",
+          "2",
+          "4"
+        ],
+        "explain": "Both earlier guides return and one goes out. This quiet span adds no time at the peak."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the accumulated duration at the peak?",
+        "focus": 2,
+        "values": [
+          "2",
+          "2",
+          "6"
+        ],
+        "explain": "Two guides are in use again. The span adds two minutes to the four already recorded, even though the busy periods were separated."
+      },
+      {
+        "line": 5,
+        "prompt": "What duration belongs to the new record?",
+        "focus": 2,
+        "values": [
+          "3",
+          "3",
+          "1"
+        ],
+        "explain": "Three guides are out together for the first time. The six minutes at two guides no longer qualify. Count only this one-minute span."
+      },
+      {
+        "line": 6,
+        "prompt": "How many minutes in the entire log have peak use?",
+        "focus": 2,
+        "values": [
+          "2",
+          "3",
+          "1"
+        ],
+        "explain": "Two returns and one loan leave two guides in use. Only the span from 9 to 10 reached three."
+      }
+    ],
+    "experiment": "Cancel the one-minute loan starting at 9 and its return at 10. What are the new peak and duration?",
+    "answer": "The spans now use 2, 2, 1, 2, 2 and 2 guides. The peak is two guides. Only the two minutes from 5 to 7 fall below it, leaving 9 of the 11 minutes at peak use."
+  },
+  {
+    "lesson": 18,
+    "title": "Correct one parcel bin",
+    "intro": "A one-based Fenwick tree counts parcels in eight bins. Add 3 to bin 5, then read the total through bin 7. `low(i)` is the largest power of two dividing i. Update a block before advancing i by its width. During a query add its value to the total before subtracting its width. The two hidden blocks used here are `T7 = 4` and `T4 = 10`.",
+    "listing": [
+      "While i <= 8, add 3 to T[i], then i += low(i)",
+      "Set i to last requested bin and total to 0",
+      "While i > 0, total += T[i], then i -= low(i)"
+    ],
+    "labels": [
+      "i",
+      "T5",
+      "T6",
+      "T8",
+      "total"
+    ],
+    "initial": [
+      "5",
+      "6",
+      "7",
+      "28",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "After correcting the first block, which index comes next?",
+        "focus": 0,
+        "values": [
+          "6",
+          "9",
+          "7",
+          "28",
+          "0"
+        ],
+        "explain": "Bin 5 has block width one. Its count rises from 6 to 9, then the update advances to 6."
+      },
+      {
+        "line": 1,
+        "prompt": "What does the two-bin block now contain?",
+        "focus": 2,
+        "values": [
+          "8",
+          "9",
+          "10",
+          "28",
+          "0"
+        ],
+        "explain": "Block 6 covers bins 5 and 6. Its old total was 7. Add the correction once and advance by two."
+      },
+      {
+        "line": 1,
+        "prompt": "What is the new total for all eight bins?",
+        "focus": 3,
+        "values": [
+          "16",
+          "9",
+          "10",
+          "31",
+          "0"
+        ],
+        "explain": "Block 8 contains every bin. It receives the same correction, then a jump of eight takes the update past the tree."
+      },
+      {
+        "line": 2,
+        "prompt": "At which index does the prefix query begin?",
+        "focus": 0,
+        "values": [
+          "7",
+          "9",
+          "10",
+          "31",
+          "0"
+        ],
+        "explain": "Begin at the final requested bin. Block 8 would include a bin outside the requested prefix."
+      },
+      {
+        "line": 3,
+        "prompt": "Which index remains after reading bin 7?",
+        "focus": 0,
+        "values": [
+          "6",
+          "9",
+          "10",
+          "31",
+          "4"
+        ],
+        "explain": "The one-bin block contributes 4. Subtracting width one leaves a prefix ending at 6."
+      },
+      {
+        "line": 3,
+        "prompt": "How many parcels have we counted so far?",
+        "focus": 4,
+        "values": [
+          "4",
+          "9",
+          "10",
+          "31",
+          "14"
+        ],
+        "explain": "Block 6 contributes its corrected value of 10 alongside the 4 from bin 7. The next block ends at 4."
+      },
+      {
+        "line": 3,
+        "prompt": "How many parcels are in bins 1 through 7?",
+        "focus": 4,
+        "values": [
+          "0",
+          "9",
+          "10",
+          "31",
+          "24"
+        ],
+        "explain": "Block 4 contributes 10 and finishes the prefix. Bin 5 was counted through block 6, so adding block 5 again would count it twice."
+      }
+    ],
+    "experiment": "Start over and add the three parcels to bin 8 instead. What are the new total for all bins and the prefix through 7?",
+    "answer": "Block 8 rises to 31 again. The query visits blocks 7, 6 and 4, all unchanged. Their values 4, 7 and 10 give a prefix of 21."
+  },
+  {
+    "lesson": 25,
+    "title": "Find the blocked jobs",
+    "intro": "Six jobs must finish. An arrow means the first job must finish before the second starts. Use `2 → 1`, `4 → 1`, `1 → 3`, `5 → 3`, `3 → 5`, `5 → 6`. A dash means empty. `24` lists jobs 2 and 4. The need columns count unfinished prerequisites. Action shows the current job, then DONE if all finish or BLOCKED otherwise.",
+    "listing": [
+      "Take the smallest ready job",
+      "Finish it and release its outgoing arrows",
+      "If none ready, report DONE or BLOCKED"
+    ],
+    "labels": [
+      "ready",
+      "action",
+      "need 1",
+      "need 3",
+      "done"
+    ],
+    "initial": [
+      "24",
+      "-",
+      "2",
+      "2",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which job starts first?",
+        "focus": 1,
+        "values": [
+          "4",
+          "2",
+          "2",
+          "2",
+          "0"
+        ],
+        "explain": "Jobs 2 and 4 have no prerequisites. Taking the smaller ID leaves 4 waiting."
+      },
+      {
+        "line": 2,
+        "prompt": "How many prerequisites still block job 1?",
+        "focus": 2,
+        "values": [
+          "4",
+          "-",
+          "1",
+          "2",
+          "1"
+        ],
+        "explain": "Finishing 2 releases one of the two arrows into job 1. Job 4 still has to finish."
+      },
+      {
+        "line": 1,
+        "prompt": "Which job can run next?",
+        "focus": 1,
+        "values": [
+          "-",
+          "4",
+          "1",
+          "2",
+          "1"
+        ],
+        "explain": "Only job 4 is ready. The waiting list is empty while that job runs."
+      },
+      {
+        "line": 2,
+        "prompt": "Which ID joins the ready list?",
+        "focus": 0,
+        "values": [
+          "1",
+          "-",
+          "0",
+          "2",
+          "2"
+        ],
+        "explain": "The last arrow into job 1 has been released. Its own outgoing arrow stays in place until it finishes."
+      },
+      {
+        "line": 1,
+        "prompt": "Which job starts now?",
+        "focus": 1,
+        "values": [
+          "-",
+          "1",
+          "0",
+          "2",
+          "2"
+        ],
+        "explain": "Job 1 can finally start after both of its prerequisites."
+      },
+      {
+        "line": 2,
+        "prompt": "How many prerequisites still block job 3?",
+        "focus": 3,
+        "values": [
+          "-",
+          "-",
+          "0",
+          "1",
+          "3"
+        ],
+        "explain": "Job 1 releases its arrow. Job 3 still waits for 5 and job 5 waits for 3. No job becomes ready."
+      },
+      {
+        "line": 3,
+        "prompt": "What status belongs in the action column now?",
+        "focus": 1,
+        "values": [
+          "-",
+          "BLOCKED",
+          "0",
+          "1",
+          "3"
+        ],
+        "explain": "Three jobs finished and three remain. Jobs 3 and 5 form a cycle. Job 6 depends on 5, so it is blocked even though it has no arrow back into the cycle."
+      }
+    ],
+    "experiment": "Remove just the arrow from 5 to 3. Which jobs finish, in order?",
+    "answer": "The first three are still 2, 4, 1. Job 1 now releases the last arrow into 3. The order continues with 3, 5, 6 and all six finish."
+  },
+  {
+    "lesson": 29,
+    "title": "Discard an outdated delivery offer",
+    "intro": "A parcel starts at A. Travel times are `A→B 9`, `A→C 2`, `A→D 12`, `C→B 3`, `B→D 1`. D has no outgoing rides. `C2` offers time 2 at C. A dash means empty or unknown. Visit a stop only when the offer matches its best time. Count the visit even if there are no rides. Queue every strict improvement and keep older offers.",
+    "listing": [
+      "Visit A using the starting offer A0",
+      "Take cheapest and visit only if current",
+      "Process the last offer under the same rule"
+    ],
+    "labels": [
+      "B",
+      "C",
+      "D",
+      "queue",
+      "visits"
+    ],
+    "initial": [
+      "-",
+      "-",
+      "-",
+      "A0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Take A0 and visit A. What time is first offered at B?",
+        "focus": 0,
+        "values": [
+          "9",
+          "2",
+          "12",
+          "C2 B9 D12",
+          "1"
+        ],
+        "explain": "The three direct trips from A give B at 9, C at 2 and D at 12. The queue is displayed in removal order."
+      },
+      {
+        "line": 2,
+        "prompt": "Take C2 and visit C. What is the best time at B now?",
+        "focus": 0,
+        "values": [
+          "5",
+          "2",
+          "12",
+          "B5 B9 D12",
+          "2"
+        ],
+        "explain": "The trip from C adds three to two. B now has a better label and two queued offers."
+      },
+      {
+        "line": 2,
+        "prompt": "Take the next offer and visit its stop. How early can D be reached?",
+        "focus": 2,
+        "values": [
+          "5",
+          "2",
+          "6",
+          "D6 B9 D12",
+          "3"
+        ],
+        "explain": "B at time 5 gives a one-minute ride to D. The new D6 offer moves ahead of B9 and D12."
+      },
+      {
+        "line": 2,
+        "prompt": "After processing the next offer, how many visits have we made?",
+        "focus": 4,
+        "values": [
+          "5",
+          "2",
+          "6",
+          "B9 D12",
+          "4"
+        ],
+        "explain": "D6 matches D’s label. Visiting this last stop adds no new offers."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the visit count after taking the cheapest remaining offer?",
+        "focus": 4,
+        "values": [
+          "5",
+          "2",
+          "6",
+          "D12",
+          "4"
+        ],
+        "explain": "The stored time at B is 5. The outdated offer for time 9 is discarded, so its outgoing ride is never scanned a second time."
+      },
+      {
+        "line": 3,
+        "prompt": "What time remains at D when the queue empties?",
+        "focus": 2,
+        "values": [
+          "5",
+          "2",
+          "6",
+          "-",
+          "4"
+        ],
+        "explain": "D12 is outdated too. The final time of 6 comes from the three-leg journey through C and B."
+      }
+    ],
+    "experiment": "Increase the C-to-B duration to 7. How many offers for B get queued, and what is D’s best time?",
+    "answer": "C now offers B at 2 + 7 = 9. That ties the direct ride, so B is queued only once. Its connection improves D from 12 to 10."
+  },
+  {
+    "lesson": 33,
+    "title": "Pack the camera bag",
+    "intro": "A camera bag holds four kilograms. Each cell is the best score at its capacity, allowing unused space. For each lens, update from four down to its weight. The arrow gives the capacity to update. Keep the larger of the current score and the lens score plus the cell for the remaining capacity. You have one of each lens.",
+    "listing": [
+      "Lens A, weight 2, score 5  → 4",
+      "Lens A  → 3",
+      "Lens A  → 2",
+      "Lens B, weight 3, score 8  → 4",
+      "Lens B  → 3",
+      "Lens C, weight 2, score 4  → 4",
+      "Lens C  → 3",
+      "Lens C  → 2"
+    ],
+    "labels": [
+      "0 kg",
+      "1 kg",
+      "2 kg",
+      "3 kg",
+      "4 kg"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What score fits in four kilograms using A?",
+        "focus": 4,
+        "values": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "5"
+        ],
+        "explain": "The remaining two kilograms have score zero before A is processed. There is only one copy of A."
+      },
+      {
+        "line": 2,
+        "prompt": "What score fits at three kilograms?",
+        "focus": 3,
+        "values": [
+          "0",
+          "0",
+          "0",
+          "5",
+          "5"
+        ],
+        "explain": "A fits with one kilogram to spare. That spare capacity contributes zero."
+      },
+      {
+        "line": 3,
+        "prompt": "What score fits at two kilograms?",
+        "focus": 2,
+        "values": [
+          "0",
+          "0",
+          "5",
+          "5",
+          "5"
+        ],
+        "explain": "A fills the bag exactly at this capacity. Smaller capacities cannot take it."
+      },
+      {
+        "line": 4,
+        "prompt": "Does B change the best score at four kilograms? Give the resulting score.",
+        "focus": 4,
+        "values": [
+          "0",
+          "0",
+          "5",
+          "5",
+          "8"
+        ],
+        "explain": "B leaves one kilogram. Its score of 8 beats A’s 5, but the two lenses together weigh five."
+      },
+      {
+        "line": 5,
+        "prompt": "What score goes in the three-kilogram cell?",
+        "focus": 3,
+        "values": [
+          "0",
+          "0",
+          "5",
+          "8",
+          "8"
+        ],
+        "explain": "B alone fits exactly and replaces A here too."
+      },
+      {
+        "line": 6,
+        "prompt": "What can C achieve at four kilograms?",
+        "focus": 4,
+        "values": [
+          "0",
+          "0",
+          "5",
+          "8",
+          "9"
+        ],
+        "explain": "The two-kilogram cell still describes options from earlier lenses. It supplies A with score 5. Adding C gives 9."
+      },
+      {
+        "line": 7,
+        "prompt": "What is the best score at three kilograms now?",
+        "focus": 3,
+        "values": [
+          "0",
+          "0",
+          "5",
+          "8",
+          "9"
+        ],
+        "explain": "C leaves room for one kilogram. Taking C alone scores 4, so B keeps this cell at 8."
+      },
+      {
+        "line": 8,
+        "prompt": "Which score survives at two kilograms?",
+        "focus": 2,
+        "values": [
+          "0",
+          "0",
+          "5",
+          "8",
+          "9"
+        ],
+        "explain": "A beats C at the same weight. The winning pair at four kilograms is unaffected."
+      }
+    ],
+    "experiment": "Start over. Process A alone in ascending capacity order. What impossible score appears at four kilograms?",
+    "answer": "The two-kilogram cell first receives 5 from A. Updating four kilograms then reads that new 5 and adds A again, giving 10 from two copies of a single physical lens."
+  },
+  {
+    "lesson": 38,
+    "title": "Reach the last ferry",
+    "intro": "The ferry leaves dock D at minute 30. Work backward through the listed rides in decreasing departure order. Each label gives the latest feasible start at its stop. A ride is useful if it arrives by the destination label and improves the origin label. A dash means no known route. Equal-minute transfers are allowed.",
+    "listing": [
+      "C to D    25 to 31",
+      "B to D    23 to 30",
+      "A to C    22 to 25",
+      "C to D    20 to 26",
+      "A to C    18 to 20",
+      "A to B    16 to 22",
+      "A to D    12 to 24"
+    ],
+    "labels": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "initial": [
+      "-",
+      "-",
+      "-",
+      "30"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What should C’s label show after this ride?",
+        "focus": 2,
+        "values": [
+          "-",
+          "-",
+          "-",
+          "30"
+        ],
+        "explain": "Arrival at 31 misses the ferry. There is still no known option from C."
+      },
+      {
+        "line": 2,
+        "prompt": "What latest start is possible at B?",
+        "focus": 1,
+        "values": [
+          "-",
+          "23",
+          "-",
+          "30"
+        ],
+        "explain": "The arrival meets the deadline exactly. A passenger at B may board at minute 23."
+      },
+      {
+        "line": 3,
+        "prompt": "What label does A have after this ride?",
+        "focus": 0,
+        "values": [
+          "-",
+          "23",
+          "-",
+          "30"
+        ],
+        "explain": "At minute 25 in C there is no known way to the ferry. The later departure from A cannot yet provide a valid route."
+      },
+      {
+        "line": 4,
+        "prompt": "What latest start does C now gain?",
+        "focus": 2,
+        "values": [
+          "-",
+          "23",
+          "20",
+          "30"
+        ],
+        "explain": "The arrival at 26 leaves four minutes before the ferry. The boarding deadline at C is the ride’s departure, 20."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the latest known start at A?",
+        "focus": 0,
+        "values": [
+          "18",
+          "23",
+          "20",
+          "30"
+        ],
+        "explain": "The ride reaches C at exactly 20. Boarding at A at minute 18 makes the connection."
+      },
+      {
+        "line": 6,
+        "prompt": "Which latest start survives at A via the two available routes?",
+        "focus": 0,
+        "values": [
+          "18",
+          "23",
+          "20",
+          "30"
+        ],
+        "explain": "Via B the passenger can arrive at 22 and wait one minute. Leaving A at 16 is feasible but earlier than 18."
+      },
+      {
+        "line": 7,
+        "prompt": "What latest start at A remains after the direct ride?",
+        "focus": 0,
+        "values": [
+          "18",
+          "23",
+          "20",
+          "30"
+        ],
+        "explain": "The direct trip arrives first but requires leaving at 12. The journey through C still allows the latest departure."
+      }
+    ],
+    "experiment": "Delay the ferry one minute to 31 and repeat the scan. How late can a rider leave A now?",
+    "answer": "The first ride in the listing now works, setting C to 25. The ride leaving A at 22 reaches it exactly. Every other departure from A is earlier, so 22 is the new answer."
+  }
+]

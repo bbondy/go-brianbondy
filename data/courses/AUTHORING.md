@@ -52,6 +52,8 @@ Write at least 2 sections of focused, substantial instruction per lesson. The bo
 
 ## Practice questions
 
+Include one [interactive trace](TRACES.md) and one test design challenge per unit. Each project kit also provides a standalone `extra_cases.py` with `generate(lesson, seed)` returning input and expected output strings, without final newlines. Use a local seeded generator and Python 3.9 or later. Test every generated input against the lesson contract, including any failure behavior specified by the task. Run `python3 scripts/check_workbooks.py --practice 10` and add `--cpp` in a separate run for the C++ companion solutions.
+
 Include a [question with feedback](QUESTIONS.md) for each lesson in `questions.json`. These appear in the lesson and its unit review. Learners may skip them without affecting progress.
 
 Write a [debugging workshop](DEBUGGING.md) for every unit. Run the failing and repaired programs with `python3 scripts/check_workbooks.py --debugging`.

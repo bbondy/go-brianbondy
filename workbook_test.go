@@ -205,8 +205,42 @@ func TestWorkbookContent(t *testing.T) {
 				require.NotEqual(t, workshop.Actual, workshop.Expected)
 				require.NotEqual(t, workshop.Broken, workshop.Fixed)
 				checkTestChallenge(t, files[fmt.Sprintf("tests-%d.json", index+1)])
+				checkUnitTrace(t, files[fmt.Sprintf("trace-%d.json", index+1)], index+1, course.Lessons)
 			}
 		})
+	}
+}
+
+func checkUnitTrace(t *testing.T, raw []byte, unit int, lessons []map[string]json.RawMessage) {
+	t.Helper()
+	var trace unitTrace
+	require.NoError(t, json.Unmarshal(raw, &trace))
+	require.Positive(t, trace.Lesson)
+	require.LessOrEqual(t, trace.Lesson, len(lessons))
+	anchor := lessons[trace.Lesson-1]
+	require.Equal(t, fmt.Sprint(unit), string(anchor["unit"]))
+	require.Equal(t, fmt.Sprint(unit), string(anchor["trace"]))
+	require.GreaterOrEqual(t, len(trace.Labels), 2)
+	require.LessOrEqual(t, len(trace.Labels), 5)
+	require.Len(t, trace.Initial, len(trace.Labels))
+	require.GreaterOrEqual(t, len(trace.Listing), 3)
+	require.GreaterOrEqual(t, len(trace.Steps), 4)
+	for _, words := range [][]string{
+		{trace.Title, trace.Intro, trace.Experiment, trace.Answer}, trace.Labels, trace.Listing, trace.Initial,
+	} {
+		for _, word := range words {
+			require.NotEmpty(t, strings.TrimSpace(word))
+		}
+	}
+	for _, step := range trace.Steps {
+		require.Positive(t, step.Line)
+		require.LessOrEqual(t, step.Line, len(trace.Listing))
+		require.Len(t, step.Values, len(trace.Labels))
+		require.GreaterOrEqual(t, step.Focus, 0)
+		require.Less(t, step.Focus, len(step.Values))
+		for _, value := range append(step.Values, step.Prompt, step.Explain) {
+			require.NotEmpty(t, strings.TrimSpace(value))
+		}
 	}
 }
 
@@ -358,6 +392,7 @@ func TestOfflineWorkbooks(t *testing.T) {
 			var course studyBook
 			require.NoError(t, json.Unmarshal(files["course.json"], &course))
 			require.Equal(t, len(course.Units), strings.Count(doc, `<section id="debug-`))
+			require.Equal(t, len(course.Units), strings.Count(doc, `<section id="trace-`))
 			for index, lesson := range course.Lessons {
 				prefix := fmt.Sprintf("lessons/%02d/", index+1)
 				require.Equal(t, lesson.Sample.Input+"\n", read(prefix+"sample.txt"))

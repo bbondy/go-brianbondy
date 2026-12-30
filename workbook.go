@@ -64,9 +64,23 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 	if len(probes) != len(units) {
 		return nil, fmt.Errorf("expected one test design challenge per unit for %s", info.ID)
 	}
+	var traces []json.RawMessage
+	if err := readCourseJSON(source, "traces.json", &traces); err != nil {
+		return nil, err
+	}
+	if len(traces) != len(units) {
+		return nil, fmt.Errorf("expected one trace per unit for %s", info.ID)
+	}
+	traceLessons := make(map[int]int)
 	for i, workshop := range workshops {
 		files[fmt.Sprintf("debug-%d.json", i+1)] = workshop
 		files[fmt.Sprintf("tests-%d.json", i+1)] = probes[i]
+		var anchor struct{ Lesson int }
+		if err := json.Unmarshal(traces[i], &anchor); err != nil {
+			return nil, err
+		}
+		traceLessons[anchor.Lesson] = i + 1
+		files[fmt.Sprintf("trace-%d.json", i+1)] = traces[i]
 	}
 	checks := make(map[int]practiceChecks)
 	var lessons []map[string]json.RawMessage
@@ -109,6 +123,9 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 			rules.WriteString(body + "\n\n")
 		}
 		lesson["warmup"] = warmups[n-1]
+		if unit, found := traceLessons[n]; found {
+			lesson["trace"] = json.RawMessage(fmt.Sprint(unit))
+		}
 		if info.CPP {
 			var extra map[string]json.RawMessage
 			if err := readCourseJSON(source, fmt.Sprintf("cpp/%02d.json", n), &extra); err != nil {

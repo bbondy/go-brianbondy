@@ -1,0 +1,540 @@
+[
+  {
+    "lesson": 4,
+    "title": "The day the low byte emptied",
+    "intro": "An oat envelope stores its seed count in two little-endian bytes. Low counts individual seeds and High counts groups of 256. All fields below show decimal numbers. Read decodes the bytes. Changes affect Stock in memory. Write replaces the two stored bytes.",
+    "listing": [
+      "Read stock",
+      "Receive one seed",
+      "Write stock",
+      "Receive one seed",
+      "Write stock",
+      "Give away three seeds",
+      "Write stock"
+    ],
+    "labels": [
+      "Low",
+      "High",
+      "Stock"
+    ],
+    "initial": [
+      "254",
+      "1",
+      "-"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many seeds do the stored bytes describe?",
+        "focus": 2,
+        "values": [
+          "254",
+          "1",
+          "510"
+        ],
+        "explain": "There is one full group of 256 and another 254 loose seeds. The stored count is 510."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the new count in memory?",
+        "focus": 2,
+        "values": [
+          "254",
+          "1",
+          "511"
+        ],
+        "explain": "Add one seed to 510. The bytes still describe the earlier stock until the next write."
+      },
+      {
+        "line": 3,
+        "prompt": "What belongs in the low byte now?",
+        "focus": 0,
+        "values": [
+          "255",
+          "1",
+          "511"
+        ],
+        "explain": "Take out one group of 256 from 511. The remaining 255 is the largest number one byte can hold."
+      },
+      {
+        "line": 4,
+        "prompt": "What stock must the next write store?",
+        "focus": 2,
+        "values": [
+          "255",
+          "1",
+          "512"
+        ],
+        "explain": "Another seed brings the count to 512. That is exactly two full groups of 256."
+      },
+      {
+        "line": 5,
+        "prompt": "What value replaces the low byte?",
+        "focus": 0,
+        "values": [
+          "0",
+          "2",
+          "512"
+        ],
+        "explain": "Both groups fit in High. No loose seeds remain, so Low becomes zero even though the envelope gained a seed."
+      },
+      {
+        "line": 6,
+        "prompt": "What remains after the giveaway?",
+        "focus": 2,
+        "values": [
+          "0",
+          "2",
+          "509"
+        ],
+        "explain": "The volunteer hands out three seeds from 512. Stock is now 509, while the stored pair still reads 0 and 2."
+      },
+      {
+        "line": 7,
+        "prompt": "How many full groups does the high byte store now?",
+        "focus": 1,
+        "values": [
+          "253",
+          "1",
+          "509"
+        ],
+        "explain": "Only one full group fits. The low byte takes the remaining 253. Reading the pair gives 256 + 253 = 509."
+      }
+    ],
+    "experiment": "A reader accidentally treats the first byte as the high byte. What counts would it report just before and after the second donation?",
+    "answer": "It reads 255 × 256 + 1 = 65,281 and then 0 × 256 + 2 = 2. A single donation looks like a huge loss. Check byte order when counts jump at a multiple of 256."
+  },
+  {
+    "lesson": 10,
+    "title": "The address that outlived its bytes",
+    "intro": "A 64-byte page has a four-byte header and three two-byte slots. Pack live bodies from the end down in slot order. Edge is the lowest occupied body offset, initially 64. A hole has offset zero. Deletion repacks the remaining bodies and keeps all three directory entries.",
+    "listing": [
+      "Pack slot 0, 11 bytes",
+      "Pack slot 1, 8 bytes",
+      "Pack slot 2, 10 bytes",
+      "Delete slot 0 and repack",
+      "Fill slot 0 with 16 bytes and repack"
+    ],
+    "labels": [
+      "Edge",
+      "Slot 0",
+      "Slot 1",
+      "Slot 2",
+      "Free"
+    ],
+    "initial": [
+      "64",
+      "0",
+      "0",
+      "0",
+      "54"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "At what byte offset does the first body start?",
+        "focus": 1,
+        "values": [
+          "53",
+          "53",
+          "0",
+          "0",
+          "43"
+        ],
+        "explain": "The eleven body bytes occupy offsets 53 through 63. The header and slots already use the first ten bytes."
+      },
+      {
+        "line": 2,
+        "prompt": "Which offset goes in slot 1?",
+        "focus": 2,
+        "values": [
+          "45",
+          "53",
+          "45",
+          "0",
+          "35"
+        ],
+        "explain": "The next body ends just before 53. Backing up eight bytes leaves its start at 45."
+      },
+      {
+        "line": 3,
+        "prompt": "How many free bytes remain between directory and bodies?",
+        "focus": 4,
+        "values": [
+          "35",
+          "53",
+          "45",
+          "35",
+          "25"
+        ],
+        "explain": "The third body starts at 35. The directory ends just before 10, leaving offsets 10 through 34 free."
+      },
+      {
+        "line": 4,
+        "prompt": "What offset does slot 2 hold after repacking?",
+        "focus": 3,
+        "values": [
+          "46",
+          "0",
+          "56",
+          "46",
+          "36"
+        ],
+        "explain": "Slot 1 moves to 56 and slot 2 follows at 46. The old offset of 35 now points into free space. The slot number still finds the record."
+      },
+      {
+        "line": 5,
+        "prompt": "Where does the body of slot 2 begin after reusing the hole?",
+        "focus": 3,
+        "values": [
+          "30",
+          "48",
+          "40",
+          "30",
+          "20"
+        ],
+        "explain": "Packing the new 16-byte record first leaves edge 48. Then eight bytes and ten bytes bring it to 30. The same slot has led to three different offsets."
+      }
+    ],
+    "experiment": "Return to the deletion step. Suppose the replacement needs 25 bytes instead of 16. Does it fit, and how much space remains?",
+    "answer": "Yes. The hole already has a directory entry. Subtract 25 from the 36 free bytes and 11 remain. The final offsets are 39, 31 and 21."
+  },
+  {
+    "lesson": 17,
+    "title": "Four keys, two page visits?",
+    "intro": "Scan keys 14 through 27 inclusive. Leaf maxima are 14, 22 and 35. Seek to the first leaf whose maximum reaches 14. Entries read `key @ page`. Count one data read for each match unless that page is already open. Opening a different page replaces the previous one. Skipping a key leaves the page alone.",
+    "listing": [
+      "Seek by the leaf maxima",
+      "Leaf 0    6 @ 2",
+      "Leaf 0   14 @ 3",
+      "Leaf 1   18 @ 3",
+      "Leaf 1   22 @ 1",
+      "Leaf 2   27 @ 3",
+      "Leaf 2   35 @ 0"
+    ],
+    "labels": [
+      "Leaf",
+      "Open page",
+      "Rows",
+      "Reads"
+    ],
+    "initial": [
+      "-",
+      "-",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which zero-based leaf is the first candidate?",
+        "focus": 0,
+        "values": [
+          "0",
+          "-",
+          "0",
+          "0"
+        ],
+        "explain": "The first maximum equals 14. Equality must stay in play because the lower endpoint belongs to the query."
+      },
+      {
+        "line": 2,
+        "prompt": "How many data reads have you made after inspecting key 6?",
+        "focus": 3,
+        "values": [
+          "0",
+          "-",
+          "0",
+          "0"
+        ],
+        "explain": "The key is below the requested interval. The index alone proves this, so page 2 stays closed."
+      },
+      {
+        "line": 3,
+        "prompt": "Which data page must you open for the first match?",
+        "focus": 1,
+        "values": [
+          "0",
+          "3",
+          "1",
+          "1"
+        ],
+        "explain": "Key 14 qualifies and names page 3. Opening it costs the first data read."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the cumulative read count after crossing into leaf 1?",
+        "focus": 3,
+        "values": [
+          "1",
+          "3",
+          "2",
+          "1"
+        ],
+        "explain": "Key 18 is in a different index leaf but also points to page 3. The open page supplies another row."
+      },
+      {
+        "line": 5,
+        "prompt": "Which data page is open after reading key 22?",
+        "focus": 1,
+        "values": [
+          "1",
+          "1",
+          "3",
+          "2"
+        ],
+        "explain": "The address names page 1. It replaces page 3, costing a second read."
+      },
+      {
+        "line": 6,
+        "prompt": "How many data reads have you made when you reach key 27?",
+        "focus": 3,
+        "values": [
+          "2",
+          "3",
+          "4",
+          "3"
+        ],
+        "explain": "The upper endpoint qualifies. Returning to page 3 costs another read because page 1 replaced it. Four rows came from two distinct pages in three reads."
+      },
+      {
+        "line": 7,
+        "prompt": "If you inspect one more index entry, how many rows are in the result?",
+        "focus": 2,
+        "values": [
+          "2",
+          "3",
+          "4",
+          "3"
+        ],
+        "explain": "Key 35 exceeds 27. It contributes no row and page 0 stays closed. A reader can already stop when it emits key 27."
+      }
+    ],
+    "experiment": "Keep the last two distinct data pages open instead of one. How many reads do the same four rows need?",
+    "answer": "Two reads. The first match opens page 3 and the third opens page 1. Both pages are still available when the query returns to page 3 for key 27."
+  },
+  {
+    "lesson": 21,
+    "title": "A swap the totals cannot see",
+    "intro": "Two packets hold four seeds each. Key 31 is sage and key 52 is kale. Each put supplies a whole row with four seeds and the listed label. Delete removes a row. A dash means absent. After each line compare the draft with the original shelf. Each changed key needs one journal edit.",
+    "listing": [
+      "Put 31 kale",
+      "Put 52 sage",
+      "Delete 31",
+      "Put 31 sage",
+      "Delete 52",
+      "Put 52 kale"
+    ],
+    "labels": [
+      "Key 31",
+      "Key 52",
+      "Kale rows",
+      "Edits"
+    ],
+    "initial": [
+      "sage",
+      "kale",
+      "1",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many kale packets are now in the draft?",
+        "focus": 2,
+        "values": [
+          "kale",
+          "kale",
+          "2",
+          "1"
+        ],
+        "explain": "Key 31 changes variety. Both packets now say kale, which is legal because each has its own key."
+      },
+      {
+        "line": 2,
+        "prompt": "How many journal edits would committing now require?",
+        "focus": 3,
+        "values": [
+          "kale",
+          "sage",
+          "1",
+          "2"
+        ],
+        "explain": "The variety totals are back to four seeds each, but both labels belong to different keys. The journal must replace both rows."
+      },
+      {
+        "line": 3,
+        "prompt": "How many edits would you need after the deletion?",
+        "focus": 3,
+        "values": [
+          "-",
+          "sage",
+          "0",
+          "2"
+        ],
+        "explain": "The final intent for key 31 becomes a delete. It takes the place of the earlier put. Key 52 still needs its own replacement."
+      },
+      {
+        "line": 4,
+        "prompt": "How many keys still differ from the original shelf?",
+        "focus": 3,
+        "values": [
+          "sage",
+          "sage",
+          "0",
+          "1"
+        ],
+        "explain": "The new row for 31 exactly restores its original four sage seeds. Only key 52 differs."
+      },
+      {
+        "line": 5,
+        "prompt": "How many kale packets are in the draft after deleting 52?",
+        "focus": 2,
+        "values": [
+          "sage",
+          "-",
+          "0",
+          "1"
+        ],
+        "explain": "The deleted packet said sage in the draft. Key 31 also says sage. No kale packet has reappeared yet."
+      },
+      {
+        "line": 6,
+        "prompt": "How many actual journal edits survive these six actions?",
+        "focus": 3,
+        "values": [
+          "sage",
+          "kale",
+          "1",
+          "0"
+        ],
+        "explain": "Every key, stock and label now matches the original. This entire draft needs no journal write."
+      }
+    ],
+    "experiment": "Keep the first five lines but put zero kale seeds at key 52 in the last line. What must the journal contain?",
+    "answer": "One put, `P 52 0 kale`. The label is restored but the stock differs from the original four. A packet with zero seeds still exists, so a delete would give a different catalogue."
+  },
+  {
+    "lesson": 30,
+    "title": "The delete with one missing byte",
+    "intro": "Checkpoint 7 has nine oat seeds at key 21. Add the lines in order. Each letter, digit and space costs one byte. The suffix `+ LF` adds only one byte, the line feed. Tail counts bytes since the last complete commit. Only a C line with LF publishes the draft. A dash means no staged edit or no row.",
+    "listing": [
+      "B 8 + LF",
+      "P 21 6 oat + LF",
+      "C 8 1 + LF",
+      "B 9 + LF",
+      "D 21 + LF",
+      "C 9 1",
+      "Reopen and discard the unfinished tail"
+    ],
+    "labels": [
+      "Sequence",
+      "Stock",
+      "Draft",
+      "Tail",
+      "Discarded"
+    ],
+    "initial": [
+      "7",
+      "9",
+      "-",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many bytes have arrived since the last commit?",
+        "focus": 3,
+        "values": [
+          "7",
+          "9",
+          "-",
+          "4",
+          "0"
+        ],
+        "explain": "The letter B, a space and the digit 8 take three bytes. The line feed adds one. Opening the batch leaves the shelf at sequence 7."
+      },
+      {
+        "line": 2,
+        "prompt": "What stock does a committed reader see?",
+        "focus": 1,
+        "values": [
+          "7",
+          "9",
+          "6",
+          "15",
+          "0"
+        ],
+        "explain": "The put stages six seeds. Its ten characters and one line feed bring the tail to 15 bytes. The committed reader still sees nine."
+      },
+      {
+        "line": 3,
+        "prompt": "Which sequence now describes the shelf?",
+        "focus": 0,
+        "values": [
+          "8",
+          "6",
+          "-",
+          "0",
+          "0"
+        ],
+        "explain": "The complete commit matches batch 8 and its one put. The six seeds become visible, and the tail begins anew after the line feed."
+      },
+      {
+        "line": 4,
+        "prompt": "How many bytes are in the new tail?",
+        "focus": 3,
+        "values": [
+          "8",
+          "6",
+          "-",
+          "4",
+          "0"
+        ],
+        "explain": "The second begin line contributes three visible characters and one terminator. Earlier bytes belong to the complete frame."
+      },
+      {
+        "line": 5,
+        "prompt": "What is staged for key 21? Enter delete or a seed count.",
+        "focus": 2,
+        "values": [
+          "8",
+          "6",
+          "delete",
+          "9",
+          "0"
+        ],
+        "explain": "The four characters of `D 21` plus LF add five bytes. The draft calls for removing the entire packet, while six committed seeds remain."
+      },
+      {
+        "line": 6,
+        "prompt": "How many bytes now lie after the last complete commit?",
+        "focus": 3,
+        "values": [
+          "8",
+          "6",
+          "delete",
+          "14",
+          "0"
+        ],
+        "explain": "The five characters of `C 9 1` arrive without a terminator. They extend the nine-byte tail to fourteen. Recovery has no complete commit line for batch 9."
+      },
+      {
+        "line": 7,
+        "prompt": "How many bytes must recovery discard?",
+        "focus": 4,
+        "values": [
+          "8",
+          "6",
+          "-",
+          "0",
+          "14"
+        ],
+        "explain": "All fourteen bytes belong to batch 9, including its complete begin and delete lines. Reopening leaves six seeds at sequence 8 and a clean place to append."
+      }
+    ],
+    "experiment": "Add exactly one LF to the journal before reopening. What survives at key 21 and how much gets discarded?",
+    "answer": "The final LF completes the matching one-edit commit. Sequence 9 removes key 21 entirely, and zero bytes are discarded. An absent key and an envelope with zero seeds give different lookup results."
+  }
+]

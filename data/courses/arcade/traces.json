@@ -1,0 +1,500 @@
+[
+  {
+    "lesson": 5,
+    "title": "A lantern slips past a window",
+    "intro": "A lantern row `111.22.222` begins at x = −2. Dots are transparent. Subtract 2 from each strip’s local start to place it. A paint command clips it to columns 0 through 5, adds the visible pixels and counts one stroke only if any remain. Left and Width describe the original strip.",
+    "listing": [
+      "Place strip at local 0, width 3",
+      "Clip and paint",
+      "Place strip at local 4, width 2",
+      "Clip and paint",
+      "Place strip at local 7, width 3",
+      "Clip and paint"
+    ],
+    "labels": [
+      "Left",
+      "Width",
+      "Pixels",
+      "Strokes"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Where does the first strip begin on screen?",
+        "focus": 0,
+        "values": [
+          "-2",
+          "3",
+          "0",
+          "0"
+        ],
+        "explain": "Its first digit is at local column zero, so the strip begins at the lantern’s origin, two columns left of the window."
+      },
+      {
+        "line": 2,
+        "prompt": "How many pixels have been painted so far?",
+        "focus": 2,
+        "values": [
+          "-2",
+          "3",
+          "1",
+          "1"
+        ],
+        "explain": "The three pixels land at −2, −1 and 0. Just column 0 reaches the window, and it still takes a stroke."
+      },
+      {
+        "line": 3,
+        "prompt": "Which screen column gets the next strip’s left edge?",
+        "focus": 0,
+        "values": [
+          "2",
+          "2",
+          "1",
+          "1"
+        ],
+        "explain": "The dot occupies a position even though it uses no paint. Local column 4 lands at −2 + 4 = 2."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the running pixel total?",
+        "focus": 2,
+        "values": [
+          "2",
+          "2",
+          "3",
+          "2"
+        ],
+        "explain": "Both columns 2 and 3 fit. Add two to the one pixel already visible on the left."
+      },
+      {
+        "line": 5,
+        "prompt": "Where does the final strip start?",
+        "focus": 0,
+        "values": [
+          "5",
+          "3",
+          "3",
+          "2"
+        ],
+        "explain": "Local column 7 lands at column 5, the last visible column."
+      },
+      {
+        "line": 6,
+        "prompt": "How many separate strokes have reached the window?",
+        "focus": 3,
+        "values": [
+          "5",
+          "3",
+          "4",
+          "3"
+        ],
+        "explain": "Column 5 survives, while 6 and 7 fall outside. That last pixel takes a third stroke. Four pixels now glow."
+      }
+    ],
+    "experiment": "Shift the lantern right one pixel to x = −1. Can the same number of glowing pixels take fewer strokes?",
+    "answer": "Yes. The first strip lights 0 and 1, the next lights 3 and 4, and the last starts at 6. Four pixels still glow, now in just two strokes."
+  },
+  {
+    "lesson": 11,
+    "title": "Reverse thrust at the rim",
+    "intro": "A runway spans 0 to 52 quarter pixels. Your hull extends 4 units each way. Each line is one tick. Right adds 1 to velocity, Left subtracts 1 and Coast brakes by up to 2 toward zero. Move with the new velocity. A move shortened by a boundary cancels velocity.",
+    "listing": [
+      "Right",
+      "Right",
+      "Left",
+      "Left",
+      "Coast"
+    ],
+    "labels": [
+      "Centre",
+      "Velocity"
+    ],
+    "initial": [
+      "39",
+      "3"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Where is the centre after the first push?",
+        "focus": 0,
+        "values": [
+          "43",
+          "4"
+        ],
+        "explain": "Right raises speed from 3 to 4. The centre moves four units from 39, leaving the right edge at 47."
+      },
+      {
+        "line": 2,
+        "prompt": "What velocity remains at the end of this tick?",
+        "focus": 1,
+        "values": [
+          "48",
+          "5"
+        ],
+        "explain": "The new speed of 5 puts the centre at 48 and the right edge exactly at 52. The move fits in full, so velocity survives."
+      },
+      {
+        "line": 3,
+        "prompt": "You press Left. Where does the centre end up?",
+        "focus": 0,
+        "values": [
+          "48",
+          "0"
+        ],
+        "explain": "The new velocity is still +4. A move to 52 would put the nose at 56. The boundary holds the centre at 48 and cancels velocity."
+      },
+      {
+        "line": 4,
+        "prompt": "What signed velocity does the next Left produce?",
+        "focus": 1,
+        "values": [
+          "47",
+          "-1"
+        ],
+        "explain": "The previous tick brought the ferry to rest. This Left gives it a velocity of −1 and finally pulls it away from the rim."
+      },
+      {
+        "line": 5,
+        "prompt": "Where does the ferry stop after coasting?",
+        "focus": 0,
+        "values": [
+          "47",
+          "0"
+        ],
+        "explain": "Braking consumes the one unit of speed before the move. The centre stays at 47."
+      }
+    ],
+    "experiment": "Replace the second Right with Coast. Where does the same pair of Left presses and final Coast leave you?",
+    "answer": "From 43, braking reduces velocity to 2 and takes you to 45. The two Left presses give speeds 1 and 0, reaching 46. Coasting leaves you there. You end one unit farther from the rim without ever hitting it."
+  },
+  {
+    "lesson": 16,
+    "title": "Slide around a single corner",
+    "intro": "One stone spans 96 to 144 on x and 48 to 96 on y. The hull extends 16 sideways and 12 vertically from its centre. Each line attempts one axis move in quarter pixels. Stop at the first face that would be crossed. Touching an edge is safe. Use the latest centre every time.",
+    "listing": [
+      "Move right 4",
+      "Move down 4",
+      "Move left 1",
+      "Move down 4",
+      "Move right 4",
+      "Move down 4"
+    ],
+    "labels": [
+      "Centre x",
+      "Centre y"
+    ],
+    "initial": [
+      "77",
+      "34"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Where does the first horizontal move end?",
+        "focus": 0,
+        "values": [
+          "81",
+          "34"
+        ],
+        "explain": "The bottom of the hull is at 34 + 12 = 46. It can slide above the stone even as the right edge reaches 97."
+      },
+      {
+        "line": 2,
+        "prompt": "How far down can the centre go on this move? Enter its y coordinate.",
+        "focus": 1,
+        "values": [
+          "81",
+          "36"
+        ],
+        "explain": "The right edge now reaches 97, one unit over the stone. The bottom can reach 48, which puts the centre at 36."
+      },
+      {
+        "line": 3,
+        "prompt": "What x coordinate follows the tiny retreat?",
+        "focus": 0,
+        "values": [
+          "80",
+          "36"
+        ],
+        "explain": "The hull is sliding along the top face. Moving left one unit puts its right edge exactly at 96."
+      },
+      {
+        "line": 4,
+        "prompt": "What y coordinate does the next downward move reach?",
+        "focus": 1,
+        "values": [
+          "80",
+          "40"
+        ],
+        "explain": "The right edge touches the stone’s left edge. There is no shared width, so all four downward units fit."
+      },
+      {
+        "line": 5,
+        "prompt": "What x coordinate survives the second rightward push?",
+        "focus": 0,
+        "values": [
+          "80",
+          "40"
+        ],
+        "explain": "The bottom is now at 52. The hull shares vertical space with the stone, so the right edge must stay at 96. None of the push fits."
+      },
+      {
+        "line": 6,
+        "prompt": "Where does the final downward move leave y?",
+        "focus": 1,
+        "values": [
+          "80",
+          "44"
+        ],
+        "explain": "The sideways stop leaves the right edge flush at 96. The vertical move is free to slide four more units along that face."
+      }
+    ],
+    "experiment": "Try 3 units on the first move instead of 4. How much farther down do you finish?",
+    "answer": "Two units farther. The centres go through (80,34), (80,38), (79,38), (79,42), (80,42) and (80,46). Avoiding a one-unit overhang saved two units of downward travel."
+  },
+  {
+    "lesson": 22,
+    "title": "Is the long way home worth it?",
+    "intro": "There are two deliveries left. Flight lines add the stated ticks. A crash or delivery uses one tick of its own. A crash costs one hull and keeps the trip clock running. A delivery resets it and earns 100 plus a bonus starting at 50, down 5 per full 50 ticks to a floor of zero. The last delivery adds 25 per hull.",
+    "listing": [
+      "Fly 148 ticks with the first pickup",
+      "Deliver",
+      "Fly 80 ticks",
+      "Crash",
+      "Fly 67 ticks with a fresh pickup",
+      "Deliver the last ember"
+    ],
+    "labels": [
+      "Trip",
+      "Hulls",
+      "Score"
+    ],
+    "initial": [
+      "0",
+      "3",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What does the trip clock show just before docking?",
+        "focus": 0,
+        "values": [
+          "148",
+          "3",
+          "0"
+        ],
+        "explain": "The first flight takes 148 ticks. Picking up an ember carries no separate time charge inside this flight."
+      },
+      {
+        "line": 2,
+        "prompt": "What score do you have after this delivery?",
+        "focus": 2,
+        "values": [
+          "0",
+          "3",
+          "140"
+        ],
+        "explain": "Delivery lands on tick 149. Two full groups of 50 cost 10 bonus points. You earn 100 + 40. One trip remains, so the hull award waits."
+      },
+      {
+        "line": 3,
+        "prompt": "How many ticks belong to this trip so far?",
+        "focus": 0,
+        "values": [
+          "80",
+          "3",
+          "140"
+        ],
+        "explain": "A delivery starts a new clock. Only the 80 ticks since leaving the dock count toward the next bonus."
+      },
+      {
+        "line": 4,
+        "prompt": "What does Trip show when the ferry reappears at home?",
+        "focus": 0,
+        "values": [
+          "81",
+          "2",
+          "140"
+        ],
+        "explain": "The crash uses a tick and one hull. Returning home this way earns nothing and leaves the trip clock at 81."
+      },
+      {
+        "line": 5,
+        "prompt": "How many ticks have you spent on the second trip before docking?",
+        "focus": 0,
+        "values": [
+          "148",
+          "2",
+          "140"
+        ],
+        "explain": "The next 67 ticks join the 81 already spent. The shield covers this flight, and the trip clock keeps running."
+      },
+      {
+        "line": 6,
+        "prompt": "What final score appears after the second delivery?",
+        "focus": 2,
+        "values": [
+          "0",
+          "2",
+          "330"
+        ],
+        "explain": "The trip again ends at 149 ticks. Add 140 for the delivery and 50 for two remaining hulls to the previous 140."
+      }
+    ],
+    "experiment": "Imagine a safe second trip lasting 349 ticks including delivery. You keep all three hulls. Which flight earns more points?",
+    "answer": "The longer route wins by 5. Six complete groups leave a 20-point speed bonus. Three hulls earn 75, so the final score is 140 + 100 + 20 + 75 = 335."
+  },
+  {
+    "lesson": 28,
+    "title": "Two bridges to the same light",
+    "intro": "Read this distance field from top to bottom as `123`, `0#4`, `123`. The dock is 0, stone is # and you start at 4. Columns x and rows y begin at zero. From each cell count side neighbours one lower. Choose up, left, right, down in that order. Clear the count after moving. Repeat until you reach 0. The last line records the first move from dock to light.",
+    "listing": [
+      "Count choices one lower",
+      "Move by priority and clear choices",
+      "Reverse the walk for an outbound flight"
+    ],
+    "labels": [
+      "x",
+      "y",
+      "Distance",
+      "Choices",
+      "First move"
+    ],
+    "initial": [
+      "2",
+      "1",
+      "4",
+      "0",
+      "-"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many choices lower the distance by one?",
+        "focus": 3,
+        "values": [
+          "2",
+          "1",
+          "4",
+          "2",
+          "-"
+        ],
+        "explain": "Both the cell above and the cell below have value 3. The stone to the left blocks the direct crossing."
+      },
+      {
+        "line": 2,
+        "prompt": "Which row wins the tie?",
+        "focus": 1,
+        "values": [
+          "2",
+          "0",
+          "3",
+          "0",
+          "-"
+        ],
+        "explain": "Up comes first. From row 1 the backwards walk takes the upper bridge at row 0."
+      },
+      {
+        "line": 1,
+        "prompt": "How many neighbours here have distance 2?",
+        "focus": 3,
+        "values": [
+          "2",
+          "0",
+          "3",
+          "1",
+          "-"
+        ],
+        "explain": "Only the cell to the left has value 2. Going down would take you back to 4."
+      },
+      {
+        "line": 2,
+        "prompt": "Which column do you enter next?",
+        "focus": 0,
+        "values": [
+          "1",
+          "0",
+          "2",
+          "0",
+          "-"
+        ],
+        "explain": "Move one column left along the top row. The walk now has two steps left."
+      },
+      {
+        "line": 1,
+        "prompt": "How many choices do you have above the stone?",
+        "focus": 3,
+        "values": [
+          "1",
+          "0",
+          "2",
+          "1",
+          "-"
+        ],
+        "explain": "The dock is diagonally adjacent, so a direct move there is unavailable. Only the left cell has value 1."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the next column?",
+        "focus": 0,
+        "values": [
+          "0",
+          "0",
+          "1",
+          "0",
+          "-"
+        ],
+        "explain": "The walk reaches the upper left corner. The dock is directly below it."
+      },
+      {
+        "line": 1,
+        "prompt": "How many neighbours can finish the walk?",
+        "focus": 3,
+        "values": [
+          "0",
+          "0",
+          "1",
+          "1",
+          "-"
+        ],
+        "explain": "There is just one zero, in the middle row. Reaching it will finish the backwards walk."
+      },
+      {
+        "line": 2,
+        "prompt": "What row are you on at distance zero?",
+        "focus": 1,
+        "values": [
+          "0",
+          "1",
+          "0",
+          "0",
+          "-"
+        ],
+        "explain": "One step down reaches the dock in row 1. The backwards directions were up, left, left, down."
+      },
+      {
+        "line": 3,
+        "prompt": "What is the first move from the dock? Enter up, left, right or down.",
+        "focus": 4,
+        "values": [
+          "0",
+          "1",
+          "0",
+          "0",
+          "up"
+        ],
+        "explain": "Reverse the order and invert each direction. The final down becomes the first up. The outbound flight goes up, right, right, down."
+      }
+    ],
+    "experiment": "Take down before up when breaking ties. Which bridge does the outbound flight use, and does the length change?",
+    "answer": "It uses the lower bridge. The backwards walk is down, left, left, up. The outbound trip is down, right, right, up. Both routes take four moves."
+  }
+]

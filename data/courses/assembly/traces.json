@@ -1,0 +1,728 @@
+[
+  {
+    "lesson": 4,
+    "title": "Reverse a turn counter",
+    "intro": "A turn counter is close to the largest signed 32-bit value. Trace this fragment in signed decimal, using a minus sign for negative answers. The range is −2147483648 through 2147483647. The two comparison instructions interpret the same bits in different ways.",
+    "listing": [
+      "addi t0, t0, 1",
+      "addi t0, t0, 1",
+      "slt t1, t0, zero",
+      "sltu t2, zero, t0",
+      "sub t0, zero, t0",
+      "addi t0, t0, -1"
+    ],
+    "labels": [
+      "t0",
+      "t1",
+      "t2"
+    ],
+    "initial": [
+      "2147483646",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What does the counter read after one turn?",
+        "focus": 0,
+        "values": [
+          "2147483647",
+          "0",
+          "0"
+        ],
+        "explain": "The counter reaches the largest positive signed value. All 31 bits below the sign bit are now set."
+      },
+      {
+        "line": 2,
+        "prompt": "What signed number does the next turn produce?",
+        "focus": 0,
+        "values": [
+          "-2147483648",
+          "0",
+          "0"
+        ],
+        "explain": "The carry crosses all 31 low bits and sets the sign bit. With every other bit clear, the signed value is −2147483648."
+      },
+      {
+        "line": 3,
+        "prompt": "Which flag does the signed comparison write into t1?",
+        "focus": 1,
+        "values": [
+          "-2147483648",
+          "1",
+          "0"
+        ],
+        "explain": "The counter now represents a negative number. It is less than zero, so the signed test succeeds."
+      },
+      {
+        "line": 4,
+        "prompt": "What goes into t2 when zero is on the left of the unsigned comparison?",
+        "focus": 2,
+        "values": [
+          "-2147483648",
+          "1",
+          "1"
+        ],
+        "explain": "The same bits mean 2147483648 unsigned. Zero is smaller, so both flags are set even though the operands changed places."
+      },
+      {
+        "line": 5,
+        "prompt": "After subtracting the counter from zero, what signed value is in t0?",
+        "focus": 0,
+        "values": [
+          "-2147483648",
+          "1",
+          "1"
+        ],
+        "explain": "The mathematical result is 2147483648. Its low 32 bits are the very pattern we started this instruction with. Reading it as signed still gives −2147483648."
+      },
+      {
+        "line": 6,
+        "prompt": "What does the counter read after moving back one turn?",
+        "focus": 0,
+        "values": [
+          "2147483647",
+          "1",
+          "1"
+        ],
+        "explain": "Subtracting one from the smallest signed number wraps to the largest. The comparison results stay in their own registers."
+      }
+    ],
+    "experiment": "Start one turn earlier, at 2147483645. What are the final three register values?",
+    "answer": "The two increments reach 2147483647. The signed test gives 0 and the unsigned test gives 1. Negation gives −2147483647, then subtracting one gives −2147483648. The final values are −2147483648, 0 and 1."
+  },
+  {
+    "lesson": 8,
+    "title": "The last ticket in the tray",
+    "intro": "A dispenser packs 4096 numbered tickets in each tray. Tray and ticket numbers start at zero. Trace the last ticket in one tray and its successor. For these values, shifting left 12 places multiplies by 4096. Shifting right 12 places divides by 4096 and drops the remainder. Give decimal answers.",
+    "listing": [
+      "lui t0, 8",
+      "addi t1, t0, -1",
+      "srli t2, t1, 12",
+      "slli t3, t2, 12",
+      "sub t3, t1, t3",
+      "addi t1, t1, 1",
+      "srli t2, t1, 12",
+      "slli t3, t2, 12",
+      "sub t3, t1, t3"
+    ],
+    "labels": [
+      "t0",
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which ticket number marks the beginning of tray 8?",
+        "focus": 0,
+        "values": [
+          "32768",
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "The upper immediate puts 8 above twelve zero bits. Multiplying 8 by 4096 gives 32768."
+      },
+      {
+        "line": 2,
+        "prompt": "Which ticket is immediately before that boundary?",
+        "focus": 1,
+        "values": [
+          "32768",
+          "32767",
+          "0",
+          "0"
+        ],
+        "explain": "Adding −1 gives 32767. Counting down from the next boundary avoids needing a positive immediate of 4095."
+      },
+      {
+        "line": 3,
+        "prompt": "Which tray contains the ticket in t1?",
+        "focus": 2,
+        "values": [
+          "32768",
+          "32767",
+          "7",
+          "0"
+        ],
+        "explain": "Discard the low twelve bits that select a ticket within a tray. Seven full trays fit before this one."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the first ticket number in that tray?",
+        "focus": 3,
+        "values": [
+          "32768",
+          "32767",
+          "7",
+          "28672"
+        ],
+        "explain": "Shifting 7 left by 12 gives 7 × 4096, or 28672."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the ticket’s position within its tray, counting from zero?",
+        "focus": 3,
+        "values": [
+          "32768",
+          "32767",
+          "7",
+          "4095"
+        ],
+        "explain": "Subtract the first ticket number from the current one. Position 4095 is the last of 4096 positions."
+      },
+      {
+        "line": 6,
+        "prompt": "Which ticket comes next?",
+        "focus": 1,
+        "values": [
+          "32768",
+          "32768",
+          "7",
+          "4095"
+        ],
+        "explain": "Ticket 32768 reaches the boundary kept in t0. The tray and position registers still describe the previous ticket."
+      },
+      {
+        "line": 7,
+        "prompt": "Which tray number does the shift now find?",
+        "focus": 2,
+        "values": [
+          "32768",
+          "32768",
+          "8",
+          "4095"
+        ],
+        "explain": "The high part now holds 8. The twelve bits discarded by the right shift are all zero."
+      },
+      {
+        "line": 8,
+        "prompt": "What number replaces the old position in t3?",
+        "focus": 3,
+        "values": [
+          "32768",
+          "32768",
+          "8",
+          "32768"
+        ],
+        "explain": "The left shift reconstructs the first ticket in tray 8. That is also the ticket we are holding."
+      },
+      {
+        "line": 9,
+        "prompt": "What is the position of the new ticket within this tray?",
+        "focus": 3,
+        "values": [
+          "32768",
+          "32768",
+          "8",
+          "0"
+        ],
+        "explain": "Both operands are 32768. The difference is zero because each tray starts its own count at zero."
+      }
+    ],
+    "experiment": "Change the immediate on line 2 to −2048. Which tray and position do lines 3–5 find? What happens on the next ticket?",
+    "answer": "Ticket 30720 lies in tray 7, starting at 28672. Its position is 2048. Advancing once gives ticket 30721 at position 2049 in the same tray."
+  },
+  {
+    "lesson": 13,
+    "title": "Load a three-seat ferry",
+    "intro": "Seven cyclists are waiting. One trip can take three. The ferry subtracts a whole load from t0 per trip, even on the last crossing. Register t1 counts trips. At the end, t2 records empty seats on the last trip. Track the next listing line by number.",
+    "listing": [
+      "trip: addi t0, t0, -3",
+      "addi t1, t1, 1",
+      "blt zero, t0, trip",
+      "sub t2, zero, t0"
+    ],
+    "labels": [
+      "t0",
+      "t1",
+      "t2",
+      "Next line"
+    ],
+    "initial": [
+      "7",
+      "0",
+      "0",
+      "1"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many cyclists are left after the first load?",
+        "focus": 0,
+        "values": [
+          "4",
+          "0",
+          "0",
+          "2"
+        ],
+        "explain": "Three seats take three of the seven cyclists. Four are still waiting."
+      },
+      {
+        "line": 2,
+        "prompt": "How many trips have been counted?",
+        "focus": 1,
+        "values": [
+          "4",
+          "1",
+          "0",
+          "3"
+        ],
+        "explain": "The trip counter advances once for the whole load."
+      },
+      {
+        "line": 3,
+        "prompt": "Which line runs next after the signed comparison?",
+        "focus": 3,
+        "values": [
+          "4",
+          "1",
+          "0",
+          "1"
+        ],
+        "explain": "Zero is less than four, so the branch sends control to the instruction labelled `trip`."
+      },
+      {
+        "line": 1,
+        "prompt": "What remains in t0 after another full load?",
+        "focus": 0,
+        "values": [
+          "1",
+          "1",
+          "0",
+          "2"
+        ],
+        "explain": "The second trip takes three of the four waiting cyclists. One is left."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the new trip count?",
+        "focus": 1,
+        "values": [
+          "1",
+          "2",
+          "0",
+          "3"
+        ],
+        "explain": "This is the second visit to the increment. The counter kept its earlier value."
+      },
+      {
+        "line": 3,
+        "prompt": "Which line does the branch select this time?",
+        "focus": 3,
+        "values": [
+          "1",
+          "2",
+          "0",
+          "1"
+        ],
+        "explain": "One cyclist is enough to make zero less than the remaining count. The ferry goes again."
+      },
+      {
+        "line": 1,
+        "prompt": "What signed result does the last subtraction leave?",
+        "focus": 0,
+        "values": [
+          "-2",
+          "2",
+          "0",
+          "2"
+        ],
+        "explain": "The instruction subtracts three seats even though only one cyclist boards. The negative result measures unused capacity."
+      },
+      {
+        "line": 2,
+        "prompt": "How many trips does the counter now show?",
+        "focus": 1,
+        "values": [
+          "-2",
+          "3",
+          "0",
+          "3"
+        ],
+        "explain": "The partially filled crossing still counts as a trip."
+      },
+      {
+        "line": 3,
+        "prompt": "Which line follows the test with a negative balance?",
+        "focus": 3,
+        "values": [
+          "-2",
+          "3",
+          "0",
+          "4"
+        ],
+        "explain": "Zero is greater than −2. The branch falls through to the subtraction on line 4."
+      },
+      {
+        "line": 4,
+        "prompt": "How many seats went unused on the final trip?",
+        "focus": 2,
+        "values": [
+          "-2",
+          "3",
+          "2",
+          "end"
+        ],
+        "explain": "Zero minus −2 gives 2. The three trips provided nine seats for seven people."
+      }
+    ],
+    "experiment": "Try six cyclists, then try none. What goes wrong with the empty queue, and where could you add a guard?",
+    "answer": "Six cyclists require two trips and leave no empty seats. With zero cyclists the first subtraction still runs, so the program counts one unnecessary trip with three empty seats. Branch around the whole fragment before line 1 when the initial count is zero."
+  },
+  {
+    "lesson": 17,
+    "title": "Advance a two-byte serial number",
+    "intro": "A printer stores a 16-bit serial number in little-endian order. Its next batch starts two numbers later. Initially t0 holds 4862, or `0x12fe`. Watch the low and high bytes at addresses 96 and 97. Enter all values in decimal.",
+    "listing": [
+      "sh t0, 96(zero)",
+      "lbu t1, 96(zero)",
+      "addi t1, t1, 2",
+      "sb t1, 96(zero)",
+      "lhu t0, 96(zero)"
+    ],
+    "labels": [
+      "t0",
+      "t1",
+      "Byte 96",
+      "Byte 97"
+    ],
+    "initial": [
+      "4862",
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which byte lands at the lower address?",
+        "focus": 2,
+        "values": [
+          "4862",
+          "0",
+          "254",
+          "18"
+        ],
+        "explain": "The low byte `fe` is 254 and goes to 96. The high byte `12` is 18 and goes to 97."
+      },
+      {
+        "line": 2,
+        "prompt": "What number does the unsigned byte load place in t1?",
+        "focus": 1,
+        "values": [
+          "4862",
+          "254",
+          "254",
+          "18"
+        ],
+        "explain": "The load reads just address 96 and fills the upper register bits with zeros. The value stays 254."
+      },
+      {
+        "line": 3,
+        "prompt": "What result fits in the register after the addition?",
+        "focus": 1,
+        "values": [
+          "4862",
+          "256",
+          "254",
+          "18"
+        ],
+        "explain": "The 32-bit register can hold 256. Its only set bit is now at position 8, just above the low byte."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the new byte at address 96?",
+        "focus": 2,
+        "values": [
+          "4862",
+          "256",
+          "0",
+          "18"
+        ],
+        "explain": "The store writes the low eight bits, all zero. It never touches the high byte at 97, so the carry disappears from memory."
+      },
+      {
+        "line": 5,
+        "prompt": "Which serial number does the printer read back?",
+        "focus": 0,
+        "values": [
+          "4608",
+          "256",
+          "0",
+          "18"
+        ],
+        "explain": "The halfword is now `0x1200`. Combining 18 × 256 with a low byte of zero gives 4608, which goes backward."
+      }
+    ],
+    "experiment": "Replace lines 2–4 with `addi t0, t0, 2` and `sh t0, 96(zero)`. What do both bytes and the final load contain?",
+    "answer": "The complete number increases to 4864, or `0x1300`. The halfword store writes 0 at 96 and 19 at 97. The final load recovers 4864 because both bytes were updated together."
+  },
+  {
+    "lesson": 24,
+    "title": "Save two return addresses",
+    "intro": "A recorder saves the return address it sees at word address 0. Follow the calls until control reaches line 2, where the exit sequence begins. Line 1 starts at byte 4096. Every line here occupies four bytes. Use decimal byte addresses for registers and words, and listing numbers for the next line.",
+    "listing": [
+      "jal ra, outer",
+      "li a7, 10",
+      "ecall",
+      "outer: addi sp, sp, -16",
+      "sw ra, 12(sp)",
+      "jal ra, record",
+      "lw ra, 12(sp)",
+      "addi sp, sp, 16",
+      "ret",
+      "record: sw ra, 0(zero)",
+      "ret"
+    ],
+    "labels": [
+      "ra",
+      "sp",
+      "Word 4092",
+      "Word 0",
+      "Next line"
+    ],
+    "initial": [
+      "0",
+      "4096",
+      "0",
+      "0",
+      "1"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What return address does the first call put in ra?",
+        "focus": 0,
+        "values": [
+          "4100",
+          "4096",
+          "0",
+          "0",
+          "4"
+        ],
+        "explain": "The call at 4096 saves the following address, 4100. It starts the outer routine at line 4."
+      },
+      {
+        "line": 4,
+        "prompt": "Where does the reserved frame begin?",
+        "focus": 1,
+        "values": [
+          "4100",
+          "4080",
+          "0",
+          "0",
+          "5"
+        ],
+        "explain": "The stack grows toward smaller addresses. Subtracting 16 reserves bytes 4080 through 4095."
+      },
+      {
+        "line": 5,
+        "prompt": "What word is stored at address 4092?",
+        "focus": 2,
+        "values": [
+          "4100",
+          "4080",
+          "4100",
+          "0",
+          "6"
+        ],
+        "explain": "The destination is 4080 + 12. Saving 4100 here protects the route back to line 2."
+      },
+      {
+        "line": 6,
+        "prompt": "What address replaces the first return address in ra?",
+        "focus": 0,
+        "values": [
+          "4120",
+          "4080",
+          "4100",
+          "0",
+          "10"
+        ],
+        "explain": "Line 6 starts at 4096 + 5 × 4, or 4116. The new return address is the next instruction at 4120."
+      },
+      {
+        "line": 10,
+        "prompt": "What address does the recorder write to word 0?",
+        "focus": 3,
+        "values": [
+          "4120",
+          "4080",
+          "4100",
+          "4120",
+          "11"
+        ],
+        "explain": "The recorder sees the link made by the inner call. The earlier link remains saved near the top of memory."
+      },
+      {
+        "line": 11,
+        "prompt": "Which listing line receives control after this return?",
+        "focus": 4,
+        "values": [
+          "4120",
+          "4080",
+          "4100",
+          "4120",
+          "7"
+        ],
+        "explain": "Address 4120 is six instructions past the first one. The next instruction is on line 7. Returning leaves ra unchanged."
+      },
+      {
+        "line": 7,
+        "prompt": "Which address does the load put back in ra?",
+        "focus": 0,
+        "values": [
+          "4100",
+          "4080",
+          "4100",
+          "4120",
+          "8"
+        ],
+        "explain": "The frame still starts at 4080, so loading from offset 12 recovers the outer link at 4092."
+      },
+      {
+        "line": 8,
+        "prompt": "What is sp after releasing the frame?",
+        "focus": 1,
+        "values": [
+          "4100",
+          "4096",
+          "4100",
+          "4120",
+          "9"
+        ],
+        "explain": "The stack pointer is back at 4096. Releasing a frame changes the pointer. Its old bytes remain until something reuses them."
+      },
+      {
+        "line": 9,
+        "prompt": "Which listing line will run after the outer return?",
+        "focus": 4,
+        "values": [
+          "4100",
+          "4096",
+          "4100",
+          "4120",
+          "2"
+        ],
+        "explain": "The restored link points to line 2. Both routines have now returned to the instructions after their calls."
+      }
+    ],
+    "experiment": "Replace line 7 with `nop` to keep every address fixed. Where does the second return land, and what happens when line 8 runs again?",
+    "answer": "The inner link 4120 stays in ra. Line 9 returns to line 7 and the program repeats lines 7–9. The second release moves sp to 4112, past its starting position. The saved link at 4092 was never recovered."
+  },
+  {
+    "lesson": 30,
+    "title": "Draw against the bottom edge",
+    "intro": "Use the kit’s drawing notation. `row y byte` replaces a row. `down x y length` and `right x y length` paint from the starting pixel and stop at the edge. `toggle x y` flips one light. Columns 0 through 7 have weights 128, 64, 32, 16, 8, 4, 2 and 1. Track the bottom three rows in decimal.",
+    "listing": [
+      "row 5 60",
+      "down 2 5 5",
+      "right 6 6 4",
+      "toggle 2 5",
+      "down 7 5 3",
+      "row 6 66",
+      "toggle 7 7"
+    ],
+    "labels": [
+      "Row 5",
+      "Row 6",
+      "Row 7"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What byte now represents the top row of this three-row patch?",
+        "focus": 0,
+        "values": [
+          "60",
+          "0",
+          "0"
+        ],
+        "explain": "The replacement writes 60, or `00111100`. The four middle columns are lit."
+      },
+      {
+        "line": 2,
+        "prompt": "Which byte reaches the bottom row when the stroke runs past the display?",
+        "focus": 2,
+        "values": [
+          "60",
+          "32",
+          "32"
+        ],
+        "explain": "Column 2 has weight 32. Only rows 5, 6 and 7 fit. Row 5 already contains that light and remains 60."
+      },
+      {
+        "line": 3,
+        "prompt": "What byte does the horizontal stroke leave in row 6?",
+        "focus": 1,
+        "values": [
+          "60",
+          "35",
+          "32"
+        ],
+        "explain": "Only columns 6 and 7 fit. Their weights 2 and 1 join the existing 32, giving 35."
+      },
+      {
+        "line": 4,
+        "prompt": "What is row 5 after the toggle?",
+        "focus": 0,
+        "values": [
+          "28",
+          "35",
+          "32"
+        ],
+        "explain": "Column 2 was on, so flipping it removes 32 from 60. The other three middle lights stay on."
+      },
+      {
+        "line": 5,
+        "prompt": "What happens to the value of row 6 when the vertical stroke crosses it?",
+        "focus": 1,
+        "values": [
+          "29",
+          "35",
+          "33"
+        ],
+        "explain": "The rightmost bit was already set in 35. Painting it again leaves this row unchanged. Rows 5 and 7 each gain one."
+      },
+      {
+        "line": 6,
+        "prompt": "Which value survives in row 6 after the row command?",
+        "focus": 1,
+        "values": [
+          "29",
+          "66",
+          "33"
+        ],
+        "explain": "A replacement writes the whole byte. Only the columns with weights 64 and 2 are now on."
+      },
+      {
+        "line": 7,
+        "prompt": "Which value is left in the bottom row?",
+        "focus": 2,
+        "values": [
+          "29",
+          "66",
+          "32"
+        ],
+        "explain": "The rightmost bit turns off, taking the value from 33 back to 32."
+      }
+    ],
+    "experiment": "Swap lines 5 and 6. Which final row changes and what does it contain?",
+    "answer": "Only row 6 changes. Replacing it first gives 66, then the vertical stroke sets the rightmost bit and produces 67. The bottom three rows finish at 29, 67 and 32."
+  }
+]

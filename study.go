@@ -33,6 +33,18 @@ type unitText struct {
 	Lessons             []*sourceLesson
 	Debug               debugWorkshop
 	Probe               testChallenge
+	Trace               unitTrace
+}
+
+type unitTrace struct {
+	Lesson                           int
+	Title, Intro, Experiment, Answer string
+	Listing, Labels, Initial         []string
+	Steps                            []struct {
+		Line, Focus     int
+		Prompt, Explain string
+		Values          []string
+	}
 }
 
 type testChallenge struct {
@@ -64,6 +76,7 @@ type cppLesson struct {
 type sourceLesson struct {
 	CPP                                                              *cppLesson
 	Number, Unit                                                     int
+	Trace                                                            int
 	Dir, Title, Goal, Task, Input, Output, Hint, Why, Build, Starter string
 	Sample                                                           struct{ Input, Output, Explanation string }
 	Sections                                                         []sectionText
@@ -126,6 +139,9 @@ func studyPack(info courseInfo, files map[string][]byte) ([]byte, error) {
 			return nil, err
 		}
 		if err := json.Unmarshal(files[fmt.Sprintf("tests-%d.json", i+1)], &unit.Probe); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(files[fmt.Sprintf("trace-%d.json", i+1)], &unit.Trace); err != nil {
 			return nil, err
 		}
 		name := fmt.Sprintf("debug/unit-%02d.%s", i+1, ext)

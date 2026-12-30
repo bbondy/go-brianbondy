@@ -1,0 +1,714 @@
+[
+  {
+    "lesson": 1,
+    "title": "Where will the caret land?",
+    "intro": "An editor is about to underline a stray question mark. The listing describes the text before it. Each `take` moves past the quoted characters or one special character. TAB is one tab and LF is one line break. Track the position of the next character. Offsets start at 0. Lines and columns start at 1.",
+    "listing": [
+      "take(\"if\")",
+      "take(TAB)",
+      "take(\"7\")",
+      "take(LF)",
+      "take(LF)",
+      "take(TAB)",
+      "take(\"set\")"
+    ],
+    "labels": [
+      "Offset",
+      "Line",
+      "Column"
+    ],
+    "initial": [
+      "0",
+      "1",
+      "1"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What offset follows the first word?",
+        "focus": 0,
+        "values": [
+          "2",
+          "1",
+          "3"
+        ],
+        "explain": "The letters i and f occupy offsets 0 and 1. The next character begins at offset 2, in column 3."
+      },
+      {
+        "line": 2,
+        "prompt": "What column follows the tab?",
+        "focus": 2,
+        "values": [
+          "3",
+          "1",
+          "4"
+        ],
+        "explain": "A tab can look several spaces wide. Here it is one source character, so column 3 becomes column 4."
+      },
+      {
+        "line": 3,
+        "prompt": "At which offset will the first line break occur?",
+        "focus": 0,
+        "values": [
+          "4",
+          "1",
+          "5"
+        ],
+        "explain": "The digit takes one position. Four characters now precede the line break."
+      },
+      {
+        "line": 4,
+        "prompt": "Which column does the next line begin with?",
+        "focus": 2,
+        "values": [
+          "5",
+          "2",
+          "1"
+        ],
+        "explain": "LF takes one position in the file, moving the offset to 5. The column count starts over at 1 on line 2."
+      },
+      {
+        "line": 5,
+        "prompt": "Which line are we on after the second consecutive break?",
+        "focus": 1,
+        "values": [
+          "6",
+          "3",
+          "1"
+        ],
+        "explain": "The empty second line still has its own line break. We have reached the beginning of line 3."
+      },
+      {
+        "line": 6,
+        "prompt": "What is the offset of the next letter?",
+        "focus": 0,
+        "values": [
+          "7",
+          "3",
+          "2"
+        ],
+        "explain": "Six characters brought us to line 3. Its tab consumes one more, so the s begins at offset 7."
+      },
+      {
+        "line": 7,
+        "prompt": "In which column should the editor underline the question mark?",
+        "focus": 2,
+        "values": [
+          "10",
+          "3",
+          "5"
+        ],
+        "explain": "The letters s, e and t take columns 2, 3 and 4. The error is at column 5 of line 3, with ten characters before it."
+      }
+    ],
+    "experiment": "Replace both tabs with four spaces each. What are the new offset, line and column of the question mark?",
+    "answer": "Each replacement adds three characters. The offset rises by six to 16. The line stays 3. Only the replacement on the current line changes the final column, which becomes 8."
+  },
+  {
+    "lesson": 9,
+    "title": "Where does the product end?",
+    "intro": "The tokens are `4 * 2 * 3 - 7`. The product parser below owns the multiplications. Its caller handles addition and subtraction. The cursor is the zero-based index of the next token. Reading consumes a token. Looking at it keeps the cursor in place. Use ordinary keyboard symbols for tokens.",
+    "listing": [
+      "Read the first factor",
+      "If next is * go to 3, otherwise go to 5",
+      "Read the star",
+      "Read a factor and go to 2",
+      "Return the product tree"
+    ],
+    "labels": [
+      "Cursor",
+      "Next token",
+      "Factors",
+      "Next line"
+    ],
+    "initial": [
+      "0",
+      "4",
+      "0",
+      "1"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which token is now visible to the parser?",
+        "focus": 1,
+        "values": [
+          "1",
+          "*",
+          "1",
+          "2"
+        ],
+        "explain": "The number 4 becomes the first factor. Advancing one position exposes the first star."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the cursor index immediately after the test?",
+        "focus": 0,
+        "values": [
+          "1",
+          "*",
+          "1",
+          "3"
+        ],
+        "explain": "The test only looks. The cursor stays at 1, with the decision to read a star recorded in the next line."
+      },
+      {
+        "line": 3,
+        "prompt": "Which token follows this star?",
+        "focus": 1,
+        "values": [
+          "2",
+          "2",
+          "1",
+          "4"
+        ],
+        "explain": "The star at index 1 is consumed. Index 2 holds the next number."
+      },
+      {
+        "line": 4,
+        "prompt": "How many factors have been included in the product so far?",
+        "focus": 2,
+        "values": [
+          "3",
+          "*",
+          "2",
+          "2"
+        ],
+        "explain": "The tree has leaves 4 and 2. Another star is waiting at index 3, so control returns to the test."
+      },
+      {
+        "line": 2,
+        "prompt": "Which listing line does the test choose?",
+        "focus": 3,
+        "values": [
+          "3",
+          "*",
+          "2",
+          "3"
+        ],
+        "explain": "The second star belongs to this same product. Reading it is the job on line 3."
+      },
+      {
+        "line": 3,
+        "prompt": "Where does the cursor land after reading that operator?",
+        "focus": 0,
+        "values": [
+          "4",
+          "3",
+          "2",
+          "4"
+        ],
+        "explain": "Consuming the token at index 3 leaves the cursor pointing at the number 3 at index 4."
+      },
+      {
+        "line": 4,
+        "prompt": "Which token is visible after the third factor?",
+        "focus": 1,
+        "values": [
+          "5",
+          "-",
+          "3",
+          "2"
+        ],
+        "explain": "The new tree groups the first two factors together on the left. The next token is the minus sign at index 5."
+      },
+      {
+        "line": 2,
+        "prompt": "Which listing line comes next?",
+        "focus": 3,
+        "values": [
+          "5",
+          "-",
+          "3",
+          "5"
+        ],
+        "explain": "The minus belongs to a different precedence level. The product parser selects the return line without advancing."
+      },
+      {
+        "line": 5,
+        "prompt": "Which token index does the caller inherit?",
+        "focus": 0,
+        "values": [
+          "5",
+          "-",
+          "3",
+          "done"
+        ],
+        "explain": "Returning the completed product leaves the cursor at index 5. The caller can now consume the subtraction and ask for the next product."
+      }
+    ],
+    "experiment": "Replace the second star with a plus. How many factors belong to the first product and where is the cursor when it returns?",
+    "answer": "The product contains just 4 and 2. The plus at index 3 ends it, so the next token for the caller is the plus at cursor 3."
+  },
+  {
+    "lesson": 12,
+    "title": "Build both sides of a branch",
+    "intro": "Trace a parser building the tree for this Chalk program. Depth counts open braces. Count a block as closed at its closing brace and a print node at its semicolon. Add a statement to the outer list only after the whole statement is complete. A zero condition chooses the second branch when the program runs.",
+    "listing": [
+      "if 0 {",
+      "  print 8;",
+      "} else {",
+      "  repeat 2 {",
+      "    print 7;",
+      "  }",
+      "}",
+      "print 5;"
+    ],
+    "labels": [
+      "Depth",
+      "Closed blocks",
+      "Print nodes",
+      "Outer list"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many blocks are currently open?",
+        "focus": 0,
+        "values": [
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "The first brace starts the true arm. The parser cannot put the conditional in the outer list yet because its two blocks are unfinished."
+      },
+      {
+        "line": 2,
+        "prompt": "How many print nodes has the parser built?",
+        "focus": 2,
+        "values": [
+          "1",
+          "0",
+          "1",
+          "0"
+        ],
+        "explain": "The first print is part of the source even though a later run will skip this arm. It belongs to the current block."
+      },
+      {
+        "line": 3,
+        "prompt": "How many blocks have been completed so far?",
+        "focus": 1,
+        "values": [
+          "1",
+          "1",
+          "1",
+          "0"
+        ],
+        "explain": "The true block closes and the false block opens. The depth returns to 1, but one list of statements is now complete."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the depth inside the loop body?",
+        "focus": 0,
+        "values": [
+          "2",
+          "1",
+          "1",
+          "0"
+        ],
+        "explain": "The repeat body opens inside the false block. Both are waiting for their closing braces."
+      },
+      {
+        "line": 5,
+        "prompt": "How many print nodes now exist in the whole tree?",
+        "focus": 2,
+        "values": [
+          "2",
+          "1",
+          "2",
+          "0"
+        ],
+        "explain": "This print appears once in the source. Executing it twice later will reuse the same node."
+      },
+      {
+        "line": 6,
+        "prompt": "How many blocks remain open after the repeat is complete?",
+        "focus": 0,
+        "values": [
+          "1",
+          "2",
+          "2",
+          "0"
+        ],
+        "explain": "The repeat body has closed. Its statement belongs to the false block, which is still open."
+      },
+      {
+        "line": 7,
+        "prompt": "How many complete statements are in the outer list now?",
+        "focus": 3,
+        "values": [
+          "0",
+          "3",
+          "2",
+          "1"
+        ],
+        "explain": "The closing brace finishes the false block and therefore the entire conditional. All the nested work belongs to one outer statement."
+      },
+      {
+        "line": 8,
+        "prompt": "How many statements are direct children of the program?",
+        "focus": 3,
+        "values": [
+          "0",
+          "3",
+          "3",
+          "2"
+        ],
+        "explain": "The final print is outside every block. The program has two direct children, the conditional and the last print."
+      }
+    ],
+    "experiment": "Change the repeat count to 0. Which of the four final counts change? What numbers would each version print?",
+    "answer": "All four counts stay the same. The count literal changes but the tree still contains the loop body. The original prints 7, 7 and 5 on separate lines. With zero repetitions only 5 appears."
+  },
+  {
+    "lesson": 17,
+    "title": "How many temporary slots?",
+    "intro": "A sign maker needs `width * (height + 2) - 5` tiles. Width is 4 and height is 6. Trace the emitted instructions with the stack starting empty. Depth counts live operands. Peak is the largest depth seen so far. Each binary operation consumes the top two values and pushes one result.",
+    "listing": [
+      "LOAD width",
+      "LOAD height",
+      "PUSH 2",
+      "ADD",
+      "MUL",
+      "PUSH 5",
+      "SUB"
+    ],
+    "labels": [
+      "Depth",
+      "Top",
+      "Peak"
+    ],
+    "initial": [
+      "0",
+      "empty",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What value is on top after loading the width?",
+        "focus": 1,
+        "values": [
+          "1",
+          "4",
+          "1"
+        ],
+        "explain": "Loading the named value places a copy of 4 on the stack. This is the first occupied slot."
+      },
+      {
+        "line": 2,
+        "prompt": "How many values are waiting after the second load?",
+        "focus": 0,
+        "values": [
+          "2",
+          "6",
+          "2"
+        ],
+        "explain": "The height goes above the width. The multiplication must wait until the addition is complete."
+      },
+      {
+        "line": 3,
+        "prompt": "What is the peak depth after pushing the extra two rows?",
+        "focus": 2,
+        "values": [
+          "3",
+          "2",
+          "3"
+        ],
+        "explain": "The stack now holds 4, 6 and 2 from bottom to top. All three values are live at once."
+      },
+      {
+        "line": 4,
+        "prompt": "What replaces the top pair after ADD?",
+        "focus": 1,
+        "values": [
+          "2",
+          "8",
+          "3"
+        ],
+        "explain": "The two upper values give 6 + 2 = 8. The width 4 is still waiting below the result."
+      },
+      {
+        "line": 5,
+        "prompt": "How many slots remain occupied once the multiplication finishes?",
+        "focus": 0,
+        "values": [
+          "1",
+          "32",
+          "3"
+        ],
+        "explain": "The width and adjusted height become a single area of 32. The peak remembers the earlier three slots."
+      },
+      {
+        "line": 6,
+        "prompt": "Does pushing the deduction change the peak? Give the peak depth.",
+        "focus": 2,
+        "values": [
+          "2",
+          "5",
+          "3"
+        ],
+        "explain": "This push only takes the current depth back to 2. The earlier maximum of 3 still determines the required space."
+      },
+      {
+        "line": 7,
+        "prompt": "How many tiles does the result on top represent?",
+        "focus": 1,
+        "values": [
+          "1",
+          "27",
+          "3"
+        ],
+        "explain": "The top operand 5 goes on the right of subtraction. Subtracting it from 32 leaves 27."
+      }
+    ],
+    "experiment": "Rewrite the source as `(height + 2) * width - 5` and emit the children left to right again. What are the new result and peak?",
+    "answer": "Load the height and push 2, then add before loading the width. The depth goes 1, 2, 1, 2, 1, 2, 1. The same 27 tiles now need only two temporary slots."
+  },
+  {
+    "lesson": 24,
+    "title": "Which limit applies?",
+    "intro": "Track this machine until it halts or reports an error. The Prints column counts PRINT instructions reached, even if their values are discarded. The status is `run`, `done`, `range` or `count`. Arithmetic allows −1000000 through 1000000. A loop count must be 0 through 1000.",
+    "listing": [
+      "PUSH 8",
+      "PRINT",
+      "PUSH 500000",
+      "PUSH 2",
+      "MUL",
+      "COUNT",
+      "PRINT",
+      "HALT"
+    ],
+    "labels": [
+      "Depth",
+      "Top",
+      "Prints",
+      "Status"
+    ],
+    "initial": [
+      "0",
+      "empty",
+      "0",
+      "run"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many stack slots are occupied after the first push?",
+        "focus": 0,
+        "values": [
+          "1",
+          "8",
+          "0",
+          "run"
+        ],
+        "explain": "The stack now contains the single value 8. Nothing has been sent to the output buffer yet."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the depth after PRINT records the value?",
+        "focus": 0,
+        "values": [
+          "0",
+          "empty",
+          "1",
+          "run"
+        ],
+        "explain": "PRINT removes the top and buffers 8. This is the first print instruction, but HALT has yet to release its result."
+      },
+      {
+        "line": 3,
+        "prompt": "Which value sits on top now?",
+        "focus": 1,
+        "values": [
+          "1",
+          "500000",
+          "1",
+          "run"
+        ],
+        "explain": "The new stack starts with 500000. The buffered 8 belongs to a separate part of the machine."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the depth just before multiplication?",
+        "focus": 0,
+        "values": [
+          "2",
+          "2",
+          "1",
+          "run"
+        ],
+        "explain": "The multiplier 2 sits above 500000. There are two operands ready for MUL."
+      },
+      {
+        "line": 5,
+        "prompt": "What result does multiplication leave on top?",
+        "focus": 1,
+        "values": [
+          "1",
+          "1000000",
+          "1",
+          "run"
+        ],
+        "explain": "Doubling 500000 reaches the inclusive upper arithmetic limit. The operation succeeds and the product occupies one slot."
+      },
+      {
+        "line": 6,
+        "prompt": "What status does the count check produce? Enter its short word.",
+        "focus": 3,
+        "values": [
+          "1",
+          "1000000",
+          "1",
+          "count"
+        ],
+        "explain": "The product is too large for a loop count. COUNT inspects it in place. The machine stops, discards the earlier 8 and reports only `ERROR COUNT`."
+      }
+    ],
+    "experiment": "Run twice more, replacing 500000 with 500 and then with 500001. What output reaches the reader each time?",
+    "answer": "With 500 the product is 1000, exactly the largest permitted count. COUNT leaves it on top, so HALT releases 8 and 1000 on separate lines. With 500001 the product is 1000002 and MUL fails first. Only `ERROR RANGE` appears."
+  },
+  {
+    "lesson": 30,
+    "title": "Budget for the last instruction",
+    "intro": "Chalk repeats a print of 9 twice. Each line groups one or more bytecode instructions. Commas separate them. Count one step per instruction. JZ jumps to `end` only for zero. Track the private counter `$0`, steps used, the number of PRINT instructions reached and the next listing line. The line numbers here identify groups.",
+    "listing": [
+      "PUSH 2, COUNT, STORE $0",
+      "test: LOAD $0, JZ end",
+      "PUSH 9, PRINT",
+      "LOAD $0, PUSH 1, SUB, STORE $0, JMP test",
+      "end: HALT"
+    ],
+    "labels": [
+      "Steps",
+      "$0",
+      "Prints",
+      "Next line"
+    ],
+    "initial": [
+      "0",
+      "unset",
+      "0",
+      "1"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many instructions have run by the time the private counter is ready?",
+        "focus": 0,
+        "values": [
+          "3",
+          "2",
+          "0",
+          "2"
+        ],
+        "explain": "PUSH supplies the count, COUNT checks it and STORE saves 2. All three instructions run only once."
+      },
+      {
+        "line": 2,
+        "prompt": "Which listing line runs next after this first test?",
+        "focus": 3,
+        "values": [
+          "5",
+          "2",
+          "0",
+          "3"
+        ],
+        "explain": "LOAD copies 2 and JZ consumes that copy. The nonzero value lets execution reach the print group on line 3."
+      },
+      {
+        "line": 3,
+        "prompt": "How many steps have been used after the first print?",
+        "focus": 0,
+        "values": [
+          "7",
+          "2",
+          "1",
+          "4"
+        ],
+        "explain": "The machine spends one step pushing 9 and one buffering it. The test and setup had already used five."
+      },
+      {
+        "line": 4,
+        "prompt": "What number is in the private counter after the backward jump?",
+        "focus": 1,
+        "values": [
+          "12",
+          "1",
+          "1",
+          "2"
+        ],
+        "explain": "The group loads 2, subtracts 1 and stores 1. Including the push and jump, the group costs five steps."
+      },
+      {
+        "line": 2,
+        "prompt": "How many steps have been used when this second test finishes?",
+        "focus": 0,
+        "values": [
+          "14",
+          "1",
+          "1",
+          "3"
+        ],
+        "explain": "The repeated LOAD and JZ cost two more instructions. The remaining count of 1 still sends us into the body."
+      },
+      {
+        "line": 3,
+        "prompt": "How many PRINT instructions have now been reached?",
+        "focus": 2,
+        "values": [
+          "16",
+          "1",
+          "2",
+          "4"
+        ],
+        "explain": "Revisiting the same print instruction buffers a second 9. No output is final yet."
+      },
+      {
+        "line": 4,
+        "prompt": "Which line follows the jump now that the counter reaches zero?",
+        "focus": 3,
+        "values": [
+          "21",
+          "0",
+          "2",
+          "2"
+        ],
+        "explain": "JMP is unconditional. The counter becomes zero, but execution must still go back to the test on line 2."
+      },
+      {
+        "line": 2,
+        "prompt": "How many steps have been used after this final test?",
+        "focus": 0,
+        "values": [
+          "23",
+          "0",
+          "2",
+          "5"
+        ],
+        "explain": "Both instructions in the test run again. The zero copy makes JZ choose the end label. HALT is still waiting."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the smallest instruction budget that permits this whole run?",
+        "focus": 0,
+        "values": [
+          "24",
+          "0",
+          "2",
+          "done"
+        ],
+        "explain": "HALT costs one more step and releases the two buffered lines. The completed run uses 24 instructions."
+      }
+    ],
+    "experiment": "Imagine lowering the normal 10000-step limit to 23 for this program. What would the reader see? Then change the initial count to zero and find the exact cost of that run.",
+    "answer": "With 23 steps the machine reaches HALT but cannot execute it. Only `ERROR STEPS` appears. A zero count costs three setup instructions, two for the first test and one HALT. Those six steps produce `EMPTY`."
+  }
+]

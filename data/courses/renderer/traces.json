@@ -1,0 +1,564 @@
+[
+  {
+    "lesson": 1,
+    "title": "Protect the lit corners",
+    "intro": "A two-row sign is four pixels wide. Follow writes to the right end of row 0 and the left end of row 1. `Paint x y color` replaces the color at index `4*y + x` only if both coordinates are in bounds. Count successful paints. A dot is an unlit pixel. A dash means the latest paint was rejected or no paint has run.",
+    "listing": [
+      "Paint 3 0 R",
+      "Paint 0 1 B",
+      "Paint 4 0 Y",
+      "Paint -1 1 G",
+      "Paint 3 0 W",
+      "Paint 0 2 R"
+    ],
+    "labels": [
+      "slot 3",
+      "slot 4",
+      "paints",
+      "last index"
+    ],
+    "initial": [
+      ".",
+      ".",
+      "0",
+      "-"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which index receives the first paint?",
+        "focus": 3,
+        "values": [
+          "R",
+          ".",
+          "1",
+          "3"
+        ],
+        "explain": "The first row begins at zero. Its fourth column has index 3."
+      },
+      {
+        "line": 2,
+        "prompt": "Which index receives blue?",
+        "focus": 3,
+        "values": [
+          "R",
+          "B",
+          "2",
+          "4"
+        ],
+        "explain": "The next row starts one full row width from zero. Blue sits beside red in memory."
+      },
+      {
+        "line": 3,
+        "prompt": "Which color remains at slot 4?",
+        "focus": 1,
+        "values": [
+          "R",
+          "B",
+          "2",
+          "-"
+        ],
+        "explain": "Column 4 lies outside a four-column sign. Multiplying out the address would land on blue, but the coordinate check rejects the write."
+      },
+      {
+        "line": 4,
+        "prompt": "Which color remains at slot 3?",
+        "focus": 0,
+        "values": [
+          "R",
+          "B",
+          "2",
+          "-"
+        ],
+        "explain": "Moving one column left of row 1 would land on the last slot of row 0. The negative column prevents the write."
+      },
+      {
+        "line": 5,
+        "prompt": "How many successful paints have run?",
+        "focus": 2,
+        "values": [
+          "W",
+          "B",
+          "3",
+          "3"
+        ],
+        "explain": "White replaces red at a valid coordinate. Writing the same pixel a second time still counts as a successful paint."
+      },
+      {
+        "line": 6,
+        "prompt": "What should the last index field show now?",
+        "focus": 3,
+        "values": [
+          "W",
+          "B",
+          "3",
+          "-"
+        ],
+        "explain": "Only rows 0 and 1 exist. Row 2 begins at index 8, just beyond the last slot."
+      }
+    ],
+    "experiment": "Replay the paints with only the test `0 <= 4*y + x < 8`. How many writes succeed, and which incorrect color survives?",
+    "answer": "Five writes succeed. Yellow overwrites blue at slot 4 and green overwrites red at slot 3. White later hides the green error. Yellow remains visible at the start of row 1."
+  },
+  {
+    "lesson": 10,
+    "title": "Walk past a fixed beacon",
+    "intro": "Look down on a camera and a beacon. `dx,dz` is the beacon position minus the camera position. Turn right through `+z, +x, -z, -x` and repeat. Depth is the displacement along the facing axis. Right is the displacement along the next axis in that list. A negative axis reverses the sign. Walking moves the camera forward and leaves the beacon fixed.",
+    "listing": [
+      "Turn right",
+      "Walk 5",
+      "Turn right",
+      "Walk 8",
+      "Turn right",
+      "Walk 1"
+    ],
+    "labels": [
+      "dx",
+      "dz",
+      "facing",
+      "right",
+      "depth"
+    ],
+    "initial": [
+      "4",
+      "6",
+      "+z",
+      "4",
+      "6"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What is the signed right coordinate after turning?",
+        "focus": 3,
+        "values": [
+          "4",
+          "6",
+          "+x",
+          "-6",
+          "4"
+        ],
+        "explain": "Facing +x puts camera right along −z. The beacon has dz = 6, so it is six units to the left."
+      },
+      {
+        "line": 2,
+        "prompt": "What depth does the beacon have after walking?",
+        "focus": 4,
+        "values": [
+          "-1",
+          "6",
+          "+x",
+          "-6",
+          "-1"
+        ],
+        "explain": "The camera moves five units along +x. The displacement along x drops from 4 to −1. The beacon has passed behind the camera."
+      },
+      {
+        "line": 3,
+        "prompt": "What is the right coordinate in this view?",
+        "focus": 3,
+        "values": [
+          "-1",
+          "6",
+          "-z",
+          "1",
+          "-6"
+        ],
+        "explain": "Facing −z makes −x point right. Reversing the sign of dx gives 1. Turning leaves the world displacement unchanged."
+      },
+      {
+        "line": 4,
+        "prompt": "What is dz now?",
+        "focus": 1,
+        "values": [
+          "-1",
+          "14",
+          "-z",
+          "1",
+          "-14"
+        ],
+        "explain": "The camera moves eight units toward negative z. Subtracting that motion adds eight to the relative z, so the beacon is farther behind."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the new depth after turning?",
+        "focus": 4,
+        "values": [
+          "-1",
+          "14",
+          "-x",
+          "14",
+          "1"
+        ],
+        "explain": "The camera faces −x. The beacon lies one unit in that direction, even though it is far off to the right."
+      },
+      {
+        "line": 6,
+        "prompt": "What depth is left after the final step?",
+        "focus": 4,
+        "values": [
+          "0",
+          "14",
+          "-x",
+          "14",
+          "0"
+        ],
+        "explain": "Walking one unit toward −x cancels the remaining forward displacement. The beacon is directly to the right, at depth zero."
+      }
+    ],
+    "experiment": "Take only three steps on the first walk and keep everything else unchanged. Where is the beacon in the final view?",
+    "answer": "After the first walk dx is 1. Walking along −z still gives dz = 14. The final step along −x increases dx to 2. Facing −x gives right 14 and depth −2, so the beacon is behind the camera."
+  },
+  {
+    "lesson": 13,
+    "title": "Cut a glass panel",
+    "intro": "Clip a four-corner panel against `z >= 3`. Each line gives an edge and its two depths. Only depths strictly on opposite sides emit the two-letter edge name. Then emit the destination letter if its depth is at least 3. Count new cuts and kept original corners separately. A dash means no label yet.",
+    "listing": [
+      "Z to W      9 to 0",
+      "W to X      0 to 3",
+      "X to Y      3 to 12",
+      "Y to Z      12 to 9"
+    ],
+    "labels": [
+      "cuts",
+      "originals",
+      "total",
+      "last"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0",
+      "-"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which label is last after the closing edge?",
+        "focus": 3,
+        "values": [
+          "1",
+          "0",
+          "1",
+          "ZW"
+        ],
+        "explain": "This edge exits the visible side. It crosses the plane once, and W itself is too close to keep."
+      },
+      {
+        "line": 2,
+        "prompt": "How many vertices have been emitted so far?",
+        "focus": 2,
+        "values": [
+          "1",
+          "1",
+          "2",
+          "X"
+        ],
+        "explain": "X lies exactly on the plane. Keep the corner once. The edge ends at the plane, so it contributes no separate crossing."
+      },
+      {
+        "line": 3,
+        "prompt": "How many cuts have been made now?",
+        "focus": 0,
+        "values": [
+          "1",
+          "2",
+          "3",
+          "Y"
+        ],
+        "explain": "The edge starts on the plane and moves deeper. Y survives. The only new cut so far is ZW."
+      },
+      {
+        "line": 4,
+        "prompt": "How many corners does the clipped boundary contain?",
+        "focus": 2,
+        "values": [
+          "1",
+          "3",
+          "4",
+          "Z"
+        ],
+        "explain": "Both depths are inside. Append Z to complete the boundary ZW, X, Y, Z. Losing W and gaining one crossing preserves the vertex count."
+      }
+    ],
+    "experiment": "Move the X and Y side two depth units farther away so X has depth 5 and Y has depth 14. What labels survive?",
+    "answer": "The closing edge still emits ZW. Now W to X crosses strictly, emitting WX followed by X. Both Y and Z survive too. The boundary ZW, WX, X, Y, Z has five vertices. Clipping can increase the vertex count."
+  },
+  {
+    "lesson": 19,
+    "title": "Advance across a sloping edge",
+    "intro": "Triangle A=(1,1), B=(5,1), C=(1,5) covers part of a row at y = 2.5. Start with the edge values at x = 0.5. Each move right subtracts 4 from BC, adds 4 to CA and leaves AB fixed. Count a hit when BC is positive and both CA and AB are nonnegative. The sloping edge BC gives ties to the neighboring triangle.",
+    "listing": [
+      "Test column 0",
+      "Move right and test column 1",
+      "Move right and test column 2",
+      "Move right and test column 3",
+      "Move right and test column 4"
+    ],
+    "labels": [
+      "BC",
+      "CA",
+      "AB",
+      "hits"
+    ],
+    "initial": [
+      "12",
+      "-2",
+      "6",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What hit count follows the first test?",
+        "focus": 3,
+        "values": [
+          "12",
+          "-2",
+          "6",
+          "0"
+        ],
+        "explain": "The negative CA value puts this center left of the triangle. The other two positive values cannot compensate for that failed edge."
+      },
+      {
+        "line": 2,
+        "prompt": "What is CA after moving one column?",
+        "focus": 1,
+        "values": [
+          "8",
+          "2",
+          "6",
+          "1"
+        ],
+        "explain": "Adding four to −2 gives 2. All three edges now pass, so this is the first hit."
+      },
+      {
+        "line": 3,
+        "prompt": "What is BC at the next center?",
+        "focus": 0,
+        "values": [
+          "4",
+          "6",
+          "6",
+          "2"
+        ],
+        "explain": "BC drops from 8 to 4 as CA rises by four. The sum stays at 16 and this center also passes."
+      },
+      {
+        "line": 4,
+        "prompt": "How many hits have we counted at the diagonal?",
+        "focus": 3,
+        "values": [
+          "0",
+          "10",
+          "6",
+          "2"
+        ],
+        "explain": "BC reaches zero at x = 3.5. This edge runs down the screen from B to C. The opposite orientation owns the tie, so this triangle gains no hit."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the final value of BC?",
+        "focus": 0,
+        "values": [
+          "-4",
+          "14",
+          "6",
+          "2"
+        ],
+        "explain": "The previous sample failed, yet the accumulators still advance. BC is now strictly negative and the center lies beyond the diagonal."
+      }
+    ],
+    "experiment": "Move the entire scan up to y = 1.5. The starting triple becomes (16, −2, 2). Which columns pass?",
+    "answer": "CA still fails in column 0. BC now takes values 12, 8 and 4 in columns 1, 2 and 3, so all three pass. The excluded tie has moved to column 4."
+  },
+  {
+    "lesson": 22,
+    "title": "Which slat stays visible?",
+    "intro": "Five slats cover one pixel. Each line gives the depths at the two ends of a slat. The pixel is midway between their screen positions. Its score is the average of the two `120/z` values. Keep the slat with the highest score. A tie leaves the previous winner in place. A dash means no slat yet.",
+    "listing": [
+      "Red     4 and 12",
+      "Blue    6 and 6",
+      "Gold    3 and 12",
+      "Green   5 and 5",
+      "Gray    4 and 6"
+    ],
+    "labels": [
+      "incoming",
+      "best",
+      "owner",
+      "writes"
+    ],
+    "initial": [
+      "-",
+      "0",
+      "-",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What score reaches the depth test first?",
+        "focus": 0,
+        "values": [
+          "20",
+          "20",
+          "Red",
+          "1"
+        ],
+        "explain": "The end scores are 30 and 10. Their mean is 20. Red beats the empty initial score."
+      },
+      {
+        "line": 2,
+        "prompt": "Which color is visible after Blue arrives?",
+        "focus": 2,
+        "values": [
+          "20",
+          "20",
+          "Red",
+          "1"
+        ],
+        "explain": "Both blue endpoints give 20. Red already has that score even though the red slat slopes. A tie keeps Red."
+      },
+      {
+        "line": 3,
+        "prompt": "What is the best score after Gold?",
+        "focus": 1,
+        "values": [
+          "25",
+          "25",
+          "Gold",
+          "2"
+        ],
+        "explain": "Depths 3 and 12 give 40 and 10. Their average is 25, so Gold replaces Red."
+      },
+      {
+        "line": 4,
+        "prompt": "What score does Green submit?",
+        "focus": 0,
+        "values": [
+          "24",
+          "25",
+          "Gold",
+          "2"
+        ],
+        "explain": "Both green endpoints give 24. Gold is still closer at this pixel despite one of its ends being much farther away."
+      },
+      {
+        "line": 5,
+        "prompt": "How many writes have succeeded in total?",
+        "focus": 3,
+        "values": [
+          "25",
+          "25",
+          "Gold",
+          "2"
+        ],
+        "explain": "Gray averages 30 and 20 to get 25. It ties Gold. Only Red and Gold changed the depth record."
+      }
+    ],
+    "experiment": "Swap Gold and Gray in the submission order. Does the final score, color or number of writes change?",
+    "answer": "Gray now posts 25 first. Green still loses with 24 and Gold ties at 25. The color changes to Gray. The best score stays 25 and there are still two writes."
+  },
+  {
+    "lesson": 29,
+    "title": "Resolve a tiny highlight",
+    "intro": "A pixel has four grayscale samples. The top pair is 12 and 13. The bottom pair is 42 and 42. Compare the full average with a shortcut that rounds each row first. A dash means a result is pending. `round` means nearest integer with halves up. Keep the divisions exact until each call to `round`.",
+    "listing": [
+      "top = 12 + 13",
+      "bottom = 42 + 42",
+      "full = round((top + bottom) / 4)",
+      "top = round(top / 2)",
+      "bottom = round(bottom / 2)",
+      "shortcut = round((top + bottom) / 2)"
+    ],
+    "labels": [
+      "top",
+      "bottom",
+      "full",
+      "shortcut"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "-",
+      "-"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What is the top row sum?",
+        "focus": 0,
+        "values": [
+          "25",
+          "0",
+          "-",
+          "-"
+        ],
+        "explain": "Both samples contribute before rounding. The odd sum tells us the row mean will include a half."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the bottom row sum?",
+        "focus": 1,
+        "values": [
+          "25",
+          "84",
+          "-",
+          "-"
+        ],
+        "explain": "The two samples are equal. Adding both keeps the bottom row at the same total weight as the top."
+      },
+      {
+        "line": 3,
+        "prompt": "What grayscale value should the renderer display?",
+        "focus": 2,
+        "values": [
+          "25",
+          "84",
+          "27",
+          "-"
+        ],
+        "explain": "The sum is 109. The mean is 27.25, which rounds down to 27. Keep this result for comparison."
+      },
+      {
+        "line": 4,
+        "prompt": "What rounded row mean replaces the top sum?",
+        "focus": 0,
+        "values": [
+          "13",
+          "84",
+          "27",
+          "-"
+        ],
+        "explain": "The exact mean is 12.5. Rounding up introduces a positive error of half a unit in this row."
+      },
+      {
+        "line": 5,
+        "prompt": "What value replaces the bottom sum?",
+        "focus": 1,
+        "values": [
+          "13",
+          "42",
+          "27",
+          "-"
+        ],
+        "explain": "The bottom mean is exactly 42. It contributes no rounding error."
+      },
+      {
+        "line": 6,
+        "prompt": "What value does the shortcut produce?",
+        "focus": 3,
+        "values": [
+          "13",
+          "42",
+          "27",
+          "28"
+        ],
+        "explain": "The two rounded rows average to 27.5. The shortcut rounds up to 28, one level brighter than the average of the four original samples."
+      }
+    ],
+    "experiment": "Raise the second top sample from 13 to 14. Does the shortcut still differ?",
+    "answer": "The top sum becomes 26 and the bottom sum remains 84. Both row means are now integers, 13 and 42. Both methods give 27.5 before the last rounding and display 28."
+  }
+]

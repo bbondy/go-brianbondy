@@ -1,0 +1,468 @@
+[
+  {
+    "lesson": 3,
+    "title": "Tap the same switch twice",
+    "intro": "A pocket lamp has eight little switches. The rightmost switch is bit 0. A set bit contributes its place value, from 1 through 128. Each tap flips one bit. Track the decimal value and the number of lit lamps. The starting pattern is `10000001`.",
+    "listing": [
+      "tap bit 1",
+      "tap bit 7",
+      "tap bit 0",
+      "tap bit 1",
+      "tap bit 1"
+    ],
+    "labels": [
+      "Value",
+      "Lit lamps"
+    ],
+    "initial": [
+      "129",
+      "2"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What decimal value do you get after flipping bit 1?",
+        "focus": 0,
+        "values": [
+          "131",
+          "3"
+        ],
+        "explain": "Bit 1 was dark. Its place value is 2. The new pattern is `10000011`, worth 128 + 2 + 1."
+      },
+      {
+        "line": 2,
+        "prompt": "How many lamps stay lit when the high bit flips?",
+        "focus": 1,
+        "values": [
+          "3",
+          "2"
+        ],
+        "explain": "The leftmost lamp turns off, removing 128. Only the two rightmost lamps stay lit."
+      },
+      {
+        "line": 3,
+        "prompt": "What value remains after tapping the rightmost lamp?",
+        "focus": 0,
+        "values": [
+          "2",
+          "1"
+        ],
+        "explain": "Bit 0 contributes one. It was lit, so the value drops from 3 to 2."
+      },
+      {
+        "line": 4,
+        "prompt": "What does the byte hold after the first of the two identical taps?",
+        "focus": 0,
+        "values": [
+          "0",
+          "0"
+        ],
+        "explain": "The last lit bit disappears. All eight positions now hold zero."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the final decimal value?",
+        "focus": 0,
+        "values": [
+          "2",
+          "1"
+        ],
+        "explain": "The second tap restores the bit you just cleared. The pair of taps has no net effect."
+      }
+    ],
+    "experiment": "Start over and swap the first two taps. Does the final value change?",
+    "answer": "No. The new first tap removes 128 from 129 and the next adds two. You still reach 3 after the pair because each tap changes only its own bit."
+  },
+  {
+    "lesson": 9,
+    "title": "Keep the bit that fell off",
+    "intro": "The left register A holds a byte. C holds one bit. A shift puts the bit it removes in C, and logical operations preserve C. The listing uses decimal numbers. Use the initial eight bits `11000001` to work out the first shift.",
+    "listing": [
+      "shift A left",
+      "A = A OR 5",
+      "shift A right",
+      "A = A XOR 3",
+      "shift A right"
+    ],
+    "labels": [
+      "A",
+      "C"
+    ],
+    "initial": [
+      "193",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What value fits in A after doubling 193?",
+        "focus": 0,
+        "values": [
+          "130",
+          "1"
+        ],
+        "explain": "The doubled value is 386. Removing 256 leaves 130. The discarded high bit was one, so C becomes 1."
+      },
+      {
+        "line": 2,
+        "prompt": "What happens to C when the mask sets bits 0 and 2?",
+        "focus": 1,
+        "values": [
+          "135",
+          "1"
+        ],
+        "explain": "OR sets two bits in `10000010`, giving `10000111`. Only A changes. The carry from the shift is still available."
+      },
+      {
+        "line": 3,
+        "prompt": "What integer remains after shifting 135 right?",
+        "focus": 0,
+        "values": [
+          "67",
+          "1"
+        ],
+        "explain": "Divide 135 by two. The quotient 67 stays in A. The remainder 1 goes into C."
+      },
+      {
+        "line": 4,
+        "prompt": "What is A after toggling its two lowest bits?",
+        "focus": 0,
+        "values": [
+          "64",
+          "1"
+        ],
+        "explain": "Both low bits of 67 were set. XOR with 3 clears both, leaving `01000000` and preserving C."
+      },
+      {
+        "line": 5,
+        "prompt": "What value replaces C after the second right shift?",
+        "focus": 1,
+        "values": [
+          "32",
+          "0"
+        ],
+        "explain": "The low bit of 64 was zero. The new shift overwrites the earlier carry, even though that carry was one."
+      }
+    ],
+    "experiment": "Replace the XOR mask with 2. Predict both registers after the last instruction.",
+    "answer": "67 XOR 2 gives 65. The final quotient is still 32, but now C is 1. Checking just A would miss the difference."
+  },
+  {
+    "lesson": 15,
+    "title": "Make two coordinates collide",
+    "intro": "PLOT toggles one pixel. It wraps A to a column among 16 and X to a row among eight. The previous pixel goes into C. Each row uses two bytes starting at 240, the high bit on the left. Track the two bytes for row 1. All numbers are decimal.",
+    "listing": [
+      "PLOT at (8, 1)",
+      "PLOT at (15, 1)",
+      "PLOT at (0, 1)",
+      "PLOT at (24, 9)",
+      "CLEAR"
+    ],
+    "labels": [
+      "RAM[242]",
+      "RAM[243]",
+      "C"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What decimal value appears in the right byte?",
+        "focus": 1,
+        "values": [
+          "0",
+          "128",
+          "0"
+        ],
+        "explain": "Column 8 is the first pixel of the right half. It uses bit 7 at address 243. Toggling it adds 128."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the right byte after plotting column 15?",
+        "focus": 1,
+        "values": [
+          "0",
+          "129",
+          "0"
+        ],
+        "explain": "The last column uses bit 0. Its weight of 1 combines with the existing 128."
+      },
+      {
+        "line": 3,
+        "prompt": "What does the left byte hold after plotting column 0?",
+        "focus": 0,
+        "values": [
+          "128",
+          "129",
+          "0"
+        ],
+        "explain": "The first pixel uses the high bit of the left byte. It changes address 242 and leaves 243 alone."
+      },
+      {
+        "line": 4,
+        "prompt": "What previous pixel value goes into C at (24, 9)?",
+        "focus": 2,
+        "values": [
+          "128",
+          "1",
+          "1"
+        ],
+        "explain": "Column 24 wraps to 8 and row 9 wraps to 1. The first pixel you drew was still on. PLOT clears it and reports a collision."
+      },
+      {
+        "line": 5,
+        "prompt": "What value is in C after clearing the display?",
+        "focus": 2,
+        "values": [
+          "0",
+          "0",
+          "1"
+        ],
+        "explain": "CLEAR zeroes the display bytes. The last PLOT is still the most recent instruction to write C."
+      }
+    ],
+    "experiment": "Start over with (23, 9) on line 4. Which byte changes and what is C before the clear?",
+    "answer": "The wrapped column is 7, in the left byte. Its low bit was clear. RAM[242] changes from 128 to 129 and C becomes 0. The right byte stays 129."
+  },
+  {
+    "lesson": 20,
+    "title": "Which call gets its turn back?",
+    "intro": "Each line starts with a decimal byte address. Fetch adds two to PC before execution. CALL pushes that updated address. RET removes the most recent one. Start with an empty return stack. A dash means the stack has no top.",
+    "listing": [
+      "0   CALL 4",
+      "2   STOP",
+      "4   CALL 10",
+      "6   RET",
+      "8   STOP",
+      "10  RET"
+    ],
+    "labels": [
+      "PC",
+      "Depth",
+      "Top"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "-"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which address is saved for the outer call?",
+        "focus": 2,
+        "values": [
+          "4",
+          "1",
+          "2"
+        ],
+        "explain": "Fetching the word at byte 0 advances PC to 2. CALL saves 2 and transfers control to byte 4."
+      },
+      {
+        "line": 3,
+        "prompt": "What is on top after the inner call?",
+        "focus": 2,
+        "values": [
+          "10",
+          "2",
+          "6"
+        ],
+        "explain": "The word at byte 4 has a return address of 6. It sits above 2. The destination 10 goes into PC."
+      },
+      {
+        "line": 6,
+        "prompt": "Where will the processor fetch after this RET?",
+        "focus": 0,
+        "values": [
+          "6",
+          "1",
+          "2"
+        ],
+        "explain": "The inner call returns first. RET replaces the sequential address 12 with 6, leaving 2 on top."
+      },
+      {
+        "line": 4,
+        "prompt": "Which byte address does the outer RET select?",
+        "focus": 0,
+        "values": [
+          "2",
+          "0",
+          "-"
+        ],
+        "explain": "The last saved address is 2. With no return addresses left, the depth falls to zero."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the final PC after STOP?",
+        "focus": 0,
+        "values": [
+          "4",
+          "0",
+          "-"
+        ],
+        "explain": "Even STOP has a fetch. It advances PC from 2 to 4. No further instructions execute, so the second STOP never runs."
+      }
+    ],
+    "experiment": "At byte 4, replace CALL 10 with JMP 10. Which instruction is skipped on the way back?",
+    "answer": "The jump leaves only 2 on the stack. The RET at byte 10 consumes that address and reaches STOP directly. The RET at byte 6 no longer runs."
+  },
+  {
+    "lesson": 22,
+    "title": "Hold a button across a pause",
+    "intro": "The host supplies mask 2 for frame one and mask 1 for frame two. KEY copies the current mask into A. WAIT returns control to the host until the next frame. Start with zero registers and allow six attempts per frame. Each listing address is decimal.",
+    "listing": [
+      "0   KEY",
+      "2   ADD 4",
+      "4   WAIT",
+      "6   KEY",
+      "8   WAIT"
+    ],
+    "labels": [
+      "Frame",
+      "PC",
+      "A"
+    ],
+    "initial": [
+      "1",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What mask does the first KEY read?",
+        "focus": 2,
+        "values": [
+          "1",
+          "2",
+          "2"
+        ],
+        "explain": "The host has already sampled the first frame's buttons. KEY copies 2 into A."
+      },
+      {
+        "line": 2,
+        "prompt": "What value does ADD leave in A?",
+        "focus": 2,
+        "values": [
+          "1",
+          "4",
+          "6"
+        ],
+        "explain": "A increases from 2 to 6. The host's input sample stays 2 until the end of the frame."
+      },
+      {
+        "line": 3,
+        "prompt": "What PC does the host see at the end of frame one?",
+        "focus": 1,
+        "values": [
+          "1",
+          "6",
+          "6"
+        ],
+        "explain": "WAIT is fetched like any instruction and advances PC. The next frame starts at byte 6. Unused attempts do not buy time in the next frame."
+      },
+      {
+        "line": 4,
+        "prompt": "The host starts frame two. What does the second KEY leave in A?",
+        "focus": 2,
+        "values": [
+          "2",
+          "8",
+          "1"
+        ],
+        "explain": "Frame two supplies mask 1. KEY replaces the old accumulator rather than combining it with the mask."
+      },
+      {
+        "line": 5,
+        "prompt": "Which address would the next frame try to fetch?",
+        "focus": 1,
+        "values": [
+          "2",
+          "10",
+          "1"
+        ],
+        "explain": "The second WAIT completes at byte 10. The program has no word there. Only another attempt would actually report a fault."
+      }
+    ],
+    "experiment": "What changes if the host allows only two attempts per frame?",
+    "answer": "Frame one ends with LIMIT at PC 4 and A equal to 6. The host stops the recording. There was no attempt left to execute the first WAIT."
+  },
+  {
+    "lesson": 27,
+    "title": "Fit a slow host to a steady clock",
+    "intro": "A host aims for 25 guest frames each second. For each elapsed millisecond, add 25 credits. Spend each complete group of 1,000 on a frame and carry the remainder forward. The listing shows the elapsed time since the previous host update. Count the total guest frames so far.",
+    "listing": [
+      "16 ms",
+      "16 ms",
+      "9 ms",
+      "79 ms",
+      "0 ms"
+    ],
+    "labels": [
+      "Total frames",
+      "Credit left"
+    ],
+    "initial": [
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How much credit remains after the first update?",
+        "focus": 1,
+        "values": [
+          "0",
+          "400"
+        ],
+        "explain": "16 times 25 yields 400 credits. No full frame fits."
+      },
+      {
+        "line": 2,
+        "prompt": "How much credit remains after another 16 milliseconds?",
+        "focus": 1,
+        "values": [
+          "0",
+          "800"
+        ],
+        "explain": "Another 400 joins the earlier 400. Keeping the remainder is what makes repeated short updates useful."
+      },
+      {
+        "line": 3,
+        "prompt": "What is left after paying for all complete frames?",
+        "focus": 1,
+        "values": [
+          "1",
+          "25"
+        ],
+        "explain": "Nine milliseconds adds 225. The balance reaches 1,025, enough for one frame with 25 left over."
+      },
+      {
+        "line": 4,
+        "prompt": "How many guest frames have run in total after this long delay?",
+        "focus": 0,
+        "values": [
+          "3",
+          "0"
+        ],
+        "explain": "The delay adds 1,975 to 25, exactly two more frames. The earlier frame counts too."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the total if the host reports zero elapsed time?",
+        "focus": 0,
+        "values": [
+          "3",
+          "0"
+        ],
+        "explain": "A host update can occur without a guest step. No new credit arrived, so the total remains three."
+      }
+    ],
+    "experiment": "Replace the entire list with one 120 ms update. Is the total number of frames the same? Would that guarantee the same button presses?",
+    "answer": "A single 120 ms update yields 3,000 credits and three frames. Matching the frame count alone cannot guarantee identical inputs. A recording should specify a mask for each guest frame."
+  }
+]

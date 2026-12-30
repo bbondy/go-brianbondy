@@ -685,6 +685,75 @@
 }
 
 .workbook .project-course {
+  & .trace-example {
+    & [hidden] {
+      display: none;
+    }
+    & .trace-lines {
+      list-style: decimal;
+      padding-left: 2.4em;
+      margin: 18px 0;
+      font: .9rem/1.55 var(--mono);
+    }
+    & .trace-lines li {
+      padding: 3px 10px;
+      border-left: 3px solid transparent;
+    }
+    & .trace-lines li::marker {
+      color: var(--ink-soft);
+    }
+    & .trace-lines code {
+      white-space: pre-wrap;
+      font: inherit;
+      background: none;
+      padding: 0;
+    }
+    & .trace-lines li[aria-current] {
+      background: var(--accent-soft);
+      border-color: var(--accent-color);
+      font-weight: 700;
+    }
+    & dl {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 20px;
+      flex-wrap: wrap;
+    }
+    & dl > div {
+      flex: 1 1 6.5rem;
+      min-width: 0;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    & .watched {
+      background: var(--accent-soft);
+      border-color: var(--accent-color);
+    }
+    & dt, & dd span {
+      color: var(--ink-soft);
+      font-size: .88rem;
+    }
+    & dd {
+      margin: 0;
+      font: 650 1rem/1.55 var(--mono);
+    }
+    & .actions, & [role=status]:not(:empty) {
+      margin-top: 14px;
+    }
+    & input {
+      flex: 1 1 9rem;
+      font-family: var(--mono);
+    }
+    & button:disabled {
+      opacity: .55;
+      cursor: default;
+    }
+    & [role=status] strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+  }
   & .solution-language {
     display: flex;
     align-items: center;

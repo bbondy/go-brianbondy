@@ -57,10 +57,128 @@
 
   function unitLinks(number) {
     return `<div class="actions">
+      <a class="link" href="#trace-${number}">Step through an example</a>
       <a class="link" href="#review-${number}">Review this unit</a>
       <a class="link" href="#tests-${number}">Design tests</a>
       <a class="link" href="#debug-${number}">Debug a program</a>
     </div>`;
+  }
+
+  async function traceExample(group) {
+    const unit = group.lessons[0].unit;
+    page.innerHTML = `<div class="eyebrow">Unit ${pad(unit)} · Step through an example</div>
+      <div class="trace-example"><p role="status">Loading example…</p></div>`;
+    const root = page.querySelector('.trace-example');
+    let trace;
+    try {
+      trace = await read(`trace-${unit}.json`);
+    } catch (error) {
+      console.error(error);
+      root.innerHTML = '<p role="alert">Could not open this example. Reload the page to try again.</p>';
+      return;
+    }
+    if (!root.isConnected) return;
+    const { lesson, title, intro, listing, labels, initial, steps } = trace;
+    document.title = title + ' | ' + course.title;
+    root.innerHTML = `<h1>${escape(title)}</h1>${paragraphs(intro)}
+      <p class="small">Predict the value after each highlighted line. You can reveal any step. This practice does not affect your course progress.</p>
+      <section class="sheet">
+        <div class="row"><strong data-position></strong><button type="button" class="link" data-reset>Start over</button></div>
+        <ol class="trace-lines">${listing.map(line => `<li><code>${escape(line)}</code></li>`).join('')}</ol>
+        <div data-state></div>
+        <form>
+          <label for="prediction"></label>
+          <div class="actions">
+            <input id="prediction" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128">
+            <button class="btn" type="submit">Check prediction</button>
+            <button type="button" data-show>Reveal step</button>
+          </div>
+        </form>
+        <div role="status" aria-atomic="true"></div>
+        <div class="actions">
+          <button type="button" data-back>Previous step</button>
+          <button type="button" class="btn" data-next>Next step</button>
+        </div>
+      </section>
+      <section class="reading" data-end hidden>
+        <h2>Change one thing</h2>${paragraphs(trace.experiment)}
+        <details class="fold"><summary>Check your prediction</summary>${paragraphs(trace.answer)}</details>
+      </section>
+      <nav class="bar"><a href="#home">Course outline</a>
+        <a href="#${lesson}">Return to lesson ${lesson}</a>
+        <a href="#review-${unit}">Review unit ${unit}</a>
+      </nav>`;
+    const get = selector => root.querySelector(selector);
+    const form = get('form');
+    const input = get('input');
+    const feedback = get('[role="status"]');
+    const back = get('[data-back]');
+    const next = get('[data-next]');
+    const end = get('[data-end]');
+    let index = 0;
+    const previous = () => index ? steps[index - 1].values : initial;
+
+    function state(after) {
+      const before = previous();
+      const step = steps[index];
+      get('[data-state]').innerHTML = `<div class="eyebrow">${after ? 'After' : 'Before'} line ${step.line}</div>
+        <dl>${labels.map((name, i) => {
+          const changed = after && step.values[i] !== before[i];
+          return `<div class="${step.focus === i ? 'watched' : ''}">
+            <dt>${escape(name)}</dt>
+            <dd>${changed ? `<span>${escape(before[i])} → </span>` : ''}${escape(after ? step.values[i] : before[i])}</dd>
+          </div>`;
+        }).join('')}</dl>`;
+    }
+
+    function begin(position, focus = true) {
+      index = position;
+      const step = steps[index];
+      get('[data-position]').textContent = `Step ${index + 1} of ${steps.length} · Line ${step.line}`;
+      root.querySelectorAll('li').forEach((row, i) => {
+        if (i + 1 === step.line) row.setAttribute('aria-current', 'step');
+        else row.removeAttribute('aria-current');
+      });
+      state(false);
+      get('label').innerHTML = inline(step.prompt);
+      input.placeholder = `Predict ${labels[step.focus]}`;
+      form.hidden = false;
+      feedback.replaceChildren();
+      input.value = '';
+      back.disabled = !index;
+      next.hidden = end.hidden = true;
+      get('details').open = false;
+      if (focus) input.focus();
+    }
+
+    function reveal(correct) {
+      const step = steps[index];
+      state(true);
+      form.hidden = true;
+      feedback.innerHTML = `<strong>${correct ? 'Correct. ' : ''}${escape(labels[step.focus])} = ${escape(step.values[step.focus])}</strong>${paragraphs(step.explain)}`;
+      next.hidden = index === steps.length - 1;
+      end.hidden = !next.hidden;
+      (next.hidden ? get('summary') : next).focus();
+    }
+
+    form.onsubmit = event => {
+      event.preventDefault();
+      const step = steps[index];
+      if (input.value.trim().toLowerCase() === step.values[step.focus].toLowerCase()) {
+        reveal(true);
+      } else {
+        feedback.textContent = input.value.trim()
+          ? `Try again. Review the values before line ${step.line}. What will ${labels[step.focus]} be after it runs?`
+          : 'Enter a prediction or reveal this step.';
+        input.focus();
+        input.select();
+      }
+    };
+    get('[data-show]').onclick = () => reveal(false);
+    get('[data-reset]').onclick = () => begin(0);
+    next.onclick = () => begin(index + 1);
+    back.onclick = () => begin(index - 1);
+    begin(0, false);
   }
 
   // A test exposes a bug when that version's output differs from the contract.
@@ -428,6 +546,7 @@
       </nav>
       <details class="fold"${n === 1 ? ' open' : ''}><summary>Setup and downloads</summary>${setup()}</details>
       ${d.sections.map(section).join('')}
+      ${d.trace ? `<p class="actions"><a class="link" href="#trace-${d.trace}">Step through an example from this lesson</a></p>` : ''}
       ${d.cpp ? companion(d.cpp) : ''}
       ${d.warmup ? question(d) : ''}
       <section class="sheet">
@@ -507,7 +626,8 @@
     const review = units.find((u, i) => key === 'review-' + (i + 1));
     const debug = units.find((u, i) => key === 'debug-' + (i + 1));
     const tests = units.find((u, i) => key === 'tests-' + (i + 1));
-    const tab = d || review || debug || tests ? key : ['guide', 'lab'].includes(key) ? key : 'home';
+    const trace = units.find((u, i) => key === 'trace-' + (i + 1));
+    const tab = d || review || debug || tests || trace ? key : ['guide', 'lab'].includes(key) ? key : 'home';
     if (typeof cleanup === 'function') cleanup();
     cleanup = null;
     menu.close();
@@ -536,6 +656,8 @@
           lab(editor.querySelector('.course-lab'), d, check);
         };
       }
+    } else if (trace) {
+      traceExample(trace);
     } else if (tests) {
       designTests(tests);
     } else if (debug) {
@@ -550,7 +672,7 @@
     } else {
       page.innerHTML = tab === 'guide' ? guide() : outline();
     }
-    const title = (tests || debug || review || d)?.title || (tab === 'lab' ? course.lab : tab === 'guide' ? 'Guide' : 'Outline');
+    const title = (tests || debug || review || trace || d)?.title || (tab === 'lab' ? course.lab : tab === 'guide' ? 'Guide' : 'Outline');
     document.title = title + ' | ' + course.title;
     if (event) page.focus({ preventScroll: true });
     window.scrollTo(0, 0);
