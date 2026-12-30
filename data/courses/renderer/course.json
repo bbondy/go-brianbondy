@@ -7,7 +7,7 @@
   "setup": "Save each checked exercise in `solution.cpp` and compile it with `c++ -std=c++17 solution.cpp -o solution`. Run `./solution` and paste the sample input. If you save the input in `sample.txt`, you can run `./solution < sample.txt` in a POSIX shell. Recompile after each edit. Use the same steps for the independent examples. Most examples supply their own data.\n\nExtract the project kit separately. Keep your reusable functions in `raster.hpp`. Compile `c++ -std=c++17 checks.cpp -o checks` and run `./checks 1` to check the first function. Replace 1 with the current lesson number. Omitting the number runs all 30 checks.",
   "project": "Build Hilltop Observatory, a software renderer that takes a mesh of triangles, a camera and a light and writes an 800 × 500 image. The kit supplies the scene geometry and a driver. You implement the path from vertices to colored samples. Each lesson’s project step names a function in the starter header.\n\nThe checked exercises use exact integer conventions so you can solve them in any language. The project carries continuous positions and colors between stages. At the end, a small ASCII visibility test checks your projection and depth decisions independently of lighting. Run the full renderer to see the finished picture.",
   "lab": "Raster lab",
-  "kit": "The kit includes `raster.hpp` with 30 function stubs, a test driver, an original observatory mesh, a scene driver and a complete reference header. To see the target first, run `c++ -std=c++17 -O2 -DREFERENCE main.cpp -o preview` and `./preview 27`. Open `hill.ppm`. The README also gives a small wireframe program to try after lesson 4.",
+  "kit": "The kit includes `raster.hpp` with 30 function stubs, a test driver, an original observatory mesh, a scene driver and a complete reference header. To see the target first, run `c++ -std=c++17 -O2 -DREFERENCE main.cpp -o preview` and `./preview 27`. Open `hill.ppm`. The README also gives a small wireframe program to try after lesson 4.\n\nAfter lesson 30, open `shadows/README.md` in the kit. The bonus project adds cast shadows to the observatory, with seven starter functions, a working reference and fourteen checks. You can use the original reference renderer or your own finished header.",
   "units": [
     {
       "title": "A picture in memory",
@@ -141,6 +141,12 @@
     {
       "title": "What this renderer approximates",
       "body": "The observatory uses opaque triangles with one normal per face, a directional sun and a constant ambient term. The depth ramp models haze without simulating the atmosphere. The sky is a background image computed directly into the buffer. Faces draw on both sides.\n\nThe kit treats color values as linear and uses four independent high-resolution samples per output pixel. The lab uses one to make individual coverage decisions visible. Their silhouettes can differ slightly. For a further experiment rotate the sun independently of the camera and keep the dome’s material fixed."
+    },
+    {
+      "title": "Bonus project · Cast the telescope’s shadow",
+      "body": "A tile can face the sun and still sit in the dome’s shadow. The bonus workshop in the downloaded kit adds a second view that records the nearest surface along each parallel ray of sunlight. At every camera sample, recover the world position and look it up in this light image. A nearer surface there blocks direct light. Ambient light and distance haze remain.\n\nFrom the kit directory, run the commands below. Open `sun.ppm` to inspect the depth map, `visibility.ppm` to see which samples received light, and `shadow.ppm` for the resulting image. Save a copy before trying `./preview raw`. Look for false stripes on the green dome. The final exercise in `shadows/README.md` derives a plane equation to correct the depth at each neighboring sample.",
+      "code": "cd shadows\nc++ -std=c++17 -O2 -DREFERENCE main.cpp -o preview\n./preview soft 768 0.1 -42",
+      "caption": "At the default angle the telescope casts a long shadow to the right. The camera stores reciprocal depth and accepts larger values. The orthographic light view stores linear depth and accepts smaller ones."
     }
   ]
 }

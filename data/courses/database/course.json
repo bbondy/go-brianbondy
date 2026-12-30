@@ -7,7 +7,7 @@
   "command": "python3 solution.py",
   "project": "Build Seed Shelf, a single-writer catalogue with a binary page file and a text journal. Write one function per lesson and install it in the kit. Use the small tests after each unit. By the final lesson you can record a trade, cut a journal write at any byte, reopen the store and explain exactly which packets survived. The browser lab lets you perform the same experiments before you write a line of code.",
   "lab": "Seed Shelf",
-  "kit": "Extract the ZIP and read README.md. Fill the matching slot in `rules.py` with just the function from each lesson. Run `python3 run.py 1 < case.txt` for a single rule or `python3 database.py 1 python3 run.py 1` with the downloaded checker in the same folder. Change both numbers together. Run `python3 test_shelf.py 1` after the first six lessons. When all 30 rules are installed, run `python3 shelf.py --demo` for a complete recorded trade and recovery.",
+  "kit": "Extract the ZIP and read README.md. Fill the matching slot in `rules.py` with just the function from each lesson. Run `python3 run.py 1 < case.txt` for a single rule or `python3 database.py 1 python3 run.py 1` with the downloaded checker in the same folder. Change both numbers together. Run `python3 test_shelf.py 1` after the first six lessons. When all 30 rules are installed, run `python3 shelf.py --demo` for a complete recorded trade and recovery.\n\nFor the optional on-disk index project, open `INDEX_PROJECT.md` in the same ZIP. Try `python3 index_lab.py --solution demo` to explore a 185-packet checkpoint before finishing the main kit.",
   "units": [
     {
       "title": "Give a row a shape",
@@ -62,6 +62,43 @@
     {
       "title": "What a crash means here",
       "body": "Use one process at a time. The exercise models a stopped process, an intact checkpoint and a journal that may end after any prefix of the final write. A complete transaction can survive even if the client never saw the reply. The kit flushes committed bytes before acknowledging the trade and installs a new checkpoint before retiring journal history.\n\nThis is a teaching engine for disposable data. It assumes intact earlier bytes and same-directory atomic file replacement. It has no multi-process locking, media repair, power-failure guarantee, backup service or protection from arbitrary file changes. Do not use it as the sole copy of real records."
+    },
+    {
+      "title": "Advanced project · Build a search tree on disk",
+      "body": "A volunteer needs packet 360. Your shelf holds 185 packets in reverse key order, with holes left by earlier removals. How many pages will you have to read? Build a second file that can answer a point query, reject an absent key and follow a range across leaf boundaries. This optional project connects binary search, sorting, linked lists and tree traversal from Algorithms and Data Structures.\n\nStart after lesson 18 with the generated sample. The kit includes a walkthrough in `INDEX_PROJECT.md`, the starter `disk_index.py`, five local milestones and a separate reference implementation. The first command below runs the completed example in a temporary directory. The second checks your first block encoder and decoder. You can use both before the main database is finished.",
+      "code": "python3 index_lab.py --solution demo\npython3 test_disk_index.py 1",
+      "caption": "In the sample, a successful lookup after verification costs three index reads and one data read. Try the missing key 361 and explain why it needs no data read."
+    },
+    {
+      "title": "Trace the boundary key and challenge the index",
+      "body": "Each 64-byte leaf holds twelve keys with page and slot numbers. Each internal block holds fifteen upper bounds and child IDs. A sixteenth leaf forces a second parent and a new root. Follow key 360 from block 19. Equality belongs in the first child. The next key, 361, goes to a different subtree.\n\nA damaged root can still look sorted. Lower the first upper bound from 360 to 359 and the lookup would miss an existing record. Your final milestone detects the error by recomputing the bounds from a page scan. After lesson 30, try the tool against a closed practice database. Take a checkpoint first. The tool refuses a pending journal and never changes the database or its journal.",
+      "table": [
+        [
+          "Location",
+          "Observed entry",
+          "Follow it to"
+        ],
+        [
+          "Root 19",
+          "360 → 17",
+          "Internal block 17"
+        ],
+        [
+          "Internal block 17",
+          "360 → 15",
+          "Leaf 15"
+        ],
+        [
+          "Leaf 15",
+          "360 → (1, 2)",
+          "Data page 1, slot 2"
+        ],
+        [
+          "Page 1, slot 2",
+          "Offset 48, length 8",
+          "Five rye seeds"
+        ]
+      ]
     },
     {
       "title": "Build beyond the syllabus",

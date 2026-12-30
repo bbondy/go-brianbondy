@@ -64,6 +64,18 @@ Make your own drawing in a new text file. You can include up to 64 commands, one
 
 The encoder only packages your instructions. Your program interprets them. Enter the resulting numbers directly in the browser debugger to watch each update.
 
+## Bonus workshop after lesson 30
+
+Make a compressed LED flipbook. Start with the supplied sailboat, watch a seed bloom and launch a rocket. Then build a decoder in `animation.s` and use your own controller to draw the frames.
+
+```sh
+python3 flipbook.py show films/harbor.txt
+python3 flipbook.py show films/sprout.txt --live
+python3 flipbook.py show films/launch.txt
+```
+
+The default player prints stills. The optional `--live` flag plays once in a terminal with ANSI cursor movement. Follow [ANIMATION.md](ANIMATION.md) for the format, the assembly exercises and five local checks. Keep `answers/` for after your attempt. The project is optional and needs no additional software.
+
 ## Reference card
 
 The runner interprets assembly source. Code begins at 4096 and data bytes occupy 0 through 4095. Memory starts clear. Each row occupies one byte starting at address 256, with the leftmost light at bit 7. Aligned little-endian accesses are required. Registers start at zero except for `sp = 4096`. The runner permits 1,024 expanded instructions and 100,000 executed instructions.

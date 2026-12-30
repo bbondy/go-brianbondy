@@ -4,6 +4,12 @@ Build a tiny catalogue for a seed library in thirty lessons. The kit supplies th
 
 Use Python 3.9 or newer. No package installation is needed. On Windows, substitute `py` for `python3` in the commands below.
 
+## Optional project after lesson 18
+
+[Find a packet without loading the shelf](INDEX_PROJECT.md) connects the database to Algorithms and Data Structures. Build a multi-level search tree in a second file, route a lookup by the first matching upper bound and walk linked leaves. Then compare every stored pointer with a physical page scan. The project includes its own sample generator and works before `rules.py` is complete.
+
+Run `python3 index_lab.py --solution demo` for a temporary 185-packet experiment. Implement `disk_index.py` with the five local checks in `test_disk_index.py`. The full reference implementation is in `disk_index_solution.py`. Once you complete the main kit, try the optional index against your closed, checkpointed practice database.
+
 ## Install one rule
 
 1. Unzip the complete folder and open a terminal there.

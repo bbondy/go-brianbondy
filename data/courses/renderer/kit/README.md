@@ -69,3 +69,17 @@ Run `c++ -std=c++17 outline.cpp -o outline`, then `./outline`. Inspect `outline.
 The original mesh lives in `scene.hpp`. A ring joins two horizontal circles with panels. A box uses a center and three perpendicular half-axes. A quad accepts four corners and an optional tile count. Try a wider base, add a tiny lookout tower by changing a copy of the ring helper to accept a center offset, or replace the checker with alternating bands.
 
 This teaching renderer assumes the modest finite coordinates of the supplied scene, a nonvertical camera and opaque faces. It clips only the near plane in camera space. Screen bounds restrict the raster loop. Its 1/256-pixel snapping helps shared edges agree, and its simple color model treats channel numbers as linear intensities.
+
+## Bonus project after lesson 30
+
+Build a shadow map for Hilltop Observatory. The [shadow workshop](shadows/README.md) includes seven functions to implement, a reference solution and fourteen checks. Render a second depth image from the sun, reconstruct camera samples in world space and correct false shadows on sloped faces. The original mesh, lesson checks and driver stay unchanged.
+
+From this directory, run the following commands to preview the target.
+
+```sh
+cd shadows
+c++ -std=c++17 -O2 -DREFERENCE main.cpp -o preview
+./preview soft
+```
+
+Compare `sun.ppm`, `visibility.ppm` and `shadow.ppm`. Run `./preview raw` to see what happens when every neighboring depth is compared with the center of a sloping face. Open the workshop README for the repair and a set of experiments.
