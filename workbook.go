@@ -100,6 +100,19 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 			rules.WriteString(body + "\n\n")
 		}
 		lesson["warmup"] = warmups[n-1]
+		if info.CPP {
+			var extra map[string]json.RawMessage
+			if err := readCourseJSON(source, fmt.Sprintf("cpp/%02d.json", n), &extra); err != nil {
+				return nil, err
+			}
+			files[fmt.Sprintf("cpp-solution-%d.json", n)] = extra["solution"]
+			delete(extra, "solution")
+			part, err := json.Marshal(extra)
+			if err != nil {
+				return nil, err
+			}
+			lesson["cpp"] = part
+		}
 		delete(lesson, "cases")
 		delete(lesson, "solutions")
 		lessons = append(lessons, lesson)

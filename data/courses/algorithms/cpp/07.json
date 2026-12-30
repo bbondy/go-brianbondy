@@ -1,0 +1,13 @@
+{
+  "title": "Take a value before removing it",
+  "body": "A vector works as a stack when you touch one end. `push_back` appends, `back` accesses the last element and `pop_back` removes it. Both of the latter operations require a nonempty vector. A guard such as `if (!items.empty())` prevents a request for a missing element.\n\nThe result of `back()` is a reference to the stored element. Copy it into a local value with `auto item = items.back()` before removal. Using `auto&` here would leave a dangling reference as soon as that element is destroyed.",
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> dishes{\"blue\", \"gold\"};\n    while (!dishes.empty()) {\n        auto dish = dishes.back();\n        dishes.pop_back();\n        std::cout << dish << ' ' << dishes.size() << '\\n';\n    }\n}",
+  "caption": "The local string remains alive when the vector shrinks. Put `dishes.push_back(\"red\")` before the loop. The first line will then be `red 2`.",
+  "output": "gold 1\nblue 0",
+  "starter": "#include <iostream>\n#include <string>\n\nint main() {\n    long long minute;\n    int queries;\n    std::cin >> minute >> queries;\n    while (queries--) {\n        std::string op;\n        std::cin >> op;\n        if (op == \"SHIFT\") {\n            int offset;\n            std::cin >> offset;\n        }\n        // Respond to this edit and report the minute.\n    }\n}",
+  "solution": {
+    "title": "Store the applied and undone offsets",
+    "note": "Each command moves at most one offset between stacks or adds one new offset. Every discarded offset can be charged to its original shift, so the total is `O(q)` time and `O(q)` space. The current minute uses 64 bits.",
+    "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    long long minute;\n    int queries;\n    std::cin >> minute >> queries;\n    std::vector<int> applied, undone;\n    while (queries--) {\n        std::string op;\n        std::cin >> op;\n        if (op == \"SHIFT\") {\n            int offset;\n            std::cin >> offset;\n            minute += offset;\n            applied.push_back(offset);\n            undone.clear();\n        } else if (op == \"UNDO\" && !applied.empty()) {\n            int offset = applied.back();\n            applied.pop_back();\n            minute -= offset;\n            undone.push_back(offset);\n        } else if (op == \"REDO\" && !undone.empty()) {\n            int offset = undone.back();\n            undone.pop_back();\n            minute += offset;\n            applied.push_back(offset);\n        }\n        std::cout << minute << '\\n';\n    }\n}"
+  }
+}

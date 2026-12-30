@@ -1,0 +1,13 @@
+{
+  "title": "Walk a row of fixed-width labels",
+  "body": "`std::getline` takes a whole line, preserving spaces. A string stream over that line can then split it into fields. In `while (input >> tag)` the body runs only after a successful read, so an extra space at the end cannot repeat the last item.\n\nString positions start at zero. `tag.substr(start, count)` copies a run of characters, and leaving out the count takes everything to the end. When the exact spelling of a field matters, keeping it as a string preserves its leading zeroes.",
+  "code": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    std::istringstream arrivals(\"oak03 ash12 elm07 \");\n    std::string tag;\n    while (arrivals >> tag) {\n        std::cout << tag.substr(3) << \" / \" << tag.substr(0, 3) << '\\n';\n    }\n}",
+  "caption": "The first three characters name a tree. Position 3 is the first character of the quantity. Try `oak103` in place of `oak03`. The first column will expand to 103 because the suffix has no explicit length.",
+  "output": "03 / oak\n12 / ash\n07 / elm",
+  "starter": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    std::string line;\n    std::getline(std::cin, line);\n    std::istringstream input(line);\n    std::string word;\n    while (input >> word) {\n        // TODO: Print one listing row per word.\n    }\n}",
+  "solution": {
+    "title": "Inspect the two text fields separately",
+    "note": "A small helper returns a mnemonic for the first pair or the fallback for any other opcode. An address counter advances twice per word in byte units. Each iteration consumes four digits, so time grows linearly with the word count. The line buffer holds the complete cartridge.",
+    "code": "#include <iomanip>\n#include <iostream>\n#include <sstream>\n#include <string>\n\nstd::string name(std::string opcode) {\n    if (opcode == \"00\") return \"STOP\";\n    if (opcode == \"01\") return \"LDI\";\n    if (opcode == \"04\") return \"STA\";\n    if (opcode == \"20\") return \"JMP\";\n    return \"?\";\n}\n\nint main() {\n    std::string line;\n    std::getline(std::cin, line);\n    std::istringstream input(line);\n    std::cout << std::uppercase << std::hex << std::setfill('0');\n\n    unsigned address = 0;\n    std::string word;\n    while (input >> word) {\n        std::string opcode = word.substr(0, 2);\n        std::string operand = word.substr(2);\n        std::cout << std::setw(2) << address << ' '\n                  << name(opcode) << ' ' << operand << '\\n';\n        address += 2;\n    }\n}"
+  }
+}

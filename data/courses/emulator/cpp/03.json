@@ -1,0 +1,13 @@
+{
+  "title": "Turn a masked value into a yes or no",
+  "body": "An unsigned literal such as `1u` is useful for building a bit mask. In an integer expression `<<` shifts the bit pattern left. In an output expression with `std::cout` on its left, the same symbol writes a value. Parentheses make it clear which expression you want to evaluate first.\n\n`&` compares individual bits. `!= 0` asks whether any selected bit survived and produces a `bool`, either true or false. By default C++ prints a Boolean as 1 or 0. Always group the bitwise expression in `(value & mask) != 0` because the comparison otherwise binds first.",
+  "code": "#include <iostream>\n\nint main() {\n    unsigned rooms = 0b10110u;\n    unsigned upstairs = (1u << 4) | (1u << 3);\n    unsigned occupied = rooms & upstairs;\n    bool sendCleaner = occupied != 0;\n    std::cout << occupied << ' ' << sendCleaner << '\\n';\n}",
+  "caption": "The `0b` prefix introduces binary digits. The mask combines rooms 4 and 3 with OR. Only room 4 is occupied, so the selected value is 16, while the question has answer 1. Try `0b00110u` and both results become zero.",
+  "output": "16 1",
+  "starter": "#include <iostream>\n\nint main() {\n    unsigned value, index;\n    std::cin >> value >> index;\n\n    // TODO: Report the selected bit and the edited byte.\n}",
+  "solution": {
+    "title": "Preserve the bit before clicking",
+    "note": "The index is at most seven, well within the width of `unsigned`. Capture the old flag before XOR changes the byte. In `value ^= mask` the result of XOR goes back into `value`.",
+    "code": "#include <iostream>\n\nint main() {\n    unsigned value, index;\n    std::cin >> value >> index;\n\n    unsigned mask = 1u << index;\n    bool wasSet = (value & mask) != 0;\n    value ^= mask;\n    std::cout << wasSet << ' ' << value << '\\n';\n}"
+  }
+}

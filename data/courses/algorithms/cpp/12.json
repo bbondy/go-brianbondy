@@ -1,0 +1,13 @@
+{
+  "title": "Give recursive calls their own boundaries",
+  "body": "A recursive C++ function can call itself by name. Every invocation gets a new set of local variables. A vector passed by reference is shared by all of those calls, so use a pair of bounds to describe the part each call may touch. A half-open slice `[lo, hi)` contains `hi-lo` entries.\n\nA call must reach a base case before it divides the range again. The demo measures a printed line by adding character widths. For two or more letters the midpoint is strictly inside the range, so both children have less work.",
+  "code": "#include <iostream>\n#include <vector>\n\nint width(const std::vector<int>& glyph, int lo, int hi) {\n    if (lo == hi) return 0;\n    if (hi - lo == 1) return glyph[lo];\n    int mid = lo + (hi - lo) / 2;\n    return width(glyph, lo, mid) + width(glyph, mid, hi);\n}\n\nint main() {\n    std::vector<int> glyph{5, 2, 8, 3};\n    std::cout << width(glyph, 1, 4) << '\\n';\n}",
+  "caption": "The root splits [1,4) into [1,2) and [2,4). Their returned widths are 2 and 11. An empty slice such as [3,3) returns zero immediately.",
+  "output": "13",
+  "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::vector<int> times(n);\n    for (int& time : times) std::cin >> time;\n    // Split into ranges, count each half and combine them.\n}",
+  "solution": {
+    "title": "Merge into one shared scratch vector",
+    "note": "A smaller right value passes every remaining left value. Adding their count before advancing the right cursor avoids enumerating pairs. Equal arrivals take the left branch. The 64-bit result and reusable buffer give `O(n log n)` time and `O(n)` auxiliary storage.",
+    "code": "#include <iostream>\n#include <vector>\n\nlong long overtakes(std::vector<int>& times, std::vector<int>& scratch,\n                    int lo, int hi) {\n    if (hi - lo <= 1) return 0;\n    int mid = lo + (hi - lo) / 2;\n    long long total = overtakes(times, scratch, lo, mid);\n    total += overtakes(times, scratch, mid, hi);\n\n    int left = lo, right = mid;\n    for (int out = lo; out < hi; ++out) {\n        if (right == hi || (left < mid && times[left] <= times[right])) {\n            scratch[out] = times[left++];\n        } else {\n            total += mid - left;\n            scratch[out] = times[right++];\n        }\n    }\n    for (int i = lo; i < hi; ++i) times[i] = scratch[i];\n    return total;\n}\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::vector<int> times(n);\n    for (int& time : times) std::cin >> time;\n    std::vector<int> scratch(n);\n    std::cout << overtakes(times, scratch, 0, n) << '\\n';\n}"
+  }
+}

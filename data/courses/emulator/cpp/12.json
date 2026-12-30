@@ -1,0 +1,13 @@
+{
+  "title": "Put a coordinate conversion in one function",
+  "body": "You can give a calculation its own vocabulary. A function declares a return type, a name and a list of typed parameters. Passing an `unsigned` by value gives the function a local copy. A call returns a result without changing the caller’s coordinates.\n\nBelow, a photograph has five samples per row. Both the writer and reader need the same translation from a row and column to a flat position. Put the translation in one place and test it separately. This habit helps keep different addressing instructions consistent.",
+  "code": "#include <array>\n#include <iostream>\n\nunsigned offset(unsigned row, unsigned column) {\n    return row * 5 + column;\n}\n\nint main() {\n    std::array<unsigned, 15> photo{};\n    photo[offset(1, 4)] = 61;\n    for (unsigned row = 0; row < 3; ++row) {\n        unsigned i = offset(row, 4);\n        std::cout << i << ' ' << photo[i] << '\\n';\n    }\n}",
+  "caption": "The rightmost samples lie five positions apart. Only the middle row received a write. If you change the width to four, choose column 3 throughout. The three positions should become 3, 7 and 11.",
+  "output": "4 0\n9 61\n14 0",
+  "starter": "#include <array>\n#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    unsigned probe;\n    std::cin >> probe;\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        // TODO: Support the two immediate and two indexed instructions.\n    }\n}",
+  "solution": {
+    "title": "Use one effective address function",
+    "note": "The base and X are independent byte values. Their sum is at most 510. Reducing once gives an address in the array. Both instructions share that calculation, so two base and offset pairs can refer to the same cell.",
+    "code": "#include <array>\n#include <iostream>\n#include <sstream>\n#include <string>\n\nunsigned address(unsigned base, unsigned x) {\n    return (base + x) % 256;\n}\n\nint main() {\n    unsigned probe;\n    std::cin >> probe;\n    std::array<unsigned, 256> ram{};\n    unsigned a = 0, x = 0;\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        unsigned k = word & 255u;\n        switch (word >> 8) {\n        case 0x01: a = k; break;\n        case 0x02: x = k; break;\n        case 0x05: a = ram[address(k, x)]; break;\n        case 0x06: ram[address(k, x)] = a; break;\n        }\n    }\n    std::cout << a << ' ' << x << ' ' << ram[probe] << '\\n';\n}"
+  }
+}

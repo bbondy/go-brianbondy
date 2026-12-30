@@ -11,7 +11,8 @@
     "title": "Algorithms and Data Structures",
     "icon": "route",
     "description": "Build a transit planner. Start with arrays and queues, then search graphs, compare routes and handle missed connections.",
-    "lessons": 40
+    "lessons": 40,
+    "cpp": true
   },
   {
     "id": "assembly",
@@ -25,7 +26,8 @@
     "title": "Build an Emulator",
     "icon": "memory",
     "description": "Bring an 8-bit console to life. Implement its CPU, memory, buttons and display, then run and debug a game cartridge.",
-    "lessons": 30
+    "lessons": 30,
+    "cpp": true
   },
   {
     "id": "arcade",
@@ -39,7 +41,8 @@
     "title": "Write a Compiler",
     "icon": "terminal",
     "description": "Design a small programming language. Turn source text into a syntax tree, generate bytecode and run it on a virtual machine.",
-    "lessons": 30
+    "lessons": 30,
+    "cpp": true
   },
   {
     "id": "database",

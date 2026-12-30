@@ -1,0 +1,13 @@
+{
+  "title": "Read the last element before removing it",
+  "body": "The back of a vector can serve as the top of a stack. `push_back(value)` adds an element. `back()` gives access to the newest one. `pop_back()` removes that element and returns nothing. Copy a value you will need later before you remove it. A reference would cease to be valid.\n\nCheck `empty()` before reading or popping. The vector’s allocated capacity belongs to the host. A device’s own maximum size is a separate rule that you can enforce by comparing `size()` to its specified bound.",
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> plates;\n    plates.push_back(\"blue\");\n    plates.push_back(\"white\");\n    while (!plates.empty()) {\n        std::string plate = plates.back();\n        plates.pop_back();\n        std::cout << plate << ' ' << plates.size() << '\\n';\n    }\n}",
+  "caption": "The white plate is the first one lifted. Only blue remains. Add a red plate last and its output `red 2` comes before the original two lines. Each count describes the stack after removal.",
+  "output": "white 1\nblue 0",
+  "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    unsigned count;\n    std::cin >> count;\n    for (unsigned i = 0; i < count; ++i) {\n        unsigned pc, word;\n        std::cin >> std::dec >> pc >> std::hex >> word;\n        // TODO: Apply this operation and report its effect.\n    }\n}",
+  "solution": {
+    "title": "Save the advanced PC on a bounded vector",
+    "note": "The script supplies a fresh PC per operation. Restore decimal input mode before every PC because the previous word was hexadecimal. Check the stack limit before a push and emptiness before a pop. A failure leaves the stack intact and reports the advanced address. At most eight entries are live.",
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    unsigned count;\n    std::cin >> count;\n    std::vector<unsigned> stack;\n    for (unsigned i = 0; i < count; ++i) {\n        unsigned pc, word;\n        std::cin >> std::dec >> pc >> std::hex >> word;\n        pc = (pc + 2) % 256;\n\n        bool call = (word >> 8) == 0x24;\n        bool fault = call ? stack.size() == 8 : stack.empty();\n        if (!fault) {\n            if (call) {\n                stack.push_back(pc);\n                pc = word & 255u;\n            } else {\n                pc = stack.back();\n                stack.pop_back();\n            }\n        }\n        std::cout << (fault ? \"FAULT\" : \"RUN\") << ' '\n                  << pc << ' ' << stack.size() << '\\n';\n        if (fault) break;\n    }\n}"
+  }
+}

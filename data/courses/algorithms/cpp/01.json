@@ -1,0 +1,13 @@
+{
+  "title": "Read a stream into wide counters",
+  "body": "C++ starts at `int main()`. The header `<iostream>` declares `std::cin` for input and `std::cout` for output. The prefix `std::` identifies names from the standard library. The operator `>>` reads a value of the destination type, skipping whitespace between numbers. You can practice on fixed text with `std::istringstream` before switching to keyboard input.\n\nChoose a type large enough for the arithmetic itself. In a warehouse, 80,000 packs of 90,000 pins give a result larger than a signed 32-bit integer. Reading the operands into `long long` gives the multiplication at least 64 bits. Assigning an already overflowing `int` product to a larger variable would be too late.",
+  "code": "#include <iostream>\n#include <sstream>\n\nint main() {\n    std::istringstream invoice(\"80000 90000\");\n    long long packs, pins;\n    invoice >> packs >> pins;\n    std::cout << packs * pins << '\\n';\n}",
+  "caption": "The extraction chain fills packs first, then pins. Replace the space between the numbers with `\\n` inside the string. Reading across lines gives the same product. In the starter, the loop initializes the stop number once, tests the upper limit before every pass and uses `++stop` to advance by one. Its braces keep each pair of counts local to that pass.",
+  "output": "7200000000",
+  "starter": "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    for (int stop = 1; stop <= n; ++stop) {\n        long long off, on;\n        std::cin >> off >> on;\n        // Record the state after this stop.\n    }\n}",
+  "solution": {
+    "title": "A running record with one-based labels",
+    "note": "The load cannot be negative, so an initial peak of −1 guarantees the first stop is recorded. Strict improvement keeps the earlier label. This uses `O(n)` time and `O(1)` extra space.",
+    "code": "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    long long load = 0, peak = -1;\n    int first = 0;\n    for (int stop = 1; stop <= n; ++stop) {\n        long long off, on;\n        std::cin >> off >> on;\n        load += on - off;\n        if (load > peak) {\n            peak = load;\n            first = stop;\n        }\n    }\n    std::cout << peak << ' ' << first << '\\n';\n}"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Represent a subtree with two integers",
+  "body": "Sometimes a tree need not allocate a node per key. When its shape follows a fixed rule, a pair of bounds can describe each subtree implicitly. Use signed integers for small bounded positions when a search may set the high endpoint one below zero. An unsigned zero minus one would become a large positive value.\n\nIn the demo a shelf runs from label `lo` through `hi`, both inclusive. The expression `lo + (hi-lo)/2` stays inside a nonempty range and chooses the earlier label when there are two central ones. Parentheses matter because integer division truncates.",
+  "code": "#include <iostream>\n\nint main() {\n    int lo = 10;\n    for (int hi = 10; hi <= 13; ++hi) {\n        int middle = lo + (hi - lo) / 2;\n        std::cout << hi - lo + 1 << ' ' << middle << '\\n';\n    }\n}",
+  "caption": "A two-label shelf selects 10, and a four-label shelf selects 11. Try increasing the numerator by one. Only even-sized shelves switch to a different center.",
+  "output": "1 10\n2 10\n3 11\n4 11",
+  "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, queries;\n    std::cin >> n >> queries;\n    std::vector<int> ids(n);\n    for (int& id : ids) std::cin >> id;\n    while (queries--) {\n        int rank;\n        std::cin >> rank;\n        // Report the visited IDs.\n    }\n}",
+  "solution": {
+    "title": "An implicit balanced search tree",
+    "note": "The sorted slice determines both its root and its left subtree size. Rebase a one-based rank only when descending right. Sorting takes `O(n log n)` time and each path costs `O(log(n+1))` time including output. The vector uses `O(n)` space.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    int n, queries;\n    std::cin >> n >> queries;\n    std::vector<int> ids(n);\n    for (int& id : ids) std::cin >> id;\n    std::sort(ids.begin(), ids.end());\n    while (queries--) {\n        int rank;\n        std::cin >> rank;\n        int lo = 0, hi = n - 1;\n        bool first = true;\n        while (lo <= hi) {\n            int root = lo + (hi - lo) / 2;\n            if (!first) std::cout << ' ';\n            std::cout << ids[root];\n            first = false;\n            int rootRank = root - lo + 1;\n            if (rank == rootRank) break;\n            if (rank < rootRank) {\n                hi = root - 1;\n            } else {\n                rank -= rootRank;\n                lo = root + 1;\n            }\n        }\n        std::cout << '\\n';\n    }\n}"
+  }
+}

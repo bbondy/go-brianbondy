@@ -1,0 +1,13 @@
+{
+  "title": "Inspect both pieces of an insertion result",
+  "body": "Inserting a value into a set answers two questions. Where is the stored entry? Did this operation add it? The return value is a pair. Its `first` member is an iterator, a handle to the entry. Its `second` member is a boolean flag.\n\nC++17 structured bindings let you name those parts with `auto [position, added]`. Read the item at a valid iterator with `*position`. When you need only the boolean, accessing `.second` directly is fine.\n\nWhen a declaration changes the symbol table, its insertion result also tells you whether that particular spelling was already present.",
+  "code": "#include <iostream>\n#include <set>\n#include <vector>\n\nusing std::vector;\n\nint main() {\n    std::set<int> seats = {2, 6};\n    vector<int> arrivals = {4, 2, 4};\n    for (int seat : arrivals) {\n        auto [position, added] = seats.insert(seat);\n        std::cout << *position << ' ' << (added ? \"new\" : \"held\") << '\\n';\n    }\n    std::cout << seats.size() << '\\n';\n}",
+  "caption": "The first reservation grows the set. Both later calls point to existing entries. Replace the last arrival with 9 and the last two lines become `9 new` and `4`.",
+  "output": "4 new\n2 held\n4 held\n3",
+  "starter": "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n\n    // Process the n events in order.\n}",
+  "solution": {
+    "title": "Use the result of inserting a declaration",
+    "note": "The second member of the insertion result is false for a duplicate. Other events perform a read-only lookup. The first failure returns immediately, so later definitions cannot change an earlier verdict. Each event costs O(log d) string comparisons for d distinct names.",
+    "code": "#include <iostream>\n#include <set>\n#include <string>\n\nusing std::string;\n\nint main() {\n    int n;\n    std::cin >> n;\n\n    std::set<string> known;\n    for (int i = 1; i <= n; ++i) {\n        string event, name;\n        std::cin >> event >> name;\n        if (event == \"DEF\") {\n            if (!known.insert(name).second) {\n                std::cout << \"DUPLICATE \" << i << '\\n';\n                return 0;\n            }\n        } else if (!known.count(name)) {\n            std::cout << \"UNKNOWN \" << i << '\\n';\n            return 0;\n        }\n    }\n    std::cout << \"OK \" << known.size() << '\\n';\n}"
+  }
+}

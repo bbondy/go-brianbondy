@@ -1,0 +1,13 @@
+{
+  "title": "See what a shift really moves",
+  "body": "`std::bitset<N>` displays exactly N binary positions, highest first. Construct one from an integer to inspect the low N bits without changing the integer itself. That distinction matters whenever the modelled value has fewer bits than the host variable.\n\nWith unsigned operands, shifting right brings zeroes in from the left. Shift counts must be smaller than the type’s width. Compound assignment, such as `value >>= 2`, stores the shifted value back into the same variable. Draw the old pattern before doing that if you need to remember any lost bits.",
+  "code": "#include <bitset>\n#include <iostream>\n\nint main() {\n    unsigned stencil = 0b1101u;\n    unsigned shifted = stencil << 2;\n    std::cout << std::bitset<6>(shifted) << '\\n';\n    std::cout << std::bitset<4>(shifted) << '\\n';\n    shifted >>= 2;\n    std::cout << shifted << '\\n';\n}",
+  "caption": "The shift produces 52. In six places it reads `110100`, and a four-place view shows only `0100`. The variable still holds 52, so shifting it back gives 13. Insert `shifted &= 15u;` before the right shift and the last line changes to 1.",
+  "output": "110100\n0100\n13",
+  "starter": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    unsigned a, carry;\n    std::cin >> a >> carry;\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        // TODO: Apply one logic or shift instruction. Print the final state after the loop.\n    }\n}",
+  "solution": {
+    "title": "Write C only inside the shift cases",
+    "note": "The rightmost and leftmost bits are at positions zero and seven. Extract the departing bit before changing A. Only SHL can create a ninth bit, so mask it back to a byte. Compound XOR, AND and OR update A alone.",
+    "code": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    unsigned a, carry;\n    std::cin >> a >> carry;\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        unsigned k = word & 255u;\n        switch (word >> 8) {\n        case 0x12: a ^= k; break;\n        case 0x13: a &= k; break;\n        case 0x14: a |= k; break;\n        case 0x15:\n            carry = a >> 7;\n            a = (a << 1) & 255u;\n            break;\n        case 0x16:\n            carry = a & 1u;\n            a >>= 1;\n            break;\n        }\n    }\n    std::cout << a << ' ' << carry << '\\n';\n}"
+  }
+}

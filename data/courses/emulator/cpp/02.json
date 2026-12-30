@@ -1,0 +1,13 @@
+{
+  "title": "Choose the base when you read",
+  "body": "The letters in a hex number are part of its written form. Put `std::hex` before a number in a stream to interpret the digits in base sixteen. Use `std::dec` to return that stream to decimal. This setting stays with the stream. Reading in hex leaves the separate output stream free to print in its usual decimal format.\n\n`std::istringstream` from `<sstream>` behaves like a small input file made from a string. It uses the same `>>` operations as `std::cin`. For a numerical byte, use `unsigned`, a nonnegative integer type. Reading into `unsigned char` would consume a single character.",
+  "code": "#include <iostream>\n#include <sstream>\n\nint main() {\n    std::istringstream label(\"1C 10 10\");\n    unsigned rack, shelf, box;\n    label >> std::hex >> rack >> shelf >> std::dec >> box;\n    std::cout << rack << ' ' << shelf << ' ' << box << '\\n';\n}",
+  "caption": "The rack is one sixteen plus twelve. The first `10` is read in hex and the second in decimal. Remove `std::dec >>` and predict which value changes. The box number becomes 16 too.",
+  "output": "28 16 10",
+  "starter": "#include <iostream>\n\nint main() {\n    unsigned value;\n    std::cin >> std::hex >> value;\n\n    // TODO: Print the value and its two four-bit fields in decimal.\n}",
+  "solution": {
+    "title": "Count groups of sixteen",
+    "note": "Both fields fit in four bits. Integer division counts complete groups, and the remainder gives the units. A leading zero in the input simply means there are no complete groups.",
+    "code": "#include <iostream>\n\nint main() {\n    unsigned value;\n    std::cin >> std::hex >> value;\n    unsigned high = value / 16;\n    unsigned low = value % 16;\n    std::cout << value << ' ' << high << ' ' << low << '\\n';\n}"
+  }
+}

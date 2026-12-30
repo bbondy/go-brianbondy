@@ -1,0 +1,13 @@
+{
+  "title": "Insert a key once and inspect the outcome",
+  "body": "An ordered map’s `emplace(key, value)` returns a pair. The first component points to the stored entry. The second is true when a new key was inserted, false when that key was already present. With a structured binding you can name both results and handle the two cases without a second search.\n\nThe demo catalogs painted tiles. The first color recorded for a serial number should survive any attempted duplicate. If a different policy required changing that color, the iterator would give direct access through `position->second`.",
+  "code": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<int, std::string> colors;\n    colors.emplace(17, \"blue\");\n    auto [position, inserted] = colors.emplace(17, \"gold\");\n    std::cout << inserted << ' ' << position->second << '\\n';\n}",
+  "caption": "The key 17 already exists. The returned iterator still points at blue. Change the second key to 18 and the output becomes 1 gold.",
+  "output": "0 blue",
+  "starter": "#include <iostream>\n\nint main() {\n    int n, m;\n    std::cin >> n >> m;\n    for (int i = 0; i < m; ++i) {\n        int u, v, time;\n        std::cin >> u >> v >> time;\n        // Incorporate this directed ride.\n    }\n}",
+  "solution": {
+    "title": "A vector of ordered destination maps",
+    "note": "Each origin owns an independent map. A duplicate updates the stored duration only when shorter. Map traversal supplies ascending destination IDs, including a natural empty row. Time is `O(n + m log(n+1))` and storage `O(n+m)`.",
+    "code": "#include <iostream>\n#include <map>\n#include <vector>\n\nint main() {\n    int n, m;\n    std::cin >> n >> m;\n    std::vector<std::map<int, int>> routes(n + 1);\n    for (int i = 0; i < m; ++i) {\n        int u, v, time;\n        std::cin >> u >> v >> time;\n        auto [it, inserted] = routes[u].emplace(v, time);\n        if (!inserted && time < it->second) it->second = time;\n    }\n    for (int u = 1; u <= n; ++u) {\n        std::cout << routes[u].size();\n        for (const auto& [v, time] : routes[u]) {\n            std::cout << ' ' << v << ' ' << time;\n        }\n        std::cout << '\\n';\n    }\n}"
+  }
+}

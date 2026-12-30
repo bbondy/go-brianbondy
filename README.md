@@ -61,6 +61,10 @@ debugging workshops. The server creates it on first download. Run
 `python3 scripts/check_workbooks.py --debugging` to verify both versions
 of each workshop program.
 
+Algorithms, the emulator and the compiler include [C++17 companion lessons](data/courses/CPP.md).
+Use `python3 scripts/check_workbooks.py --cpp` to compile every companion starter
+and verify the examples and solutions.
+
 Run `python3 scripts/check_workbooks.py` on reviewed sources to run the
 reference solutions against every sample, checker case and final exercise.
 Provide one or more course IDs to limit the run. For example,

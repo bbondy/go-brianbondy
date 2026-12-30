@@ -1,0 +1,13 @@
+{
+  "title": "Take a substring using a start and a length",
+  "body": "A string is a sequence of characters. Its first index is zero and its last usable character is one position before `size()`. The unsigned type `std::size_t` can represent the size of an object. A `using` declaration lets the example spell that type `size_t`. Use it for indices into a string.\n\nA slice often begins at one position and ends just before another. Draw a line at those two boundaries. The distance between them is the number of characters inside. That count goes in the second argument of `substr`. Swapping the two boundaries can turn unsigned subtraction into a surprisingly large count.\n\nDuring scanning, a cursor often ends just beyond the item it has recognized. Keep the starting position as well if you need the original spelling.",
+  "code": "#include <cstddef>\n#include <iostream>\n#include <string>\n\nusing std::size_t;\nusing std::string;\n\nint main() {\n    string ticket = \"VIP-BLUE-9\";\n    size_t first = 4;\n    size_t past = 8;\n    string band = ticket.substr(first, past - first);\n    std::cout << band << '\\n';\n    std::cout << ticket[past] << '\\n';\n}",
+  "caption": "The four positions 4, 5, 6 and 7 spell BLUE. Position 8 holds the next dash. Set `past` to 7 to get BLU followed by E on its own line.",
+  "output": "BLUE\n-",
+  "starter": "#include <iostream>\n#include <string>\n\nusing std::string;\n\nint main() {\n    string line;\n    std::getline(std::cin, line);\n\n    // Report the digit runs in line.\n}",
+  "solution": {
+    "title": "Keep a slice and a running value",
+    "note": "A run has two useful representations. The substring keeps the zeros while the arithmetic accumulator has a numeric value. A twelve-digit number fits in `long long`. Each digit contributes once, so the scan and the total amount of copied text are both linear in the line length.",
+    "code": "#include <cstddef>\n#include <iostream>\n#include <string>\n\nusing std::size_t;\nusing std::string;\n\nbool digit(char c) {\n    return '0' <= c && c <= '9';\n}\n\nint main() {\n    string line;\n    std::getline(std::cin, line);\n\n    bool found = false;\n    size_t i = 0;\n    while (i < line.size()) {\n        if (!digit(line[i])) {\n            ++i;\n            continue;\n        }\n        size_t start = i;\n        long long value = 0;\n        while (i < line.size() && digit(line[i])) {\n            value = 10 * value + (line[i] - '0');\n            ++i;\n        }\n        std::cout << start << ' ' << line.substr(start, i - start)\n                  << ' ' << value << '\\n';\n        found = true;\n    }\n    if (!found) std::cout << \"EMPTY\\n\";\n}"
+  }
+}

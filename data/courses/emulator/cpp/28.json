@@ -1,0 +1,13 @@
+{
+  "title": "Keep a long digit sequence as text",
+  "body": "A recording that begins with several zeros loses information when read as one integer. A `std::string` preserves every symbol and allows a loop to stop before consuming the whole sequence. A `char` in such a loop holds a character code. The character `'2'` and the number `2` are different values.\n\nDecimal digit characters have consecutive codes in C++. For a known digit, subtract `'0'` to recover its numeric value. This gives you a convenient index into a small table. Keep ordinary text in its character form if you only need to compare it against another character.",
+  "code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string punches = \"00317\";\n    int total = 0;\n    int tickets = 0;\n    for (char symbol : punches) {\n        int points = symbol - '0';\n        total += points;\n        ++tickets;\n        if (total >= 4) break;\n    }\n    std::cout << tickets << ' ' << total << '\\n';\n}",
+  "caption": "The first two tickets score nothing but still take time. The fourth ticket reaches the threshold exactly. The last ticket remains unused. Try `\"00307\"` and the result becomes `5 10`.",
+  "output": "4 4",
+  "starter": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string recording;\n    std::cin >> recording;\n\n    // TODO: Follow the game rules and print the result of this recording.\n}",
+  "solution": {
+    "title": "Compare columns on each eighth frame",
+    "note": "A single frame count supplies the rhythm of the fall. Each digit moves the catcher before the possible landing. A miss leaves the final position intact and stops immediately. At most 125 catches fit in the recording, so the score never reaches a byte wrap. The simulation uses constant state beyond the input.",
+    "code": "#include <array>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::string recording;\n    std::cin >> recording;\n\n    constexpr std::array<int, 4> motion = {0, -1, 1, 0};\n    int catcher = 7, target = 9;\n    unsigned frames = 0, score = 0;\n    std::string status = \"WAIT\";\n    for (char digit : recording) {\n        ++frames;\n        int keys = digit - '0';\n        catcher = (catcher + motion[keys] + 16) % 16;\n        if (frames % 8 != 0) continue;\n\n        if (catcher != target) {\n            status = \"STOP\";\n            break;\n        }\n        ++score;\n        target = (target + 5) % 16;\n    }\n    std::cout << status << ' ' << frames << ' '\n              << score << ' ' << catcher << '\\n';\n}"
+  }
+}

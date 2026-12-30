@@ -49,7 +49,13 @@ type courseSolution struct {
 	Code  string `json:"code"`
 }
 
+type cppLesson struct {
+	Title, Body, Code, Caption, Output, Starter string
+	Solution                                    courseSolution
+}
+
 type sourceLesson struct {
+	CPP                                                              *cppLesson
 	Number, Unit                                                     int
 	Dir, Title, Goal, Task, Input, Output, Hint, Why, Build, Starter string
 	Sample                                                           struct{ Input, Output, Explanation string }
@@ -123,6 +129,14 @@ func studyPack(info courseInfo, files map[string][]byte) ([]byte, error) {
 		lesson.Dir = fmt.Sprintf("lessons/%02d/", lesson.Number)
 		if err := json.Unmarshal(files[fmt.Sprintf("solution-%d.json", lesson.Number)], &lesson.Solutions); err != nil {
 			return nil, err
+		}
+		if lesson.CPP != nil {
+			if err := json.Unmarshal(files[fmt.Sprintf("cpp-solution-%d.json", lesson.Number)], &lesson.CPP.Solution); err != nil {
+				return nil, err
+			}
+			if err := write(lesson.Dir+"solution.cpp", []byte(strings.TrimRight(lesson.CPP.Starter, "\n")+"\n")); err != nil {
+				return nil, err
+			}
 		}
 		for _, item := range []struct{ name, data string }{
 			{"solution." + ext, lesson.Starter},

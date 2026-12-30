@@ -1,0 +1,13 @@
+{
+  "title": "Index a small table of choices",
+  "body": "When an input has just a few consecutive values starting at zero, an array can hold one decision per input. In a `constexpr` array you write these entries once, in index order. Its contents are fixed at compile time. Verify the range of the index before choosing this representation. Here all inputs have promised bounds.\n\nPick an element type that can express every outcome. A zero-based index can select a negative change. If a change can be negative, signed arithmetic throughout the calculation avoids an unexpected conversion to unsigned.",
+  "code": "#include <array>\n#include <iostream>\n\nint main() {\n    constexpr std::array<int, 3> adjustment = {-4, 0, 6};\n    std::array<unsigned, 4> orders = {2, 1, 0, 0};\n    int balance = 10;\n    for (unsigned code : orders) {\n        balance += adjustment[code];\n        std::cout << balance << '\\n';\n    }\n}",
+  "caption": "The request numbered 2 adds six, the next does nothing and two identical requests each subtract four. Change the final request to 1 and the last balance remains 12. The order of entries in the adjustment table defines the meaning of each code.",
+  "output": "16\n16\n12\n8",
+  "starter": "#include <array>\n#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    int column;\n    std::cin >> column;\n    unsigned keys;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> keys) {\n        // TODO: Process a frame and emit its column.\n    }\n}",
+  "solution": {
+    "title": "Look up a signed displacement",
+    "note": "Read one independent sample per frame. Adding one full width before taking the remainder keeps a left step from zero nonnegative. The Boolean tracks whether the next number needs a preceding space, so the report has no trailing separator.",
+    "code": "#include <array>\n#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    constexpr std::array<int, 4> motion = {0, -1, 1, 0};\n    int column;\n    std::cin >> column;\n    bool first = true;\n    unsigned keys;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> keys) {\n        column = (column + motion[keys] + 16) % 16;\n        if (!first) std::cout << ' ';\n        std::cout << column;\n        first = false;\n    }\n    std::cout << '\\n';\n}"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Give one array cell a local name",
+  "body": "A reference such as `unsigned& selected = stock[1];` binds a name to a particular object. Assignment through that name updates the original cell. Without the `&` the declaration would instead make a separate copy. This is a useful distinction when one calculation needs both an old reading and a way to update the device.\n\nA reference stays attached to its original cell even if you later change the index variable. Keep references short lived and use them only while the underlying object still exists. Here the fixed array lives for the whole demo.",
+  "code": "#include <array>\n#include <iostream>\n\nint main() {\n    std::array<unsigned, 3> stock = {5, 8, 2};\n    unsigned bin = 1;\n    unsigned& selected = stock[bin];\n    unsigned ticket = selected;\n    bin = 2;\n    selected += stock[bin];\n    std::cout << ticket << ' ' << stock[1] << ' ' << stock[2] << '\\n';\n}",
+  "caption": "The ticket keeps the original count of eight. The reference still writes to bin 1, now holding ten. Remove the reference marker and the stock counts stay at eight and two.",
+  "output": "8 10 2",
+  "starter": "#include <array>\n#include <iostream>\n\nint main() {\n    unsigned count;\n    std::cin >> count;\n    for (unsigned i = 0; i < count; ++i) {\n        unsigned a, x;\n        std::cin >> a >> x;\n        // TODO: Plot on the persistent screen and report this change.\n    }\n}",
+  "solution": {
+    "title": "Bind the destination before toggling",
+    "note": "Wrap the coordinates independently. Dividing the column by eight selects a byte, and its remainder moves the high-bit mask. The local reference lets the read, the toggle and the report use exactly the same cell. Each plot uses constant work.",
+    "code": "#include <array>\n#include <iostream>\n\nint main() {\n    std::array<unsigned, 256> ram{};\n    unsigned count;\n    std::cin >> count;\n    for (unsigned i = 0; i < count; ++i) {\n        unsigned a, x;\n        std::cin >> a >> x;\n        unsigned column = a % 16;\n        unsigned row = x % 8;\n        unsigned address = 240 + 2 * row + column / 8;\n        unsigned mask = 128u >> (column % 8);\n\n        unsigned& cell = ram[address];\n        bool carry = (cell & mask) != 0;\n        cell ^= mask;\n        std::cout << address << ' ' << cell << ' ' << carry << '\\n';\n    }\n}"
+  }
+}

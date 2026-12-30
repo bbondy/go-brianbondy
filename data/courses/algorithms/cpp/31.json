@@ -1,0 +1,13 @@
+{
+  "title": "Bound every addition before the next one",
+  "body": "A residue is the remainder after division by a fixed modulus. For nonnegative integers you can reduce each addend first and reduce their sum again. The discarded multiples of the modulus would disappear in the final remainder anyway. A `constexpr` variable gives the constant a name and fixes its value at compile time.\n\nThe intermediate sum must fit before `%` runs. Two residues below 1,000,000,007 sum to at most 2,000,000,012, within a signed 32-bit integer. A different counting rule with more incoming terms may need a wider type or more frequent reductions.",
+  "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    constexpr int period = 17;\n    int marker = 14;\n    std::vector<int> advances{8, 35, 16};\n    for (int step : advances) {\n        marker = (marker + step % period) % period;\n        std::cout << marker << '\\n';\n    }\n}",
+  "caption": "On a 17-position dial, 35 advances one extra slot after two full turns. Replace 35 with 1 and the trace stays the same.",
+  "output": "5\n6\n5",
+  "starter": "#include <iostream>\n#include <string>\n\nint main() {\n    int height, width;\n    std::cin >> height >> width;\n    for (int y = 0; y < height; ++y) {\n        std::string row;\n        std::cin >> row;\n        // Process one row of crossings.\n    }\n}",
+  "solution": {
+    "title": "Overwrite counts from left to right",
+    "note": "Before a cell is updated, its column still holds the previous row’s count while the preceding column already holds the new row’s count. Seed one path into the first cell and let a blockage erase it. Time is `O(hw)` and storage `O(w)`.",
+    "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    int height, width;\n    std::cin >> height >> width;\n    constexpr int mod = 1000000007;\n    std::vector<int> paths(width);\n    paths[0] = 1;\n    for (int y = 0; y < height; ++y) {\n        std::string row;\n        std::cin >> row;\n        for (int x = 0; x < width; ++x) {\n            if (row[x] == '#') paths[x] = 0;\n            else if (x > 0) paths[x] = (paths[x] + paths[x - 1]) % mod;\n        }\n    }\n    std::cout << paths.back() << '\\n';\n}"
+  }
+}

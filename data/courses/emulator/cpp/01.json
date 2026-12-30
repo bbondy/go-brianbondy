@@ -1,0 +1,13 @@
+{
+  "title": "What does a negative remainder mean?",
+  "body": "A program can use a wider integer than the machine it models. `long` comfortably holds a million in either direction on every C++17 implementation. A declaration such as `long change = -13;` sets both a type and a starting value. In your starter, `std::cin >>` reads values from standard input and `std::cout <<` writes them. Use `'\\n'` to finish a line.\n\nInteger division rounds toward zero. The remainder operator `%` gives the part left over. To see the sign rule, imagine paying a debt with whole rolls of five coins. You may have a negative balance left. A register needs a nonnegative position, so notice exactly how far below zero a remainder can go.",
+  "code": "#include <iostream>\n\nint main() {\n    long balance = -13;\n    long rolls = balance / 5;\n    long loose = balance % 5;\n    std::cout << rolls << ' ' << loose << '\\n';\n    std::cout << 5 * rolls + loose << '\\n';\n}",
+  "caption": "Two full rolls account for −10, leaving −3. The second line rebuilds the balance. Try −15. There is no loose change, so the first line becomes `-3 0`. For a divisor of five, a nonzero remainder always has magnitude at most four.",
+  "output": "-2 -3\n-13",
+  "starter": "#include <iostream>\n\nint main() {\n    long a, change;\n    std::cin >> a >> change;\n\n    // TODO: Apply the edit and print the stored byte.\n}",
+  "solution": {
+    "title": "Normalize the signed remainder",
+    "note": "The addition fits in `long`. Its remainder is between −255 and 255. One adjustment handles any negative result, including edits larger than a full turn. An exact multiple already has remainder zero.",
+    "code": "#include <iostream>\n\nint main() {\n    long a, change;\n    std::cin >> a >> change;\n\n    long stored = (a + change) % 256;\n    if (stored < 0) {\n        stored += 256;\n    }\n    std::cout << stored << '\\n';\n}"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Allocate exactly the slots you index",
+  "body": "A `std::vector<T>` owns a sequence of elements of type `T`. In `std::vector<int> shelf(4)` the parentheses request four integers, each initially zero. In `shelf{4}` the braces describe the contents, so the vector has just one element whose value is four. Decide how many slots your table needs before reaching for brackets.\n\nIn a range loop `int& item` refers to the current element. Assigning through that reference changes the vector. Removing the ampersand creates a local copy, useful for reading but ineffective for filling a table. Indices begin at zero, and `at` checks them while you experiment.",
+  "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> shelf(4);\n    int label = 10;\n    for (int& item : shelf) {\n        item = label;\n        label += 10;\n    }\n    std::cout << shelf.at(0) << ' ' << shelf.at(3) << '\\n';\n}",
+  "caption": "The four references write 10, 20, 30 and 40 into the shelf. Try `shelf.at(2)` in place of the final lookup to read 30. The starter uses `while (queries--)`. The condition sees the old value, then subtracts one. Starting with three queries runs the body for 3, 2 and 1. The zero test ends the loop, so the counter is no longer needed afterward.",
+  "output": "10 40",
+  "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, queries;\n    std::cin >> n >> queries;\n    std::vector<long long> values(n);\n    for (long long& x : values) std::cin >> x;\n    while (queries--) {\n        int left, right;\n        std::cin >> left >> right;\n        // Answer a one-based inclusive range.\n    }\n}",
+  "solution": {
+    "title": "A slot for each boundary",
+    "note": "Reserve index zero for the empty prefix by constructing n+1 elements. Build directly from the input in `O(n)` time and `O(n)` memory. Each query takes `O(1)` time.",
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, queries;\n    std::cin >> n >> queries;\n    std::vector<long long> prefix(n + 1);\n    for (int i = 1; i <= n; ++i) {\n        long long boarded;\n        std::cin >> boarded;\n        prefix[i] = prefix[i - 1] + boarded;\n    }\n    while (queries--) {\n        int left, right;\n        std::cin >> left >> right;\n        std::cout << prefix[right] - prefix[left - 1] << '\\n';\n    }\n}"
+  }
+}

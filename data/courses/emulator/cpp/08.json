@@ -1,0 +1,13 @@
+{
+  "title": "Test a threshold before changing the units",
+  "body": "An unsigned quantity has no negative values. In C++, subtracting a larger unsigned quantity wraps according to the host type’s width. That can conceal a shortage before you have tested it. Compare the original numbers while they still have a clear meaning.\n\nA `const` variable is initialized once. A descriptive name for the old value or a wider intermediate can keep an update in the right order. The conditional expression `test ? first : second` evaluates just the chosen alternative. Here it lets us stay in the nonnegative range on either path.",
+  "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    const std::vector<unsigned> orders = {8, 12, 15};\n    const unsigned stock = 12;\n    for (unsigned requested : orders) {\n        bool enough = stock >= requested;\n        unsigned left = enough ? stock - requested : 0;\n        std::cout << enough << ' ' << left << '\\n';\n    }\n}",
+  "caption": "Each order tests the same stock. Serving exactly 12 and refusing 15 both leave a displayed surplus of zero. The Boolean distinguishes the two situations. Try a request of zero. It prints `1 12`.",
+  "output": "1 4\n1 0\n0 0",
+  "starter": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    unsigned a;\n    std::cin >> a;\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        // TODO: Update the accumulator and report both outputs.\n    }\n}",
+  "solution": {
+    "title": "Keep the old accumulator through both decisions",
+    "note": "For ADD the full sum is at most 510. For SUB, adding one turn before subtracting keeps the intermediate between 1 and 511 without changing the stored byte. The no-borrow comparison uses the original A. Each iteration writes its own flag.",
+    "code": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    unsigned a;\n    std::cin >> a;\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        const unsigned k = word & 255u;\n        bool carry;\n        if ((word >> 8) == 0x10) {\n            const unsigned sum = a + k;\n            carry = sum >= 256;\n            a = sum % 256;\n        } else {\n            carry = a >= k;\n            a = (a + 256 - k) % 256;\n        }\n        std::cout << a << ' ' << carry << '\\n';\n    }\n}"
+  }
+}

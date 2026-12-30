@@ -1,0 +1,13 @@
+{
+  "title": "Know when a vector has an element",
+  "body": "A `std::vector<T>` stores a sequence of values of type `T`. It starts empty when you leave off the initializer. Each `push_back` appends one element. Its `size()` counts elements. Index zero names the first, so the last legal index is strictly smaller than the size. Reading beyond that with `[]` has undefined behavior.\n\nOur loader uses `std::ws` to consume whitespace left after reading a number, then `getline` reads the next nonempty line. Each four-digit hex number fits in an `unsigned`. That makes a vector of words convenient even though the guest counts bytes.",
+  "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<unsigned> prices;\n    prices.push_back(17);\n    prices.push_back(23);\n    for (unsigned slot = 0; slot < 3; ++slot) {\n        if (slot < prices.size()) {\n            std::cout << prices[slot] << '\\n';\n        } else {\n            std::cout << \"vacant\\n\";\n        }\n    }\n}",
+  "caption": "There are two elements. Slot 2 takes the vacant path without ever reading past the vector. Add `prices.push_back(42);` before the loop and the third line becomes 42.",
+  "output": "17\n23\nvacant",
+  "starter": "#include <iostream>\n#include <sstream>\n#include <string>\n#include <vector>\n\nint main() {\n    unsigned pc;\n    std::cin >> pc;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    std::vector<unsigned> rom;\n    unsigned word;\n    while (input >> std::hex >> word) {\n        rom.push_back(word);\n    }\n\n    // TODO: Check the fetch and print the result with PC.\n}",
+  "solution": {
+    "title": "Validate a byte address before indexing",
+    "note": "Reject odd addresses before using the quotient as a word index. One in-range element holds both required bytes. The fetch takes constant time after the linear load. Return to decimal formatting for PC.",
+    "code": "#include <iomanip>\n#include <iostream>\n#include <sstream>\n#include <string>\n#include <vector>\n\nint main() {\n    unsigned pc;\n    std::cin >> pc;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    std::vector<unsigned> rom;\n    unsigned word;\n    while (input >> std::hex >> word) {\n        rom.push_back(word);\n    }\n\n    unsigned index = pc / 2;\n    if (pc % 2 != 0 || index >= rom.size()) {\n        std::cout << \"FAULT \" << pc << '\\n';\n        return 0;\n    }\n\n    unsigned next = (pc + 2) % 256;\n    std::cout << std::uppercase << std::hex << std::setfill('0')\n              << std::setw(4) << rom[index] << ' ' << std::dec << next << '\\n';\n}"
+  }
+}

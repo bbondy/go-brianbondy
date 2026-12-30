@@ -1,0 +1,13 @@
+{
+  "title": "Write a decision as a Boolean function",
+  "body": "Give a yes-or-no question a function that returns `bool`. Each path should return an answer. Use `&&` when both conditions must hold, `||` for either and `!` to reverse a truth value. Logical operators combine decisions. A bitwise operation on the original numbers answers a different question.\n\nC++ evaluates the left side of `&&` and `||` first. When that answer is enough, it skips the other side. Keep changes to your registers outside a decision function so a skipped test cannot also skip an essential update.",
+  "code": "#include <iostream>\n\nbool ring(unsigned hour, bool weekend) {\n    bool morning = hour == 7 && !weekend;\n    return morning || hour == 9;\n}\n\nint main() {\n    std::cout << ring(7, false) << '\\n';\n    std::cout << ring(7, true) << '\\n';\n    std::cout << ring(9, false) << '\\n';\n}",
+  "caption": "The early bell rings only on weekdays. The late bell rings every day. Changing the final call to `ring(9, true)` leaves the result unchanged. Try writing the four-row truth table for the two hours.",
+  "output": "1\n0\n1",
+  "starter": "#include <iostream>\n\nint main() {\n    unsigned pc, a, carry, word;\n    std::cin >> pc >> a >> carry >> std::hex >> word;\n\n    // TODO: Choose the next PC for this branch.\n}",
+  "solution": {
+    "title": "Ask whether to take the branch",
+    "note": "Each supported opcode has a specific predicate. The caller computes the normal next PC and replaces it only on a taken branch. A target can be odd at this stage because the next fetch lies outside this exercise.",
+    "code": "#include <iostream>\n\nbool take(unsigned op, unsigned a, unsigned carry) {\n    switch (op) {\n    case 0x20: return true;\n    case 0x21: return a == 0;\n    case 0x22: return a != 0;\n    case 0x23: return carry == 1;\n    default: return false;\n    }\n}\n\nint main() {\n    unsigned pc, a, carry, word;\n    std::cin >> pc >> a >> carry >> std::hex >> word;\n\n    unsigned next = (pc + 2) % 256;\n    if (take(word >> 8, a, carry)) {\n        next = word & 255u;\n    }\n    std::cout << next << '\\n';\n}"
+  }
+}

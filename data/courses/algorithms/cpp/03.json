@@ -1,0 +1,13 @@
+{
+  "title": "Use short-circuit tests to protect a cursor",
+  "body": "An index is allowed to reach the end of a vector as a stopping position. Reading the element at that position would be invalid. C++ evaluates the left operand of `&&` first. When it is false, the right operand is skipped. Put a bounds check on the left whenever the right side reads an element that might be absent.\n\nThe demo skips a run of damaged measurements marked −1. The cursor uses `std::size_t`, the unsigned type normally returned by `size()`. Avoid subtracting one from it when it could be zero. The exercise uses signed indices bounded by the input count.",
+  "code": "#include <cstddef>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> readings{-1, -1, 42};\n    std::size_t pos = 0;\n    while (pos < readings.size() && readings[pos] == -1) {\n        ++pos;\n    }\n    std::cout << pos << '\\n';\n}",
+  "caption": "At index 2 the bounds test passes and the marker test fails. Replace 42 with −1. The loop then stops at index 3 without reading a fourth entry.",
+  "output": "2",
+  "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, width;\n    std::cin >> n >> width;\n    std::vector<int> taps(n);\n    for (int& minute : taps) std::cin >> minute;\n    // Track an interval of eligible tap indices.\n}",
+  "solution": {
+    "title": "A forward-only right boundary",
+    "note": "For each first occurrence of a start minute, advance the exclusive right index to the first excluded tap. Duplicated starts share that window and need one evaluation. Both boundaries advance at most n times, giving `O(n)` time and `O(n)` input storage.",
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, width;\n    std::cin >> n >> width;\n    std::vector<int> taps(n);\n    for (int& minute : taps) std::cin >> minute;\n    int best = 0, start = 0, right = 0;\n    for (int left = 0; left < n; ++left) {\n        if (left > 0 && taps[left] == taps[left - 1]) continue;\n        while (right < n && taps[right] - taps[left] < width) {\n            ++right;\n        }\n        if (right - left > best) {\n            best = right - left;\n            start = taps[left];\n        }\n    }\n    std::cout << best << ' ' << start << '\\n';\n}"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Wrap a nonnegative offset with remainder",
+  "body": "The operator `%` gives the remainder of integer division. For a nonnegative dividend and a positive divisor c, the result lies from zero through c−1. Adding any whole multiple of c makes another lap around a circular arrangement and returns to the same physical position.\n\nTake care with negative movement. C++ division truncates toward zero, so `-1 % 5` gives −1. For a one-step backward move from a valid index, add the period before subtracting one. The loading platform needs only forward motion, which keeps the remainder safe.",
+  "code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string dial = \"ABCDE\";\n    int slot = 4;\n    for (int step = 0; step < 3; ++step) {\n        std::cout << dial[slot] << '\\n';\n        slot = (slot + 2) % 5;\n    }\n}",
+  "caption": "Positions 4, 6 and 8 reduce to 4, 1 and 3. The parentheses make the addition happen before the remainder. Without them, the second access would be outside the dial.",
+  "output": "E\nB\nD",
+  "starter": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    int capacity, queries;\n    std::cin >> capacity >> queries;\n    std::vector<int> slots(capacity);\n    while (queries--) {\n        std::string op;\n        std::cin >> op;\n        if (op == \"JOIN\") {\n            int id;\n            std::cin >> id;\n            // Report the outcome of this join.\n        } else {\n            // Dispatch if possible.\n        }\n    }\n}",
+  "solution": {
+    "title": "Head index plus occupancy",
+    "note": "Keeping the number of live entries distinguishes a full ring from an empty one when the next insertion position equals the head. Initialization costs `O(c)`, each operation costs `O(1)` and storage is `O(c)`.",
+    "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    int capacity, queries;\n    std::cin >> capacity >> queries;\n    std::vector<int> slots(capacity);\n    int head = 0, used = 0;\n    while (queries--) {\n        std::string op;\n        std::cin >> op;\n        if (op == \"JOIN\") {\n            int id;\n            std::cin >> id;\n            if (used == capacity) {\n                std::cout << \"FULL\\n\";\n            } else {\n                slots[(head + used) % capacity] = id;\n                ++used;\n                std::cout << \"OK\\n\";\n            }\n        } else if (used == 0) {\n            std::cout << \"EMPTY\\n\";\n        } else {\n            std::cout << slots[head] << '\\n';\n            head = (head + 1) % capacity;\n            --used;\n        }\n    }\n}"
+  }
+}

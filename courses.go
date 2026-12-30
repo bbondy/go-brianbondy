@@ -19,6 +19,7 @@ var courseCatalog []byte
 type courseInfo struct {
 	ID, Title, Icon, Description string
 	Lessons                      int
+	CPP                          bool
 }
 
 func (c courseInfo) Path() string {

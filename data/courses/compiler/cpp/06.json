@@ -1,0 +1,13 @@
+{
+  "title": "Separate observing the last element from removing it",
+  "body": "A vector offers three useful operations at the same end. `push_back` appends a value, `back()` refers to the last value and `pop_back()` removes it. The removal operation returns no value. Save the last element first when you need it afterward.\n\nBoth `back()` and `pop_back()` require a nonempty vector. The ! in `!sheets.empty()` negates the answer to the emptiness question. Keep the check near the access. A reference to a removed element would dangle, so this example takes a copy.\n\nIn a nested group, the most recent unfinished decision is usually the one the next closer must settle.",
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nusing std::string;\nusing std::vector;\n\nint main() {\n    vector<string> sheets = {\"draft\", \"notes\", \"cover\"};\n    while (!sheets.empty()) {\n        string top = sheets.back();\n        sheets.pop_back();\n        std::cout << top << ' ' << sheets.size() << '\\n';\n    }\n}",
+  "caption": "The printed count is the number of sheets left after lifting the named one. Move the print above the removal and the same names appear with counts 3, 2 and 1.",
+  "output": "cover 2\nnotes 1\ndraft 0",
+  "starter": "#include <iostream>\n#include <string>\n\nusing std::string;\n\nint main() {\n    string line;\n    std::getline(std::cin, line);\n\n    // Decide whether every group is paired.\n}",
+  "solution": {
+    "title": "Store the closing characters you expect",
+    "note": "The end of the vector holds the next required closer. Short-circuit evaluation of `||` protects `back()` when there is no open group. A final nonempty vector indicates an unfinished group. This costs linear time and O(d) extra memory at maximum depth d.",
+    "code": "#include <algorithm>\n#include <cstddef>\n#include <iostream>\n#include <string>\n#include <vector>\n\nusing std::size_t;\nusing std::string;\nusing std::vector;\n\nint main() {\n    string line;\n    std::getline(std::cin, line);\n\n    vector<char> expected;\n    size_t peak = 0;\n    for (char c : line) {\n        if (c == '(' || c == '{') {\n            expected.push_back(c == '(' ? ')' : '}');\n            peak = std::max(peak, expected.size());\n        } else {\n            if (expected.empty() || expected.back() != c) {\n                std::cout << \"ERROR SYNTAX\\n\";\n                return 0;\n            }\n            expected.pop_back();\n        }\n    }\n    if (expected.empty()) std::cout << peak << '\\n';\n    else std::cout << \"ERROR SYNTAX\\n\";\n}"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Keep only the rows still needed",
+  "body": "A table can often be evaluated with two vectors. Call them previous and current. Read old values from the previous vector and write every destination in the current vector. Once the row is complete, `swap` makes the result the next source without copying its entries. The destination then contains old data, so reset any boundary cells the loop does not overwrite.\n\nThe demo simulates a conveyor that advances objects one slot each tick. A zero enters from the left. Failing to write that zero would eventually bring back an object left in an old buffer.",
+  "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> previous{3, 8, 6}, current(3);\n    for (int tick = 0; tick < 2; ++tick) {\n        current[0] = 0;\n        for (int i = 1; i < 3; ++i) current[i] = previous[i - 1];\n        previous.swap(current);\n        std::cout << previous[0] << ' ' << previous[1] << ' ' << previous[2] << '\\n';\n    }\n}",
+  "caption": "After one tick the first object has reached slot 1. After two it is in slot 2. Remove the boundary assignment and the second row starts with the stale value 3.",
+  "output": "0 3 8\n0 0 3",
+  "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, m;\n    std::cin >> n >> m;\n    std::vector<int> oldRoute(n), newRoute(m);\n    for (int& id : oldRoute) std::cin >> id;\n    for (int& id : newRoute) std::cin >> id;\n    // Compare prefixes of the two histories.\n}",
+  "solution": {
+    "title": "Two prefix rows for sequence alignment",
+    "note": "A matching visit extends the previous diagonal. Otherwise keep the better of the upper and left entries. The final row is in previous after the last swap. Time is `O(nm)`, auxiliary table space `O(m)`, and input storage `O(n+m)`.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    int n, m;\n    std::cin >> n >> m;\n    std::vector<int> oldRoute(n), newRoute(m);\n    for (int& id : oldRoute) std::cin >> id;\n    for (int& id : newRoute) std::cin >> id;\n    std::vector<int> previous(m + 1), current(m + 1);\n    for (int id : oldRoute) {\n        current[0] = 0;\n        for (int j = 1; j <= m; ++j) {\n            if (id == newRoute[j - 1]) current[j] = previous[j - 1] + 1;\n            else current[j] = std::max(previous[j], current[j - 1]);\n        }\n        previous.swap(current);\n    }\n    std::cout << previous[m] << '\\n';\n}"
+  }
+}

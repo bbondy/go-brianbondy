@@ -1,0 +1,13 @@
+{
+  "title": "Dispatch an action with switch",
+  "body": "A `switch` compares one integer or character against constant `case` labels. Execution jumps to the matching label and continues until a `break`, a `return` or the end of the switch. A `default` can handle all unmatched values. Missing a `break` can silently perform an extra action.\n\nWatch the two levels of control below. A range loop such as `for (char command : script)` takes one character at a time. Inside the switch a `break` exits only the switch. The next character still reaches the loop. Ending a whole program or function calls for a different decision.",
+  "code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string script = \"++.-.\";\n    int floor = 0;\n    for (char command : script) {\n        switch (command) {\n        case '+': ++floor; break;\n        case '-': --floor; break;\n        case '.': std::cout << floor << '\\n'; break;\n        }\n    }\n}",
+  "caption": "A dot asks which floor the lift reached. The two initial rises bring it to 2 and the descent leaves it at 1. Insert another dot at the front to include the starting floor, 0.",
+  "output": "2\n1",
+  "starter": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        // TODO: Execute the word and stop at the first STOP.\n    }\n}",
+  "solution": {
+    "title": "Use a separate exit for STOP",
+    "note": "The upper byte selects a case. The lower byte is a constant for the two immediate loads. Each register assignment copies an integer. STOP breaks the outer loop before entering the switch, after advancing PC. Only the executed prefix of the line is decoded.",
+    "code": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    unsigned a = 0, x = 0, pc = 0;\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        unsigned op = word >> 8;\n        unsigned k = word & 255u;\n        pc = (pc + 2) % 256;\n        if (op == 0) break;\n\n        switch (op) {\n        case 0x01: a = k; break;\n        case 0x02: x = k; break;\n        case 0x07: x = a; break;\n        case 0x08: a = x; break;\n        }\n    }\n    std::cout << a << ' ' << x << ' ' << pc << '\\n';\n}"
+  }
+}

@@ -101,6 +101,15 @@ python3 {{.ID}}.py 1 {{.Command}}</pre>
   <h2>{{.Title}}</h2>
   {{template "body" .Goal}}
   {{range .Sections}}{{template "reading" .}}{{end}}
+  {{with .CPP}}
+  <details>
+    <summary>C++17 background · {{template "inline" .Title}}</summary>
+    {{template "body" .Body}}
+    <pre>{{.Code}}</pre>
+    <h4>Example output</h4><pre>{{.Output}}</pre>
+    {{template "body" .Caption}}
+  </details>
+  {{end}}
   {{with $q := .Warmup}}
   <aside>
     <h3>Quick check</h3>
@@ -121,6 +130,11 @@ python3 {{.ID}}.py 1 {{.Command}}</pre>
   {{template "body" .Sample.Explanation}}
   <p>Starter and sample files are in <code>{{.Dir}}</code>. After copying the starter to the top-level folder, complete it there. {{if eq $.Extension "cpp"}}Recompile before testing.{{end}}</p>
   <pre>python3 {{$.ID}}.py {{.Number}} {{$.Command}}</pre>
+  {{if .CPP}}
+  <p>For C++17, copy <code>{{.Dir}}solution.cpp</code> to the top-level folder and edit it there. Compile before each check.</p>
+  <pre>c++ -std=c++17 solution.cpp -o solution
+python3 {{$.ID}}.py {{.Number}} ./solution</pre>
+  {{end}}
   <details><summary>Hint</summary>{{template "body" .Hint}}
     <details><summary>Why it works</summary>{{template "body" .Why}}</details>
   </details>
@@ -131,6 +145,11 @@ python3 {{.ID}}.py 1 {{.Command}}</pre>
     {{if $j}}</details>{{end}}
     {{end}}
   </details>
+  {{with .CPP}}{{with .Solution}}
+  <details><summary>Worked solution · C++17</summary>
+    <h4>{{template "inline" .Title}}</h4>{{template "body" .Note}}<pre>{{.Code}}</pre>
+  </details>
+  {{end}}{{end}}
   <h3>Build on it</h3>{{template "body" .Build}}
   <footer><a href="#top">Contents</a> · <a href="#guide">Project guide</a> · <a href="{{$.URL}}#{{.Number}}">Save your result online</a></footer>
 </article>

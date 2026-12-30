@@ -1,0 +1,13 @@
+{
+  "title": "Pass a large list to a small function",
+  "body": "A function parameter written as `std::vector<int> v` creates a separate vector when called with a named list. Copying a long list for every rider could cost more than all the binary searches combined. Write `const std::vector<int>&` to borrow the existing list for reading. The ampersand avoids the copy and `const` prevents edits through this parameter.\n\nA function’s return type precedes its name. Returning an integer gives the caller its own value. Here a packaging rule checks whether two end pieces of a nonempty strip have matching widths.",
+  "code": "#include <iostream>\n#include <vector>\n\nbool matching(const std::vector<int>& widths) {\n    return widths.front() == widths.back();\n}\n\nint main() {\n    std::vector<int> strip{8, 4, 8};\n    std::cout << matching(strip) << '\\n';\n    strip.back() = 9;\n    std::cout << matching(strip) << '\\n';\n}",
+  "caption": "Boolean output defaults to 1 for true and 0 for false. Both calls see the same vector. The caller can still change its last entry between calls.",
+  "output": "1\n0",
+  "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, queries;\n    std::cin >> n >> queries;\n    std::vector<int> times(n);\n    for (int& time : times) std::cin >> time;\n    while (queries--) {\n        int arrival;\n        std::cin >> arrival;\n        // Locate the first boardable departure.\n    }\n}",
+  "solution": {
+    "title": "A borrowed board and a half-open search",
+    "note": "Maintain candidate positions in `[lo, hi)`. A failing midpoint can be excluded, while a passing one sets the right boundary. The final n sentinel maps to −1. Total time is `O(n + q log(n+1))` with `O(n)` storage. The explicit conversion `static_cast<int>(times.size())` is safe because the problem caps the count at 200,000.",
+    "code": "#include <iostream>\n#include <vector>\n\nint board(const std::vector<int>& times, int arrival) {\n    int n = static_cast<int>(times.size());\n    int lo = 0, hi = n;\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (times[mid] < arrival) lo = mid + 1;\n        else hi = mid;\n    }\n    return lo == n ? -1 : lo + 1;\n}\n\nint main() {\n    int n, queries;\n    std::cin >> n >> queries;\n    std::vector<int> times(n);\n    for (int& time : times) std::cin >> time;\n    while (queries--) {\n        int arrival;\n        std::cin >> arrival;\n        std::cout << board(times, arrival) << '\\n';\n    }\n}"
+  }
+}

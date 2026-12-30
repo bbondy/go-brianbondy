@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -181,6 +182,11 @@ func TestWorkbookContent(t *testing.T) {
 					}
 					checkLesson(t, lesson, sets[n], final)
 					checkQuestion(t, entry["warmup"])
+					if book.info.CPP {
+						checkCPP(t, source, n, entry["cpp"], files[fmt.Sprintf("cpp-solution-%d.json", n)])
+					} else {
+						require.NotContains(t, entry, "cpp")
+					}
 					require.JSONEq(t, string(mustJSON(t, lesson.Solutions)), string(files[fmt.Sprintf("solution-%d.json", n)]))
 				})
 			}
@@ -200,6 +206,20 @@ func TestWorkbookContent(t *testing.T) {
 				require.NotEqual(t, workshop.Broken, workshop.Fixed)
 			}
 		})
+	}
+}
+
+func checkCPP(t *testing.T, source fs.FS, n int, part, answer []byte) {
+	t.Helper()
+	var full cppLesson
+	require.NoError(t, readCourseJSON(source, fmt.Sprintf("cpp/%02d.json", n), &full))
+	require.JSONEq(t, string(mustJSON(t, full.Solution)), string(answer))
+	var fields map[string]any
+	require.NoError(t, json.Unmarshal(part, &fields))
+	require.NotContains(t, fields, "solution")
+	for _, text := range []string{full.Title, full.Body, full.Caption, full.Starter, full.Code,
+		full.Output, full.Solution.Title, full.Solution.Code, full.Solution.Note} {
+		require.NotEmpty(t, strings.TrimSpace(text))
 	}
 }
 
@@ -288,6 +308,10 @@ func TestOfflineWorkbooks(t *testing.T) {
 				prefix := fmt.Sprintf("lessons/%02d/", index+1)
 				require.Equal(t, lesson.Sample.Input+"\n", read(prefix+"sample.txt"))
 				require.Equal(t, lesson.Sample.Output+"\n", read(prefix+"expected.txt"))
+				if book.info.CPP {
+					require.NotNil(t, lesson.CPP)
+					require.Equal(t, strings.TrimRight(lesson.CPP.Starter, "\n")+"\n", read(prefix+"solution.cpp"))
+				}
 				require.True(t, strings.Contains(doc, siteURL+book.info.Path()+"#"+fmt.Sprint(index+1)+`"`))
 			}
 		})

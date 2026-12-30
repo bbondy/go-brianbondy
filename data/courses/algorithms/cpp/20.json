@@ -1,0 +1,13 @@
+{
+  "title": "Avoid unsigned differences between container sizes",
+  "body": "Container sizes are unsigned. A test such as `a.size() - b.size() > 1` can report a huge surplus when a actually has fewer elements than b. Rewrite it as `a.size() > b.size() + 1` when the sizes are bounded well below the largest representable value. This matters when balancing containers after each arrival.\n\nA max heap and a min heap can both store ordinary signed readings. Their size counters stay unsigned even when every stored number is negative. Separate the choice of element type from the logic that compares sizes.",
+  "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> shortList{-3};\n    std::vector<int> longList{-9, -8, -7};\n    std::cout << (shortList.size() - longList.size() > 1) << '\\n';\n    std::cout << (shortList.size() > longList.size() + 1) << '\\n';\n}",
+  "caption": "On standard desktop platforms the first difference wraps to a huge unsigned value. The second test compares 1 with 4 and reports false. Swap the two lists throughout and both tests report true.",
+  "output": "1\n0",
+  "starter": "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    for (int i = 0; i < n; ++i) {\n        int delay;\n        std::cin >> delay;\n        // Update your containers and report this prefix.\n    }\n}",
+  "solution": {
+    "title": "Report the top of the lower heap",
+    "note": "The lower partition is a max heap, the upper one a min heap. One transfer is enough after each insertion because the previous sizes differed by at most one. Each update costs `O(log(n+1))` time and both heaps together store n readings.",
+    "code": "#include <functional>\n#include <iostream>\n#include <queue>\n#include <vector>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::priority_queue<int> lower;\n    std::priority_queue<int, std::vector<int>, std::greater<int>> upper;\n    for (int i = 0; i < n; ++i) {\n        int delay;\n        std::cin >> delay;\n        if (lower.empty() || delay <= lower.top()) lower.push(delay);\n        else upper.push(delay);\n\n        if (lower.size() > upper.size() + 1) {\n            upper.push(lower.top());\n            lower.pop();\n        } else if (upper.size() > lower.size()) {\n            lower.push(upper.top());\n            upper.pop();\n        }\n        std::cout << lower.top() << '\\n';\n    }\n}"
+  }
+}

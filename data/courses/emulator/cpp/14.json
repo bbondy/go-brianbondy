@@ -1,0 +1,13 @@
+{
+  "title": "Build a printed row one character at a time",
+  "body": "A `std::string` can be a work area for one row of output. Start with an empty string inside the outer loop and append one character for every column. A character in single quotes represents one symbol. A string literal in double quotes represents a sequence.\n\nDelaying output until the row is ready gives you a natural place to inspect `row.size()`. If output grows wider on every line, check where you create or clear the row. A newline on the stream does nothing to a string held in a variable.",
+  "code": "#include <array>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::array<unsigned, 3> heights = {2, 0, 3};\n    for (unsigned level = 3; level > 0; --level) {\n        std::string row;\n        for (unsigned height : heights) {\n            row += (height >= level ? 'X' : '-');\n        }\n        std::cout << row << '\\n';\n    }\n}",
+  "caption": "The tallest bar reaches level three. The left bar joins it for levels two and one. Set the middle height to one, and only the bottom line changes, to `XXX`. The unsigned loop stops at zero without decrementing below it.",
+  "output": "--X\nX-X\nX-X",
+  "starter": "#include <array>\n#include <iostream>\n\nint main() {\n    unsigned count;\n    std::cin >> count;\n    for (unsigned i = 0; i < count; ++i) {\n        unsigned address, value;\n        std::cin >> address >> value;\n        // TODO: Apply the write. Render after the final write.\n    }\n}",
+  "solution": {
+    "title": "Scan the sixteen display bytes in row order",
+    "note": "Each row consumes two successive bytes. Each byte contributes eight characters as a mask travels from bit seven down to bit zero. The test for a nonzero mask ends before any extra character can be appended. Work consists of N writes and 128 pixel tests.",
+    "code": "#include <array>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::array<unsigned, 256> ram{};\n    unsigned count;\n    std::cin >> count;\n    for (unsigned i = 0; i < count; ++i) {\n        unsigned address, value;\n        std::cin >> address >> value;\n        ram[address] = value;\n    }\n\n    for (unsigned y = 0; y < 8; ++y) {\n        std::string row;\n        for (unsigned half = 0; half < 2; ++half) {\n            unsigned value = ram[240 + 2 * y + half];\n            for (unsigned mask = 128; mask != 0; mask >>= 1) {\n                row += ((value & mask) != 0 ? '#' : '.');\n            }\n        }\n        std::cout << row << '\\n';\n    }\n}"
+  }
+}

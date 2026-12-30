@@ -1,0 +1,13 @@
+{
+  "title": "Copy an object that owns its data",
+  "body": "A plain struct made of integers and `std::array` members has useful default copy behavior. Copying the whole object copies each member, and copying an array copies every element. Later edits to one object leave the other alone. This gives small state values a predictable cost.\n\nContrast the declarations `Plan copy = plan;` and `Plan& alias = plan;`. Only the first creates a second object. Also inspect what a member owns. Copying a pointer to someone else’s storage would copy the address and leave both objects pointing at that same storage.",
+  "code": "#include <array>\n#include <iostream>\n\nstruct Plan {\n    unsigned room = 4;\n    std::array<unsigned, 2> seats{};\n};\n\nint main() {\n    Plan plan;\n    plan.seats[0] = 8;\n    Plan copy = plan;\n    Plan& alias = plan;\n    alias.seats[0] = 3;\n    ++plan.room;\n    std::cout << copy.room << ' ' << copy.seats[0] << '\\n';\n    std::cout << alias.room << ' ' << alias.seats[0] << '\\n';\n}",
+  "caption": "The copy remembers room 4 and eight seats. The alias sees both edits to the original. Set `copy.seats[1] = 6;` and inspect `plan.seats[1]`. That second seat count is still zero.",
+  "output": "4 8\n5 3",
+  "starter": "#include <array>\n#include <iostream>\n#include <string>\n\nint main() {\n    unsigned count, probe;\n    std::cin >> count >> probe;\n    for (unsigned i = 0; i < count; ++i) {\n        std::string command;\n        unsigned value;\n        std::cin >> command >> value;\n        // TODO: Apply this debugger command.\n    }\n}",
+  "solution": {
+    "title": "Assign complete state values to reusable slots",
+    "note": "Each save or restore copies one register and all 256 logical cells. An ordinary transfer touches just one cell. Slots own their contents, so a later write cannot reach an older version. The input guarantees every requested restoration has an existing save.",
+    "code": "#include <array>\n#include <iostream>\n#include <string>\n\nstruct State {\n    unsigned a = 0;\n    std::array<unsigned, 256> ram{};\n};\n\nint main() {\n    State live;\n    std::array<State, 2> slots{};\n    unsigned count, probe;\n    std::cin >> count >> probe;\n    for (unsigned i = 0; i < count; ++i) {\n        std::string command;\n        unsigned value;\n        std::cin >> command >> value;\n        if (command == \"SET\") live.a = value;\n        if (command == \"STORE\") live.ram[value] = live.a;\n        if (command == \"LOAD\") live.a = live.ram[value];\n        if (command == \"SAVE\") slots[value] = live;\n        if (command == \"RESTORE\") live = slots[value];\n    }\n    std::cout << live.a << ' ' << live.ram[probe] << '\\n';\n}"
+  }
+}

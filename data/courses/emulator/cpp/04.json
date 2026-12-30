@@ -1,0 +1,13 @@
+{
+  "title": "Set a minimum width for one field",
+  "body": "Streams have a few formatting controls called manipulators. `std::setfill('0')` selects the padding character. `std::setw(3)` requests at least three characters for the next formatted number. These two controls come from `<iomanip>`. Only the fill persists after writing the number.\n\nPair `std::hex` with `std::uppercase` for uppercase hex digits. Those settings persist too. Watch how an ID printer behaves when the ID has fewer or more digits than requested.",
+  "code": "#include <iomanip>\n#include <iostream>\n\nint main() {\n    std::cout << std::hex << std::uppercase << std::setfill('0');\n    std::cout << std::setw(3) << 26 << ' ' << 26 << '\\n';\n    std::cout << std::setw(3) << 4096 << '\\n';\n}",
+  "caption": "The first 26 needs a leading zero. Its twin has no pending width. The number 4096 is `1000` in hex, and all four digits survive. Add a second `std::setw(3)` just before the second 26 to print `01A 01A`.",
+  "output": "01A 1A\n1000",
+  "starter": "#include <iostream>\n\nint main() {\n    unsigned opcode, operand;\n    std::cin >> opcode >> operand;\n\n    // TODO: Write a single fixed-width word.\n}",
+  "solution": {
+    "title": "Write each byte in cartridge order",
+    "note": "Both values are at most 255, so the two-character minimum is also an exact width. Reapply the width before writing the second byte. Text output is independent of the host integer layout.",
+    "code": "#include <iomanip>\n#include <iostream>\n\nint main() {\n    unsigned opcode, operand;\n    std::cin >> opcode >> operand;\n\n    std::cout << std::hex << std::uppercase << std::setfill('0')\n              << std::setw(2) << opcode\n              << std::setw(2) << operand << '\\n';\n}"
+  }
+}

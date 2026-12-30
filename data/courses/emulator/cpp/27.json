@@ -1,0 +1,13 @@
+{
+  "title": "Choose a wide type before multiplying",
+  "body": "The types of the operands decide the type of a multiplication. Assigning its result to a larger variable happens afterward. To give the product room, declare an operand with a suitably wide type before the calculation. `long long` has at least 64 bits. The suffix `LL` puts a literal in that type too.\n\nAn exact integer quantity also makes it possible to test a schedule without comparing rounded decimal fractions. Count in the smallest unit that preserves the inputs and convert when you need a report.",
+  "code": "#include <iostream>\n\nint main() {\n    long long pixels = 90000LL * 70000LL;\n    long long bytes = pixels * 3;\n    std::cout << pixels << '\\n' << bytes << '\\n';\n}",
+  "caption": "This poster has 6,300,000,000 pixels. Three bytes at each pixel require 18,900,000,000 bytes. Even the first product exceeds a signed 32-bit integer. Try adding a fourth channel. The new total should be 25,200,000,000 bytes.",
+  "output": "6300000000\n18900000000",
+  "starter": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    long long rate;\n    std::cin >> rate;\n    long long elapsed;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> elapsed) {\n        // TODO: Process this elapsed interval and report its result.\n    }\n}",
+  "solution": {
+    "title": "Carry integer credit between callbacks",
+    "note": "On each update the unspent credit is below 1000 and at most 2,400,000 units arrive. One division counts all due frames at once, even for a long gap. One remainder preserves the fractional frame. Work scales with the number of host updates.",
+    "code": "#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    long long rate;\n    std::cin >> rate;\n    long long credit = 0;\n    long long elapsed;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> elapsed) {\n        credit += rate * elapsed;\n        long long due = credit / 1000;\n        credit %= 1000;\n        std::cout << due << ' ' << credit << '\\n';\n    }\n}"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Keep an independent copy while shifting",
+  "body": "A vector slot has a location and a current value. When you rearrange a row in place, the location remains fixed while the value changes. Writing `auto saved = row[i]` copies the value. Writing `auto& saved = row[i]` follows every replacement at that location. Choose the copy when you need to restore the original value later.\n\nThe demo rotates three colored beads by one slot. Writing from the far end toward the beginning keeps every source available until it has been read. Starting at the other end would repeatedly propagate the first bead.",
+  "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<char> beads{'A', 'B', 'C'};\n    auto saved = beads.back();\n    for (int i = 2; i > 0; --i) {\n        beads[i] = beads[i - 1];\n    }\n    beads[0] = saved;\n    for (char bead : beads) std::cout << bead;\n    std::cout << '\\n';\n}",
+  "caption": "The row passes through ABB and AAB before C returns at the front. With a reference to the last slot instead of a copy, the final result would be BAB.",
+  "output": "CAB",
+  "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::vector<int> priority(n);\n    for (int& p : priority) std::cin >> p;\n    // Give each priority its original ID and perform insertion sort.\n}",
+  "solution": {
+    "title": "Insert IDs into a growing sorted prefix",
+    "note": "The priority array stays in input order. Only the ID array moves. The loop variable `id` holds the new record’s index until the gap is ready. Each strictly greater predecessor shifts once, giving `O(n + shifts)` time, worst-case `O(n²)`, and `O(n)` storage.",
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::vector<int> priority(n);\n    for (int& p : priority) std::cin >> p;\n    std::vector<int> order(n);\n    long long shifts = 0;\n    for (int id = 0; id < n; ++id) {\n        int gap = id;\n        while (gap > 0 && priority[order[gap - 1]] > priority[id]) {\n            order[gap] = order[gap - 1];\n            --gap;\n            ++shifts;\n        }\n        order[gap] = id;\n    }\n    std::cout << shifts << '\\n';\n    for (int i = 0; i < n; ++i) {\n        if (i) std::cout << ' ';\n        std::cout << order[i] + 1;\n    }\n    std::cout << '\\n';\n}"
+  }
+}

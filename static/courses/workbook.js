@@ -15,6 +15,7 @@
   const paragraphs = (s) => s.split(/\n\n+/).map((part) =>
     '<p>' + inline(part).replaceAll('\n', '<br>') + '</p>').join('');
   let course, lessons, units, cleanup;
+  let preferCPP = false;
   const responses = new Map();
 
   async function read(file) {
@@ -130,7 +131,7 @@
     const next = lessons.find((d) => !done(d.number));
     const count = lessons.filter((d) => done(d.number)).length;
     return `<header class="collection-hero editorial-hero">
-      <div class="eyebrow">${units.length} units · ${lessons.length} exercises · ${escape(course.language)}</div>
+      <div class="eyebrow">${units.length} units · ${lessons.length} exercises · ${escape(course.language)}${lessons[0].cpp ? ' and C++17' : ''}</div>
       <h1>${escape(course.title)}</h1>${paragraphs(course.intro)}
       <div class="actions">
         <a href="#${next?.number || 1}" class="btn">${count === 0 ? 'Start lesson 1' : next ? 'Continue with lesson ' + next.number : 'Review lesson 1'}</a>
@@ -140,6 +141,7 @@
         <h2>What you’ll build</h2>${paragraphs(course.project)}
         <h3>Before you start</h3>${paragraphs(course.prerequisites)}
         <p>Work in any language that reads standard input and prints text. Each lesson has a sample to trace, a program to write and new cases to check. You can try the checks on this page or run them all with one command on your computer.</p>
+        ${companionNote()}
         <div class="actions"><a class="link" href="#guide">Setup and project guide</a>
           ${packLink()}
         </div>
@@ -160,9 +162,27 @@
     return `<a href="${base}workbook.zip" download="${id}-workbook.zip" class="link">Download offline workbook (.zip)</a>`;
   }
 
+  function companionNote() {
+    return lessons[0].cpp ? `<p>Using C++? Each lesson includes an optional C++17 example, starter and solution. Choose the solution language beside <strong>Reveal solution</strong>. The project kit and debugging workshops use Python.</p>` : '';
+  }
+
+  function companion(cpp) {
+    return `<details class="fold"${preferCPP ? ' open' : ''}>
+      <summary>C++17 background · ${inline(cpp.title)}</summary>
+      ${paragraphs(cpp.body)}
+      ${code(cpp.code, 'C++17 example')}
+      ${code(cpp.output, 'Example output')}
+      ${paragraphs(cpp.caption)}
+    </details>`;
+  }
+
   function setup() {
     return `<p>${packLink()} to get the lessons, starter files, project kit and checker together. Extract the folder and open <code>START-HERE.html</code>. You can also download individual tools below.</p>
       ${paragraphs(course.setup)}
+      ${lessons[0].cpp ? `<h3>Using C++17</h3>
+        <p>Save a C++ example as <code>example.cpp</code>. Compile and run it with the commands below. Examples supply their own data. For the exercise, use <code>solution.cpp</code> and pass the sample input to your compiled program. Recompile after edits.</p>
+        ${code('c++ -std=c++17 example.cpp -o example\n./example', 'C++17 example')}
+        ${companionNote()}` : ''}
       <div class="actions">
         <a href="${base}kit.zip" download="${id}-kit.zip" class="link">Project kit (.zip)</a>
         ${id === 'assembly' ? '<a class="link" href="' + base + 'runner.py" download>runner.py</a>' : ''}
@@ -256,7 +276,10 @@
 
   function help(d) {
     return `<section class="lesson-help">
-      <div class="actions">${button('hint', 'hint', 'btn')}${button('solution', 'solution')}</div>
+      <div class="actions">${button('hint', 'hint', 'btn')}
+        ${d.cpp ? `<label class="solution-language">Solution language
+          <select data-language><option value="py">Python 3</option><option value="cpp"${preferCPP ? ' selected' : ''}>C++17</option></select></label>` : ''}
+        ${button('solution', 'solution')}</div>
       <section class="panel" id="hint" hidden>
         <h3>Hint</h3>${paragraphs(d.hint)}
         <button type="button" class="link" data-reveal aria-controls="review"
@@ -268,11 +291,14 @@
   }
 
   async function answers(panel, number) {
+    const cpp = page.querySelector('[data-language]')?.value === 'cpp';
     const example = (answer) => `<h3>${inline(answer.title)}</h3>${paragraphs(answer.note)}
-      ${code(answer.code, course.language)}`;
+      ${code(answer.code, cpp ? 'C++17' : course.language)}`;
     panel.textContent = 'Loading solution…';
     try {
-      const [first, second] = await read('solution-' + number + '.json');
+      const file = 'solution-' + number + '.json';
+      const [first, second] = cpp ? [await read('cpp-' + file)] : await read(file);
+      if (!panel.isConnected) return;
       panel.innerHTML = example(first) + (second ?
         button('alternate', 'alternate solution') + '<div id="alternate" hidden>' + example(second) + '</div>' : '');
       panel.dataset.ready = 'true';
@@ -307,6 +333,7 @@
       </nav>
       <details class="fold"${n === 1 ? ' open' : ''}><summary>Setup and downloads</summary>${setup()}</details>
       ${d.sections.map(section).join('')}
+      ${d.cpp ? companion(d.cpp) : ''}
       ${d.warmup ? question(d) : ''}
       <section class="sheet">
         <div class="eyebrow">Exercise ${pad(n)}</div><h2>Your task</h2>${paragraphs(d.task)}
@@ -316,6 +343,7 @@
         <h3>Walk through the sample</h3>${paragraphs(d.sample.explanation)}
       </section>
       ${d.starter ? '<details class="fold"><summary>Starter code · ' + escape(course.language) + '</summary>' + code(d.starter, 'Starter') + '</details>' : ''}
+      ${d.cpp ? '<details class="fold"><summary>Starter code · C++17</summary>' + code(d.cpp.starter, 'C++17 starter') + '</details>' : ''}
       ${id === 'assembly' ? '<details class="fold" id="editor"><summary>Write and run assembly in the debugger</summary><div class="course-lab"></div></details>' : ''}
       <div id="checker"></div>${help(d)}
       <section class="reading"><h2>Build on it</h2>${paragraphs(d.build)}
@@ -392,7 +420,18 @@
     });
     if (d) {
       page.innerHTML = lesson(d);
-      const check = CourseCheck.mount(id, d.number, find, course.command);
+      const check = CourseCheck.mount(id, d.number, find, d.cpp && preferCPP ? './solution' : course.command);
+      const language = page.querySelector('[data-language]');
+      if (language) language.onchange = () => {
+        preferCPP = language.value === 'cpp';
+        const button = page.querySelector('[aria-controls="solution"]');
+        const solution = page.querySelector('#solution');
+        if (!solution.hidden) toggle(button);
+        // A previous request can still be in flight. Give it a detached target.
+        solution.replaceWith(Object.assign(document.createElement('section'), {
+          id: 'solution', className: 'sheet', hidden: true, ariaLive: 'polite',
+        }));
+      };
       const editor = page.querySelector('#editor');
       if (editor) {
         editor.ontoggle = () => {

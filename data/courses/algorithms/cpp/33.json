@@ -1,0 +1,13 @@
+{
+  "title": "Read the previous version during an in-place pass",
+  "body": "Consider a row of measurements. For each position after the first, add its immediate left neighbor from the original row. A forward loop would read a neighbor it has already changed. A backward loop protects every source until its final use. The direction of iteration encodes which version you are allowed to read.\n\nThe loop uses a signed index because the input bounds are small. Write the lower limit explicitly. Decrementing an unsigned index past zero would wrap and could keep a loop running well beyond the vector.",
+  "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> row{2, 3, 5, 7};\n    for (int i = 3; i >= 1; --i) {\n        row[i] += row[i - 1];\n    }\n    for (int value : row) std::cout << value << '\\n';\n}",
+  "caption": "The last slot reads the original 5 before that slot changes to 8. Walking forward instead produces 2, 5, 10, 17 because each update carries the entire prefix.",
+  "output": "2\n5\n8\n12",
+  "starter": "#include <iostream>\n\nint main() {\n    int n, capacity;\n    std::cin >> n >> capacity;\n    for (int i = 0; i < n; ++i) {\n        int weight;\n        long long score;\n        std::cin >> weight >> score;\n        // Incorporate this physical kit once.\n    }\n}",
+  "solution": {
+    "title": "A descending capacity sweep",
+    "note": "Each included item reads a smaller capacity that still represents only earlier items. A zero-initialized row allows unused capacity. The program streams the input and uses `O(n(C+1))` time and `O(C+1)` storage for capacity C.",
+    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    int n, capacity;\n    std::cin >> n >> capacity;\n    std::vector<long long> best(capacity + 1);\n    for (int i = 0; i < n; ++i) {\n        int weight;\n        long long score;\n        std::cin >> weight >> score;\n        for (int limit = capacity; limit >= weight; --limit) {\n            long long take = best[limit - weight] + score;\n            best[limit] = std::max(best[limit], take);\n        }\n    }\n    std::cout << best[capacity] << '\\n';\n}"
+  }
+}

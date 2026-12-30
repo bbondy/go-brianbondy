@@ -1,0 +1,13 @@
+{
+  "title": "Give every slot a known initial value",
+  "body": "A `std::array<unsigned, 6>` always has six elements. The size is part of the type. With `{}` at the declaration, every number starts at zero. Omitting those braces on a local array can leave its elements indeterminate. A simulator must be able to read a location safely even when the program has never written it.\n\nAccess one cell with square brackets. For a whole-array operation, `for (unsigned count : bins)` takes a copy of each count in turn. The copies are useful when you only need to inspect the values.",
+  "code": "#include <array>\n#include <iostream>\n\nint main() {\n    std::array<unsigned, 6> bins{};\n    bins[2] += 7;\n    bins[5] = bins[2];\n    bins[2] += 1;\n    unsigned total = 0;\n    for (unsigned count : bins) total += count;\n    std::cout << bins[0] << ' ' << bins[5] << ' ' << total << '\\n';\n}",
+  "caption": "Bin 0 stays empty. Bin 5 receives a copy of 7 and bin 2 later reaches 8. Try `bins.fill(2);` before the first addition. The result becomes `2 9 27` because the four untouched bins contribute eight.",
+  "output": "0 7 15",
+  "starter": "#include <array>\n#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    unsigned probe;\n    std::cin >> probe;\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        // TODO: Apply one data transfer. Print the final readings after the loop.\n    }\n}",
+  "solution": {
+    "title": "Keep RAM in a zero-initialized array",
+    "note": "The accumulator and the selected RAM cell are separate destinations. The low byte always fits as an array index. An immediate load uses that byte directly. The data store has a fixed 256 elements, and each transfer takes constant time.",
+    "code": "#include <array>\n#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    unsigned probe;\n    std::cin >> probe;\n    std::array<unsigned, 256> ram{};\n    unsigned a = 0;\n    unsigned word;\n    std::string line;\n    std::getline(std::cin >> std::ws, line);\n    std::istringstream input(line);\n    while (input >> std::hex >> word) {\n        unsigned k = word & 255u;\n        switch (word >> 8) {\n        case 0x01: a = k; break;\n        case 0x03: a = ram[k]; break;\n        case 0x04: ram[k] = a; break;\n        }\n    }\n    std::cout << a << ' ' << ram[probe] << '\\n';\n}"
+  }
+}

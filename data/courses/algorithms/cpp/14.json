@@ -1,0 +1,13 @@
+{
+  "title": "Walk grouped keys in sorted order",
+  "body": "An ordered map can combine many updates to one key as they arrive. For a missing integer value `operator[]` starts at zero. The loop `for (const auto& [key, value] : table)` visits entries by ascending key. This C++17 syntax is a structured binding. It assigns meaningful local names to the two parts of a map entry without copying either one.\n\nThe demo tallies net changes in a print shop. An ordered map is useful when the possible key range is enormous but only a few keys actually occur.",
+  "code": "#include <iostream>\n#include <map>\n\nint main() {\n    std::map<int, int> pages;\n    pages[90] += 3;\n    pages[12] += 8;\n    pages[90] -= 1;\n    for (const auto& [edition, change] : pages) {\n        std::cout << edition << ' ' << change << '\\n';\n    }\n}",
+  "caption": "Edition 12 prints first despite being entered second. Change the last adjustment to −3 and edition 90 remains present with value zero.",
+  "output": "12 8\n90 2",
+  "starter": "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    for (int i = 0; i < n; ++i) {\n        int start, end;\n        std::cin >> start >> end;\n        // Record both ends of this booking.\n    }\n}",
+  "solution": {
+    "title": "Measure a span before applying the next change",
+    "note": "Group simultaneous changes in the map. At time t, the saved occupancy describes the entire span from the previous event up to t. The first span has length zero. Time is `O(n log n)` with `O(n)` storage.",
+    "code": "#include <iostream>\n#include <map>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::map<int, int> changes;\n    for (int i = 0; i < n; ++i) {\n        int start, end;\n        std::cin >> start >> end;\n        ++changes[start];\n        --changes[end];\n    }\n    int active = 0, peak = 0, duration = 0;\n    int previous = changes.begin()->first;\n    for (const auto& [time, change] : changes) {\n        int span = time - previous;\n        if (active > peak) {\n            peak = active;\n            duration = span;\n        } else if (active == peak) {\n            duration += span;\n        }\n        active += change;\n        previous = time;\n    }\n    std::cout << peak << ' ' << duration << '\\n';\n}"
+  }
+}
