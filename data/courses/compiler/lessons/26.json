@@ -1,0 +1,96 @@
+{
+  "unit": 6,
+  "title": "Fold constants without hiding errors",
+  "goal": "Build a tree transformation that simplifies known arithmetic while preserving observable failures.",
+  "sections": [
+    {
+      "title": "Can this work be done once?",
+      "body": "In the expression `price * (2 + 3)`, the variable price may change every time the code runs. The right subtree always has the value 5. A compiler can replace a known calculation with its result before emitting code. This transformation is called constant folding.\n\nVisit children first. If a child expression becomes a number, a parent may become foldable too. A name stays a name. For this exercise, a folded value may be a negative JSON integer even though a negative sign in the original source would be represented by a negation node. The output tree is an intermediate representation, a format used inside a compiler.\n\nConsider a different tree transformation that combines adjacent strings. It illustrates how to return a replacement from a recursive call while preserving the original tree in memory.",
+      "code": "def merge(node):\n    if isinstance(node, str):\n        return node\n    left = merge(node[1])\n    right = merge(node[2])\n    if node[0] == \"join\" and isinstance(left, str) and isinstance(right, str):\n        return left + right\n    return [node[0], left, right]\n\n\nprint(merge([\"pair\", [\"join\", \"te\", \"a\"], \"cup\"]))",
+      "caption": "The inner operation becomes tea while the unknown pair operation stays in place. A parent only simplifies once its children meet the exact preconditions."
+    },
+    {
+      "title": "Preserve the work that can fail",
+      "body": "Folding `1000000 + 1` to 1000001 would create a value the machine should have rejected. Throwing an immediate compile-time error could also be wrong. What if the expression occurs in an unselected branch? Our safe policy is to keep that operation in the tree for the machine to check if it executes.\n\nA more subtle trap is replacing `0 * e` by zero when e may itself fail. Chalk evaluates e before multiplying. Dropping it can change a required error into a successful program. Restrict this optimization to operations whose children all became numeric constants and whose result is in range.\n\nFolding can reduce executed instruction counts. That can change whether a step budget expires. The canonical checked compiler therefore keeps its original unoptimized translation. Use this pass as a separate experimental tool.",
+      "table": [
+        [
+          "Expression",
+          "Safe action"
+        ],
+        [
+          "4 * 5",
+          "Replace by 20"
+        ],
+        [
+          "n + (2 * 3)",
+          "Keep the addition but replace its right child by 6"
+        ],
+        [
+          "1000000 + 1",
+          "Keep the checked operation"
+        ],
+        [
+          "0 * (1000000 + 1)",
+          "Keep both operations"
+        ]
+      ]
+    }
+  ],
+  "task": "Fold one valid Chalk expression tree from the leaves upward. Replace an operation only when every transformed child is an integer and the result is between −1000000 and 1000000 inclusive. Leave an out-of-range operation in place with its transformed children. Comparisons become 0 or 1. Do not apply any other algebraic rewrites.",
+  "input": "One compact JSON expression tree with at most 100 nodes. It can contain integer leaves in range, variable names, unary neg and the five binary tags +, -, *, < and ==.",
+  "output": "Print the transformed tree as one compact JSON value. A fully folded expression is a single integer.",
+  "sample": {
+    "input": "[\"+\",[\"*\",3,4],[\"-\",\"x\",[\"neg\",2]]]",
+    "output": "[\"+\",12,[\"-\",\"x\",-2]]",
+    "explanation": "The left product becomes 12 and the inner negation becomes −2. The subtraction still reads x, so it and its parent remain instructions in the tree."
+  },
+  "starter": "import json\nimport sys\n\ntree = json.load(sys.stdin)\n\n\ndef fold(node):\n    if not isinstance(node, list):\n        return node\n    children = [fold(child) for child in node[1:]]\n    # Fold only if every child is an integer and the result fits.\n    return [node[0], *children]\n\n\nprint(json.dumps(fold(tree), separators=(\",\", \":\")))",
+  "hint": "Use your machine’s arithmetic rules for constant children. If a checked operation would raise RANGE, keep the operator node instead. A list child means some required computation still remains.",
+  "why": "Each transformed child either represents an equivalent safe constant or retains the operations that can still vary or fail. Replacing an all-constant operation with its in-range result therefore preserves its arithmetic meaning. A retained operation still executes in the original left-to-right order when reached. This pass makes no promise about the machine’s instruction budget.",
+  "solutions": [
+    {
+      "title": "Let checked arithmetic authorize each fold",
+      "note": "The numeric helpers are shared with the VM. The input is a valid tree, so an exception from a supported binary operation means the computed constant was out of range.",
+      "code": "import json\nimport sys\n\n\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\n\n\ndef checked(value):\n    if not -1000000 <= value <= 1000000:\n        raise ValueError(\"RANGE\")\n    return value\n\n\ndef binary(op, a, b):\n    if op == \"ADD\":\n        return checked(a + b)\n    if op == \"SUB\":\n        return checked(a - b)\n    if op == \"MUL\":\n        return checked(a * b)\n    if op == \"LT\":\n        return int(a < b)\n    if op == \"EQ\":\n        return int(a == b)\n    raise ValueError(\"CODE\")\n\n\ndef fold(node):\n    if not isinstance(node, list):\n        return node\n    tag = node[0]\n    children = [fold(child) for child in node[1:]]\n    if all(isinstance(child, int) for child in children):\n        if tag == \"neg\":\n            return -children[0]\n        try:\n            return binary(OPS[tag], *children)\n        except ValueError:\n            pass\n    return [tag, *children]\n\n\nprint(json.dumps(fold(json.load(sys.stdin)), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Make an optional folding mode for a copy of your compiler. Compile `print (2 + 3) * 4;` with and without it. Count emitted instructions and compare the outputs. Try the same experiment with an unreachable overflow before you trust the transformation.",
+  "cases": [
+    [
+      "\"x\"",
+      "\"x\""
+    ],
+    [
+      "[\"neg\",[\"neg\",7]]",
+      "7"
+    ],
+    [
+      "[\"<\",[\"*\",3,4],13]",
+      "1"
+    ],
+    [
+      "[\"==\",[\"-\",2,9],-7]",
+      "1"
+    ],
+    [
+      "[\"*\",0,\"x\"]",
+      "[\"*\",0,\"x\"]"
+    ],
+    [
+      "[\"+\",1000000,1]",
+      "[\"+\",1000000,1]"
+    ],
+    [
+      "[\"*\",0,[\"+\",1000000,1]]",
+      "[\"*\",0,[\"+\",1000000,1]]"
+    ],
+    [
+      "[\"*\",[\"+\",900,100],1001]",
+      "[\"*\",1000,1001]"
+    ],
+    [
+      "[\"-\",-999999,1]",
+      "-1000000"
+    ]
+  ]
+}

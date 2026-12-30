@@ -683,3 +683,78 @@
     white-space: pre-wrap;
   }
 }
+
+.workbook .project-course {
+  & .review-link {
+    display: inline-block;
+    margin-top: 14px;
+  }
+  & .warmup {
+    margin: 28px 0;
+  }
+  & .warmup .row + p,
+  & .warmup .why-choice:not(:empty) {
+    margin-top: 14px;
+  }
+  & .quiz-options {
+    display: grid;
+    margin-top: 16px;
+    gap: 9px;
+  }
+  & .quiz-options button {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 11px 15px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    color: var(--text-color);
+    font-size: .94rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+  }
+  & .quiz-options button[aria-pressed=true],
+  & .quiz-options button:hover {
+    border-color: var(--accent-color);
+  }
+  & .quiz-options button[aria-pressed=true] {
+    box-shadow: inset 3px 0 var(--accent-color);
+  }
+  & .quiz-options button > span:first-child {
+    font-weight: 750;
+    color: var(--accent-color);
+  }
+}
+
+.course-paths {
+  margin-bottom: 24px;
+  line-height: 1.65;
+  & summary {
+    width: fit-content;
+    cursor: pointer;
+    color: var(--accent-color);
+    font-weight: 650;
+  }
+  & ul {
+    list-style: none;
+    padding: 0;
+  }
+  & li {
+    padding-block: 16px;
+    border-top: 1px solid var(--panel-border);
+  }
+  & strong {
+    display: block;
+  }
+  & li div {
+    margin-top: 6px;
+    color: var(--ink-soft);
+  }
+  & a {
+    color: var(--accent-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

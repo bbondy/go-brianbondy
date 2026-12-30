@@ -1,0 +1,102 @@
+{
+  "unit": 5,
+  "title": "Follow the program counter",
+  "goal": "Trace which instructions actually run when a branch skips code or a loop repeats.",
+  "sections": [
+    {
+      "title": "Move beyond a for loop over the code",
+      "body": "If every instruction runs exactly once in source order, a loop over the list is enough. A jump changes that assumption. The machine now needs an explicit program counter, initially 0. At each step fetch the instruction at that index, decide the next index and repeat. Count HALT as an executed instruction.\n\nA useful convention is to advance the program counter immediately after the fetch. Most instructions can accept that default. A taken jump replaces it with the exact target. This avoids a common bug in which a second increment after a jump skips the instruction you meant to reach.\n\nThe following tiny route follows a table of successor indices. It uses the old pc for the trace, then replaces it with the destination.",
+      "code": "successor = [2, 3, 1, None]\npc = 0\nroute = []\nwhile pc is not None:\n    route.append(pc)\n    pc = successor[pc]\nprint(route)",
+      "caption": "The route is 0, 2, 1, 3. The order comes from the transitions, not the order of entries in the table."
+    },
+    {
+      "title": "A conditional jump consumes a decision",
+      "body": "For JZ, pop the test first and compare it with zero. A zero selects the target. Every other value, including a negative value, continues to the instruction after JZ. Both paths use up the same stack entry. A JMP changes the program counter without reading any stack value.\n\nBackward jumps can repeat forever. A machine that runs editable programs should have a step budget. Decide the counting rule exactly. With a limit of four steps we may execute a HALT at step four and succeed. If we still need an instruction after four completed steps, the run fails.",
+      "table": [
+        [
+          "Code index",
+          "Instruction",
+          "Next index"
+        ],
+        [
+          "0",
+          "PUSH -2",
+          "1"
+        ],
+        [
+          "1",
+          "JZ 3",
+          "2 because −2 is nonzero"
+        ],
+        [
+          "2",
+          "JMP 4",
+          "4"
+        ],
+        [
+          "3",
+          "PUSH 0",
+          "Skipped"
+        ],
+        [
+          "4",
+          "HALT",
+          "Stop"
+        ]
+      ]
+    }
+  ],
+  "task": "Trace the executed instruction indices in a small jumping machine. Support PUSH, SUB, JZ, JMP and HALT. Start at index 0. Stop on HALT or when the given budget is exhausted. JZ pops its condition on either path. The left operand of SUB is the second value popped.",
+  "input": "First line, an execution budget from 1 through 100. Remaining lines, up to 100 instructions indexed from zero. PUSH takes a signed integer and jumps use valid absolute indices. Every reachable operation has the required stack inputs and a valid successor unless it halts.",
+  "output": "If HALT executes within the budget, print all visited indices including HALT, separated by single spaces. If another instruction is needed after the budget, print only `ERROR STEPS`.",
+  "sample": {
+    "input": "6\nPUSH 0\nJZ 4\nPUSH 7\nJMP 5\nPUSH 2\nHALT",
+    "output": "0 1 4 5",
+    "explanation": "Instruction 1 takes the jump to 4 and removes the zero. Instruction 4 pushes 2. Instruction 5 ends the run on the fourth step."
+  },
+  "starter": "import sys\n\ncode = sys.stdin.read().splitlines()\nbudget = int(code.pop(0))\npc = 0\ntrace = []\nstack = []\nfor step in range(budget):\n    # Record the current index before applying the instruction.\n    pass",
+  "hint": "At the beginning of a step the pc names the instruction you are about to execute. Save that value before using the default next index. A taken jump replaces the default.",
+  "why": "Recording the current index before the fetch captures every visit exactly once, including repeated visits. Advancing by one supplies the fall-through successor, and overriding it on jumps supplies the correct other path. The loop gives exactly the allowed number of fetches. A break on HALT accepts the boundary case and the loop else signals exhaustion.",
+  "solutions": [
+    {
+      "title": "Trace each fetch",
+      "note": "The trace is held back until the program halts so an exhausted budget produces only the specified error.",
+      "code": "import sys\n\ncode = sys.stdin.read().splitlines()\nbudget = int(code.pop(0))\npc = 0\nstack, trace = [], []\nfor step in range(budget):\n    trace.append(pc)\n    op, _, arg = code[pc].partition(\" \")\n    pc += 1\n    if op == \"HALT\":\n        print(*trace)\n        break\n    if op == \"PUSH\":\n        stack.append(int(arg))\n    elif op == \"SUB\":\n        b = stack.pop()\n        stack.append(stack.pop() - b)\n    elif op == \"JMP\":\n        pc = int(arg)\n    elif op == \"JZ\":\n        if stack.pop() == 0:\n            pc = int(arg)\nelse:\n    print(\"ERROR STEPS\")"
+    }
+  ],
+  "build": "Draw the arrows for a loop that can repeat twice before its exit. Take its bytecode from the playground and mark each visited index by hand. Compare the trace with the machine’s step counter, including the visits to the condition at the end.",
+  "cases": [
+    [
+      "1\nHALT",
+      "0"
+    ],
+    [
+      "1\nPUSH 1\nHALT",
+      "ERROR STEPS"
+    ],
+    [
+      "3\nPUSH -1\nJZ 0\nHALT",
+      "0 1 2"
+    ],
+    [
+      "7\nJMP 0",
+      "ERROR STEPS"
+    ],
+    [
+      "4\nPUSH 0\nJZ 0\nHALT",
+      "ERROR STEPS"
+    ],
+    [
+      "3\nJMP 2\nHALT\nJMP 1",
+      "0 2 1"
+    ],
+    [
+      "6\nPUSH 2\nPUSH 2\nSUB\nJZ 5\nJMP 0\nHALT",
+      "0 1 2 3 5"
+    ],
+    [
+      "5\nPUSH 1\nPUSH 3\nSUB\nJZ 0\nHALT",
+      "0 1 2 3 4"
+    ]
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "unit": 5,
+  "title": "Depth that interpolates on screen",
+  "goal": "Calculate reciprocal depth using screen-space barycentric weights.",
+  "sections": [
+    {
+      "title": "The midpoint trap",
+      "body": "Place one point at depth 2 and another at depth 6. A point halfway along their projected segment generally lies closer than depth 4. The nearer end spreads farther across the image. Linear interpolation of the two depths on the screen gives the wrong answer.\n\nInstead interpolate `q=1/z`. At the screen midpoint the mean of 1/2 and 1/6 is 1/3, so the depth there is 3. The nearer sample has the larger q.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double q=.5/2+.5/6;\n    cout << 1/q << '\\n';\n}",
+      "caption": "The correct midpoint depth is 3. A wall at 3.5 would be behind the segment at that pixel."
+    },
+    {
+      "title": "Why reciprocals work",
+      "body": "A plane away from the eye has equation `aX+bY+cZ=d` with nonzero d. Divide through by Z. Then `1/Z=(a X/Z + b Y/Z + c)/d`. The quantities X/Z and Y/Z are projected coordinates up to fixed viewport shifts and scales. This makes reciprocal depth affine on the screen.\n\nUse an exact common scale for the next exercise. If all vertex depths divide 120, each scaled reciprocal `120/z` is an integer. The kit instead keeps q in a double.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int z : {2,3,4,5})\n        cout << 120/z << '\\n';\n}",
+      "caption": "The scaled values are 60, 40, 30 and 24."
+    }
+  ],
+  "task": "Interpolate scaled reciprocal depth at a sample. Use the area weights BC, CA, AB, and take the floor only after the weighted average.",
+  "input": "Line 1 contains three nonnegative integer weights, each at most 10,000, with positive sum. Line 2 gives three positive integer depths that each divide 120.",
+  "output": "Print the floor of `120` times the interpolated reciprocal depth.",
+  "sample": {
+    "input": "1 2 1\n2 3 4",
+    "output": "42",
+    "explanation": "The scaled reciprocals are 60, 40, 30. The weighted mean is 170/4=42.5."
+  },
+  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a,b,c,x,y,z;\n    cin >> a >> b >> c >> x >> y >> z;\n    // Scale each inverse before weighting.\n}",
+  "hint": "Convert each vertex to q before taking any average.",
+  "why": "The screen-linear expression for 1/Z is reproduced by barycentric interpolation. The scale 120 can be moved inside the sum because it is constant. The final positive integer division floors once. Taking a reciprocal of the mean depth instead generally gives a different answer.",
+  "solutions": [
+    {
+      "title": "Common units for reciprocals",
+      "note": "Each division inside the sum is exact by the input guarantee.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a,b,c,x,y,z;\n    cin >> a >> b >> c >> x >> y >> z;\n    int sum=a*(120/x)+b*(120/y)+c*(120/z);\n    cout << sum/(a+b+c) << '\\n';\n}"
+    }
+  ],
+  "build": "Add `reciprocal`. In the kit `Screen.q` already stores the unscaled inverse depth. Check endpoints and the midpoint of the 2-to-6 example. Inverting twice would incorrectly recover the linear depth average.",
+  "cases": [
+    [
+      "1 1 0\n2 6 1",
+      "40"
+    ],
+    [
+      "0 0 1\n1 2 120",
+      "1"
+    ],
+    [
+      "2 3 4\n5 5 5",
+      "24"
+    ],
+    [
+      "10000 10000 10000\n1 1 1",
+      "120"
+    ],
+    [
+      "1 1 1\n3 4 5",
+      "31"
+    ],
+    [
+      "1 3 0\n120 12 1",
+      "7"
+    ]
+  ]
+}

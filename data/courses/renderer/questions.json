@@ -1,0 +1,544 @@
+[
+  {
+    "prompt": "A frame has 7 columns and 3 rows. A cursor at (7,0) yields flat index 7. Which pixel would an unchecked write accidentally change?",
+    "choices": [
+      [
+        "(6,0)",
+        "The last pixel on row zero occupies index 6."
+      ],
+      [
+        "(0,1)",
+        "Index 7 starts the second row. The original column was already out of bounds."
+      ],
+      [
+        "(1,1)",
+        "The second pixel of the second row has index 8."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A red channel reaches 256 before storage. An unsigned eight-bit conversion keeps only the low eight bits. What would it show without clamping?",
+    "choices": [
+      [
+        "255",
+        "That is the desired saturated value. A plain conversion can wrap."
+      ],
+      [
+        "1",
+        "The first value past the maximum is exactly one full cycle of 256."
+      ],
+      [
+        "0",
+        "The ninth bit holds the entire value 256. The eight retained bits are all zero."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "You find this start of a PPM file. Where is the green pixel?",
+    "code": "P3\n3 2\n255\n0 0 0\n0 0 0\n0 0 0\n0 255 0",
+    "choices": [
+      [
+        "Bottom left",
+        "The first three triples finish row zero. Green begins row one."
+      ],
+      [
+        "Top right",
+        "The top-right triple is the third one, which is black."
+      ],
+      [
+        "Bottom right",
+        "The last pixel would be the sixth triple. This excerpt ends at the fourth."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "An edge goes from (7,1) to (4,8). How many samples does the dominant-axis walk emit, counting both ends?",
+    "choices": [
+      [
+        "4",
+        "That count uses the shorter horizontal change of three. Some rows would be skipped."
+      ],
+      [
+        "7",
+        "Seven is the number of intervals. The starting sample is still needed."
+      ],
+      [
+        "8",
+        "The vertical change dominates with seven intervals and eight endpoints."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "An arrow runs from a sill at (1,4,2) to a latch at (3,8,1). Both points are lifted five units. What happens to the arrow?",
+    "choices": [
+      [
+        "Its y component becomes 9.",
+        "The new sill height is 9. An arrow measures a difference between heights."
+      ],
+      [
+        "It remains (2,4,−1).",
+        "The two extra offsets cancel, leaving the original displacement."
+      ],
+      [
+        "It becomes (−2,−4,1).",
+        "This points from the latch back to the sill. Translating both endpoints preserves direction."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A plane normal N is replaced by −2N while its anchor stays fixed. A point previously had signed plane value 7. What is its new value?",
+    "choices": [
+      [
+        "−14",
+        "Scaling one dot product operand scales the result. The plane stays in place while the positive side flips."
+      ],
+      [
+        "−7",
+        "Reversing the direction changes the sign. Doubling the length also doubles the magnitude."
+      ],
+      [
+        "14",
+        "That would follow from using 2N. The negative multiplier reverses the side."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A face has normal (3,−2,5) computed from corners A, B, C. You now list the same face as A, C, B. What normal do you get?",
+    "choices": [
+      [
+        "(3,−2,5)",
+        "The geometry is unchanged, but reversing the winding exchanges the cross product operands."
+      ],
+      [
+        "(5,−2,3)",
+        "Reordering the corners acts on the two edge vectors. The coordinate axes themselves stay fixed."
+      ],
+      [
+        "(−3,2,−5)",
+        "The cross product reverses every component when its inputs trade places."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A direction (2,−6,3) has length 7. How does its unit vector compare with the unit vector of (4,−12,6)?",
+    "choices": [
+      [
+        "The second unit vector is twice as long.",
+        "The second input length doubles to 14, so its normalization divisor doubles too."
+      ],
+      [
+        "They coincide.",
+        "Doubling both numerator and length preserves all three normalized components."
+      ],
+      [
+        "The two directions are opposite.",
+        "All components were scaled by a positive number. A negative scale would reverse them."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A model’s local origin is first translated to (5,0,0), then rotated a quarter turn around the world y axis using (x,z) → (z,−x). Where does it land?",
+    "choices": [
+      [
+        "(0,0,−5)",
+        "The translation becomes part of the vector being rotated. Its positive x moves to negative z."
+      ],
+      [
+        "(5,0,0)",
+        "This would happen if the origin were rotated first and translated last."
+      ],
+      [
+        "(0,0,5)",
+        "Positive z would result from the opposite turn."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "The eye and target both move three units along world +x. The camera still faces +z. A stationary point had camera coordinates (1,2,7). What are they now?",
+    "choices": [
+      [
+        "(4,2,7)",
+        "Adding three would move the point with respect to the eye in the wrong direction."
+      ],
+      [
+        "(−2,2,7)",
+        "The basis is unchanged. Subtracting the new eye shifts the relative x left by three."
+      ],
+      [
+        "(1,2,4)",
+        "The eye moved sideways. Forward depth stays seven."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A pinhole camera projects a marker 12 pixels to the right of center. You double both focal length and the marker’s depth, leaving its camera x fixed. What is the new offset?",
+    "choices": [
+      [
+        "6 pixels",
+        "Doubling only the depth would halve the offset. Focal length changes too."
+      ],
+      [
+        "24 pixels",
+        "Doubling only the focal length would magnify the offset by two."
+      ],
+      [
+        "12 pixels",
+        "The ratio of focal length to depth is unchanged."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A clipped edge starts at depth 9 with u=2 and ends at depth 1 with u=18. At depth 7, what value of u belongs on the cut?",
+    "choices": [
+      [
+        "6",
+        "Two of eight depth units have been traversed. One quarter of the change in u is 4."
+      ],
+      [
+        "10",
+        "The midpoint has depth 5. This cut lies closer to the first endpoint."
+      ],
+      [
+        "14",
+        "That value uses three quarters of the change instead of one quarter."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "At near depth 4, a triangle has depths A=4, B=6 and C=2. How many distinct vertices does the clipper emit?",
+    "choices": [
+      [
+        "2",
+        "A and B survive. The strict crossing from B to C contributes another vertex."
+      ],
+      [
+        "3",
+        "A lies on the plane and appears once, B survives, and BC contributes the only strict crossing."
+      ],
+      [
+        "4",
+        "CA reaches the boundary at A itself. Emitting an extra crossing there would duplicate A."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A fan triangulates a convex hexagon anchored at vertex 0. How many internal diagonals leave that anchor?",
+    "choices": [
+      [
+        "2",
+        "The anchor must connect to each non-neighbor, including vertex 4."
+      ],
+      [
+        "4",
+        "Four is the number of triangles. Adjacent triangles share three internal diagonals."
+      ],
+      [
+        "3",
+        "The anchor joins vertices 2, 3 and 4 internally. Edges to 1 and 5 already form the boundary."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A triangle’s signed double area is −8. You double both x and y of every corner without reordering them. What value does the determinant return?",
+    "choices": [
+      [
+        "−32",
+        "Each term contains one horizontal and one vertical difference. Both double, preserving the sign."
+      ],
+      [
+        "−16",
+        "Doubling just one axis would produce this result."
+      ],
+      [
+        "32",
+        "A positive scale on both axes preserves winding. The original negative sign survives."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A triangle spans screen x from 2.7 to 5.1. The frame is wide enough to contain it. Which columns does the conservative box visit before coverage testing?",
+    "choices": [
+      [
+        "3 and 4",
+        "Only these centers lie strictly in the span. The conservative box visits extra candidates."
+      ],
+      [
+        "2, 3, 4 and 5",
+        "Floor gives a lower bound of 2. Ceiling gives an exclusive upper bound of 6."
+      ],
+      [
+        "2, 3, 4, 5 and 6",
+        "The upper bound 6 is the stopping position. Column 6 is never visited."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Two clockwise triangles share a horizontal edge. At a point strictly between its endpoints, the edge test is zero for both. Which traversal owns the tie?",
+    "choices": [
+      [
+        "Both traversals",
+        "That would allow two writes to the same sample. Horizontal ties have one owner."
+      ],
+      [
+        "Right to left",
+        "A leftward horizontal edge is a bottom boundary under the y-down convention."
+      ],
+      [
+        "Left to right",
+        "The rightward traversal is the top edge. Its opposite is excluded."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "At a triangle’s vertex B, which of the three ordered subareas BC, CA, AB equals the full nonzero area?",
+    "choices": [
+      [
+        "CA",
+        "The triangle CAB uses all three distinct corners in cyclic order."
+      ],
+      [
+        "BC",
+        "The triangle BCB repeats B and has zero area."
+      ],
+      [
+        "AB",
+        "The triangle ABB also repeats B. Its determinant vanishes."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "An edge starts at y=7 and ends at y=3. Its value at the first sample is −5. What value does it have two columns to the right?",
+    "choices": [
+      [
+        "−13",
+        "The edge rises, so its x increment is positive. You added dy instead of subtracting it."
+      ],
+      [
+        "−1",
+        "That is the result after just one step of four units."
+      ],
+      [
+        "3",
+        "Each column adds 7−3=4. Two steps turn −5 into 3."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Two triangles exactly fill a 3 × 3 square with opposite shared-edge traversal. Three sample centers lie on the diagonal. How many total writes occur if both triangles accept every equality?",
+    "choices": [
+      [
+        "9",
+        "That count would require one unique owner for every shared sample."
+      ],
+      [
+        "12",
+        "All nine centers are covered and the three diagonal centers are written twice."
+      ],
+      [
+        "6",
+        "Six writes would result if both faces excluded all three diagonal centers."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "At a projected edge midpoint, endpoint depths are 3 and 12. What camera depth does reciprocal interpolation recover?",
+    "choices": [
+      [
+        "4.8",
+        "The mean reciprocal is (1/3+1/12)/2=5/24. Inverting gives 24/5."
+      ],
+      [
+        "7.5",
+        "That is the arithmetic mean of depths. It puts the sample too far away."
+      ],
+      [
+        "0.2083 approximately",
+        "That is the interpolated reciprocal depth. Invert it to recover camera depth."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A pixel receives these fragments in order. Which label remains under a strict larger-reciprocal-wins test?",
+    "code": "label    M     N     P\nq       0.2   0.5   0.5",
+    "choices": [
+      [
+        "M",
+        "The second fragment has a larger reciprocal and replaces M."
+      ],
+      [
+        "P",
+        "P ties the current winner. A strict comparison leaves the earlier label in place."
+      ],
+      [
+        "N",
+        "N first reaches 0.5. The equal later value fails the test."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A normalized wall normal is perpendicular to the normalized direction toward the sun. With 25% ambient and 75% diffuse lighting, what intensity does it receive?",
+    "choices": [
+      [
+        "0%",
+        "The diffuse term vanishes. The fixed ambient contribution remains."
+      ],
+      [
+        "25%",
+        "The dot product is zero at a right angle, leaving the ambient term."
+      ],
+      [
+        "75%",
+        "The diffuse coefficient is a maximum. It still needs multiplication by the nonnegative cosine."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A channel of 9 receives half light and then half reflectance. What happens if you round half up after each multiplication instead of rounding just once?",
+    "choices": [
+      [
+        "It becomes 3 instead of 2.",
+        "The staged path rounds 4.5 to 5 and 2.5 to 3. One final rounding maps 2.25 to 2."
+      ],
+      [
+        "Both paths produce 2.",
+        "This misses the upward rounding at each exact half in the staged calculation."
+      ],
+      [
+        "It becomes 2 instead of 3.",
+        "The intermediate rounding increases the value in this example. The exact product is only 2.25."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "At a projected midpoint, the left endpoint has reciprocal depth 2 and the right has reciprocal depth 8 in common scaled units. How much influence does the right endpoint get after perspective correction?",
+    "choices": [
+      [
+        "20%",
+        "That is the left endpoint’s share, 2 out of 10."
+      ],
+      [
+        "50%",
+        "Raw screen weights are equal. Correcting by reciprocal depth shifts influence toward the nearer endpoint."
+      ],
+      [
+        "80%",
+        "The equal screen factors cancel, leaving 8/(2+8)."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A sample moves from UV (−0.1,0.2) to (0.1,0.2). Which checker transition occurs if even cell sums are bright?",
+    "choices": [
+      [
+        "Dim to bright",
+        "The first u cell is −1 and the second is 0. Both samples have v cell zero."
+      ],
+      [
+        "Bright to bright",
+        "Truncating −0.1 toward zero would incorrectly place the first sample in cell zero."
+      ],
+      [
+        "Bright to dim",
+        "The first cell sum is negative odd. It begins on the dim side."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Fog starts at depth 7 and reaches full strength at 19. A surface channel is 30 and haze is 90. At which depth does the blended channel reach 70?",
+    "choices": [
+      [
+        "11",
+        "One third of the ramp adds 20 to the channel, reaching only 50."
+      ],
+      [
+        "15",
+        "The required increase is 40 out of 60, or two thirds. Eight steps beyond 7 gives 15."
+      ],
+      [
+        "19",
+        "At full haze the result would be 90."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Two faces meet at a seam. The same physical corner needs u=0 on one side and u=8 on the other. Each vertex record holds a single UV pair. How should you encode it?",
+    "choices": [
+      [
+        "Share one record with u=4.",
+        "Averaging the endpoints changes the texture mapping on both faces."
+      ],
+      [
+        "Reverse the second face’s indices.",
+        "Reordering the same records can flip the normal, but it cannot create a missing UV value."
+      ],
+      [
+        "Use two records with matching positions and different UVs.",
+        "The seam requires two attribute sets. Each face can then fetch its own coordinate."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A supersampled image is 10 columns wide. What four row-major source indices supply output pixel (2,1) after 2 × 2 resolution?",
+    "choices": [
+      [
+        "12, 13, 22, 23",
+        "Those positions begin at source (2,1). The output coordinates have to double first."
+      ],
+      [
+        "24, 25, 34, 35",
+        "The source block begins at (4,2), index 24. Its lower row is one source stride away."
+      ],
+      [
+        "24, 25, 29, 30",
+        "Adding the output width of five uses the wrong stride. Source rows contain ten values."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A pixel already stores reciprocal depth 7/3. A later face supplies 16/7. Which face wins, and why?",
+    "choices": [
+      [
+        "The earlier face, because 49 exceeds 48.",
+        "Cross multiplication gives 7×7 versus 16×3. The earlier reciprocal is strictly larger."
+      ],
+      [
+        "The later face, because 16 exceeds 7.",
+        "Numerators alone cannot be compared when the denominators differ."
+      ],
+      [
+        "The earlier face, because the values tie at 2.",
+        "Both integer quotients truncate to 2, but the exact fractions differ. A tie explanation would fail in reverse order."
+      ]
+    ],
+    "answer": 0
+  }
+]

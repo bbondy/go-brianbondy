@@ -1,0 +1,132 @@
+{
+  "unit": 2,
+  "title": "Audit a page before following addresses",
+  "goal": "Check the directory and payload boundaries separately from the contents of each record.",
+  "sections": [
+    {
+      "title": "A plausible pointer can still be wrong",
+      "body": "A damaged directory might point into the header, copy another row’s body or describe a record extending past the end of a page. Checking that each offset is between 0 and 63 will miss several of these cases. The writer promises a stricter property. The first live body ends at 64 and every subsequent one ends exactly where the previous one began.\n\nRead the directory in order while keeping the end you expect next. Reject gaps, overlaps, nonzero offsets paired with zero sizes and body lengths outside 6 through 25. Verify that the final edge leaves enough room for the entire directory."
+    },
+    {
+      "title": "Distinguish layout and contents",
+      "body": "Run a page-level check first. It should be possible for a page to pass this check while containing an invalid record. That tells us the directory can be traversed, and then the record validator can name the next problem.\n\nIn the kit the format has one canonical arrangement. This gives you two strategies for auditing it. Verify all the invariants directly, or read plausible slices and compare the proposed bytes with a fresh canonical encoding. Our direct check needs no temporary copy of the page.",
+      "table": [
+        [
+          "Change",
+          "Layout can detect it?"
+        ],
+        [
+          "Unexpected version",
+          "Yes"
+        ],
+        [
+          "Payload edge shifted one byte",
+          "Yes"
+        ],
+        [
+          "Two slots overlap",
+          "Yes"
+        ],
+        [
+          "Stock field changed to another legal value",
+          "No"
+        ],
+        [
+          "Length inside a body disagrees with its slot",
+          "Checked by the record reader"
+        ]
+      ]
+    },
+    {
+      "title": "Check the free region",
+      "body": "A free gap may be empty. `any` over a sequence of bytes reports whether at least one byte is nonzero. This gives a concise check for unexpected data in a region our writer promises to zero.\n\nInspect the dimensions before slicing. Python permits a slice to extend past the end and returns the available part. An empty result alone cannot prove that the boundary was valid.",
+      "code": "raw = bytes([7, 0, 0, 9])\nprint(any(raw[1:3]), any(raw[1:4]), any(raw[4:4]))",
+      "caption": "The results are False, True, False. Establish the legal region before testing its bytes."
+    }
+  ],
+  "task": "Write `page_ok`. Require 64 bytes, version 1, at most 30 slots, matching live count, canonical packed offsets in increasing slot order, live lengths 6 to 25, holes exactly `[0,0]`, the correct header edge and a zero-filled gap after the directory. Ignore the actual payload contents.",
+  "input": "One JSON array `[page]`. Page is a lowercase hex string representing 0 to 100 arbitrary bytes. A valid header has version, total slots, payload edge and live count in bytes 0 through 3. Slot pairs begin at 4.",
+  "output": "Print the JSON boolean `true` if the page layout passes every check or `false` otherwise.",
+  "sample": {
+    "input": "[\"01033202390600003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+    "output": "false",
+    "explanation": "The first body is six bytes long. It should begin at 58 to end at 64. An offset of 57 leaves an unexplained byte, so this image fails."
+  },
+  "starter": "def page_ok(page):\n    raise NotImplementedError(\"Add rule 11 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(page_ok(*args), separators=(\",\", \":\")))",
+  "hint": "Start with the expected end at 64. Every live slot consumes its own length from that end. The last calculated edge must match the header.",
+  "why": "Tracking the unique expected endpoint ensures the directory describes adjacent, non-overlapping bodies in canonical order. Checking the final frontier against the directory excludes all metadata overlap. Matching the live count, header edge and gap then accounts for the entire page. Arbitrary payload bytes remain a separate question.",
+  "solutions": [
+    {
+      "title": "Audit from the right edge",
+      "note": "The validator never follows an unchecked offset into a body. It inspects just the directory and gap.",
+      "code": "def page_ok(page):\n    data = bytes.fromhex(page)\n    if len(data) != 64 or data[0] != 1 or data[1] > 30:\n        return False\n    edge, live = 64, 0\n    end = 4 + 2 * data[1]\n    for i in range(4, end, 2):\n        offset, size = data[i:i+2]\n        if offset == 0 and size == 0:\n            continue\n        if not 6 <= size <= 25 or offset + size != edge:\n            return False\n        edge = offset\n        live += 1\n    return (edge >= end and edge == data[2] and live == data[3]\n            and not any(data[end:edge]))\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(page_ok(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `page_ok`. Change the final byte of a live label to `ff`. The page layout can remain valid while `record_ok` rejects the body. Now change the first slot offset instead and verify that the page reader stops earlier.",
+  "cases": [
+    [
+      "[\"\"]",
+      "false"
+    ],
+    [
+      "[\"010332023a0600003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+      "true"
+    ],
+    [
+      "[\"010332023a06000032080000000000000000000000000000000000000000000000000000000000000000000000000000000063000000037065610100000001\"]",
+      "false"
+    ],
+    [
+      "[\"010332023a060000320800000000000000000000000000000000000000000000000000000000000000000000000000000000630000000370656101000000016100\"]",
+      "false"
+    ],
+    [
+      "[\"030332023a0600003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+      "false"
+    ],
+    [
+      "[\"011f32023a0600003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+      "false"
+    ],
+    [
+      "[\"010332013a0600003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+      "false"
+    ],
+    [
+      "[\"010331023a0600003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+      "false"
+    ],
+    [
+      "[\"010332023a0621003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+      "false"
+    ],
+    [
+      "[\"010332023a0600003708000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+      "false"
+    ],
+    [
+      "[\"010332023a0600003208000100000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+      "false"
+    ],
+    [
+      "[\"010332023a06000032080000000000000000000000000000000000000000000000000000000000000000000000000000000063000000037065610100000001ff\"]",
+      "true"
+    ],
+    [
+      "[\"01004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"]",
+      "true"
+    ],
+    [
+      "[\"011e4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"]",
+      "true"
+    ],
+    [
+      "[\"01061c063a0634062e06280622061c06000000000000000000000000010000000161010000000161010000000161010000000161010000000161010000000161\"]",
+      "true"
+    ],
+    [
+      "[\"010716073a0634062e06280622061c06160600000000010000000161010000000161010000000161010000000161010000000161010000000161010000000161\"]",
+      "true"
+    ]
+  ]
+}

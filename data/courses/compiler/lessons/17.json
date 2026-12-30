@@ -1,0 +1,98 @@
+{
+  "unit": 4,
+  "title": "Emit an expression after its children",
+  "goal": "Use a postorder walk to translate an expression tree into stack instructions.",
+  "sections": [
+    {
+      "title": "A parent can wait for its operands",
+      "body": "A tree gives you freedom to choose a visiting order. For code generation, visit each child from left to right before visiting the parent. This order is called postorder. It happens to be exactly the order a stack machine needs. Each child leaves one value, so when the parent instruction executes its inputs are ready.\n\nA number becomes `PUSH n`. A name becomes `LOAD name`, instructing the machine to fetch the current value when the program runs. This distinction lets the same compiled expression produce different values in different iterations of a loop.\n\nA similar dependency order appears when preparing a meal. In the example, a recipe consumes the outputs of its subtasks. Append the final action only after the subtasks are complete.",
+      "code": "def plan(node, todo):\n    if isinstance(node, str):\n        todo.append(node)\n        return\n    for child in node[1:]:\n        plan(child, todo)\n    todo.append(node[0])\n\n\ntodo = []\nplan([\"serve\", [\"toast\", \"bread\"], \"jam\"], todo)\nprint(todo)",
+      "caption": "The order is bread, toast, jam, serve. The list is shared by all calls. Appending to it once per node avoids repeatedly copying the entire prefix."
+    },
+    {
+      "title": "Track stack effects, even before running",
+      "body": "An expression compiler should preserve the stack below the expression’s inputs and add exactly one result. This is its stack effect. Consider a binary node. The left child leaves one value. The right child must work above it and leave a second value. A two-input instruction consumes both and returns one. A unary instruction consumes and replaces one.\n\nYou can reason about generated code even before you write a complete machine. Choose a concrete stack below the expression, perhaps containing 99. After tracing the expression, that 99 should still be present underneath its result. This property makes each expression usable inside a larger one.",
+      "table": [
+        [
+          "Tree kind",
+          "Last instruction",
+          "Net depth"
+        ],
+        [
+          "Integer",
+          "PUSH n",
+          "+1"
+        ],
+        [
+          "Name",
+          "LOAD name",
+          "+1"
+        ],
+        [
+          "neg",
+          "NEG",
+          "+1 for the whole expression"
+        ],
+        [
+          "+ − * < ==",
+          "ADD SUB MUL LT EQ",
+          "+1 for the whole expression"
+        ]
+      ]
+    }
+  ],
+  "task": "Translate one valid expression tree to instructions. Visit children left to right before their parent. Emit `PUSH n` for integers, `LOAD name` for variables and the matching instructions ADD, SUB, MUL, LT, EQ and NEG for the six operator tags. Do not evaluate or simplify the tree.",
+  "input": "One compact JSON expression tree with at most 100 nodes. Leaves are nonnegative integers or Chalk names. Operator arrays are `[\"neg\",value]` or `[op,left,right]` with op one of +, -, *, < and ==.",
+  "output": "Print one instruction per line. Use exactly one space between an instruction and its argument. Do not append PRINT or HALT.",
+  "sample": {
+    "input": "[\"-\",[\"*\",\"rate\",4],[\"neg\",2]]",
+    "output": "LOAD rate\nPUSH 4\nMUL\nPUSH 2\nNEG\nSUB",
+    "explanation": "The multiplication completes before the right subtree begins. The negation is a separate operation on 2. The root subtraction consumes those two results."
+  },
+  "starter": "import json\nimport sys\n\ntree = json.load(sys.stdin)\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\n\ncode = []\n# Emit each child before its parent instruction.\nprint(*code, sep=\"\\n\")",
+  "hint": "A single mutable instruction list can serve the whole tree. A string leaf needs a LOAD even if your current test data suggests a known value.",
+  "why": "Each leaf produces exactly one value. Assuming each child leaves one result without disturbing earlier stack entries, an operator instruction finds precisely the operands it needs in the required order. Appending that instruction after its children leaves one result for the enclosing expression. This proves the property for the whole tree.",
+  "solutions": [
+    {
+      "title": "Append to one shared instruction list",
+      "note": "A recursive postorder visitor translates each node once. The call stack is as deep as the expression tree.",
+      "code": "import json\nimport sys\n\n\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\n\n\ndef emit(node, code):\n    if isinstance(node, int):\n        code.append(f\"PUSH {node}\")\n    elif isinstance(node, str):\n        code.append(\"LOAD \" + node)\n    else:\n        for child in node[1:]:\n            emit(child, code)\n        code.append(OPS[node[0]])\n\n\ncode = []\nemit(json.load(sys.stdin), code)\nprint(\"\\n\".join(code))"
+    },
+    {
+      "title": "Use an explicit work stack",
+      "note": "Queue an operator’s completion before pushing its children in reverse order. Since the work stack is last-in, first-out, the left child runs first. This version does not recurse on the Python call stack.",
+      "code": "import json\nimport sys\n\ntree = json.load(sys.stdin)\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\nwork = [(tree, False)]\ncode = []\nwhile work:\n    node, ready = work.pop()\n    if isinstance(node, list):\n        if ready:\n            code.append(OPS[node[0]])\n        else:\n            work.append((node, True))\n            for child in reversed(node[1:]):\n                work.append((child, False))\n    elif isinstance(node, str):\n        code.append(\"LOAD \" + node)\n    else:\n        code.append(f\"PUSH {node}\")\nprint(\"\\n\".join(code))"
+    }
+  ],
+  "build": "Add the generator’s expression helper to the kit. Run the resulting numeric instructions through the stack evaluator from lesson 16 after translating PUSH lines into literals. Compare the result with a hand calculation.",
+  "cases": [
+    [
+      "7",
+      "PUSH 7"
+    ],
+    [
+      "\"q_1\"",
+      "LOAD q_1"
+    ],
+    [
+      "[\"neg\",[\"neg\",0]]",
+      "PUSH 0\nNEG\nNEG"
+    ],
+    [
+      "[\"+\",1,[\"*\",2,3]]",
+      "PUSH 1\nPUSH 2\nPUSH 3\nMUL\nADD"
+    ],
+    [
+      "[\"<\",5,4]",
+      "PUSH 5\nPUSH 4\nLT"
+    ],
+    [
+      "[\"==\",\"x\",\"y\"]",
+      "LOAD x\nLOAD y\nEQ"
+    ],
+    [
+      "[\"-\",2,[\"-\",6,8]]",
+      "PUSH 2\nPUSH 6\nPUSH 8\nSUB\nSUB"
+    ]
+  ]
+}

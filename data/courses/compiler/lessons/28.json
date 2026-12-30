@@ -1,0 +1,104 @@
+{
+  "unit": 6,
+  "title": "Produce a bytecode listing from source",
+  "goal": "Connect the four compiler stages and generate an inspectable program without running it.",
+  "sections": [
+    {
+      "title": "A compiler can stop after translation",
+      "body": "A source file is now ready to pass through four functions. The scanner turns text into tokens. The parser organizes tokens into a program tree. The resolver accepts or rejects the names. The generator writes a list of instructions. Save or print the resulting list before you connect the machine.\n\nA listing makes the generated program inspectable. Compare the output for a literal expression with the output for a variable. Look at which parts of a loop run once and which lie inside the backward edge. If a source program could overflow, the listing is still useful. Overflow is a runtime event and only occurs if that instruction is reached.\n\nKeep one narrow interface at each stage. The following data pipeline validates a small table before formatting it. The validation function succeeds by returning normally and reports an error by raising an exception. A common mistake is assigning its return value back into the variable holding the data.",
+      "code": "def check(items):\n    if len(items) != len(set(items)):\n        raise ValueError(\"DUPLICATE\")\n\n\nitems = \"blue green red\".split()\ncheck(items)\nlisting = [f\"ITEM {name}\" for name in items]\nprint(*listing, sep=\"\\n\")",
+      "caption": "The original list survives because check was called for its validation effect. In the same way, call `resolve(tree)` and then pass the original tree to generate."
+    },
+    {
+      "title": "Preserve the phase that owns the error",
+      "body": "If the source contains an illegal symbol, a parse error and an undeclared name, only the first failed stage should speak. Scan the whole file before calling the parser. Parse the whole file before resolving names. Check both sides of a branch before creating any instruction output.\n\nThe generator also has a precise responsibility. Its result must match the canonical rules even if a more compact instruction list could compute the same value. The playground’s Bytecode tab displays instruction indices on the left. Those indices are useful for reading, but your exercise output should contain only the instructions themselves.",
+      "table": [
+        [
+          "Source",
+          "Compiler result"
+        ],
+        [
+          "print $;",
+          "ERROR LEX"
+        ],
+        [
+          "print x + ;",
+          "ERROR SYNTAX"
+        ],
+        [
+          "print x;",
+          "ERROR NAME"
+        ],
+        [
+          "repeat -1 {}",
+          "A listing containing COUNT"
+        ],
+        [
+          "# Only a comment",
+          "HALT"
+        ]
+      ]
+    }
+  ],
+  "task": "Build the compiler’s listing mode. Read a full Chalk file, perform scanning, parsing and name resolution, then emit exactly the canonical instructions from the guide. Print the listing without executing it. Keep constant expressions and branches intact.",
+  "input": "At most 512 ASCII characters and 100 tokens of Chalk source. Invalid lexical, syntactic or name constructs may appear. The input can consist entirely of comments.",
+  "output": "Print one instruction per line including the final HALT. Use absolute indices starting at zero and private counters in source order. On failure print only `ERROR LEX`, `ERROR SYNTAX` or `ERROR NAME`, giving earlier stages priority.",
+  "sample": {
+    "input": "let p = 6;\nif p < 8 { print p; } else { print 0; }",
+    "output": "PUSH 6\nSTORE p\nLOAD p\nPUSH 8\nLT\nJZ 9\nLOAD p\nPRINT\nJMP 11\nPUSH 0\nPRINT\nHALT",
+    "explanation": "Instructions 0 and 1 initialize p. LT consumes the two test operands. JZ can skip to index 9 for the else arm. The true path jumps to 11, the final HALT."
+  },
+  "starter": "import sys\n\n# Add scan, Parser, resolve and generate from the previous units.\nsource = sys.stdin.read()\ntry:\n    tokens = scan(source)\n    tree = Parser(tokens).program()\n    resolve(tree)\n    # Emit a complete listing with no extra line numbers.\nexcept ValueError as error:\n    print(\"ERROR\", error)",
+  "hint": "Bring together the compiler functions without their individual exercise drivers. One top-level try block can turn each stage’s ValueError into the correct output line.",
+  "why": "Each complete stage either produces its specified value or rejects the source before the next stage runs. The generator sees only legal names and a structurally complete tree. It emits one canonical instruction sequence per node, resolves jump destinations after each block and adds a single final HALT. Since the machine never runs, even an invalid runtime count still produces a listing.",
+  "solutions": [
+    {
+      "title": "Join the compiler stages",
+      "note": "The earlier scanner, parser, resolver and generator now work together. This version is self-contained so you can compare a listing even before installing the project files.",
+      "code": "import sys\n\nKEYWORDS = {\"let\", \"set\", \"print\", \"repeat\", \"if\", \"else\"}\n\n\ndef is_name(word):\n    # Called on an already scanned token.\n    return \"a\" <= word[0] <= \"z\" and word not in KEYWORDS\n\n\ndef scan(source):\n    tokens = []\n    i = 0\n    while i < len(source):\n        start = i\n        c = source[i]\n        i += 1\n        if c in \" \\t\\r\\n\":\n            continue\n        if c == \"#\":\n            while i < len(source) and source[i] != \"\\n\":\n                i += 1\n            continue\n        if \"a\" <= c <= \"z\":\n            while i < len(source) and (\n                \"a\" <= source[i] <= \"z\" or \"0\" <= source[i] <= \"9\" or source[i] == \"_\"\n            ):\n                i += 1\n        elif \"0\" <= c <= \"9\":\n            while i < len(source) and \"0\" <= source[i] <= \"9\":\n                i += 1\n            if int(source[start:i]) > 1000000:\n                raise ValueError(\"LEX\")\n        elif source.startswith(\"==\", start):\n            i += 1\n        elif c not in \"+-*<=();{}\":\n            raise ValueError(\"LEX\")\n        tokens.append((source[start:i], start))\n    return tokens\n\n\nclass Parser:\n    def __init__(self, tokens):\n        self.words = [word for word, offset in tokens] + [\"<end>\"]\n        self.pos = 0\n\n    def peek(self):\n        return self.words[self.pos]\n\n    def take(self, expected=None):\n        word = self.peek()\n        if word == \"<end>\" or (expected is not None and word != expected):\n            raise ValueError(\"SYNTAX\")\n        self.pos += 1\n        return word\n\n    def atom(self):\n        word = self.take()\n        if word.isdigit():\n            return int(word)\n        if is_name(word):\n            return word\n        if word == \"(\":\n            node = self.expression()\n            self.take(\")\")\n            return node\n        raise ValueError(\"SYNTAX\")\n\n    def unary(self):\n        if self.peek() == \"-\":\n            self.take()\n            return [\"neg\", self.unary()]\n        return self.atom()\n\n    def product(self):\n        node = self.unary()\n        while self.peek() == \"*\":\n            self.take()\n            node = [\"*\", node, self.unary()]\n        return node\n\n    def sum(self):\n        node = self.product()\n        while self.peek() in (\"+\", \"-\"):\n            op = self.take()\n            node = [op, node, self.product()]\n        return node\n\n    def expression(self):\n        node = self.sum()\n        if self.peek() in (\"<\", \"==\"):\n            op = self.take()\n            node = [op, node, self.sum()]\n        return node\n\n    def block(self):\n        self.take(\"{\")\n        body = []\n        while self.peek() != \"}\":\n            body.append(self.statement())\n        self.take(\"}\")\n        return body\n\n    def statement(self):\n        op = self.take()\n        if op in (\"let\", \"set\"):\n            name = self.take()\n            if not is_name(name):\n                raise ValueError(\"SYNTAX\")\n            self.take(\"=\")\n            node = [op, name, self.expression()]\n        elif op == \"print\":\n            node = [op, self.expression()]\n        elif op in (\"if\", \"repeat\"):\n            node = [op, self.expression(), self.block()]\n            if op == \"if\":\n                self.take(\"else\")\n                node.append(self.block())\n            return node\n        else:\n            raise ValueError(\"SYNTAX\")\n        self.take(\";\")\n        return node\n\n    def program(self):\n        body = []\n        while self.peek() != \"<end>\":\n            body.append(self.statement())\n        return body\n\n\ndef resolve(program):\n    known = set()\n\n    def check_expr(node):\n        if isinstance(node, str) and node not in known:\n            raise ValueError(\"NAME\")\n        if isinstance(node, list):\n            for child in node[1:]:\n                check_expr(child)\n\n    def visit(body, top):\n        for op, *args in body:\n            if op == \"let\":\n                name, value = args\n                if not top or name in known:\n                    raise ValueError(\"NAME\")\n                check_expr(value)\n                known.add(name)\n            elif op == \"set\":\n                name, value = args\n                if name not in known:\n                    raise ValueError(\"NAME\")\n                check_expr(value)\n            else:\n                check_expr(args[0])\n                for block in args[1:]:\n                    visit(block, False)\n\n    visit(program, True)\n\n\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\n\ndef generate(program):\n    code = []\n    loops = 0\n\n    def expr(node):\n        if isinstance(node, int):\n            code.append(f\"PUSH {node}\")\n        elif isinstance(node, str):\n            code.append(f\"LOAD {node}\")\n        else:\n            for child in node[1:]:\n                expr(child)\n            code.append(OPS[node[0]])\n\n    def emit(body):\n        nonlocal loops\n        for op, *args in body:\n            if op in (\"let\", \"set\"):\n                expr(args[1])\n                code.append(\"STORE \" + args[0])\n            elif op == \"print\":\n                expr(args[0])\n                code.append(\"PRINT\")\n            elif op == \"if\":\n                expr(args[0])\n                test = len(code)\n                code.append(\"JZ ?\")\n                emit(args[1])\n                skip = len(code)\n                code.append(\"JMP ?\")\n                code[test] = f\"JZ {len(code)}\"\n                emit(args[2])\n                code[skip] = f\"JMP {len(code)}\"\n            else:\n                slot = \"$\" + str(loops)\n                loops += 1\n                expr(args[0])\n                code.extend([\"COUNT\", \"STORE \" + slot])\n                head = len(code)\n                code.append(\"LOAD \" + slot)\n                test = len(code)\n                code.append(\"JZ ?\")\n                emit(args[1])\n                code.extend([\"LOAD \" + slot, \"PUSH 1\", \"SUB\",\n                             \"STORE \" + slot, f\"JMP {head}\"])\n                code[test] = f\"JZ {len(code)}\"\n\n    emit(program)\n    code.append(\"HALT\")\n    return code\n\ntry:\n    program = Parser(scan(sys.stdin.read())).program()\n    resolve(program)\n    print(\"\\n\".join(generate(program)))\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    }
+  ],
+  "build": "Redirect a successful listing into a file and pass that file to the machine from lesson 25. Compare `print 2 * 3 + 4;` with `print 2 * (3 + 4);`. Verify that the instruction order alone captures the parentheses.",
+  "cases": [
+    [
+      "# nothing",
+      "HALT"
+    ],
+    [
+      "print 007;",
+      "PUSH 7\nPRINT\nHALT"
+    ],
+    [
+      "print 1+; @",
+      "ERROR LEX"
+    ],
+    [
+      "set x = ;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "let x = x;",
+      "ERROR NAME"
+    ],
+    [
+      "repeat -1 {}",
+      "PUSH 1\nNEG\nCOUNT\nSTORE $0\nLOAD $0\nJZ 11\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 4\nHALT"
+    ],
+    [
+      "let a=1;repeat a{set a=a+2;}print a;",
+      "PUSH 1\nSTORE a\nLOAD a\nCOUNT\nSTORE $0\nLOAD $0\nJZ 16\nLOAD a\nPUSH 2\nADD\nSTORE a\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 5\nLOAD a\nPRINT\nHALT"
+    ],
+    [
+      "if 1 {} else { let x=1; }",
+      "ERROR NAME"
+    ],
+    [
+      "print 1000000+1;",
+      "PUSH 1000000\nPUSH 1\nADD\nPRINT\nHALT"
+    ],
+    [
+      "repeat 1 {repeat 2 {print -3;}}",
+      "PUSH 1\nCOUNT\nSTORE $0\nLOAD $0\nJZ 23\nPUSH 2\nCOUNT\nSTORE $1\nLOAD $1\nJZ 18\nPUSH 3\nNEG\nPRINT\nLOAD $1\nPUSH 1\nSUB\nSTORE $1\nJMP 8\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 3\nHALT"
+    ]
+  ]
+}

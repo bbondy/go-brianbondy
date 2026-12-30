@@ -1,0 +1,72 @@
+{
+  "unit": 1,
+  "title": "Look ahead without skipping errors",
+  "goal": "Distinguish a two-character operator, skip line comments and reject unknown characters.",
+  "sections": [
+    {
+      "title": "Two symbols share a prefix",
+      "body": "In Chalk, `=` introduces a value for a name, while `==` tests equality. Seeing the first equal sign is not enough to decide which token you have. Read one character ahead without losing it. When both are equal signs, consume two characters together. Otherwise consume just the first one.\n\nThis policy is called longest match. The earlier name and numeral rules already used it. Try a miniature scanner where `..` is a range marker and `.` is a stop. Python’s `startswith` takes an optional starting index and safely returns false when there are too few characters left.",
+      "code": "text = \".....\"\ni = 0\nwhile i < len(text):\n    size = 2 if text.startswith(\"..\", i) else 1\n    print(i, text[i:i + size])\n    i += size",
+      "caption": "The outputs begin at 0, 2 and 4. Five dots become two pairs and a single. In Chalk, a run of three equal signs will similarly produce a pair followed by a single."
+    },
+    {
+      "title": "Comments change which characters matter",
+      "body": "A hash sign begins a comment that lasts through the rest of its line. Its contents should never reach the other token rules. Skip the whole region until the next newline or end of input. Leave positions measured in the original text. Removing comment characters before calculating offsets would move all subsequent tokens.\n\nEvery other unexpected character is an error. A search that finds all known operators but silently skips a question mark would change the program. When correctness depends on recognizing the entire source, require each step to account for the character at its current position. Buffer your output until you know it is safe to print.",
+      "code": "text = \"ok#?ignored\\nnext\"\ni = text.index(\"#\")\nwhile i < len(text) and text[i] != \"\\n\":\n    i += 1\nprint(i, repr(text[i:]))",
+      "caption": "The scan stops on the newline at offset 11. A question mark can appear inside the skipped comment without producing an error. In your exercise, the same character outside a comment must be reported."
+    }
+  ],
+  "task": "Implement just the symbol and comment part of a scanner. Recognize `+ - * < = == ( ) { } ;`, using the longest match. Ignore spaces, tabs, newlines and everything after a # on its line. Treat every other character, including letters and digits outside comments, as an error in this exercise.",
+  "input": "Up to 512 ASCII characters across one or more lines. Line breaks count as one LF character. The source may deliberately contain invalid symbols.",
+  "output": "Print each token as its zero-based offset, a space and its spelling, one per line. If no tokens remain print `EMPTY`. On an unknown character print only `ERROR k` with its zero-based offset k.",
+  "sample": {
+    "input": "== = # ignore ?\n<;",
+    "output": "0 ==\n3 =\n16 <\n17 ;",
+    "explanation": "The first pair is one operator. The single equal sign starts at 3. The comment runs up to the newline at 15, so the next two tokens start at 16 and 17."
+  },
+  "starter": "import sys\n\nsource = sys.stdin.read()\nrows = []\ni = 0\n# Consume comments, whitespace and symbols in order.\n# Keep rows private until the whole scan succeeds.",
+  "hint": "Start with the comment and whitespace cases. Check for a pair before accepting a lone equal sign. Return immediately on the first character no rule accepts.",
+  "why": "Each loop iteration accounts for the next unprocessed character. Skipping a comment before considering its contents protects punctuation inside the comment. Testing the longest form first prevents two equal signs from splitting. Each operation advances the cursor or ends the scan with an error, so no invalid token disappears.",
+  "solutions": [
+    {
+      "title": "Commit output only at the end",
+      "note": "The scanner returns a single string on either success or failure. This keeps partial rows from escaping on an error.",
+      "code": "import sys\n\n\ndef symbols(text):\n    rows = []\n    i = 0\n    while i < len(text):\n        if text[i] in \" \\t\\r\\n\":\n            i += 1\n        elif text[i] == \"#\":\n            while i < len(text) and text[i] != \"\\n\":\n                i += 1\n        elif text[i] in \"+-*<=();{}\":\n            size = 2 if text.startswith(\"==\", i) else 1\n            rows.append(f\"{i} {text[i:i + size]}\")\n            i += size\n        else:\n            return f\"ERROR {i}\"\n    return \"\\n\".join(rows) or \"EMPTY\"\n\n\nprint(symbols(sys.stdin.read()))"
+    }
+  ],
+  "build": "Try adjacent operators separated by a comment and newline. Two equal signs on different lines must stay separate. Add location reporting from lesson 1 to make a scratch diagnostic that includes the line and column.",
+  "cases": [
+    [
+      "===",
+      "0 ==\n2 ="
+    ],
+    [
+      "# unrecognized ?",
+      "EMPTY"
+    ],
+    [
+      "= ? =",
+      "ERROR 2"
+    ],
+    [
+      "(){};",
+      "0 (\n1 )\n2 {\n3 }\n4 ;"
+    ],
+    [
+      "=#x\n=",
+      "0 =\n4 ="
+    ],
+    [
+      "# hello\n@",
+      "ERROR 8"
+    ],
+    [
+      " +\t-**",
+      "1 +\n3 -\n4 *\n5 *"
+    ],
+    [
+      "====",
+      "0 ==\n2 =="
+    ]
+  ]
+}

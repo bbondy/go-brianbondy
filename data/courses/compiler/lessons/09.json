@@ -1,0 +1,92 @@
+{
+  "unit": 2,
+  "title": "Give multiplication its own level",
+  "goal": "Write a recursive-descent parser that respects grouping and operator precedence.",
+  "sections": [
+    {
+      "title": "A rule for each binding strength",
+      "body": "The expression `2 + 3 * 4` should add 2 to a product. If we gave all three arithmetic operators the same loop, that loop would build a sum first and multiply it by 4. Precedence determines which kinds of operators bind more tightly.\n\nDefine a sum as a product followed by zero or more pairs of an additive operator and another product. Define a product as an atom followed by zero or more pairs of a star and another atom. The atom can be a number or a parenthesized sum. Now the sum rule cannot act on a partial product. It must wait until the product rule has consumed every star belonging to the current group.\n\nA parser built with a function for each grammar rule is called a recursive-descent parser. The functions call each other in the direction of tighter binding. Parentheses return to the broadest rule so the expression inside them gets its own full parse.",
+      "table": [
+        [
+          "Rule",
+          "First item",
+          "Then"
+        ],
+        [
+          "sum",
+          "product",
+          "Repeat + or − followed by product"
+        ],
+        [
+          "product",
+          "atom",
+          "Repeat * followed by atom"
+        ],
+        [
+          "atom",
+          "number or (",
+          "If (, parse a sum and consume )"
+        ]
+      ]
+    },
+    {
+      "title": "Look without consuming",
+      "body": "A function sometimes needs to know whether the next token belongs to it. If a product sees a plus, it should leave that plus for the sum rule. Keep an index and offer two operations. A peek inspects the next word, while a take consumes it. An end marker outside the language helps a loop stop at the final token.\n\nThe Python example parses a sequence of colours joined by slashes and stops just before a different separator. A class groups the mutable index and the tokens in one object. Each method receives that object as `self`. Different grammar methods can share the same cursor.",
+      "code": "class Cursor:\n    def __init__(self, words):\n        self.words = words + [\"<end>\"]\n        self.i = 0\n\n    def peek(self):\n        return self.words[self.i]\n\n    def take(self):\n        word = self.peek()\n        self.i += 1\n        return word\n\n\ncursor = Cursor(\"blue / red , green\".split())\ngroup = [cursor.take()]\nwhile cursor.peek() == \"/\":\n    cursor.take()\n    group.append(cursor.take())\nprint(group, cursor.peek())",
+      "caption": "The comma is still visible. A caller can now decide how to combine the group with whatever follows. Similarly, a right parenthesis belongs to the atom that consumed the matching left one."
+    }
+  ],
+  "task": "Parse an arithmetic expression containing unsigned numerals, binary `+`, `-` and `*`, and parentheses. Multiplication binds more tightly than addition and subtraction. Within each precedence level, group left to right. Parentheses disappear after deciding the shape of the tree.",
+  "input": "One line of 1 through 80 space-separated tokens forming a valid expression. Numerals are between 0 and 1000000. Unary minus and names are absent.",
+  "output": "Print one compact JSON tree with numeric leaves and binary nodes `[op,left,right]`.",
+  "sample": {
+    "input": "2 + 3 * ( 7 - 4 )",
+    "output": "[\"+\",2,[\"*\",3,[\"-\",7,4]]]",
+    "explanation": "The parenthesized subtraction is one atom. The product combines it with 3. Only then can the plus take that product as its right child."
+  },
+  "starter": "import json\n\n\nclass Parser:\n    def __init__(self, words):\n        self.words = words + [\"<end>\"]\n        self.pos = 0\n\n    def peek(self):\n        return self.words[self.pos]\n\n    def take(self):\n        token = self.peek()\n        self.pos += 1\n        return token\n\n    # Add atom, product and sum methods.\n\n\nparser = Parser(input().split())\nprint(json.dumps(parser.sum(), separators=(\",\", \":\")))",
+  "hint": "Let the method that consumed an opening parenthesis consume its closing partner too. Use a loop for binary operators at one level and a call for the next tighter level.",
+  "why": "An atom consumes one numeral or one complete parenthesized expression. The product loop accepts only stars and therefore returns a complete multiplication chain. The sum loop receives whole products and folds them from the left. A nested call follows a consumed opening parenthesis, so the recursion always makes progress.",
+  "solutions": [
+    {
+      "title": "Share a cursor across three rules",
+      "note": "Every call leaves the first unconsumed token available to its caller. The grammar guarantees each closing parenthesis in this exercise.",
+      "code": "import json\n\n\nclass Parser:\n    def __init__(self, words):\n        self.words = words + [\"<end>\"]\n        self.i = 0\n\n    def take(self):\n        word = self.words[self.i]\n        self.i += 1\n        return word\n\n    def atom(self):\n        word = self.take()\n        if word == \"(\":\n            tree = self.sum()\n            self.take()  # matching )\n            return tree\n        return int(word)\n\n    def product(self):\n        tree = self.atom()\n        while self.words[self.i] == \"*\":\n            self.take()\n            tree = [\"*\", tree, self.atom()]\n        return tree\n\n    def sum(self):\n        tree = self.product()\n        while self.words[self.i] in (\"+\", \"-\"):\n            op = self.take()\n            tree = [op, tree, self.product()]\n        return tree\n\n\nprint(json.dumps(Parser(input().split()).sum(), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Add names and the unary rule from lesson 7 between product and atom. Try `- ( x + 3 ) * 2`. The left child of the multiplication should be a negation whose own child is an addition.",
+  "cases": [
+    [
+      "7",
+      "7"
+    ],
+    [
+      "2 + 3 * 4",
+      "[\"+\",2,[\"*\",3,4]]"
+    ],
+    [
+      "( 2 + 3 ) * 4",
+      "[\"*\",[\"+\",2,3],4]"
+    ],
+    [
+      "2 * 3 * 4",
+      "[\"*\",[\"*\",2,3],4]"
+    ],
+    [
+      "8 - 2 - 1",
+      "[\"-\",[\"-\",8,2],1]"
+    ],
+    [
+      "8 - ( 2 - 1 )",
+      "[\"-\",8,[\"-\",2,1]]"
+    ],
+    [
+      "( ( 42 ) )",
+      "42"
+    ],
+    [
+      "1 * ( 2 + 3 ) - 4 * 5",
+      "[\"-\",[\"*\",1,[\"+\",2,3]],[\"*\",4,5]]"
+    ]
+  ]
+}

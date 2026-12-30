@@ -1,0 +1,64 @@
+{
+  "unit": 5,
+  "title": "The nearest fragment wins",
+  "goal": "Resolve overlapping fragments with a depth buffer and a deterministic tie policy.",
+  "sections": [
+    {
+      "title": "One extra array",
+      "body": "A fragment is a candidate contribution from a face at a sample. Several faces can submit fragments to the same pixel. Store the best reciprocal depth next to the winning color. Clear that depth to zero because every visible fragment has positive q.\n\nA strictly larger q wins. A smaller q belongs to a more distant face. Equal values retain the earlier submission, giving a deterministic result for coplanar faces in a fixed draw order.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int best=0;\n    for (int q : {3,8,5,8}) {\n        if (q>best) best=q;\n        cout << best << '\\n';\n    }\n}",
+      "caption": "The depth record is 3, 8, 8, 8. Only the first two fragments win."
+    },
+    {
+      "title": "Write depth and color together",
+      "body": "A successful depth test creates an obligation to write the corresponding color. Storing depth alone creates a hole that blocks later fragments. Writing color on every attempt lets the last fragment cover nearer ones.\n\nTest depth before computing an expensive texture. For opaque surfaces the rejected fragment cannot affect the result. Transparency needs a separate compositing rule and falls outside this pipeline.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int q=7;\n    char owner='A';\n    if (9>q) {\n        q=9;\n        owner='B';\n    }\n    cout << owner << ' ' << q << '\\n';\n}",
+      "caption": "Both stored values change together to B and 9."
+    }
+  ],
+  "task": "Replay a row of fragment submissions. Each column starts empty with depth zero. Replace a column’s owner only on a strictly larger q.",
+  "input": "First line `W N` with width 1–60 and 0–1,000 fragments. N lines follow with `x q label`, zero-based column x in range, integer q from 1 to 1,000,000 and a single uppercase English letter.",
+  "output": "Print a string of width W with the winning label in each column, using `.` for empty columns.",
+  "sample": {
+    "input": "4 4\n1 3 A\n1 9 B\n1 9 C\n3 2 D",
+    "output": ".B.D",
+    "explanation": "B replaces A. C ties B, so B keeps the column."
+  },
+  "starter": "#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    int w,n;\n    cin >> w >> n;\n    vector<int> best(w);\n    string row(w,'.');\n    // Process all fragments in order.\n}",
+  "hint": "A zero-initialized array of length W can hold the winning q for each column.",
+  "why": "After any prefix of submissions each column stores the largest q seen there, together with the earliest owner of that value. A strictly larger value replaces both. All other arrivals leave this invariant true.",
+  "solutions": [
+    {
+      "title": "Parallel depth and label buffers",
+      "note": "Linear time in width plus submissions. Memory grows with width only.",
+      "code": "#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    int w,n;\n    cin >> w >> n;\n    vector<int> best(w);\n    string row(w,'.');\n    while (n--) {\n        int x,q;\n        char c;\n        cin >> x >> q >> c;\n        if (q>best[x]) {\n            best[x]=q;\n            row[x]=c;\n        }\n    }\n    cout << row << '\\n';\n}"
+    }
+  ],
+  "build": "Implement `claim`. Call it before shading each covered sample. Reverse the order of triangles with unequal depths in your test scene. Their visible overlap should stay the same.",
+  "cases": [
+    [
+      "3 0",
+      "..."
+    ],
+    [
+      "1 2\n0 9 X\n0 8 Y",
+      "X"
+    ],
+    [
+      "1 2\n0 1 A\n0 1 Z",
+      "A"
+    ],
+    [
+      "5 2\n4 10 B\n0 3 A",
+      "A...B"
+    ],
+    [
+      "3 5\n2 4 C\n1 1 B\n0 3 A\n1 2 D\n2 5 E",
+      "ADE"
+    ],
+    [
+      "2 3\n0 1 Z\n1 1000000 F\n0 1000000 G",
+      "GF"
+    ]
+  ]
+}

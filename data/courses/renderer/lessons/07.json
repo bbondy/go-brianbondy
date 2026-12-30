@@ -1,0 +1,64 @@
+{
+  "unit": 2,
+  "title": "Which way does the roof face?",
+  "goal": "Compute an oriented triangle normal with a cross product.",
+  "sections": [
+    {
+      "title": "An arrow perpendicular to two edges",
+      "body": "Let u and v start at the same corner. Their cross product has components `(uy vz−uz vy, uz vx−ux vz, ux vy−uy vx)`. The order cycles through y,z then z,x then x,y. Each component is a signed area after dropping one axis.\n\nFor u=(2,0,0) and v=(0,3,0), only the z component survives. The result (0,0,6) points perpendicular to the xy plane and has the area of a 2 by 3 parallelogram.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int ux=2,uy=0,vx=0,vy=3;\n    cout << ux*vy-uy*vx << '\\n';\n    cout << vx*uy-vy*ux << '\\n';\n}",
+      "caption": "The same rectangle gives 6 or −6 depending on traversal order."
+    },
+    {
+      "title": "Winding controls the sign",
+      "body": "The order in which a face lists its vertices is its winding. Exchanging B and C reverses every component of `cross(B−A,C−A)`. The kit records outward normals by choosing a consistent order. Lighting will use that order even if a later screen operation swaps vertices.\n\nA collapsed triangle has zero cross product. One edge may have length zero, or the two edges may lie on the same line. It has no unique facing and covers no area.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int k : {-1,0,3}) {\n        int ux=2,uy=5;\n        int vx=k*ux,vy=k*uy;\n        cout << ux*vy-uy*vx << '\\n';\n    }\n}",
+      "caption": "Every output vanishes. Stretching the same arrow cannot form an area."
+    }
+  ],
+  "task": "Report the unscaled face normal for triangle ABC. Preserve winding and allow collapsed triangles.",
+  "input": "Three lines give A, B and C as integer triples with each component between −1,000 and 1,000.",
+  "output": "Print the three integer components of `(B−A) × (C−A)`.",
+  "sample": {
+    "input": "1 2 3\n3 2 3\n1 5 4",
+    "output": "0 -2 6",
+    "explanation": "The edges are (2,0,0) and (0,3,1). The y component subtracts 2×1."
+  },
+  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x,y,z,a,b,c,d,e,f;\n    cin >> x >> y >> z >> a >> b >> c >> d >> e >> f;\n    // Turn the last two triples into displacements.\n}",
+  "hint": "For the middle component, use z then x, in that order.",
+  "why": "Dot the result with u. The positive term `ux uy vz` cancels `−uy ux vz`, and the other four terms cancel in pairs as well. The same expansion with v vanishes. This proves perpendicularity when the result has nonzero length.",
+  "solutions": [
+    {
+      "title": "Cyclic minors",
+      "note": "The largest product difference is bounded by eight million.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x,y,z,a,b,c,d,e,f;\n    cin >> x >> y >> z >> a >> b >> c >> d >> e >> f;\n    a-=x; b-=y; c-=z;\n    d-=x; e-=y; f-=z;\n    cout << b*f-c*e << ' ' << c*d-a*f << ' ' << a*e-b*d << '\\n';\n}"
+    }
+  ],
+  "build": "Implement `cross`. Read one panel in `scene.hpp` and test the normal on the ground quad. A horizontal tile should have a positive y component. Reverse its last two triangle vertices and check that the sign flips.",
+  "cases": [
+    [
+      "0 0 0\n1 0 0\n0 1 0",
+      "0 0 1"
+    ],
+    [
+      "0 0 0\n0 1 0\n1 0 0",
+      "0 0 -1"
+    ],
+    [
+      "1 1 1\n2 2 2\n3 3 3",
+      "0 0 0"
+    ],
+    [
+      "0 0 0\n1 2 3\n4 5 6",
+      "-3 6 -3"
+    ],
+    [
+      "1 1 1\n1 1 1\n5 -1 8",
+      "0 0 0"
+    ],
+    [
+      "-1000 -1000 0\n-1000 1000 0\n1000 -1000 0",
+      "0 0 -4000000"
+    ]
+  ]
+}

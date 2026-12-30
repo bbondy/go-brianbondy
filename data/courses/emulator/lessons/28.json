@@ -63,6 +63,7 @@
     "output": "WAIT 9 1 9",
     "explanation": "The final two moves of the first drop reach column 9. Frame 8 counts the catch. On frame 9 the new target begins at column 14."
   },
+  "starter": "recording = input()\ncatcher, target, score = 7, 9, 0\nfor frame, digit in enumerate(recording, 1):\n    keys = int(digit)\n    # Move and decide whether a catch or miss is due.\n# Report what ended the run, when, and the final score and position.",
   "hint": "After every move, check whether the one-based frame number is a multiple of eight. There is no need to simulate a pixel array to decide a catch.",
   "why": "The light advances exactly one row per completed frame and resets only after a successful eighth frame. Until a miss, every multiple of eight is therefore a catch attempt. Applying movement before that test keeps the high-level model synchronized with the cartridge. The length bound permits at most 125 catches, so the byte score cannot overflow.",
   "build": "Read beacon.l8 and identify the RAM slot for each of the four game variables. In the Console lab, run the sample from reset and inspect slots 0–3. Expect catcher 9, target 14, next row 1 and score 1.",

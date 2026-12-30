@@ -1,0 +1,146 @@
+{
+  "title": "Build a Software Renderer",
+  "intro": "A telescope rises above a green dome. The floor recedes in neat squares until you switch off perspective correction and watch a seam appear. Find the calculation behind that seam, then write a renderer that draws every pixel of the observatory on your CPU.",
+  "prerequisites": "You should be comfortable with variables, loops, functions and arrays. The examples use C++17 and its standard library. Bring a compiler such as Clang or GCC and an image viewer that opens plain PPM files. We derive the geometry from coordinates and basic algebra. You can start without a graphics API or a linear algebra course.",
+  "language": "C++17",
+  "command": "./solution",
+  "setup": "Save each checked exercise in `solution.cpp` and compile it with `c++ -std=c++17 solution.cpp -o solution`. Run `./solution` and paste the sample input. If you save the input in `sample.txt`, you can run `./solution < sample.txt` in a POSIX shell. Recompile after each edit. Use the same steps for the independent examples. Most examples supply their own data.\n\nExtract the project kit separately. Keep your reusable functions in `raster.hpp`. Compile `c++ -std=c++17 checks.cpp -o checks` and run `./checks 1` to check the first function. Replace 1 with the current lesson number. Omitting the number runs all 30 checks.",
+  "project": "Build Hilltop Observatory, a software renderer that takes a mesh of triangles, a camera and a light and writes an 800 × 500 image. The kit supplies the scene geometry and a driver. You implement the path from vertices to colored samples. Each lesson’s project step names a function in the starter header.\n\nThe checked exercises use exact integer conventions so you can solve them in any language. The project carries continuous positions and colors between stages. At the end, a small ASCII visibility test checks your projection and depth decisions independently of lighting. Run the full renderer to see the finished picture.",
+  "lab": "Raster lab",
+  "kit": "The kit includes `raster.hpp` with 30 function stubs, a test driver, an original observatory mesh, a scene driver and a complete reference header. To see the target first, run `c++ -std=c++17 -O2 -DREFERENCE main.cpp -o preview` and `./preview 27`. Open `hill.ppm`. The README also gives a small wireframe program to try after lesson 4.",
+  "units": [
+    {
+      "title": "A picture in memory",
+      "goal": "Store pixels, write a PPM file, draw a wireframe and recover 3D edge directions.",
+      "review": "Run checks 1–5 and build the README’s outline example. Move a corner beyond the frame. Explain why a stray mark must never wrap to the previous row."
+    },
+    {
+      "title": "Where the camera looks",
+      "goal": "Build vector operations, spin the scene and convert world coordinates into a camera basis.",
+      "review": "Place the eye at (0,0,−5) looking at the origin. Transform the origin and the point (2,1,0). Predict which coordinates change when the eye moves one unit left and the target follows."
+    },
+    {
+      "title": "From the eye to the screen",
+      "goal": "Derive pinhole projection, clip near-plane crossings and triangulate visible polygons.",
+      "review": "Place one triangle vertex at z=0 and two at z=3. Clip at z=1 before projecting. Count the new vertices and verify that both fan triangles use identical values along their shared edge."
+    },
+    {
+      "title": "Filling a triangle",
+      "goal": "Bound the candidate samples, decide ownership on edges and compute interpolation weights.",
+      "review": "Rasterize both halves of a 4 × 4 square into a sample counter. All 16 counters should equal one. Swap the input winding, normalize it and repeat."
+    },
+    {
+      "title": "Visibility and materials",
+      "goal": "Interpolate reciprocal depth, shade each face and recover perspective-correct surface coordinates.",
+      "review": "In the Raster lab turn off the depth test, then restore it. Find a sample with several fragments. Toggle perspective correction and identify a floor tile whose appearance changes while its depth stays fixed."
+    },
+    {
+      "title": "A finished observatory",
+      "goal": "Combine mesh indexing, a checker texture, distance haze and supersampling into a complete scene.",
+      "review": "Run `./checks` after rebuilding. Compile `c++ -std=c++17 -O2 main.cpp -o hill` and run `./hill 27`. Compare the image to the lab. Then change the scene geometry, recompile and render a second view."
+    }
+  ],
+  "guide": [
+    {
+      "title": "Explore a single sample",
+      "body": "The Raster lab runs the same scene at 480 × 300 with one sample per pixel. Click the dome, a window and a floor tile. Focus the canvas and press the arrow keys to move by a pixel, or hold Shift for ten. The inspector lists the source face, number of covering fragments, camera depth, reciprocal depth and barycentric weights. For a floor sample it also gives texture coordinates.\n\nChoose Barycentric weights to see the influence of the projected corners as red, green and blue. Face IDs color each source triangle. The near-plane slider cuts geometry before projection, so a clipped quadrilateral can produce two triangles with the same face ID. Depth rejections count failed comparisons during drawing. A passing fragment can still be replaced later."
+    },
+    {
+      "title": "Keep the spaces separate",
+      "body": "Use the same conventions from the first wireframe to the final image. The initial level camera faces world +z. At a pixel the two screen axes have opposite vertical orientation to the camera.",
+      "table": [
+        [
+          "Space",
+          "Coordinates",
+          "Use"
+        ],
+        [
+          "Model",
+          "Local x, y, z",
+          "Scale and rotate around a pivot"
+        ],
+        [
+          "World",
+          "Position relative to the scene origin",
+          "Compute outward normals and lighting"
+        ],
+        [
+          "Camera",
+          "Right, up, positive forward",
+          "Clip against z ≥ 1"
+        ],
+        [
+          "Screen",
+          "Right, down, q = 1/z",
+          "Bound and test pixel centers"
+        ],
+        [
+          "Surface",
+          "u, v in tile widths",
+          "Choose a bright or dark square"
+        ],
+        [
+          "Framebuffer",
+          "Row-major y W + x",
+          "Store winning q and RGB"
+        ]
+      ]
+    },
+    {
+      "title": "Assemble the frame",
+      "body": "The driver places the eye, creates the sky, invokes `render`, then resolves and saves the result. Inside `render`, preserve the face’s original winding for lighting. The scan loop can later change winding for coverage. The following outline shows where each helper belongs.",
+      "code": "for each face\n    fetch world triangle and calculate light toward (-3, 5, -4)\n    transform all positions with view\n    clip at near depth 1 and split with fan\n    for each resulting triangle\n        project, then snap x and y to multiples of 1/256\n        discard zero area or swap B and C for negative area\n        for each row of the clamped bounds\n            evaluate BC, CA, AB at the first pixel center\n            for each candidate column\n                if covered\n                    normalize weights and interpolate reciprocal depth q\n                    if claim succeeds\n                        use checker(texture(...)) for tiled faces, else 1\n                        shade with light times tile factor\n                        fog toward (104,144,177) at depth 1/q\n                        store color\n                stepX even when the sample failed",
+      "caption": "Snapping means `round(x*256)/256` for each projected coordinate. The small scene keeps integer multiples of this binary fraction representable during the incremental walk."
+    },
+    {
+      "title": "A trace through a sloping face",
+      "body": "Use projected A=(0,0), B=(4,0), C=(0,4) with depths 2, 4 and 8. For sample (0.5,0.5), the opposite edge values are 12, 2 and 2. Their sum is 16. This gives weights (0.75,0.125,0.125). The reciprocal depth is `0.75/2+0.125/4+0.125/8=27/64`, so the depth is `64/27`.\n\nGive the corners UVs (0,0), (8,0), (0,8). Interpolating the raw pairs gives (1,1). Correcting for perspective gives `(16/27,8/27)`. The corrected point lies closer to the first corner because that corner is closest to the camera."
+    },
+    {
+      "title": "Find the first wrong value",
+      "body": "Use one triangle and one failing pixel. Print the projected corners, area, three edges, weights, reciprocal and final color. Move to a larger scene only after this trace agrees.",
+      "table": [
+        [
+          "Symptom",
+          "Inspect first"
+        ],
+        [
+          "A mark wraps to another row",
+          "Reject both coordinates before flattening"
+        ],
+        [
+          "The world looks upside down",
+          "Subtract projected camera y from half the height"
+        ],
+        [
+          "A triangle explodes near the eye",
+          "Clip before division and preserve UVs"
+        ],
+        [
+          "The shared diagonal flickers",
+          "Normalize winding and use the top-left tie rule"
+        ],
+        [
+          "Only the first column looks right",
+          "Advance edges after every candidate"
+        ],
+        [
+          "The far wall covers the near one",
+          "Clear q to zero and accept strictly larger q"
+        ],
+        [
+          "A floor seam moves with the eye",
+          "Interpolate u q, v q and q before dividing"
+        ],
+        [
+          "Lighting follows the camera",
+          "Compute the normal and sun in world coordinates"
+        ]
+      ]
+    },
+    {
+      "title": "What this renderer approximates",
+      "body": "The observatory uses opaque triangles with one normal per face, a directional sun and a constant ambient term. The depth ramp models haze without simulating the atmosphere. The sky is a background image computed directly into the buffer. Faces draw on both sides.\n\nThe kit treats color values as linear and uses four independent high-resolution samples per output pixel. The lab uses one to make individual coverage decisions visible. Their silhouettes can differ slightly. For a further experiment rotate the sun independently of the camera and keep the dome’s material fixed."
+    }
+  ]
+}

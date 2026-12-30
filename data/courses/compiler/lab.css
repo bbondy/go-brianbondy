@@ -1,0 +1,193 @@
+.course-lab.chalk {
+  & select {
+    width: auto;
+    max-width: 100%;
+    margin: 10px 0;
+  }
+
+  & #chalk-source {
+    font: 0.94rem/1.55 var(--mono);
+    resize: vertical;
+    tab-size: 2;
+  }
+
+  & button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  & .chalk-status {
+    margin: 14px 0;
+    font-weight: 600;
+  }
+
+  & .chalk-tabs button {
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+
+  & .chalk-tabs button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent-color);
+  }
+
+  & .chalk-panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 16px;
+    margin: 14px 0 22px;
+  }
+
+  & .chalk-stage,
+  & .chalk-state {
+    padding: 14px;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    background: var(--panel-bg);
+    position: relative;
+    min-width: 0;
+    max-height: 25rem;
+    overflow: auto;
+  }
+
+  & .chalk-stage button,
+  & .chalk-stack,
+  & .chalk-memory,
+  & .chalk-pc {
+    font: 0.84rem/1.55 var(--mono);
+  }
+
+  & .chalk-stage button {
+    text-align: left;
+    padding: 5px 8px;
+    border-radius: 5px;
+    color: var(--text-color);
+  }
+
+  & .chalk-stage button:is(:hover, .chalk-picked) {
+    box-shadow: inset 0 0 0 1px var(--accent-color);
+  }
+
+  & .chalk-code {
+    display: grid;
+    margin-top: 12px;
+  }
+
+  & .chalk-code button {
+    white-space: pre-wrap;
+  }
+
+  & .chalk-code button[aria-current="step"] {
+    color: var(--panel-bg);
+    background: var(--accent-color);
+    font-weight: 700;
+  }
+
+  & .chalk-tree,
+  & .chalk-tree ul {
+    list-style: none;
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--accent-mid);
+    margin: 0 0 0 0.6rem;
+    min-width: max-content;
+  }
+
+  & .chalk-tree {
+    margin: 12px 0;
+    padding-left: 0;
+    border: 0;
+  }
+
+  & .chalk-tree li {
+    margin: 2px 0;
+    padding: 0;
+  }
+
+  & .chalk-state h3:not(:first-child) {
+    margin-top: 16px;
+  }
+
+  & .chalk-action {
+    font-size: 0.92rem;
+  }
+
+  & .chalk-tokens,
+  & .chalk-stack,
+  & .chalk-memory {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  & .chalk-tokens button,
+  & .chalk-stack span,
+  & .chalk-memory span {
+    background: var(--accent-soft);
+    padding: 5px 8px;
+    border-radius: 5px;
+  }
+
+  & .chalk-tokens span {
+    display: block;
+    color: var(--ink-soft);
+    font: 0.73rem/1.45 system-ui, sans-serif;
+  }
+
+  & .chalk-highlight,
+  & .chalk-output {
+    position: relative;
+    max-height: 13rem;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  & .chalk-highlight mark {
+    background: var(--accent-color);
+    color: var(--panel-bg);
+    border-radius: 3px;
+    font-weight: 700;
+  }
+
+  & .chalk-plot:not([hidden]) {
+    display: flex;
+    gap: 3px;
+    position: relative;
+    height: 105px;
+    margin-bottom: 6px;
+  }
+
+  & .chalk-plot::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    border-top: 1px solid var(--ink-soft);
+  }
+
+  & .chalk-plot span {
+    flex: 1;
+    position: relative;
+    max-width: 40px;
+    background: var(--accent-color);
+    top: 50%;
+  }
+
+  & .chalk-plot .positive {
+    transform: translateY(-100%);
+  }
+
+  & .chalk-plot .negative {
+    background: var(--heading-color);
+  }
+}
+
+@media (max-width: 700px) {
+  .course-lab.chalk .chalk-panes {
+    grid-template-columns: 1fr;
+  }
+  .course-lab.chalk #chalk-source {
+    font-size: 16px;
+  }
+}

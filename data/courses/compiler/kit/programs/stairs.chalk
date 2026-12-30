@@ -1,0 +1,8 @@
+# Cumulative heights
+let step = 1;
+let height = 0;
+repeat 6 {
+  set height = height + step;
+  print height;
+  set step = step + 1;
+}

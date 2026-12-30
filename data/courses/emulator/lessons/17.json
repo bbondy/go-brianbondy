@@ -22,6 +22,7 @@
     "output": "STOP 8 8 0",
     "explanation": "One load, three pairs of decrement and branch, then one STOP. The last branch falls through when A becomes zero."
   },
+  "starter": "budget = int(input())\nrom = bytes.fromhex(input())\npc = a = 0\nfor attempt in range(1, budget + 1):\n    # Check the fetch, then run one instruction or terminate.\n    pass\n# Report the termination reason, attempt count, pc and a.",
   "hint": "Each host iteration starts with the current PC. Count that iteration before checking alignment and bounds. Test the same bad jump with budgets of one and two.",
   "why": "Only executed branches replace the advanced PC. Iterating by attempts keeps the counter independent of byte addresses. A terminal result on attempt B wins because it breaks the loop. LIMIT is correct only when all B attempts returned RUN.",
   "build": "Add a host loop that logs the PC before each attempt. Load the sample and compare your list with single steps in the lab. Try deleting the decrement and explain why a finite input can still yield an infinite program.",

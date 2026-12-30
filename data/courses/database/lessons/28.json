@@ -1,0 +1,104 @@
+{
+  "unit": 5,
+  "title": "Open a checkpoint image",
+  "goal": "Frame a sequence number and fixed-size pages in one versioned binary file.",
+  "sections": [
+    {
+      "title": "Store an image and its time together",
+      "body": "A checkpoint contains the pages and the latest committed sequence those pages include. Writing the two pieces to unrelated files could expose a new sequence with old rows. Instead store both in one image. A ten-byte prefix identifies the format and describes the rest.\n\nThe first four bytes spell SD01 in ASCII. This format tag lets the reader reject an unrelated file. Four little-endian bytes give the sequence. Two more give the page count. The first page starts at offset 10. The page number is implicit in its position.",
+      "table": [
+        [
+          "Bytes",
+          "Content"
+        ],
+        [
+          "0–3",
+          "ASCII SD01, hex 53443031"
+        ],
+        [
+          "4–7",
+          "Checkpoint sequence, unsigned little-endian"
+        ],
+        [
+          "8–9",
+          "Number of pages, unsigned little-endian"
+        ],
+        [
+          "10 onward",
+          "Consecutive 64-byte page images"
+        ]
+      ]
+    },
+    {
+      "title": "Verify the container first",
+      "body": "A plausible tag alone does not guarantee all the advertised pages are present. Compare the exact file length to the size implied by the count. Reject both a missing suffix and unclaimed extra bytes. The file reader then passes complete 64-byte slices to the independent page and row validators.\n\nHere a postcard album starts with a two-byte heading followed by three-byte cards. The offsets use a simple arithmetic progression. An offset at the exact end of the file should never start an extra empty card.",
+      "code": "album = b\"PCcatdogowl\"\nfor offset in range(2, len(album), 3):\n    print(album[offset:offset + 3].decode(\"ascii\"))",
+      "caption": "The cards are cat, dog and owl. This loop assumes the size check has already succeeded."
+    },
+    {
+      "title": "Publish in a safe order",
+      "body": "The kit writes the new image to a temporary file in the same directory, flushes and synchronises it, then replaces the active image. Only after that replacement does it retire the old journal prefix. If the process stops between these steps, the checkpoint sequence tells the reader which still-present batches to skip.\n\nThis reasoning relies on the exercise’s process-crash model and atomic same-directory replacement. Power loss, damaged media and simultaneous writers call for more guarantees. Use the kit with disposable practice data."
+    }
+  ],
+  "task": "Write `open_snapshot`. Validate the SD01 tag, ten-byte header and exact byte count. Return the sequence and the page images in physical order. Leave internal page and record checks to their own readers.",
+  "input": "One JSON array `[image]`. Image is lowercase hex for 0 to 65,546 bytes. The purported file may violate any container rule. The sequence uses four little-endian bytes and the count uses two. The count field may overstate what fits.",
+  "output": "Print compact JSON `[sequence,pages]` with a list of 128-digit lowercase hex strings, or `null` if the container is invalid. A well-formed image with zero pages is valid.",
+  "sample": {
+    "input": "[\"5344303100010000010001013a013a0600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000161\"]",
+    "output": "[256,[\"01013a013a0600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000161\"]]",
+    "explanation": "The tag is correct. The sequence bytes `00 01 00 00` give 256. The count is 1 and the length is 74 bytes. The result includes the page beginning at byte 10."
+  },
+  "starter": "def open_snapshot(image):\n    raise NotImplementedError(\"Add rule 28 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(open_snapshot(*args), separators=(\",\", \":\")))",
+  "hint": "Work in bytes. Read the tag before slicing the two little-endian fields. Verify the entire image size before walking page offsets.",
+  "why": "With count n the only legal length is `10 + 64n`. Once that equality and the tag are established, the consecutive 64-byte slices partition every byte after the header. Empty and multi-page images follow the same rule. Internal page validation is intentionally separate.",
+  "solutions": [
+    {
+      "title": "Validate the envelope",
+      "note": "The header is constant-size. Slicing and formatting all page images takes time proportional to the file length.",
+      "code": "def open_snapshot(image):\n    raw = bytes.fromhex(image)\n    if len(raw) < 10 or raw[:4] != b\"SD01\":\n        return None\n    sequence = int.from_bytes(raw[4:8], \"little\")\n    count = int.from_bytes(raw[8:10], \"little\")\n    if len(raw) != 10 + 64 * count:\n        return None\n    pages = [raw[i:i + 64].hex() for i in range(10, len(raw), 64)]\n    return [sequence, pages]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(open_snapshot(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `open_snapshot`. Inspect the kit’s image writer in `shelf.py`. Construct a one-page image, read it, then remove the last byte from a copy. The container reader should now reject the image before a page decoder is called.",
+  "cases": [
+    [
+      "[\"\"]",
+      "null"
+    ],
+    [
+      "[\"53443031\"]",
+      "null"
+    ],
+    [
+      "[\"53443031000000000000\"]",
+      "[0,[]]"
+    ],
+    [
+      "[\"53443031ffffffff0000\"]",
+      "[4294967295,[]]"
+    ],
+    [
+      "[\"53443031010001000200010332023a060000320800000000000000000000000000000000000000000000000000000000000000000000000000000000630000000370656101000000016101022e0237092e09000000000000000000000000000000000000000000000000000000000000000000000000000011002a00046d696e7400010002046265616e\"]",
+      "[65537,[\"010332023a0600003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\",\"01022e0237092e09000000000000000000000000000000000000000000000000000000000000000000000000000011002a00046d696e7400010002046265616e\"]]"
+    ],
+    [
+      "[\"0044303100010000010001013a013a0600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000161\"]",
+      "null"
+    ],
+    [
+      "[\"5344303100010000010001013a013a06000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001\"]",
+      "null"
+    ],
+    [
+      "[\"5344303100010000010001013a013a060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000016100\"]",
+      "null"
+    ],
+    [
+      "[\"5344303100010000020001013a013a0600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000161\"]",
+      "null"
+    ],
+    [
+      "[\"534430317b0000000100ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"]",
+      "[123,[\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"]]"
+    ]
+  ]
+}

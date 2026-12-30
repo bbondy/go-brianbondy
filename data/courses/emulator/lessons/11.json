@@ -22,6 +22,7 @@
     "output": "7 7",
     "explanation": "The store saves 7 into slot 9. Loading the constant 2 changes A. The direct load retrieves the saved 7."
   },
+  "starter": "probe = int(input())\nram = bytearray(256)\na = 0\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    # Decide whether k represents a value or an address.\n    pass\nprint(a, ram[probe])",
   "hint": "Use one shared memory array for all the words. Decide whether the operand means a value or an index before using it.",
   "why": "After a prefix of instructions, each slot contains the value from the last STA targeting that address, or zero if no store reached it. A direct load uses exactly this value. An immediate load bypasses memory. Updating only the destinations preserves that property.",
   "build": "Add direct memory instructions. Store a byte to RAM[0], jump back to ROM byte zero by resetting PC by hand in a test, and fetch again. The original opcode should still be present.",

@@ -1,0 +1,84 @@
+{
+  "unit": 2,
+  "title": "Group a chain from the left",
+  "goal": "Translate repeated plus and minus operators into a left-associated syntax tree.",
+  "sections": [
+    {
+      "title": "Which subtraction happens first?",
+      "body": "The text `10 - 4 - 1` has two possible parenthesized forms. Subtracting 4 first gives 5. Subtracting 1 from 4 first gives 7. Chalk follows the convention that binary addition and subtraction at the same level group from the left. This rule is called left associativity. It affects the tree even when two candidate orders happen to give the same numeric answer.\n\nA binary node has two children. Write one as `[operator, left, right]`. The left child may already represent a long prefix of the expression. For example, after parsing `a + b` you have a subtree. If the next operator is minus, it can take that entire subtree as its left argument.",
+      "table": [
+        [
+          "Prefix",
+          "Tree"
+        ],
+        [
+          "a",
+          "`\"a\"`"
+        ],
+        [
+          "a + b",
+          "`[\"+\",\"a\",\"b\"]`"
+        ],
+        [
+          "a + b - c",
+          "`[\"-\",[\"+\",\"a\",\"b\"],\"c\"]`"
+        ]
+      ]
+    },
+    {
+      "title": "Grow a result instead of recursing into the tail",
+      "body": "Read one operand before entering the loop. Each iteration consumes an operator and the next single operand. Use those two items to construct a new parent above the whole previous result. The variable holding your current root changes, but the existing subtree remains reachable through the new parent.\n\nThe same pattern lets us construct a route description from an alternating sequence of place names and travel methods. The longest completed route so far becomes the starting point of the next leg.",
+      "code": "import json\n\nparts = \"home walk station ride harbour\".split()\nroute = parts[0]\nfor i in range(1, len(parts), 2):\n    method, destination = parts[i:i + 2]\n    route = [method, route, destination]\nprint(json.dumps(route, separators=(\",\", \":\")))",
+      "caption": "The ride holds the entire walk as its left child. A program that instead immediately recurses through all remaining tokens after reading walk would put the walk at the root."
+    }
+  ],
+  "task": "Parse a chain of binary additions and subtractions. Its operands are unsigned integer tokens or names. Both operators have equal precedence and group left to right. Build the tree without evaluating it.",
+  "input": "A single space-separated line of 1 through 40 operands, alternating with `+` or `-`. An operand is a Chalk name or a numeral from 0 through 1000000. There are no unary signs or parentheses here.",
+  "output": "Print the compact JSON tree. An operator is `[op,left,right]`, a name is a quoted string and a numeral is an integer.",
+  "sample": {
+    "input": "9 - 2 + price",
+    "output": "[\"+\",[\"-\",9,2],\"price\"]",
+    "explanation": "The first subtraction combines 9 and 2. The plus then takes that whole node and the name price."
+  },
+  "starter": "import json\n\nwords = input().split()\n\n\ndef leaf(token):\n    return int(token) if token.isdigit() else token\n\n\ntree = leaf(words[0])\n# Each remaining group has one operator and one operand.\nprint(json.dumps(tree, separators=(\",\", \":\")))",
+  "hint": "Make the last operator you read the newest root. The right child should always be just one leaf for this restricted grammar.",
+  "why": "Before each iteration the current tree represents the entire prefix to the left of the next operator. The new root combines exactly that prefix with the next leaf, implementing the left grouping rule. With one operand there is no loop and the leaf is already the result.",
+  "solutions": [
+    {
+      "title": "Extend the completed prefix",
+      "note": "The loop creates one binary node per operator. Serializing just once prevents repeated copying of a growing JSON string.",
+      "code": "import json\n\n\ndef leaf(word):\n    return int(word) if word.isdigit() else word\n\n\nwords = iter(input().split())\ntree = leaf(next(words))\nfor op in words:\n    tree = [op, tree, leaf(next(words))]\nprint(json.dumps(tree, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Try three subtractions and draw the resulting tree. Write a separate evaluator for numeric leaves. On `12 - 3 - 2 - 1` you should see 6. Save the left-grouping loop for your sum rule.",
+  "cases": [
+    [
+      "a",
+      "\"a\""
+    ],
+    [
+      "004",
+      "4"
+    ],
+    [
+      "1 - 2 - 3",
+      "[\"-\",[\"-\",1,2],3]"
+    ],
+    [
+      "x + y + z",
+      "[\"+\",[\"+\",\"x\",\"y\"],\"z\"]"
+    ],
+    [
+      "x - 0 + x - y",
+      "[\"-\",[\"+\",[\"-\",\"x\",0],\"x\"],\"y\"]"
+    ],
+    [
+      "4 + 2 - 9",
+      "[\"-\",[\"+\",4,2],9]"
+    ],
+    [
+      "k2 - 01",
+      "[\"-\",\"k2\",1]"
+    ]
+  ]
+}

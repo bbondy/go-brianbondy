@@ -1,0 +1,22 @@
+PUSH 11
+STORE price
+PUSH 4
+STORE units
+PUSH 40
+LOAD price
+LOAD units
+MUL
+LT
+JZ 17
+LOAD price
+LOAD units
+MUL
+PUSH 5
+SUB
+PRINT
+JMP 21
+LOAD price
+LOAD units
+MUL
+PRINT
+HALT

@@ -1,0 +1,104 @@
+{
+  "unit": 4,
+  "title": "Design a stack instruction set",
+  "goal": "Evaluate a postfix expression by popping operands in the correct order.",
+  "sections": [
+    {
+      "title": "Choose an easier target than source text",
+      "body": "Our next job is to translate a syntax tree to bytecode, a small instruction language for a virtual machine. We’ll write the instructions as text so you can read and compare them. The machine will never need to match parentheses or decide multiplication precedence. The compiler will have done those jobs already.\n\nA stack instruction such as ADD has no written operand names. It pops the top two numbers and pushes their sum. To evaluate `2 + 3 * 4`, push 2, then 3, then 4. The multiplication can use the last two values, leaving the earlier 2 untouched. One addition finishes the calculation.\n\nWriting the operator after its operands is called postfix notation. It records the same evaluation order without parentheses. The stack contents below are shown from bottom to top, with the most recently pushed value at the right.",
+      "table": [
+        [
+          "Instruction",
+          "Stack afterward"
+        ],
+        [
+          "PUSH 2",
+          "2"
+        ],
+        [
+          "PUSH 3",
+          "2, 3"
+        ],
+        [
+          "PUSH 4",
+          "2, 3, 4"
+        ],
+        [
+          "MUL",
+          "2, 12"
+        ],
+        [
+          "ADD",
+          "14"
+        ]
+      ]
+    },
+    {
+      "title": "Subtraction exposes operand order",
+      "body": "When a binary operation needs a and b, you push a first and b second. Popping therefore returns b first. A bug here can hide behind many passing addition and multiplication tests because swapping their operands leaves the same numeric value.\n\nA test with unequal values and a noncommutative operation makes the mistake visible. The example concatenates two strings in their original order. Experiment by reversing the final expression.",
+      "code": "stack = [\"start\", \"end\"]\nright = stack.pop()\nleft = stack.pop()\nstack.append(left + \" -> \" + right)\nprint(stack)",
+      "caption": "The single result says start followed by end. A subtraction of 9 and 4 likewise needs 9 on the left to give 5. A unary negation has just one operand and can reuse its stack slot."
+    },
+    {
+      "title": "Reject malformed instruction sequences",
+      "body": "Every operation requires some minimum depth. Before an operation with two operands, verify that two values exist. Otherwise the expression has tried to use a missing value, an error known as stack underflow. At the end of a single expression, exactly one value must remain. More than one means at least one operand was never combined.\n\nThe checked compiler will later generate balanced code automatically. This isolated evaluator is a good place to practice detecting violations and to learn what a valid expression does to the stack."
+    }
+  ],
+  "task": "Execute a postfix expression containing signed integer tokens and the operations ADD, SUB, MUL and NEG. Each number pushes itself. NEG replaces the top value by its negative. The binary instructions pop the right operand, then the left and push the result. Detect underflow or a wrong final stack depth.",
+  "input": "One line of 1 through 100 space-separated tokens. Each token is a signed decimal integer or one of the four named operations. All intermediate numeric results fit within −1000000 through 1000000. Stack errors are possible.",
+  "output": "Print the final integer if exactly one value remains and no operation underflowed. Otherwise print `ERROR STACK`.",
+  "sample": {
+    "input": "8 2 3 MUL SUB NEG",
+    "output": "-2",
+    "explanation": "Multiplication consumes 2 and 3. Subtraction then computes 8 − 6 = 2. The unary instruction negates the result."
+  },
+  "starter": "stack = []\nfor token in input().split():\n    # Push a number or check and consume the required operands.\n    pass\n# A single expression must leave exactly one value.",
+  "hint": "Use different cases for integers, unary operations and binary operations. A negative numeral such as -4 still pushes a single value.",
+  "why": "The stack holds the completed subexpressions not yet consumed by a parent. Pushing adds one result, negation replaces one, and each binary operation combines the two most recent results in left-right order. Underflow means no such decomposition is possible. Exactly one remaining result means the entire expression has been combined.",
+  "solutions": [
+    {
+      "title": "Interpret one token at a time",
+      "note": "Separate stack underflow from the final check. Explicit local names keep subtraction in its original order.",
+      "code": "def evaluate(words):\n    stack = []\n    for word in words:\n        if word == \"NEG\":\n            if not stack:\n                return \"ERROR STACK\"\n            stack[-1] = -stack[-1]\n        elif word in (\"ADD\", \"SUB\", \"MUL\"):\n            if len(stack) < 2:\n                return \"ERROR STACK\"\n            b, a = stack.pop(), stack.pop()\n            if word == \"ADD\":\n                stack.append(a + b)\n            elif word == \"SUB\":\n                stack.append(a - b)\n            else:\n                stack.append(a * b)\n        else:\n            stack.append(int(word))\n    return stack[0] if len(stack) == 1 else \"ERROR STACK\"\n\n\nprint(evaluate(input().split()))"
+    }
+  ],
+  "build": "Add comparison instructions LT and EQ that push 0 or 1. Use `9 4 LT` and `4 9 LT` to catch reversed operands. Add a trace view that records the stack after each successful operation.",
+  "cases": [
+    [
+      "42",
+      "42"
+    ],
+    [
+      "-3 NEG",
+      "3"
+    ],
+    [
+      "5 2 SUB",
+      "3"
+    ],
+    [
+      "2 5 SUB",
+      "-3"
+    ],
+    [
+      "1 2 ADD 3 4 ADD MUL",
+      "21"
+    ],
+    [
+      "NEG",
+      "ERROR STACK"
+    ],
+    [
+      "5 MUL",
+      "ERROR STACK"
+    ],
+    [
+      "1 2",
+      "ERROR STACK"
+    ],
+    [
+      "1 2 ADD ADD 9",
+      "ERROR STACK"
+    ]
+  ]
+}

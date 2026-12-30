@@ -1,0 +1,83 @@
+{
+  "unit": 3,
+  "title": "Route a lookup with binary search",
+  "goal": "Find the first directory entry greater than or equal to a requested key, handling equality and missing keys.",
+  "sections": [
+    {
+      "title": "A yes-or-no question with a boundary",
+      "body": "Take the directory `[8,22,45,70]` and ask which leaves could contain key 22 or a larger key. The answer starts with false and continues with true, true, true. A sorted directory always gives a run of false answers followed by a run of true answers. Either run can be empty.\n\nThe first true position is the only possible leaf for an exact lookup. All earlier leaves end below the key. Later leaves start above the maximum of that first candidate. There still might be a gap in the candidate itself, which the next lesson handles."
+    },
+    {
+      "title": "Keep a half-open interval",
+      "body": "Place one boundary at 0 and the other just past the array. If the middle value is too small, discard it and everything before it. Otherwise it may be the first usable value, so keep its position available as the upper boundary. The two boundaries eventually meet at the insertion point.\n\nA separate scheduling problem uses Python’s `bisect_left`. Given sorted train departures, find the earliest departure a passenger can still catch. The returned index can equal the length of the list.",
+      "code": "from bisect import bisect_left\ntimes = [8, 11, 16, 20]\nfor arrival in [7, 11, 13, 21]:\n    index = bisect_left(times, arrival)\n    print(times[index] if index < len(times) else \"tomorrow\")",
+      "caption": "Arrivals at 7, 11 and 13 can catch trains at 8, 11 and 16. A passenger arriving at 21 must return tomorrow."
+    },
+    {
+      "title": "Test equality deliberately",
+      "body": "Searching for the first key strictly greater than the target would skip a leaf whenever the query equals its last key. That bug can evade many random tests in a sparse index. Query every upper bound in turn, then query just beyond the last.\n\nA run of halvings shrinks 1024 possible positions to a single candidate in around ten comparisons. This is the important scaling benefit. Building the directory from scratch for every lookup would cost a separate full pass, so the kit caches it."
+    }
+  ],
+  "task": "Write `leaf_number` to find the first upper bound at least as large as the requested key. Use binary search on the existing increasing directory.",
+  "input": "One JSON array `[bounds,key]`. Bounds contains 0 to 65535 strictly increasing integers from 1 to 65535. Key is also in that range.",
+  "output": "Print the zero-based candidate leaf index or −1 if no upper bound is high enough.",
+  "sample": {
+    "input": "[[8,22,45,70],22]",
+    "output": "1",
+    "explanation": "Equality belongs to the leaf ending at 22, so the answer is index 1."
+  },
+  "starter": "def leaf_number(bounds, key):\n    raise NotImplementedError(\"Add rule 15 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(leaf_number(*args), separators=(\",\", \":\")))",
+  "hint": "Use a search interval beginning at zero and ending at the array length. Only discard a midpoint to the left when its bound is strictly too small.",
+  "why": "All entries before the lower boundary are too small. All entries at or beyond the upper boundary are adequate if they exist. Both updates preserve those statements and shorten the interval. The common boundary at termination is the first adequate index, or the array length if none exists.",
+  "solutions": [
+    {
+      "title": "Maintain two boundaries",
+      "note": "This takes O(log L) comparisons over L upper bounds and constant extra memory.",
+      "code": "def leaf_number(bounds, key):\n    lo, hi = 0, len(bounds)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if bounds[mid] < key:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo if lo < len(bounds) else -1\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(leaf_number(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Use the insertion point",
+      "note": "The standard library gives the same lower-bound rule directly.",
+      "code": "def leaf_number(bounds, key):\n    from bisect import bisect_left\n    i = bisect_left(bounds, key)\n    return i if i < len(bounds) else -1\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(leaf_number(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `leaf_number`. Add a temporary comparison counter in a copy of your function. Search every key in a directory of 16 bounds. Compare its largest count with a left-to-right scan. Remove diagnostic output before running the checker.",
+  "cases": [
+    [
+      "[[],4]",
+      "-1"
+    ],
+    [
+      "[[5],1]",
+      "0"
+    ],
+    [
+      "[[5],5]",
+      "0"
+    ],
+    [
+      "[[5],6]",
+      "-1"
+    ],
+    [
+      "[[8,22,45],9]",
+      "1"
+    ],
+    [
+      "[[8,22,45],45]",
+      "2"
+    ],
+    [
+      "[[8,22,45],46]",
+      "-1"
+    ],
+    [
+      "[[1,2,15,31,100,101],30]",
+      "3"
+    ],
+    [
+      "[[1,2,3,65535],65535]",
+      "3"
+    ]
+  ]
+}

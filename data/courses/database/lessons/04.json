@@ -1,0 +1,85 @@
+{
+  "unit": 1,
+  "title": "Read a record at known offsets",
+  "goal": "Recover the original row from a complete binary record and test the round trip.",
+  "sections": [
+    {
+      "title": "Return from the display to bytes",
+      "body": "A hex display uses two characters per byte. Slicing characters 2 through 3 gives only the second byte. Convert to bytes first and every offset in the layout table can be used as written.\n\nPython’s `bytes.fromhex` decodes a hex display. Indexing the resulting sequence returns one unsigned integer. Slicing returns another sequence. Both behaviours are useful. Read a length by indexing. Read a whole field by slicing.",
+      "code": "tag = bytes.fromhex(\"024e59\")\nprint(tag[0])\nprint(tag[1:3].decode(\"ascii\"))",
+      "caption": "The length is 2 and the destination is NY. The ending index 3 is excluded."
+    },
+    {
+      "title": "Restore the high and low places",
+      "body": "For a little-endian pair the first byte contributes its own value. The second contributes 256 times its value. `int.from_bytes` performs that conversion with an explicit order. It receives the complete slice for one field.\n\nA width bug can hide in the first few rows. Reading only the low byte appears to work for every value from zero to 255. Add a key of 256 and a stock of 65535 to any codec test suite.",
+      "code": "pair = bytes.fromhex(\"0390\")\nprint(int.from_bytes(pair, \"little\"))\nprint(int.from_bytes(pair, \"big\"))",
+      "caption": "The same bytes represent 36867 or 912, depending on the order."
+    },
+    {
+      "title": "Use both directions as tests",
+      "body": "For every valid row r, decoding its encoding should produce r. For every valid record b, encoding the decoded row should produce b. The second property depends on having a canonical format. There are no unused bytes in a record and no choice of field order.\n\nA writer and a reader can agree on the same mistake. For example, both could silently use big-endian integers. Keep at least one record with independently calculated bytes alongside the round-trip tests."
+    }
+  ],
+  "task": "Write `decode` to read a complete valid record. Interpret bytes 0–1 as the key and 2–3 as stock, both little-endian. Byte 4 gives the ASCII label length. The label starts at byte 5.",
+  "input": "One JSON array `[record]`. Record is a lowercase hex string of 12 to 50 characters encoding one valid row from lesson 3.",
+  "output": "Print a compact JSON array `[key,stock,label]` with two integers and the decoded string.",
+  "sample": {
+    "input": "[\"2c010001036f6174\"]",
+    "output": "[300,256,\"oat\"]",
+    "explanation": "The key bytes `2c 01` give 44 + 256 = 300. Stock bytes `00 01` give 256. The following three letters spell oat."
+  },
+  "starter": "def decode(record):\n    raise NotImplementedError(\"Add rule 4 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(decode(*args), separators=(\",\", \":\")))",
+  "hint": "Convert the whole hex string once. Then write three fixed offsets and a slice beginning immediately after the length byte.",
+  "why": "The two fixed slices reconstruct the exact integer place values. The final slice contains precisely the advertised number of bytes. ASCII decoding is the inverse of encoding on this alphabet, completing the round trip.",
+  "solutions": [
+    {
+      "title": "Read the fixed offsets",
+      "note": "This implementation makes each field boundary visible and decodes only the label as text.",
+      "code": "def decode(record):\n    data = bytes.fromhex(record)\n    key = int.from_bytes(data[0:2], \"little\")\n    stock = int.from_bytes(data[2:4], \"little\")\n    length = data[4]\n    return [key, stock, data[5:5 + length].decode(\"ascii\")]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(decode(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Unpack the typed prefix",
+      "note": "A format string describes all three fixed-width fields together.",
+      "code": "def decode(record):\n    import struct\n    data = bytes.fromhex(record)\n    key, stock, size = struct.unpack_from(\"<HHB\", data)\n    return [key, stock, data[5:5 + size].decode(\"ascii\")]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(decode(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `decode`. Run `python3 -c \"import rules as r; print(r.decode(r.encode([256,0,'pea'])))\"` from the kit folder. Repeat with a long name. Keep the independent sample bytes as a separate reference.",
+  "cases": [
+    [
+      "[\"010000000161\"]",
+      "[1,0,\"a\"]"
+    ],
+    [
+      "[\"00010002046265616e\"]",
+      "[256,512,\"bean\"]"
+    ],
+    [
+      "[\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\"]",
+      "[65535,65535,\"zzzzzzzzzzzzzzzzzzzz\"]"
+    ],
+    [
+      "[\"11002a00046d696e74\"]",
+      "[17,42,\"mint\"]"
+    ],
+    [
+      "[\"ab01050003727965\"]",
+      "[427,5,\"rye\"]"
+    ],
+    [
+      "[\"6300000003706561\"]",
+      "[99,0,\"pea\"]"
+    ],
+    [
+      "[\"01010301036f616b\"]",
+      "[257,259,\"oak\"]"
+    ],
+    [
+      "[\"09000a000464696c6c\"]",
+      "[9,10,\"dill\"]"
+    ],
+    [
+      "[\"0c00ff00046b616c65\"]",
+      "[12,255,\"kale\"]"
+    ]
+  ]
+}

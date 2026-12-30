@@ -54,6 +54,7 @@
     "output": "4 1\n0 1\n255 0",
     "explanation": "260 wraps to 4 with a carry. Subtracting exactly 4 gives zero without borrowing. Subtracting 1 from zero then needs a borrow."
   },
+  "starter": "a = int(input())\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    # Choose the operation and update both a and carry.\n    # Report them before moving to the next word.\n    pass",
   "hint": "Make C a function of the old inputs or the full mathematical result. Avoid comparing a value that has already wrapped.",
   "why": "Addition is at most 510, so the quotient after division by 256 is always a bit. Subtraction is between −255 and 255. Its sign directly tells you whether the unsigned subtraction borrowed. Writing the remainder then preserves exactly the low eight bits.",
   "build": "Implement ADD and SUB in your machine and run Tests.test_arithmetic. Add a second test that produces a carry, executes LDI, and checks that the load leaves C alone.",

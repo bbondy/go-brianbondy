@@ -1,0 +1,94 @@
+.course-lab .hill-lab {
+  font-variant-numeric: tabular-nums;
+  max-width: 850px;
+  margin-inline: auto;
+}
+.course-lab .hill-toolbar,
+.course-lab .hill-switches,
+.course-lab .hill-toolbar label,
+.course-lab .hill-switches label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.course-lab .hill-toolbar,
+.course-lab .hill-switches {
+  justify-content: space-between;
+  margin-block: 12px;
+}
+.course-lab .hill-toolbar select {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+}
+.course-lab .hill-frame {
+  position: relative;
+  background: #19294d;
+}
+.course-lab .hill-frame canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+.course-lab .hill-frame canvas:focus-visible {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 3px;
+}
+.course-lab .hill-probe {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px black, inset 0 0 0 1px black;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.course-lab .hill-stats {
+  padding: 8px 0;
+  color: var(--ink-soft);
+  font-size: .87rem;
+}
+.course-lab .hill-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px,1fr));
+  gap: 8px 24px;
+  margin-top: 10px;
+}
+.course-lab .hill-sliders output {
+  float: right;
+  font-weight: 500;
+}
+.course-lab .hill-sliders input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  height: 32px;
+  accent-color: var(--accent-color);
+}
+.course-lab .hill-switches input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: var(--accent-color);
+}
+.course-lab .hill-reading {
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent-color);
+  padding: 14px;
+}
+.course-lab .hill-reading p {
+  font-size: .95rem;
+  margin: .3em 0 .8em;
+}
+.course-lab .hill-reading [role="status"] {
+  font-family: var(--mono);
+  font-size: .88rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

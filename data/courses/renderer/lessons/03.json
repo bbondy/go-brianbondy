@@ -1,0 +1,68 @@
+{
+  "unit": 1,
+  "title": "A picture made of text",
+  "goal": "Write a complete plain PPM image and predict its row order.",
+  "sections": [
+    {
+      "title": "Make a file you can inspect",
+      "body": "A portable pixmap in plain form starts with `P3`, then the width and height, then the largest channel value. The rest is a stream of decimal RGB triples in scan order. A 2 by 1 image has six channel numbers after the header. Separate fields with spaces or newlines. We put one pixel on each line for easy comparison.\n\nAn output stream parameter lets the same function write either a terminal or a file. The ampersand in `ostream&` passes the actual stream by reference.",
+      "code": "#include <iostream>\nusing namespace std;\n\nvoid red(ostream& dest) {\n    dest << \"P3\\n2 1\\n255\\n\";\n    dest << \"255 0 0\\n0 0 0\\n\";\n}\nint main() {\n    red(cout);\n}",
+      "caption": "Redirect this program to red.ppm. The left pixel is red and the right pixel is black."
+    },
+    {
+      "title": "Expand a tiny mask",
+      "body": "A mask describes which pixels should show ink. A collection of short strings works well for a hand-built test. Iterating characters from left to right matches scan order. Use a character literal for a single symbol and a string literal for the text to emit.\n\nA file can have the right size and wrong orientation. Try an asymmetric mask. Flipping a diagonal in a square is obvious when only the upper-left corner should be lit.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    for (string row : {\"..X\",\"X..\"}) {\n        for (char c : row)\n            cout << (c=='X' ? 9 : 0);\n        cout << '\\n';\n    }\n}",
+      "caption": "The two rows become 009 and 900. Neither padding nor a bottom-to-top scan is required."
+    }
+  ],
+  "task": "Turn an observatory window stencil into a plain PPM file. Map `#` to amber `255 170 40` and `.` to dark blue `8 16 32`.",
+  "input": "First line `W H` with both integers 1–8. Then H strings of W symbols chosen from `.` and `#`.",
+  "output": "Print `P3`, then `W H`, then `255` on separate lines. Follow with W×H lines of three decimal channel values each, scanning from the top left. Separate adjacent numbers by one space.",
+  "sample": {
+    "input": "2 1\n.#",
+    "output": "P3\n2 1\n255\n8 16 32\n255 170 40",
+    "explanation": "The header describes two columns. Dark blue comes before amber."
+  },
+  "starter": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int w,h;\n    cin >> w >> h;\n    // Emit the header.\n    for (int y=0; y<h; ++y) {\n        string row;\n        cin >> row;\n        // Emit the pixels of this row.\n    }\n}",
+  "hint": "Check the number of lines against `3 + W*H`.",
+  "why": "Each input row contributes W triples. Processing rows in order puts pixel `(x,y)` at triple `y*W+x` after the header. The maximum value 255 describes the channel scale even if the image contains no amber pixels.",
+  "solutions": [
+    {
+      "title": "Stream each row",
+      "note": "Only one row of the mask is kept in memory.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int w,h;\n    cin >> w >> h;\n    cout << \"P3\\n\" << w << ' ' << h << \"\\n255\\n\";\n    for (int y=0; y<h; ++y) {\n        string row;\n        cin >> row;\n        for (char c : row)\n            cout << (c=='#' ? \"255 170 40\" : \"8 16 32\") << '\\n';\n    }\n}"
+    }
+  ],
+  "build": "Implement `ppm` in the kit using `frame.color` and `out`. Try a frame 3 wide by 2 high with amber at offset 3. The first pixel of the second row should light up.",
+  "cases": [
+    [
+      "1 1\n#",
+      "P3\n1 1\n255\n255 170 40"
+    ],
+    [
+      "1 1\n.",
+      "P3\n1 1\n255\n8 16 32"
+    ],
+    [
+      "1 2\n#\n.",
+      "P3\n1 2\n255\n255 170 40\n8 16 32"
+    ],
+    [
+      "3 2\n.#.\n..#",
+      "P3\n3 2\n255\n8 16 32\n255 170 40\n8 16 32\n8 16 32\n8 16 32\n255 170 40"
+    ],
+    [
+      "4 1\n#..#",
+      "P3\n4 1\n255\n255 170 40\n8 16 32\n8 16 32\n255 170 40"
+    ],
+    [
+      "2 2\n##\n##",
+      "P3\n2 2\n255\n255 170 40\n255 170 40\n255 170 40\n255 170 40"
+    ],
+    [
+      "8 1\n........",
+      "P3\n8 1\n255\n8 16 32\n8 16 32\n8 16 32\n8 16 32\n8 16 32\n8 16 32\n8 16 32\n8 16 32"
+    ]
+  ]
+}

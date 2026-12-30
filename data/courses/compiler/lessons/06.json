@@ -1,0 +1,97 @@
+{
+  "unit": 2,
+  "title": "Match nested delimiters",
+  "goal": "Use a stack to match opening and closing symbols and measure nesting depth.",
+  "sections": [
+    {
+      "title": "The most recent opening comes first",
+      "body": "The scanner sees the individual symbols in `{ ( ) }`. A parser needs to know that the parentheses occur entirely inside the braces. Merely counting openings and closings cannot check this. The sequence `{ ( } )` has exactly the same counts but crosses the pairs.\n\nA stack is a collection with one accessible end, the top. Push a value to put it on top. Pop to remove the most recently pushed value. In Python a list gives you both operations using `append` and `pop`. Reading `stack[-1]` lets you inspect the top without removing it. Check whether the stack is empty first.",
+      "code": "visits = []\nvisits.append(\"lobby\")\nvisits.append(\"gallery\")\nprint(visits[-1])\nprint(visits.pop())\nprint(visits[-1])",
+      "caption": "Both of the first two lines say gallery. The third says lobby. The last visit is the first one undone. In a parser, the most recent unclosed opening is the first one that needs its partner."
+    },
+    {
+      "title": "Keep a useful invariant",
+      "body": "At the start of every step, the stack should contain precisely the opening symbols waiting for partners, in the order you encountered them. The depth of the current position is then the length of the stack. A maximum measures the deepest nesting reached anywhere, even after those groups close again.\n\nA closing symbol must agree with the top item. When input ends, a nonempty stack signals an unfinished group. This narrow check is useful while building a parser, although balanced delimiters alone do not make a valid program. A statement such as `print ();` has balanced parentheses and still lacks an expression.",
+      "table": [
+        [
+          "Next symbol",
+          "Stack after this step",
+          "Peak depth"
+        ],
+        [
+          "{",
+          "{",
+          "1"
+        ],
+        [
+          "(",
+          "{ (",
+          "2"
+        ],
+        [
+          ")",
+          "{",
+          "2"
+        ],
+        [
+          "}",
+          "Empty",
+          "2"
+        ]
+      ]
+    }
+  ],
+  "task": "Check a string containing only parentheses and braces. Every closer must pair with the most recent unmatched opener of the right kind. Report the maximum number of simultaneously open groups. The first error ends validation.",
+  "input": "A single nonempty line of at most 512 characters from `( ) { }` without spaces.",
+  "output": "For valid nesting print the maximum depth as one decimal integer. If the sequence is invalid print `ERROR SYNTAX`.",
+  "sample": {
+    "input": "({()}{})",
+    "output": "3",
+    "explanation": "The first three symbols open three nested groups. After closing the innermost pair, the braces close before the next pair opens. The peak is 3."
+  },
+  "starter": "import sys\n\nsource = sys.stdin.readline().rstrip(\"\\n\")\nstack = []\npeak = 0\npartners = {\")\": \"(\", \"}\": \"{\"}\n# Test the stack before each pop. Check for leftovers at the end.",
+  "hint": "Rather than storing the opening symbol, you can store the closing symbol you expect. A new opener changes the next outstanding obligation.",
+  "why": "Every legal closer removes just the last outstanding group. An empty stack before a close or a mismatched symbol violates that rule immediately. At end of input a leftover opener has no partner. The maximum stack length is attained just after an opening, so only those steps need to update it.",
+  "solutions": [
+    {
+      "title": "Stack the expected closers",
+      "note": "Time is linear in the string length. Auxiliary space is proportional to the deepest open prefix.",
+      "code": "def depth(text):\n    close = {\"(\": \")\", \"{\": \"}\"}\n    stack = []\n    peak = 0\n    for c in text:\n        if c in close:\n            stack.append(close[c])\n            peak = max(peak, len(stack))\n        elif not stack or stack.pop() != c:\n            return \"ERROR SYNTAX\"\n    return \"ERROR SYNTAX\" if stack else peak\n\n\nprint(depth(input()))"
+    }
+  ],
+  "build": "In a diagnostic version, store the offset of each opener beside its expected closer. For `({)}` point to the offending closer and the opener that was still waiting. Feed this version tokens from your scanner so symbols inside comments never interfere.",
+  "cases": [
+    [
+      "()",
+      "1"
+    ],
+    [
+      "{}(){}",
+      "1"
+    ],
+    [
+      "(({()}))",
+      "4"
+    ],
+    [
+      "}{",
+      "ERROR SYNTAX"
+    ],
+    [
+      "({)}",
+      "ERROR SYNTAX"
+    ],
+    [
+      "((())",
+      "ERROR SYNTAX"
+    ],
+    [
+      "{}))",
+      "ERROR SYNTAX"
+    ],
+    [
+      "(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+      "100"
+    ]
+  ]
+}

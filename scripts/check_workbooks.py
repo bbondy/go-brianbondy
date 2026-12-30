@@ -16,6 +16,18 @@ CATALOG = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 PROJECTS = {c["id"]: c for c in CATALOG if c["id"] not in ("ccc", "lab")}
 
 
+def prepare(slug, file, code):
+    if slug == "renderer":
+        source = file.with_suffix(".cpp")
+        source.write_text(code + "\n", encoding="utf-8")
+        subprocess.run(["c++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-pedantic",
+                        str(source), "-o", str(file)], check=True)
+        return [str(file)]
+    command = command_for(slug, file)
+    Path(command[-1]).write_text(code + "\n", encoding="utf-8")
+    return command
+
+
 def command_for(slug, file):
     if slug == "arcade":
         return ["node", str(file.with_suffix(".js"))]
@@ -31,9 +43,8 @@ def check_lesson(path):
     cases = [(sample["input"], sample["output"]), *lesson["cases"]]
     count = 0
     with tempfile.TemporaryDirectory() as workspace:
-        command = command_for(slug, Path(workspace) / "solution")
         for solution in lesson["solutions"]:
-            Path(command[-1]).write_text(solution["code"] + "\n", encoding="utf-8")
+            command = prepare(slug, Path(workspace) / "solution", solution["code"])
             for number, (given, expected) in enumerate(cases):
                 label = f'{slug}/{path.stem} {solution["title"]}, case {number or "sample"}'
                 try:

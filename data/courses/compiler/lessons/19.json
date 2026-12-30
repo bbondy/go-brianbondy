@@ -1,0 +1,113 @@
+{
+  "unit": 4,
+  "title": "Patch forward jumps",
+  "goal": "Emit both arms of an if and fill in their destinations once the block lengths are known.",
+  "sections": [
+    {
+      "title": "A conditional has two routes and a join",
+      "body": "The machine knows where to read the next instruction through an instruction pointer, often called the program counter or pc. It normally advances from instruction i to instruction i + 1. A `JMP t` changes the next instruction to index t. A `JZ t` pops a test and changes the next instruction to t only if the test was zero. The pop happens even on the path that goes straight ahead.\n\nTo translate an if, emit its condition and a JZ to the false block. Place the true block immediately afterward. The true block needs a jump past the false block, or it would run both arms. A destination shared by the two paths is called a join.\n\nUse indices beginning at zero. Each whole instruction occupies one position even when it has an argument. The following code chooses between writing 7 and 9 to the output buffer.",
+      "table": [
+        [
+          "Index",
+          "Instruction",
+          "Meaning"
+        ],
+        [
+          "0",
+          "PUSH 0",
+          "False test"
+        ],
+        [
+          "1",
+          "JZ 5",
+          "Take the false path"
+        ],
+        [
+          "2",
+          "PUSH 7",
+          "True path"
+        ],
+        [
+          "3",
+          "PRINT",
+          "Print 7"
+        ],
+        [
+          "4",
+          "JMP 7",
+          "Skip false path"
+        ],
+        [
+          "5",
+          "PUSH 9",
+          "False path"
+        ],
+        [
+          "6",
+          "PRINT",
+          "Print 9"
+        ],
+        [
+          "7",
+          "HALT",
+          "Join"
+        ]
+      ]
+    },
+    {
+      "title": "Record a hole and return to it",
+      "body": "When you emit the JZ you may have no idea how long the true block will be. A nested if can contain another nested if. One approach, called backpatching, is to reserve one position for the jump, remember its index and return to fill it once the destination exists.\n\nWith a list of strings, replacing an existing item leaves all other indices unchanged. The next available instruction index always equals the current list length. Here is a simple list of tasks with a reserved destination. Notice the difference between the index of the instruction to change and the index it should refer to.",
+      "code": "steps = [\"start\"]\nhole = len(steps)\nsteps.append(\"skip to ?\")\nsteps.extend([\"item one\", \"item two\"])\ntarget = len(steps)\nsteps[hole] = f\"skip to {target}\"\nsteps.append(\"finish\")\nprint(steps)",
+      "caption": "The hole at index 1 becomes a reference to index 4. In a recursive compiler, each call has its own local variables for the holes while every call appends to the same instruction list."
+    }
+  ],
+  "task": "Compile a restricted program of prints and nested conditionals with integer literals only. A print emits PUSH followed by PRINT. For each if emit PUSH for its test, JZ to the false arm, the true arm, JMP to the join and the false arm. Keep both jumps even for empty blocks and known conditions. End the whole program with one HALT.",
+  "input": "One compact JSON program with at most 40 statements. Nodes are `[\"print\",n]` or `[\"if\",n,trueBlock,falseBlock]` where n is an integer from 0 through 100 and a block is another statement list.",
+  "output": "Print one instruction per line using absolute zero-based jump targets. Include no index labels, blank lines or question marks.",
+  "sample": {
+    "input": "[[\"if\",1,[[\"print\",4]],[]],[\"print\",8]]",
+    "output": "PUSH 1\nJZ 5\nPUSH 4\nPRINT\nJMP 5\nPUSH 8\nPRINT\nHALT",
+    "explanation": "The false block is empty. Its starting index and the join both equal 5, where the next statement pushes 8. Both jump instructions still appear."
+  },
+  "starter": "import json\nimport sys\n\ntree = json.load(sys.stdin)\n\ncode = []\n\n\ndef block(body):\n    for node in body:\n        # Reserve jumps before visiting children.\n        # Replace each reserved line when its target becomes known.\n        pass\n\n\nblock(tree)\ncode.append(\"HALT\")\nprint(*code, sep=\"\\n\")",
+  "hint": "The false block begins after the unconditional jump. The join begins immediately after the false block. At each of those moments the current code length is the destination you need.",
+  "why": "The JZ must skip the whole true arm and its unconditional jump. Patching it after reserving that jump yields exactly the first false instruction. Patching the unconditional jump after compiling the false body yields the join. Since recursive calls only append or replace reserved entries, previously assigned indices stay valid. The final HALT gives a last join a real instruction.",
+  "solutions": [
+    {
+      "title": "Reserve two jump positions",
+      "note": "The shared list makes all positions absolute, including those inside nested blocks. Each invocation remembers its own pair of indices.",
+      "code": "import json\nimport sys\n\n\ndef generate(program):\n    code = []\n\n    def block(body):\n        for node in body:\n            if node[0] == \"print\":\n                code.extend([f\"PUSH {node[1]}\", \"PRINT\"])\n            else:\n                _, test, yes, no = node\n                code.append(f\"PUSH {test}\")\n                split = len(code)\n                code.append(\"JZ ?\")\n                block(yes)\n                skip = len(code)\n                code.append(\"JMP ?\")\n                code[split] = f\"JZ {len(code)}\"\n                block(no)\n                code[skip] = f\"JMP {len(code)}\"\n\n    block(program)\n    code.append(\"HALT\")\n    return code\n\n\nprint(\"\\n\".join(generate(json.load(sys.stdin))))"
+    }
+  ],
+  "build": "In your generator replace the literal PUSH for a condition with the expression visitor. Compile `if 1 < 3 { print 1; } else { print 0; }` and verify that the JZ moved past both operands and LT.",
+  "cases": [
+    [
+      "[]",
+      "HALT"
+    ],
+    [
+      "[[\"if\",0,[],[]]]",
+      "PUSH 0\nJZ 3\nJMP 3\nHALT"
+    ],
+    [
+      "[[\"print\",2],[\"if\",1,[],[[\"print\",3]]]]",
+      "PUSH 2\nPRINT\nPUSH 1\nJZ 5\nJMP 7\nPUSH 3\nPRINT\nHALT"
+    ],
+    [
+      "[[\"if\",0,[[\"print\",1]],[[\"print\",2]]]]",
+      "PUSH 0\nJZ 5\nPUSH 1\nPRINT\nJMP 7\nPUSH 2\nPRINT\nHALT"
+    ],
+    [
+      "[[\"if\",1,[[\"if\",0,[],[]]],[]]]",
+      "PUSH 1\nJZ 6\nPUSH 0\nJZ 5\nJMP 5\nJMP 6\nHALT"
+    ],
+    [
+      "[[\"if\",2,[],[[\"if\",3,[],[]]]]]",
+      "PUSH 2\nJZ 3\nJMP 6\nPUSH 3\nJZ 6\nJMP 6\nHALT"
+    ],
+    [
+      "[[\"if\",0,[],[]],[\"if\",1,[],[]]]",
+      "PUSH 0\nJZ 3\nJMP 3\nPUSH 1\nJZ 6\nJMP 6\nHALT"
+    ]
+  ]
+}

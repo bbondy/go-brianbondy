@@ -1,0 +1,82 @@
+{
+  "unit": 2,
+  "title": "Find a record through its slot",
+  "goal": "Decode the page directory and reconstruct the logical slot list, preserving holes.",
+  "sections": [
+    {
+      "title": "A page number is only half an address",
+      "body": "The catalogue will identify a row using `[page,slot]`. The page selects a block. The slot selects the location of its two-byte directory entry. From there an offset and a length locate the body. That extra lookup is called indirection. It lets the body move without updating every reference to it.\n\nOur file will have a ten-byte image header. For page 3 and slot 2, the page starts at byte `10 + 3 × 64 = 202`. Its directory entry begins at `202 + 4 + 2 × 2 = 210`. An offset read from that entry is relative to byte 202. Adding it to 210 would shift the result by eight bytes."
+    },
+    {
+      "title": "Read an address pair",
+      "body": "In this exercise you receive just one complete page, so its starting position is zero. Obtain the slot count from the header. Read every pair in slot order, including zero pairs. The offset and length are separate single bytes. Neither one needs little-endian conversion.\n\nAn independent example packs words into a shared byte string. The directory’s order differs from the letters in storage. Reading through the directory gives the logical order back.",
+      "code": "blob = b\"sunmoon\"\ndirectory = [(3, 4), (0, 3)]\nfor offset, size in directory:\n    print(blob[offset:offset + size].decode(\"ascii\"))",
+      "caption": "The reader prints moon followed by sun. Walking through the bytes themselves would produce the opposite order."
+    },
+    {
+      "title": "Keep the hole in the result",
+      "body": "A missing body at slot 1 must still have an entry in the reconstructed list. If you skip it, every later slot changes identity. This would invalidate a correct index built before the delete.\n\nChecking `unpack_page(pack_page(slots)) == slots` is one half of a useful round trip. Try the reverse on a real page image too. It should produce exactly the original bytes because the writer uses one canonical layout."
+    }
+  ],
+  "task": "Write `unpack_page`. Use the slot count in byte 1 of the page. Each pair at `4 + 2i` gives the byte offset and length of a body in this page. Return null at a zero pair and the exact lowercase record hex string at each live slot.",
+  "input": "One JSON array `[page]` with a canonical 64-byte page written as 128 lowercase hex digits, as in lesson 9.",
+  "output": "Print a compact JSON array of record hex strings and nulls in original slot order, retaining every hole.",
+  "sample": {
+    "input": "[\"01022e0237092e09000000000000000000000000000000000000000000000000000000000000000000000000000011002a00046d696e7400010002046265616e\"]",
+    "output": "[\"00010002046265616e\",\"11002a00046d696e74\"]",
+    "explanation": "The first body begins at 55 and occupies 9 bytes. The next begins at 46 and also occupies 9 bytes. Read the first slot before the second even though its body begins later in the image."
+  },
+  "starter": "def unpack_page(page):\n    raise NotImplementedError(\"Add rule 10 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(unpack_page(*args), separators=(\",\", \":\")))",
+  "hint": "Iterate over the declared slot count, never the number of live rows. Each live pair describes its own byte slice.",
+  "why": "The writer records the start and exact length of each live body. Slicing those bytes and formatting them as lowercase hex reverses the writer’s conversion. Returning null for the other pairs preserves the length and position of the directory.",
+  "solutions": [
+    {
+      "title": "Follow the directory",
+      "note": "The loop reads two bytes per slot and only the requested payload slices.",
+      "code": "def unpack_page(page):\n    data = bytes.fromhex(page)\n    result = []\n    for slot in range(data[1]):\n        start = 4 + 2 * slot\n        offset, size = data[start:start + 2]\n        body = data[offset:offset + size]\n        result.append(body.hex() if size else None)\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(unpack_page(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `unpack_page`. Build a logical page with two internal holes and one at the end. Test both round trips. A program that loops over just the live count will stop before it reaches the final entries.",
+  "cases": [
+    [
+      "[\"01004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"]",
+      "[]"
+    ],
+    [
+      "[\"01014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"]",
+      "[null]"
+    ],
+    [
+      "[\"01013a013a0600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000161\"]",
+      "[\"010000000161\"]"
+    ],
+    [
+      "[\"010332023a0600003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\"]",
+      "[\"010000000161\",null,\"6300000003706561\"]"
+    ],
+    [
+      "[\"01020e0227190e1900000000000008003400147373737373737373737373737373737373737373ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\"]",
+      "[\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\",\"08003400147373737373737373737373737373737373737373\"]"
+    ],
+    [
+      "[\"010716073a0634062e06280622061c06160600000000010000000161010000000161010000000161010000000161010000000161010000000161010000000161\"]",
+      "[\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\"]"
+    ],
+    [
+      "[\"011e4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"]",
+      "[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]"
+    ],
+    [
+      "[\"010428033a060000310928090000000000000000000000000000000000000000000000000000000009000a000464696c6c00010002046265616e010000000161\"]",
+      "[\"010000000161\",null,\"00010002046265616e\",\"09000a000464696c6c\"]"
+    ],
+    [
+      "[\"01041e020000271900001e090000000000000000000000000000000000000c00ff00046b616c65ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\"]",
+      "[null,\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\",null,\"0c00ff00046b616c65\"]"
+    ],
+    [
+      "[\"010c1c063a0634062e06280622061c06000000000000000000000000010000000161010000000161010000000161010000000161010000000161010000000161\"]",
+      "[\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",null,null,null,null,null,null]"
+    ]
+  ]
+}

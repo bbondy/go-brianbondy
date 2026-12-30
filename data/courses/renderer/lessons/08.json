@@ -1,0 +1,68 @@
+{
+  "unit": 2,
+  "title": "A direction of length one",
+  "goal": "Normalize vectors safely and keep exact proportions in a checked calculation.",
+  "sections": [
+    {
+      "title": "Distance from squared length",
+      "body": "The horizontal components form a right triangle. Their squared lengths add. Combining that result with the vertical component gives `length(v)=sqrt(dot(v,v))`. Dividing each component by that same positive length preserves direction and makes the new squared length one.\n\nUse floating-point division for the kit. Dividing integers first discards the fractional part and can turn a perfectly good direction into a zero vector.",
+      "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double length=sqrt(3*3+4*4);\n    cout << 3/length << ' ' << 4/length << '\\n';\n}",
+      "caption": "The pair 0.6, 0.8 has squared length 0.36+0.64=1."
+    },
+    {
+      "title": "Keep the zero case explicit",
+      "body": "The zero vector cannot be normalized. Give it a documented fallback value. This lets a collapsed face contribute zero direct light without contaminating the entire frame with invalid floating-point numbers.\n\nWhen an integer input has a perfect-square squared length, an exact representation is easy. Keep a common denominator equal to the length. Multiply a component by a chosen output scale before dividing.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int length=13;\n    cout << 100*5/length << ' ' << 100*12/length << '\\n';\n}",
+      "caption": "Truncation yields 38 and 92. Scaling after division would give two zeros."
+    }
+  ],
+  "task": "Normalize a direction to thousandths, truncating each signed component toward zero. Return three zeros for the zero vector.",
+  "input": "Three integers `x y z` in [−10,000,10,000]. Their sum of squares is a perfect square.",
+  "output": "Print three integers. For nonzero length L print the truncated components of `1000 v/L` separated by spaces.",
+  "sample": {
+    "input": "-5 0 12",
+    "output": "-384 0 923",
+    "explanation": "The length is 13. Truncating −384.615… approaches zero."
+  },
+  "starter": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    int x,y,z;\n    cin >> x >> y >> z;\n    int squared=x*x+y*y+z*z;\n    // Compute the length and guard zero.\n}",
+  "hint": "Round the square root to an integer length before computing the exact signed quotients.",
+  "why": "For nonzero v, `dot(v/L,v/L)=L²/L²=1`. Quantization can shorten that unit vector slightly. The perfect-square guarantee and small bounds make the nearest integer length unambiguous. A floor division on negative components would give an extra negative unit.",
+  "solutions": [
+    {
+      "title": "Integral length and signed division",
+      "note": "C++17 truncates integer division toward zero.",
+      "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    int x,y,z;\n    cin >> x >> y >> z;\n    int length=int(lround(sqrt(x*x+y*y+z*z)));\n    if (length==0) cout << \"0 0 0\\n\";\n    else cout << 1000*x/length << ' ' << 1000*y/length << ' '\n              << 1000*z/length << '\\n';\n}"
+    }
+  ],
+  "build": "Write `unit` using `double` in the kit, retaining fractional components and handling arbitrary lengths. Check `dot(unit(v),unit(v))` against 1 with tolerance `1e-8` for v=(1,2,3).",
+  "cases": [
+    [
+      "0 0 0",
+      "0 0 0"
+    ],
+    [
+      "0 -9 0",
+      "0 -1000 0"
+    ],
+    [
+      "3 4 0",
+      "600 800 0"
+    ],
+    [
+      "1 2 2",
+      "333 666 666"
+    ],
+    [
+      "-2 -1 -2",
+      "-666 -333 -666"
+    ],
+    [
+      "10000 0 0",
+      "1000 0 0"
+    ],
+    [
+      "0 -12 -5",
+      "0 -923 -384"
+    ]
+  ]
+}

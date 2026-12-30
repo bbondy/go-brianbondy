@@ -1,0 +1,92 @@
+{
+  "unit": 5,
+  "title": "Reclaim space without moving live addresses",
+  "goal": "Trim unused slot and page suffixes while keeping every surviving page and slot number stable.",
+  "sections": [
+    {
+      "title": "Three ways to get space back",
+      "body": "Repacking record bodies eliminates gaps between payloads. Removing a trailing empty directory entry gives two more bytes to the free gap. Removing a trailing empty page shortens the whole checkpoint by 64 bytes. These changes affect different units of space.\n\nAn internal hole is more delicate. Removing slot 1 by shifting slot 2 left changes the address of the surviving record. The same risk exists at file level when an interior page is empty. This lesson trims only suffixes. The kit can reuse holes left in the middle on later insertions.",
+      "table": [
+        [
+          "Before",
+          "After"
+        ],
+        [
+          "[live, null, live, null]",
+          "[live, null, live]"
+        ],
+        [
+          "[null, null]",
+          "[]"
+        ],
+        [
+          "[empty page, live page, empty page]",
+          "[empty page, live page]"
+        ]
+      ]
+    },
+    {
+      "title": "Walk backwards from the end",
+      "body": "A list’s final element is easy to inspect with index −1 while the list is nonempty. Popping from the end leaves every earlier index intact. Protect an empty list with a short-circuit condition. A final test on an empty list must stop before indexing.\n\nFor practice trim trailing blanks from a sequence of daily readings while retaining every missing day before the last observation.",
+      "code": "readings = [12, None, 0, None, None]\nwhile readings and readings[-1] is None:\n    readings.pop()\nprint(readings)",
+      "caption": "The zero reading remains. Checking for any false value would incorrectly discard it."
+    },
+    {
+      "title": "Check the result twice",
+      "body": "A cleaned page list should be stable under another pass of the same cleanup. This is another instance of idempotence. After the first pass no nonempty page ends in null, and no file ends in an empty page. The next pass can remove nothing.\n\nThe stronger test is to list every live `[page,slot,record]` triple before and after. The two lists must match exactly. A report by label might stay unchanged even when a careless cleanup has invalidated all the physical pointers."
+    }
+  ],
+  "task": "Write `reclaim`. On a copy of every page remove all trailing null slots. Then remove all trailing empty pages from the file. Preserve interior nulls and interior empty pages, and leave the input unchanged.",
+  "input": "One JSON array `[pages]` containing 0 to 1024 logical pages. Each page holds 0 to 30 valid hex records or null slots within the page budget. A page may already be empty.",
+  "output": "Print the resulting nested page lists as compact JSON. A completely empty catalogue becomes `[]`.",
+  "sample": {
+    "input": "[[[\"010000000161\",null],[null],[null,\"11002a00046d696e74\",null],[null,null]]]",
+    "output": "[[\"010000000161\"],[],[null,\"11002a00046d696e74\"]]",
+    "explanation": "The final page vanishes. Page 1 remains as an empty array because page 2 still holds a live record in slot 1. The leading hole on page 2 stays at slot 0."
+  },
+  "starter": "def reclaim(pages):\n    raise NotImplementedError(\"Add rule 29 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(reclaim(*args), separators=(\",\", \":\")))",
+  "hint": "Trim in two passes. First trim each slot list. Only once those results are known can you determine the empty suffix of the file.",
+  "why": "A removed slot has no live neighbour to its right. A removed page has no surviving page to its right. Therefore neither operation changes a live coordinate. Every removable suffix is exhausted, so a second pass leaves the same result.",
+  "solutions": [
+    {
+      "title": "Trim from the two outer edges",
+      "note": "Each slot and page is copied once and can be removed at most once.",
+      "code": "def reclaim(pages):\n    result = [page.copy() for page in pages]\n    for page in result:\n        while page and page[-1] is None:\n            page.pop()\n    while result and not result[-1]:\n        result.pop()\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(reclaim(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `reclaim`. Retire the middle row of a full page, then retire its last row. Which delete creates a reusable hole and which lets the file drop directory bytes? Compare the surviving address list before and after cleanup.",
+  "cases": [
+    [
+      "[[]]",
+      "[]"
+    ],
+    [
+      "[[[]]]",
+      "[]"
+    ],
+    [
+      "[[[null],[null]]]",
+      "[]"
+    ],
+    [
+      "[[[\"010000000161\"]]]",
+      "[[\"010000000161\"]]"
+    ],
+    [
+      "[[[\"010000000161\",null,\"00010002046265616e\",null]]]",
+      "[[\"010000000161\",null,\"00010002046265616e\"]]"
+    ],
+    [
+      "[[[null],[\"6300000003706561\"],[]]]",
+      "[[],[\"6300000003706561\"]]"
+    ],
+    [
+      "[[[],[null,\"01010301036f616b\"],[null],[]]]",
+      "[[],[null,\"01010301036f616b\"]]"
+    ],
+    [
+      "[[[null,\"09000a000464696c6c\",null],[],[null,null]]]",
+      "[[null,\"09000a000464696c6c\"]]"
+    ]
+  ]
+}

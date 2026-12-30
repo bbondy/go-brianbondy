@@ -1,0 +1,101 @@
+{
+  "unit": 2,
+  "title": "Choose the tightest page that fits",
+  "goal": "Select a page deterministically and reason about the cost of finding free space.",
+  "sections": [
+    {
+      "title": "A page file needs a placement policy",
+      "body": "A packet arrives with a 12-byte body. One page has space for 33 bytes and another has 14. Either can store the new row. Choosing the tighter page leaves the larger region available for a later 25-byte body. This policy is called best fit.\n\nUse the capacity from lesson 7. It already accounts for the next directory entry, so the comparison here uses body size alone. Double-counting the slot cost would reject a valid exact fit. If no page has room, create a new page at the next index.",
+      "table": [
+        [
+          "Page",
+          "Capacity",
+          "After a 12-byte body"
+        ],
+        [
+          "0",
+          "33",
+          "21"
+        ],
+        [
+          "1",
+          "14",
+          "2"
+        ],
+        [
+          "2",
+          "9",
+          "Cannot fit"
+        ],
+        [
+          "3",
+          "14",
+          "2"
+        ]
+      ]
+    },
+    {
+      "title": "Make ties reproducible",
+      "body": "Two candidate pages with the same capacity give the same leftover bytes. Choose the lower page number. This makes a replay of the same insertions easier to inspect.\n\nPython compares tuples by their first element and consults the next element on a tie. `enumerate` pairs values with their positions. For practice find the closest locker on a corridor, choosing the lower-numbered one on equal distance.",
+      "code": "lockers = [5, 10, 14, 20]\ndistance, number = min((abs(x - 12), i) for i, x in enumerate(lockers))\nprint(distance, number)",
+      "caption": "The nearest lockers are equally far from 12. Index 1 wins because it is smaller. A minimum over an empty sequence needs a fallback."
+    },
+    {
+      "title": "Know what the policy costs",
+      "body": "Scanning every capacity takes time proportional to the number of pages. Our small database already keeps pages in memory. A much larger one could store a compact summary of available space and visit only candidate pages. That summary would need updates after every insertion, delete and reorganisation.\n\nBest fit is a local choice. Future arrivals can still leave many tiny fragments. Compare it with choosing the first legal page on a real sequence before deciding which cost matters most."
+    }
+  ],
+  "task": "Write `choose_page`. Among pages with capacity at least the requested size, choose the smallest adequate capacity. Break ties by the lowest zero-based page number. If none fits, return the number of existing pages.",
+  "input": "One JSON array `[available,size]`. Available contains 0 to 10,000 integer body capacities from 0 to 58 in page order. Size is an integer record length from 6 to 25 bytes.",
+  "output": "Print one integer page number. The next new page has index equal to the length of available.",
+  "sample": {
+    "input": "[[30,7,12,12,9],10]",
+    "output": "2",
+    "explanation": "Two pages leave just two bytes. Page 2 is the lower index. Page 4 would be closer to 10 but cannot hold the record."
+  },
+  "starter": "def choose_page(available, size):\n    raise NotImplementedError(\"Add rule 12 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(choose_page(*args), separators=(\",\", \":\")))",
+  "hint": "Filter out the pages that fall short before comparing capacities. For two equal fits, retaining the first candidate is enough.",
+  "why": "All legal pages pay the same body cost, so minimising capacity also minimises nonnegative leftover space. Replacing a previous choice only on strict improvement keeps the earliest index on ties. The new-page index survives only if every candidate failed.",
+  "solutions": [
+    {
+      "title": "Track the best legal index",
+      "note": "One scan uses constant auxiliary space and retains the first page on a tie.",
+      "code": "def choose_page(available, size):\n    best = len(available)\n    for i, room in enumerate(available):\n        if room >= size and (best == len(available) or room < available[best]):\n            best = i\n    return best\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(choose_page(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `choose_page` and run `python3 test_shelf.py 2`. Make a packet list that fills one page, then creates a second. Delete an interior packet and try another insertion. Compare how the directory and free gaps change.",
+  "cases": [
+    [
+      "[[],6]",
+      "0"
+    ],
+    [
+      "[[5,5],6]",
+      "2"
+    ],
+    [
+      "[[10,10],10]",
+      "0"
+    ],
+    [
+      "[[13,9,30],8]",
+      "1"
+    ],
+    [
+      "[[58],25]",
+      "0"
+    ],
+    [
+      "[[0,25,25,26],25]",
+      "1"
+    ],
+    [
+      "[[10,9,8,7,6],6]",
+      "4"
+    ],
+    [
+      "[[0,0,0],23]",
+      "3"
+    ]
+  ]
+}

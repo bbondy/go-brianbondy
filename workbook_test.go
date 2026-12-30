@@ -50,11 +50,11 @@ type sectionText struct {
 	Table       [][]string
 }
 type sourceLesson struct {
-	Unit                                               int
-	Title, Goal, Task, Input, Output, Hint, Why, Build string
-	Sample                                             struct{ Input, Output, Explanation string }
-	Sections                                           []sectionText
-	Solutions                                          []struct {
+	Unit                                                        int
+	Title, Goal, Task, Input, Output, Hint, Why, Build, Starter string
+	Sample                                                      struct{ Input, Output, Explanation string }
+	Sections                                                    []sectionText
+	Solutions                                                   []struct {
 		Title string `json:"title"`
 		Note  string `json:"note"`
 		Code  string `json:"code"`
@@ -71,12 +71,37 @@ func checkSection(t *testing.T, section sectionText) {
 	}
 }
 
+func checkQuestion(t *testing.T, raw json.RawMessage) {
+	t.Helper()
+	var q struct {
+		Prompt  string
+		Choices [][]string
+		Answer  *int
+	}
+	require.NoError(t, json.Unmarshal(raw, &q))
+	require.NotEmpty(t, strings.TrimSpace(q.Prompt))
+	require.Len(t, q.Choices, 3)
+	require.NotNil(t, q.Answer)
+	require.GreaterOrEqual(t, *q.Answer, 0)
+	require.Less(t, *q.Answer, len(q.Choices))
+	seen := make(map[string]bool)
+	for _, choice := range q.Choices {
+		require.Len(t, choice, 2)
+		option := strings.TrimSpace(choice[0])
+		require.NotEmpty(t, option)
+		require.False(t, seen[option], "duplicate answer %q", option)
+		seen[option] = true
+		require.NotEmpty(t, strings.TrimSpace(choice[1]))
+	}
+}
+
 func checkLesson(t *testing.T, lesson sourceLesson, set practiceChecks, final *practiceCase) {
 	t.Helper()
 	for _, field := range []string{lesson.Title, lesson.Goal, lesson.Task, lesson.Input, lesson.Output, lesson.Hint, lesson.Why, lesson.Build, lesson.Sample.Input, lesson.Sample.Output, lesson.Sample.Explanation} {
 		require.NotEmpty(t, strings.TrimSpace(field))
 	}
 	require.GreaterOrEqual(t, len(lesson.Sections), 2)
+	require.NotEmpty(t, strings.TrimSpace(lesson.Starter))
 	for _, section := range lesson.Sections {
 		checkSection(t, section)
 	}
@@ -173,6 +198,7 @@ func TestWorkbookContent(t *testing.T) {
 						final = &course.Final
 					}
 					checkLesson(t, lesson, sets[n], final)
+					checkQuestion(t, entry["warmup"])
 					require.JSONEq(t, string(mustJSON(t, lesson.Solutions)), string(files[fmt.Sprintf("solution-%d.json", n)]))
 				})
 			}

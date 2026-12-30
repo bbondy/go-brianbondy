@@ -1,0 +1,101 @@
+{
+  "title": "Build a Database",
+  "intro": "A seed library has one computer and a question. If the program stops halfway through recording a trade, which packets are still on the shelf? Build a small database that can answer. Follow a single entry from Python values to bytes, through a page and an index, then back from a crash.",
+  "prerequisites": "You should be comfortable writing loops and functions and using arrays and maps. Binary storage, tree indexes and recovery are taught from the beginning. Use any language with JSON support for the checks. The project kit uses Python 3.9 or newer and its standard library.",
+  "language": "Python 3",
+  "setup": "Save a starter as `solution.py`. Put the sample input in `case.txt`. In a Unix shell run `python3 solution.py < case.txt`, in Windows Command Prompt run `py solution.py < case.txt` or in PowerShell run `Get-Content case.txt | py solution.py`.\n\nEach input is a JSON array of function arguments. Print exactly one compact JSON value, including quotes around a string. Use lowercase `true`, `false` and `null`. The starter handles the format for you. A final newline is fine. For manual input, paste one case and finish with Ctrl+D on an empty line on macOS or Linux or Ctrl+Z then Enter on Windows.",
+  "command": "python3 solution.py",
+  "project": "Build Seed Shelf, a single-writer catalogue with a binary page file and a text journal. Write one function per lesson and install it in the kit. Use the small tests after each unit. By the final lesson you can record a trade, cut a journal write at any byte, reopen the store and explain exactly which packets survived. The browser lab lets you perform the same experiments before you write a line of code.",
+  "lab": "Seed Shelf",
+  "kit": "Extract the ZIP and read README.md. Fill the matching slot in `rules.py` with just the function from each lesson. Run `python3 run.py 1 < case.txt` for a single rule or `python3 database.py 1 python3 run.py 1` with the downloaded checker in the same folder. Change both numbers together. Run `python3 test_shelf.py 1` after the first six lessons. When all 30 rules are installed, run `python3 shelf.py --demo` for a complete recorded trade and recovery.",
+  "units": [
+    {
+      "title": "Give a row a shape",
+      "goal": "Design a record format, convert between rows and bytes, catch damage and count seeds by variety.",
+      "review": "Encode two packets with the same label and different keys. Change the stock of one to zero. Which bytes changed? Run `python3 test_shelf.py 1` and explain why deleting the row would give a different summary."
+    },
+    {
+      "title": "Pack the page file",
+      "goal": "Fit variable-sized records into 64-byte pages while keeping rows addressable after movement.",
+      "review": "Create a page with a hole between two rows and reuse it with a longer record. Compare the byte offsets and slot numbers before and after. Run `python3 test_shelf.py 2`."
+    },
+    {
+      "title": "Find a row without scanning every page",
+      "goal": "Build a two-level sorted index, route point and range queries and group duplicate labels.",
+      "review": "Find a key exactly on a leaf boundary, then a missing key in the same interval. Compare the result with a full scan. Run `python3 test_shelf.py 3`."
+    },
+    {
+      "title": "Stage and commit a trade",
+      "goal": "Keep drafts private, compute the durable changes and frame one transaction in a journal.",
+      "review": "Represent a two-packet trade and remove the last newline. Can a complete-looking final line be trusted? Identify the operation that marks the trade committed and run `python3 test_shelf.py 4`."
+    },
+    {
+      "title": "Recover after a crash",
+      "goal": "Restore from a checkpoint, replay only committed transactions and exercise every byte cut in a real file.",
+      "review": "Run `python3 test_shelf.py 5` and `python3 shelf.py --demo`. Pick a cut just before the commit newline and another just after it. Explain why neither reopening shows half a trade. Then run an interactive session and design a crash test of your own."
+    }
+  ],
+  "guide": [
+    {
+      "title": "A five-minute crash experiment",
+      "body": "Open Seed Shelf. Start a batch, change two rows, then compare your draft with the committed view. Commit it and inspect the journal. Take a checkpoint. Stage a second trade and choose a cut one byte short of its complete write. Simulate the crash and reopen. Repeat the same edits with the cut at the final byte. Watch for a whole trade to appear at once.\n\nThe lab runs in memory. Reloading the page starts a new example. The kit can also write to a dedicated project folder on your computer."
+    },
+    {
+      "title": "How to wire a lesson into the kit",
+      "body": "The kit calls the same function you write in each exercise. Keep the function name, arguments and return format. Copy everything from `def` through the end of the function. Leave the terminal adapter below `if __name__` out of `rules.py`. Each rule is independent so it can also run as one short program.\n\nTo check rule 8 directly inside the kit, put the downloaded checker beside `run.py`. The first 8 chooses the tests and the second chooses the function.",
+      "code": "python3 database.py 8 python3 run.py 8"
+    },
+    {
+      "title": "The file formats at a glance",
+      "body": "Hex is how we display bytes in exercises. Each pair of digits represents one byte. A physical page occupies exactly 64 bytes in the checkpoint, even when many of its bytes are zero. A slot number is a logical position within a page. It can stay fixed while the payload moves.",
+      "code": "Row      key:u16 | stock:u16 | name length:u8 | ASCII name\nPage     version:1 | slot count | payload edge | live count\n         offset,length pairs → zero gap ← packed payloads\nImage    SD01 | sequence:u32 | page count:u16 | pages\n\nu8   unsigned 1 byte\nu16  unsigned 2 bytes, least significant first\nu32  unsigned 4 bytes, least significant first"
+    },
+    {
+      "title": "Follow a lookup",
+      "body": "Read `Index` in `shelf.py`. Its sorted leaves contain triples of key, page and slot. The directory stores one upper bound per leaf. Find the first bound at least as large as the request, search that leaf and follow the slot to the record. The label index groups keys by name and resolves each match using the same primary lookup.\n\nThe kit rebuilds its in-memory indexes on a committed change and on open. That trades extra write work for a much smaller recovery problem. The on-disk snapshot contains rows and slots. No separately stored index can go stale."
+    },
+    {
+      "title": "Read the journal by hand",
+      "body": "B starts a batch with a sequence number. P writes an entire row, D removes a key and C repeats the sequence and operation count. Every line ends with a single line-feed byte. Only a complete, matching commit line authorises the batch. This sample changes two records under one sequence.",
+      "code": "B 7\nP 4 6 flax\nD 19\nC 7 2"
+    },
+    {
+      "title": "What a crash means here",
+      "body": "Use one process at a time. The exercise models a stopped process, an intact checkpoint and a journal that may end after any prefix of the final write. A complete transaction can survive even if the client never saw the reply. The kit flushes committed bytes before acknowledging the trade and installs a new checkpoint before retiring journal history.\n\nThis is a teaching engine for disposable data. It assumes intact earlier bytes and same-directory atomic file replacement. It has no multi-process locking, media repair, power-failure guarantee, backup service or protection from arbitrary file changes. Do not use it as the sole copy of real records."
+    },
+    {
+      "title": "Build beyond the syllabus",
+      "body": "Choose one measured improvement. Count record decodes during a single lookup and a full scan. Add a bounded page cache and measure the same workload. Or retain the old checkpoint and journal in a test folder, rebuild the catalogue after every cut and compare it to a simple dictionary model. Define what must stay true before changing the storage rules."
+    }
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL · Page headers, item identifiers and free space",
+      "url": "https://www.postgresql.org/docs/current/storage-page-layout.html"
+    },
+    {
+      "title": "SQLite · File format and tree pages",
+      "url": "https://sqlite.org/fileformat2.html"
+    },
+    {
+      "title": "PostgreSQL · Why write-ahead logging allows redo",
+      "url": "https://www.postgresql.org/docs/current/wal-intro.html"
+    },
+    {
+      "title": "SQLite · Commits and checkpoints",
+      "url": "https://www.sqlite.org/wal.html"
+    },
+    {
+      "title": "Python · Integer byte conversions",
+      "url": "https://docs.python.org/3/library/stdtypes.html#int.to_bytes"
+    },
+    {
+      "title": "Python · Binary search with bisect",
+      "url": "https://docs.python.org/3/library/bisect.html"
+    },
+    {
+      "title": "Python · File flushes and fsync",
+      "url": "https://docs.python.org/3/library/os.html#os.fsync"
+    }
+  ]
+}

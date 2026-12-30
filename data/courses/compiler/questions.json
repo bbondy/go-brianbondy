@@ -1,0 +1,569 @@
+[
+  {
+    "prompt": "The first line contains three letters and ends with one LF. Where is the character at zero-based offset 6?",
+    "choices": [
+      [
+        "Line 2, column 2",
+        "The second line begins at offset 4. Its second character is at offset 5."
+      ],
+      [
+        "Line 2, column 4",
+        "Four visible letters would be needed to reach that column. The line break still consumes one offset."
+      ],
+      [
+        "Line 2, column 3",
+        "Offsets 0 through 2 hold the first three letters. Offset 3 is the line break. Offsets 4, 5 and 6 contain c, a and t."
+      ]
+    ],
+    "answer": 2,
+    "code": "oak\ncat"
+  },
+  {
+    "prompt": "A digit scanner begins at offset 2 in the text below. After consuming the whole first numeral, what is the first unprocessed offset?",
+    "choices": [
+      [
+        "5",
+        "The digits occupy offsets 2, 3 and 4. The cursor stops on the dash at offset 5."
+      ],
+      [
+        "4",
+        "This is the offset of the last digit. A half-open interval ends one position later."
+      ],
+      [
+        "6",
+        "That would skip the dash as well. The next token rule still needs to inspect it."
+      ]
+    ],
+    "answer": 0,
+    "code": "id004-8"
+  },
+  {
+    "prompt": "Which spelling is a single legal user name in Chalk?",
+    "choices": [
+      [
+        "`repeat`",
+        "That spelling is reserved for the loop keyword."
+      ],
+      [
+        "`repeat_4`",
+        "The first letter is lowercase and the suffix is allowed. The full spelling differs from the reserved word."
+      ],
+      [
+        "`_repeat`",
+        "An underscore may appear after the first letter. It cannot begin a Chalk name."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "How many equality tokens, each spelled `==`, survive scanning this text?",
+    "choices": [
+      [
+        "1",
+        "The first line contributes one equality token. There is another after the newline."
+      ],
+      [
+        "3",
+        "The equality spelling inside the comment is ignored. A lone remaining equals sign also does not count."
+      ],
+      [
+        "2",
+        "The first three equal signs give one pair and one single. The comment is skipped. The second line supplies the other pair."
+      ]
+    ],
+    "answer": 2,
+    "code": "=== # ==\n=="
+  },
+  {
+    "prompt": "Which phase should object to the source below first?",
+    "choices": [
+      [
+        "The scanner rejects the word let.",
+        "The scanner can read all six reserved words. Their spelling is legal."
+      ],
+      [
+        "Scanning succeeds. A later grammar check must reject the target.",
+        "Each numeral, keyword and symbol is a valid token. A declaration needs a name in the target position."
+      ],
+      [
+        "Scanning rejects the second digit in 81.",
+        "Consecutive digits belong to a single numeral. 81 is within the allowed range."
+      ]
+    ],
+    "answer": 1,
+    "code": "let 81 = 9;"
+  },
+  {
+    "prompt": "After processing exactly the four symbols below, which closing symbol must come next if the remaining text consists only of closers?",
+    "choices": [
+      [
+        "`)`",
+        "The braces already match. The final opener is a parenthesis, so it must close first."
+      ],
+      [
+        "`}`",
+        "The only left brace in the prefix already has a matching right brace."
+      ],
+      [
+        "Either closing symbol works.",
+        "The top of the stack fixes the next required closer regardless of how many earlier groups remain."
+      ]
+    ],
+    "answer": 0,
+    "code": "({}("
+  },
+  {
+    "prompt": "Which JSON value represents a single negation of the variable named price?",
+    "choices": [
+      [
+        "`[\"neg\",7]`",
+        "This negates the numeric literal 7. The parser has no reason to substitute a value for price."
+      ],
+      [
+        "`[\"neg\",\"price\"]`",
+        "The unary node has the neg tag and one string leaf representing the variable."
+      ],
+      [
+        "`\"-price\"`",
+        "This is one string with a minus sign inside it. It loses the separate operation node."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which operator is the root when these equal-precedence operations group left to right?",
+    "choices": [
+      [
+        "The first plus.",
+        "The first plus is the deepest completed prefix. A later operator wraps it."
+      ],
+      [
+        "The middle minus.",
+        "The subtraction is the root of the prefix ending in c. The remaining operator still has to be attached."
+      ],
+      [
+        "The final plus.",
+        "The complete prefix ending in c becomes the left child of the last addition."
+      ]
+    ],
+    "answer": 2,
+    "code": "a + b - c + d"
+  },
+  {
+    "prompt": "The product rule starts at the first token of this expression. Which token should still be visible when that call returns?",
+    "choices": [
+      [
+        "The minus sign.",
+        "The product consumes 5, the star and 6. The additive rule owns the following minus."
+      ],
+      [
+        "The first star.",
+        "The product rule consumes all consecutive multiplications at its level."
+      ],
+      [
+        "The end marker.",
+        "A sum would consume the complete line. This call has only been asked to read a product."
+      ]
+    ],
+    "answer": 0,
+    "code": "5 * 6 - 2 * 7"
+  },
+  {
+    "prompt": "What should the standalone expression parser report for this input?",
+    "choices": [
+      [
+        "An equality whose left child is a comparison.",
+        "That tree would need parentheses around the comparison if both operators occur in one expression."
+      ],
+      [
+        "ERROR LEX",
+        "Every individual token, including the two-character equality operator, is legal."
+      ],
+      [
+        "ERROR SYNTAX",
+        "Only one comparison operator is allowed at this level. The second one remains after parsing the first comparison."
+      ]
+    ],
+    "answer": 2,
+    "code": "7 < p == 1"
+  },
+  {
+    "prompt": "The parser has consumed `set` and a legal target name. Which single token must it require next?",
+    "choices": [
+      [
+        "`=`",
+        "An update requires one assignment symbol before its value expression."
+      ],
+      [
+        "`==`",
+        "That token compares values for equality. It cannot introduce the right side of a set statement."
+      ],
+      [
+        "`;`",
+        "The terminator belongs after the value. An update still needs the assignment symbol and a value."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "How many print statement nodes should appear in the complete syntax tree?",
+    "choices": [
+      [
+        "0",
+        "The loop count prevents execution. Parsing still records the whole body."
+      ],
+      [
+        "2",
+        "Both alternatives contain a print statement. The parser attaches both arms even in a zero-count loop."
+      ],
+      [
+        "1",
+        "Choosing one branch is an execution decision. No branch has been removed from the syntax tree."
+      ]
+    ],
+    "answer": 1,
+    "code": "repeat 0 { if 1 { print 5; } else { print 8; } }"
+  },
+  {
+    "prompt": "How many direct children does the outermost statement list have after parsing this file?",
+    "choices": [
+      [
+        "2",
+        "The conditional is one top-level statement. The following print is the other."
+      ],
+      [
+        "3",
+        "The print inside the first block belongs to the conditional. It is not another top-level item."
+      ],
+      [
+        "4",
+        "Counting every keyword would include else and nested statements. The outer list contains completed statements only."
+      ]
+    ],
+    "answer": 0,
+    "code": "if 1 { print 6; } else {}\nprint 4;"
+  },
+  {
+    "prompt": "Which event log correctly represents the initializer and definition in this declaration?",
+    "choices": [
+      [
+        "DEF result, READ base",
+        "A definition becomes available after the initializer’s reads have been checked."
+      ],
+      [
+        "READ result, WRITE base",
+        "The declaration target is result. The initializer only reads base and never changes it."
+      ],
+      [
+        "READ base, DEF result",
+        "Resolve the expression using earlier bindings first. Then introduce result."
+      ]
+    ],
+    "answer": 2,
+    "code": "let result = base + 1;"
+  },
+  {
+    "prompt": "Which rule explains why this syntactically valid program fails name resolution?",
+    "choices": [
+      [
+        "A repeat count cannot be a variable.",
+        "A declared variable is a legal count expression. Here n was declared before the repeat."
+      ],
+      [
+        "A declaration occurs inside a nested block.",
+        "Only the outer program may contain let. A zero count still leaves the nested declaration visible to the name pass."
+      ],
+      [
+        "Every name must be printed at least once.",
+        "Chalk has no requirement to print or use every binding. A declaration at the outer level can stand alone."
+      ]
+    ],
+    "answer": 1,
+    "code": "let n = 0;\nrepeat n { let spare = 2; }"
+  },
+  {
+    "prompt": "What is the stack from bottom to top after these postfix tokens have run?",
+    "choices": [
+      [
+        "`[7,4]`",
+        "The subtraction takes 5 as its left operand and 9 as its right operand. Swapping the operands gives the wrong sign."
+      ],
+      [
+        "`[3]`",
+        "The initial 7 stays below both inputs to SUB. Combining it too would require another operation."
+      ],
+      [
+        "`[7,-4]`",
+        "The machine pops 9, then 5, computes 5 − 9 and pushes −4 above the original 7."
+      ]
+    ],
+    "answer": 2,
+    "code": "7 5 9 SUB"
+  },
+  {
+    "prompt": "Which instruction is emitted immediately before ADD in this expression’s postorder listing?",
+    "choices": [
+      [
+        "LOAD b",
+        "The load supplies the right child of negation. The negation must still run before addition."
+      ],
+      [
+        "NEG",
+        "First load a. Then load b and negate it. The parent ADD now has both values."
+      ],
+      [
+        "LOAD a",
+        "A left-to-right walk begins with a, before it visits the right subtree."
+      ]
+    ],
+    "answer": 1,
+    "code": "[\"+\", \"a\", [\"neg\", \"b\"]]"
+  },
+  {
+    "prompt": "A variable k contains 14 and the operand stack starts empty. What is the stack depth after these three instructions?",
+    "choices": [
+      [
+        "1",
+        "Each LOAD pushes a copy. STORE consumes just the last one, leaving the earlier copy on the stack."
+      ],
+      [
+        "0",
+        "STORE consumes one operand. It never clears the full stack."
+      ],
+      [
+        "2",
+        "That is the depth just before STORE takes its input to update saved."
+      ]
+    ],
+    "answer": 0,
+    "code": "LOAD k\nLOAD k\nSTORE saved"
+  },
+  {
+    "prompt": "The true arm has no instructions and the false arm begins with PUSH 6. Which index belongs in the JZ hole?",
+    "choices": [
+      [
+        "2",
+        "Index 2 is the unconditional jump at the end of the empty true path. Jumping there would skip the false arm."
+      ],
+      [
+        "3",
+        "The false arm begins at index 3, immediately after the jump that protects the true path from falling through."
+      ],
+      [
+        "5",
+        "Index 5 is the join. The false path still needs to execute PUSH 6 and PRINT before reaching it."
+      ]
+    ],
+    "answer": 1,
+    "code": "0  PUSH 0\n1  JZ ?\n2  JMP 5\n3  PUSH 6\n4  PRINT\n5  HALT"
+  },
+  {
+    "prompt": "During compilation, which private slot belongs to the repeat inside the false arm?",
+    "choices": [
+      [
+        "`$1`",
+        "The outer repeat gets $0 first. The repeat in the false arm is the next loop encountered in the source."
+      ],
+      [
+        "`$0`",
+        "That slot already belongs to the enclosing loop. Sharing it could overwrite an active counter."
+      ],
+      [
+        "No slot is allocated.",
+        "The condition happens to be true, but canonical compilation still visits the entire false branch."
+      ]
+    ],
+    "answer": 0,
+    "code": "repeat 2 { if 1 {} else { repeat 4 {} } }"
+  },
+  {
+    "prompt": "A tracer stores the same mutable stack object in every history entry. Which change preserves the stack contents at the instant of each trace?",
+    "choices": [
+      [
+        "Record the stack only at HALT.",
+        "This preserves one final state while losing all earlier snapshots."
+      ],
+      [
+        "Append the stack before every mutation instead of after it.",
+        "The entries still point to the same mutable list. Moving the observation earlier alone cannot preserve it."
+      ],
+      [
+        "Append a copy of the current list.",
+        "The stack contains integers. A separate list preserves the observed sequence when the live stack later changes."
+      ]
+    ],
+    "answer": 2,
+    "code": "history.append(stack)\nstack.append(6)"
+  },
+  {
+    "prompt": "The machine begins at index 0 with an empty stack. Which instruction executes third?",
+    "choices": [
+      [
+        "Index 2, JMP 4.",
+        "JZ pops −5. Since the value is nonzero the next instruction is the fall-through at index 2."
+      ],
+      [
+        "Index 3, PUSH 6.",
+        "JZ selects this target only on zero. Negative integers count as true in Chalk."
+      ],
+      [
+        "Index 4, HALT.",
+        "The unconditional jump must execute before control can reach HALT. That jump is the third instruction."
+      ]
+    ],
+    "answer": 0,
+    "code": "0  PUSH -5\n1  JZ 3\n2  JMP 4\n3  PUSH 6\n4  HALT"
+  },
+  {
+    "prompt": "What verdict should a structural depth verifier give this listing?",
+    "choices": [
+      [
+        "ERROR CODE because index 1 can underflow.",
+        "Index 0 jumps past index 1. The verifier only checks reachable instructions."
+      ],
+      [
+        "ERROR CODE because no route reaches HALT.",
+        "This verifier checks stack consistency and reachable targets. It does not require termination."
+      ],
+      [
+        "OK because the reachable cycle preserves depth.",
+        "Indices 0 and 2 send control to each other with an empty stack. Every later arrival agrees with the first."
+      ]
+    ],
+    "answer": 2,
+    "code": "0  JMP 2\n1  PRINT\n2  JMP 0"
+  },
+  {
+    "prompt": "What output is committed after this instruction sequence?",
+    "choices": [
+      [
+        "`-2` followed by `ERROR COUNT`",
+        "The first output is buffered. A later error discards the buffer."
+      ],
+      [
+        "`ERROR COUNT`",
+        "The second PUSH is numerically in range, but the negative value is not a valid loop count. The earlier print is discarded."
+      ],
+      [
+        "`ERROR RANGE`",
+        "Both literals fit the arithmetic range. The stricter COUNT check reports its own error."
+      ]
+    ],
+    "answer": 1,
+    "code": "PUSH -2\nPRINT\nPUSH -3\nCOUNT\nHALT"
+  },
+  {
+    "prompt": "Assume a demonstration budget of five instructions including HALT. What happens in this run?",
+    "choices": [
+      [
+        "ERROR STEPS",
+        "Exactly five instructions are enough here. The budget would fail only if the machine needed a sixth."
+      ],
+      [
+        "The program prints 1.",
+        "4 is less than 9, so LT pushes 1. PRINT buffers it and HALT releases it on the fifth permitted step."
+      ],
+      [
+        "The program prints true.",
+        "Chalk comparisons return numeric flags. A true result is printed as 1."
+      ]
+    ],
+    "answer": 1,
+    "code": "PUSH 4\nPUSH 9\nLT\nPRINT\nHALT"
+  },
+  {
+    "prompt": "After conservative constant folding, which compact tree remains?",
+    "choices": [
+      [
+        "`0`",
+        "Removing the right child could erase an arithmetic failure that must occur if execution reaches the expression."
+      ],
+      [
+        "`[\"*\",0,1000002]`",
+        "The inner result exceeds the allowed range. It cannot become a legal folded constant."
+      ],
+      [
+        "`[\"*\",0,[\"+\",999999,3]]`",
+        "The inner addition must remain an executable operation. Its parent also retains the child because evaluation could fail."
+      ]
+    ],
+    "answer": 2,
+    "code": "[\"*\",0,[\"+\",999999,3]]"
+  },
+  {
+    "prompt": "A source map changes at instruction indices 0, 6 and 12. Which source offset is active at instruction 11?",
+    "choices": [
+      [
+        "2",
+        "The run starting at 6 covers instruction indices 6 through 11. It maps to source offset 2."
+      ],
+      [
+        "17",
+        "The mapping to 17 begins at the next instruction, index 12."
+      ],
+      [
+        "9",
+        "That first mapping stopped when the entry at instruction 6 took over."
+      ]
+    ],
+    "answer": 0,
+    "code": "instruction   offset\n0             9\n6             2\n12            17"
+  },
+  {
+    "prompt": "What should the compiler’s listing mode produce for this program?",
+    "choices": [
+      [
+        "ERROR RANGE",
+        "The individual literals are legal. The product is checked only when the machine executes MUL."
+      ],
+      [
+        "ERROR LEX",
+        "Both literal spellings are below the maximum. Multiplication is a legal token."
+      ],
+      [
+        "A complete listing including MUL and HALT.",
+        "The source scans, parses and uses no undeclared names. Listing mode stops before multiplication executes."
+      ]
+    ],
+    "answer": 2,
+    "code": "print 9000 * 8000;"
+  },
+  {
+    "prompt": "Which implementation detail would make the tree interpreter report an error that the compiled program correctly avoids?",
+    "choices": [
+      [
+        "Evaluating both branches before choosing one.",
+        "The unused multiplication would exceed the range. It must be checked only if that branch executes."
+      ],
+      [
+        "Checking both branches for undeclared names before running.",
+        "This is required. Neither branch reads a variable, so the name pass succeeds."
+      ],
+      [
+        "Using a buffered output list.",
+        "Buffering changes when text is released. It does not require executing the unselected branch."
+      ]
+    ],
+    "answer": 0,
+    "code": "if 1 { print 14; } else { print 3000 * 4000; }"
+  },
+  {
+    "prompt": "Which error wins when the complete compiler reads this file?",
+    "choices": [
+      [
+        "ERROR NAME",
+        "The first statement does contain an unknown variable. Name resolution must wait until the entire file has parsed."
+      ],
+      [
+        "ERROR SYNTAX",
+        "Scanning succeeds. The second print has no expression, so parsing fails before the compiler can resolve the earlier name."
+      ],
+      [
+        "ERROR LEX",
+        "All letters and punctuation belong to legal tokens. A missing expression is a grammar problem."
+      ]
+    ],
+    "answer": 1,
+    "code": "print mystery;\nprint ;"
+  }
+]

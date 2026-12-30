@@ -1,0 +1,156 @@
+{
+  "unit": 5,
+  "title": "Run the complete bytecode machine",
+  "goal": "Integrate the stack, variables, jumps, checks, output and execution budget.",
+  "sections": [
+    {
+      "title": "One dispatch loop owns the machine",
+      "body": "The interpreter now has every instruction it needs. Put the program counter, stack, variables and output buffer inside a function named `execute(code)`. Each invocation should start fresh. A prior run must never leave stale values in the next run’s memory.\n\nKeep the dispatch loop small enough to trace. First fetch a line and compute the fall-through position. Then execute the selected effect. Let the arithmetic helper check values and the branch cases replace the next position if needed. For `LT` and `EQ`, convert the comparison into an integer. Python’s default spelling True would be a different output from Chalk’s required 1.",
+      "code": "for a, b in [(2, 2), (-1, 4), (5, 1)]:\n    print(int(a < b), int(a == b))",
+      "caption": "Equality yields 0 and 1 on the first line. A smaller left operand yields 1 and 0. The final line gives two zeros.",
+      "table": [
+        [
+          "Instruction",
+          "Requires",
+          "Change in depth",
+          "Effect"
+        ],
+        [
+          "PUSH n",
+          "0",
+          "1",
+          "Push the integer n"
+        ],
+        [
+          "LOAD name",
+          "0",
+          "1",
+          "Push the current value"
+        ],
+        [
+          "STORE name",
+          "1",
+          "−1",
+          "Pop into a variable"
+        ],
+        [
+          "NEG",
+          "1",
+          "0",
+          "Negate the top"
+        ],
+        [
+          "ADD SUB MUL LT EQ",
+          "2",
+          "−1",
+          "Pop b then a, push a op b"
+        ],
+        [
+          "PRINT",
+          "1",
+          "−1",
+          "Append the popped number to output"
+        ],
+        [
+          "JZ t",
+          "1",
+          "−1",
+          "Pop a test and jump to t if zero"
+        ],
+        [
+          "JMP t",
+          "0",
+          "0",
+          "Jump to t unconditionally"
+        ],
+        [
+          "COUNT",
+          "1",
+          "0",
+          "Check the top is 0 through 1000"
+        ],
+        [
+          "HALT",
+          "0",
+          "0",
+          "Finish and release output"
+        ]
+      ]
+    },
+    {
+      "title": "Test the instruction budget independently",
+      "body": "The engine allows 10000 executed instructions, counting every visit and including HALT. The source can be tiny and still use that many steps. A single JMP to itself is the smallest example. Before you try a larger generated loop, check this case with a temporary tiny budget.\n\nTreat the budget as a supply of fetches. A failure inside the last permitted instruction still belongs to that instruction. The step error is for trying to fetch again once the supply has been used. Keep the instruction list unchanged while debugging, since adding tracing instructions to it would consume the budget.",
+      "code": "def finish_at(limit, halt_step):\n    for step in range(1, limit + 1):\n        if step == halt_step:\n            return \"finished\"\n    return \"budget exhausted\"\n\n\nprint(finish_at(3, 3))\nprint(finish_at(3, 4))",
+      "caption": "The first run reaches its halt on the final permitted step. The second needs one more fetch and fails. Use an ordinary loop around machine dispatch so the boundary is explicit."
+    },
+    {
+      "title": "A call to the machine is a useful test seam",
+      "body": "A bytecode fixture can test the machine even before the compiler is complete. Conversely, if the same fixture fails in your machine and works in the playground, you can inspect the runtime first. Finding a fault at a stage boundary is usually faster than debugging an entire source file at once.\n\nThe exercise assumes all instruction spellings, targets, stack accesses and variable loads are structurally valid. Preserve the dynamic checks for arithmetic, count and budget. The verifier from lesson 23 addresses a different problem and is not needed here."
+    }
+  ],
+  "task": "Implement the full Chalk virtual machine using the instruction table. Execute at most 10000 instructions including HALT. Respect the checked integer range, COUNT limit, conditional semantics and buffered output. Run bytecode only. No source parsing is needed.",
+  "input": "Between 1 and 200 instruction lines in canonical form. PUSH arguments are in range. All executed accesses are structurally valid. A run may fail a dynamic check or loop forever. Jump targets are zero-based absolute indices.",
+  "output": "Print the PRINT values on separate lines or `EMPTY` for successful execution without prints. On failure print only `ERROR RANGE`, `ERROR COUNT` or `ERROR STEPS` according to the first failing operation.",
+  "sample": {
+    "input": "PUSH 3\nSTORE n\nLOAD n\nJZ 11\nLOAD n\nPRINT\nLOAD n\nPUSH 1\nSUB\nSTORE n\nJMP 2\nHALT",
+    "output": "3\n2\n1",
+    "explanation": "The test at index 3 consumes a copy of n. Each body prints the current n, stores its predecessor and returns to index 2. Once n is zero the test jumps to HALT."
+  },
+  "starter": "import sys\n\ncode = sys.stdin.read().splitlines()\n\n\ndef execute(code):\n    pc = 0\n    stack, variables, output = [], {}, []\n    for step in range(10000):\n        # Fetch a line, advance pc and run the selected instruction.\n        pass\n    raise ValueError(\"STEPS\")\n\n\ntry:\n    print(execute(code))\nexcept ValueError as error:\n    print(\"ERROR\", error)",
+  "hint": "Trace the sample at the LOAD before the exit test. The stack should have the same depth on every visit. Be sure COUNT and JZ have different effects on the top value.",
+  "why": "Each instruction either updates the machine state using its documented stack contract or ends the run. Fetching before changing the pc and replacing the fall-through position on a taken jump implements both branches and loops. A bounded loop gives each instruction exactly one step. Only HALT returns the output buffer. All errors discard it.",
+  "solutions": [
+    {
+      "title": "Interpret one instruction per iteration",
+      "note": "Each VM invocation owns all mutable state. The helper handles signed arithmetic and integer comparisons while the main loop handles movement and control flow.",
+      "code": "import sys\n\ndef checked(value):\n    if not -1000000 <= value <= 1000000:\n        raise ValueError(\"RANGE\")\n    return value\n\n\ndef binary(op, a, b):\n    if op == \"ADD\":\n        return checked(a + b)\n    if op == \"SUB\":\n        return checked(a - b)\n    if op == \"MUL\":\n        return checked(a * b)\n    if op == \"LT\":\n        return int(a < b)\n    if op == \"EQ\":\n        return int(a == b)\n    raise ValueError(\"CODE\")\n\n\ndef execute(code):\n    stack, variables, output = [], {}, []\n    pc = 0\n    for step in range(10000):\n        op, _, arg = code[pc].partition(\" \")\n        pc += 1\n        if op == \"HALT\":\n            return \"\\n\".join(output) or \"EMPTY\"\n        if op == \"PUSH\":\n            stack.append(int(arg))\n        elif op == \"LOAD\":\n            stack.append(variables[arg])\n        elif op == \"STORE\":\n            variables[arg] = stack.pop()\n        elif op == \"NEG\":\n            stack.append(-stack.pop())\n        elif op == \"PRINT\":\n            output.append(str(stack.pop()))\n        elif op == \"JMP\":\n            pc = int(arg)\n        elif op == \"JZ\":\n            if stack.pop() == 0:\n                pc = int(arg)\n        elif op == \"COUNT\":\n            if not 0 <= stack[-1] <= 1000:\n                raise ValueError(\"COUNT\")\n        else:\n            b = stack.pop()\n            a = stack.pop()\n            stack.append(binary(op, a, b))\n    raise ValueError(\"STEPS\")\n\ntry:\n    print(execute(sys.stdin.read().splitlines()))\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    }
+  ],
+  "build": "Run the kit’s example bytecode directly, then generate bytecode for a loop of your own. Compare the final output and number of visits to the loop head. On a count of n the head should normally be visited n + 1 times.",
+  "cases": [
+    [
+      "HALT",
+      "EMPTY"
+    ],
+    [
+      "JMP 0",
+      "ERROR STEPS"
+    ],
+    [
+      "PUSH 3\nPRINT\nJMP 2",
+      "ERROR STEPS"
+    ],
+    [
+      "PUSH 9\nPUSH 2\nLT\nPRINT\nPUSH 5\nPUSH 5\nEQ\nPRINT\nHALT",
+      "0\n1"
+    ],
+    [
+      "PUSH 1\nJZ 5\nPUSH 2\nNEG\nPRINT\nHALT",
+      "-2"
+    ],
+    [
+      "PUSH 0\nJZ 5\nPUSH 1001\nCOUNT\nPRINT\nHALT",
+      "EMPTY"
+    ],
+    [
+      "PUSH 1001\nCOUNT\nHALT",
+      "ERROR COUNT"
+    ],
+    [
+      "PUSH 1234\nPUSH 1000\nMUL\nPRINT\nHALT",
+      "ERROR RANGE"
+    ],
+    [
+      "PUSH 2\nCOUNT\nSTORE $0\nLOAD $0\nPRINT\nHALT",
+      "2"
+    ],
+    [
+      "PUSH 2\nSTORE a\nLOAD a\nLOAD a\nMUL\nPRINT\nHALT",
+      "4"
+    ],
+    [
+      "PUSH -2\nJZ 4\nPUSH 1\nPRINT\nHALT",
+      "1"
+    ]
+  ]
+}

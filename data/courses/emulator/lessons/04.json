@@ -22,6 +22,7 @@
     "output": "10FF",
     "explanation": "The opcode 16 is 10 in hex. The operand 255 uses the two digits FF. Concatenate the two fields."
   },
+  "starter": "opcode, operand = map(int, input().split())\n# Produce two fields of exactly the same width.\n# Try the digit 0 in each field to test your formatting.",
   "hint": "Test 0 and 1 in both positions. If your output has fewer than four characters, check when you add the padding.",
   "why": "Each input already fits in two hex digits. Padding each field individually makes the result unambiguous. Splitting any encoded word after its second character recovers exactly the two inputs.",
   "build": "Encode the three pairs (1, 48), (4, 240) and (0, 0). Separate the resulting words with spaces and load them into the Console lab. Step twice. The first screen byte should read 30 hex and two pixels should be lit.",

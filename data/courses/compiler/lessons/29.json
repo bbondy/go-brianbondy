@@ -1,0 +1,100 @@
+{
+  "unit": 6,
+  "title": "Check the compiler with a tree interpreter",
+  "goal": "Execute the source tree directly and compare that result with the generated program.",
+  "sections": [
+    {
+      "title": "Two routes from a program to a result",
+      "body": "The compiler turns a tree into bytecode. The machine executes the bytecode. Together they implement Chalk, but a mistake in the generator could be hard to distinguish from a mistake in the machine. A second implementation can help isolate a disagreement.\n\nA tree interpreter visits the tree directly. For a binary expression it evaluates the two children and combines the resulting integers. For an if it evaluates the condition and visits exactly one block. For repeat it calculates the count once, then visits the body that many times. No branch target or private counter name is needed in the tree.\n\nThe example below evaluates a tiny tree of imaginary string operations. The recursive calls return the actual text values of their child expressions. Compare that with an emitter, which would return or append instructions for computing the values later.",
+      "code": "def describe(node):\n    if isinstance(node, str):\n        return node\n    if node[0] == \"shout\":\n        return describe(node[1]).upper()\n    return describe(node[1]) + describe(node[2])\n\n\ntree = [\"join\", \"look \", [\"shout\", \"here\"]]\nprint(describe(tree))",
+      "caption": "The returned value is look HERE. Nothing has been stored as bytecode. A numeric interpreter can similarly return one integer from each expression call."
+    },
+    {
+      "title": "Use disagreement as a debugging signal",
+      "body": "Testing two implementations on the same input is called differential testing. Start with a tiny valid program. Compare the tree interpreter’s output against the VM output after compilation. A difference narrows the search to the features in that example. Remove one unrelated statement at a time while keeping the disagreement.\n\nThere are limits to this evidence. Both approaches may share the same mistaken arithmetic helper. Choosing some expectations by hand remains valuable. The tree interpreter also has no natural count of bytecode instructions. This exercise restricts the total work so you can compare numeric results and errors without trying to reproduce the VM’s step budget.",
+      "table": [
+        [
+          "Small test",
+          "What it isolates"
+        ],
+        [
+          "print 9 - 2;",
+          "Operand order"
+        ],
+        [
+          "if 0 { print 1000000 + 1; } else {}",
+          "Skipping a branch"
+        ],
+        [
+          "repeat 0 { print 5; }",
+          "Loop entry"
+        ],
+        [
+          "set x = x + 1;",
+          "Old value versus new binding"
+        ]
+      ]
+    },
+    {
+      "title": "Resolve every branch, execute just one",
+      "body": "The previous name checker visits both branches even when the condition is a constant. A runtime must do the opposite for arithmetic. An unselected branch must have no output, no assignment effects and no runtime error. Choose a block before calling its interpreter. Computing both results first and selecting one afterward can trigger a spurious overflow.\n\nLikewise a loop count is checked at entry, including when the body is empty. A count of zero skips the body, while a negative count is an error. Relying on a language’s ordinary loop range alone could silently accept that negative count."
+    }
+  ],
+  "task": "Implement a direct interpreter for an already resolved Chalk tree. Use a variable table, a recursive expression evaluator and a statement-list visitor. Enforce arithmetic and count limits, choose exactly one branch and compute each repeat count once. Do not generate bytecode for this exercise.",
+  "input": "A compact JSON program with legal syntax and bindings, at most 100 nodes and 30 levels. Every test completes or encounters an error within 500 executed source statements. No bytecode step-limit failure is required.",
+  "output": "Print the buffered values one per line, or `EMPTY` if none. On the first executed error, print only `ERROR RANGE` or `ERROR COUNT`.",
+  "sample": {
+    "input": "[[\"let\",\"n\",2],[\"repeat\",\"n\",[[\"print\",\"n\"],[\"set\",\"n\",[\"+\",1,\"n\"]]]]]",
+    "output": "2\n3",
+    "explanation": "The loop snapshots its count as 2. The two visits print 2 and 3 while changing n to 4. Changing n has no effect on the number of visits."
+  },
+  "starter": "import json\nimport sys\n\ntree = json.load(sys.stdin)\n\n\ndef interpret(program):\n    variables = {}\n    output = []\n\n    def expr(node):\n        # Return one checked integer.\n        pass\n\n    def block(statements):\n        # Execute selected statements and update variables and output.\n        pass\n\n    block(program)\n    return \"\\n\".join(output) or \"EMPTY\"",
+  "hint": "Expression calls return integers. Statement calls change the table or output. For an if, evaluate the condition and choose the list of nodes before calling the block visitor.",
+  "why": "Each expression visitor returns the value prescribed by its operator after evaluating the required children in order. Each statement then acts on exactly those values. Sharing the table across block calls preserves updates in branches. Evaluating a loop count into a local integer prevents assignments in the body from changing the iteration count. Deferred output gives the same error behaviour as the VM.",
+  "solutions": [
+    {
+      "title": "Execute the tree recursively",
+      "note": "This comparison implementation omits bytecode delivery and jumps. Keep the exercise’s bounded input assumption when testing it on additional programs.",
+      "code": "import json\nimport sys\n\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\n\n\ndef checked(value):\n    if not -1000000 <= value <= 1000000:\n        raise ValueError(\"RANGE\")\n    return value\n\n\ndef binary(op, a, b):\n    if op == \"ADD\":\n        return checked(a + b)\n    if op == \"SUB\":\n        return checked(a - b)\n    if op == \"MUL\":\n        return checked(a * b)\n    if op == \"LT\":\n        return int(a < b)\n    if op == \"EQ\":\n        return int(a == b)\n    raise ValueError(\"CODE\")\n\n\ndef interpret(program):\n    values = {}\n    output = []\n\n    def expr(node):\n        if isinstance(node, int):\n            return node\n        if isinstance(node, str):\n            return values[node]\n        if node[0] == \"neg\":\n            return -expr(node[1])\n        a = expr(node[1])\n        b = expr(node[2])\n        return binary(OPS[node[0]], a, b)\n\n    def block(body):\n        for op, *args in body:\n            if op in (\"let\", \"set\"):\n                values[args[0]] = expr(args[1])\n            elif op == \"print\":\n                output.append(str(expr(args[0])))\n            elif op == \"if\":\n                block(args[1] if expr(args[0]) else args[2])\n            else:\n                n = expr(args[0])\n                if not 0 <= n <= 1000:\n                    raise ValueError(\"COUNT\")\n                for _ in range(n):\n                    block(args[1])\n\n    block(program)\n    return \"\\n\".join(output) or \"EMPTY\"\n\ntry:\n    print(interpret(json.load(sys.stdin)))\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    }
+  ],
+  "build": "Generate several small expression trees with one operator at a time. Run each through both paths. Add one nested conditional and one loop after they agree. When a difference appears, save the smallest example and the expected result as a regression test.",
+  "cases": [
+    [
+      "[]",
+      "EMPTY"
+    ],
+    [
+      "[[\"print\",[\"-\",9,2]]]",
+      "7"
+    ],
+    [
+      "[[\"if\",0,[[\"print\",[\"+\",1000000,1]]],[[\"print\",42]]]]",
+      "42"
+    ],
+    [
+      "[[\"repeat\",0,[[\"print\",3]]]]",
+      "EMPTY"
+    ],
+    [
+      "[[\"repeat\",[\"neg\",1],[]]]",
+      "ERROR COUNT"
+    ],
+    [
+      "[[\"print\",9],[\"print\",[\"*\",1001,1000]]]",
+      "ERROR RANGE"
+    ],
+    [
+      "[[\"let\",\"n\",0],[\"repeat\",3,[[\"repeat\",2,[[\"set\",\"n\",[\"+\",\"n\",1]]]]]],[\"print\",\"n\"]]",
+      "6"
+    ],
+    [
+      "[[\"print\",[\"==\",1,1]],[\"print\",[\"<\",2,1]]]",
+      "1\n0"
+    ],
+    [
+      "[[\"if\",[\"neg\",1],[[\"print\",3]],[]]]",
+      "3"
+    ]
+  ]
+}

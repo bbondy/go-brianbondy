@@ -1,0 +1,69 @@
+{
+  "unit": 3,
+  "title": "A fan of triangles",
+  "goal": "Split a clipped convex polygon into consistently ordered triangles.",
+  "sections": [
+    {
+      "title": "Anchor a fan",
+      "body": "After clipping a face we may have four corners. Reusing one anchor makes it possible to shade that polygon with a triangle rasterizer. Connect vertex zero to each pair of consecutive vertices starting with 1 and 2. In a quadrilateral the shared diagonal runs from 0 to 2.\n\nA triangle intersected with a half-space remains convex. Any segment joining two kept points stays inside the original triangle and also inside the half-space. Every fan diagonal therefore lies in the polygon.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string p=\"ABCDE\";\n    for (int i=1; i+1<int(p.size()); ++i)\n        cout << p[0] << p[i] << p[i+1] << '\\n';\n}",
+      "caption": "The fan is ABC, ACD, ADE. Each new face shares its first edge with its predecessor’s closing edge in reverse."
+    },
+    {
+      "title": "Keep winding intact",
+      "body": "Walking the rim in its original direction gives each fan triangle the same winding as the polygon. Reversing only the last two corners of one face can make it disappear under back-face culling. Our kit draws both sides but still depends on winding to shade correctly.\n\nWhen fewer than three corners remain, emit nothing. A count kept in an unsigned type can wrap when evaluating `size−2`. Test `i+1<size` instead.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int n : {0,1,2,3,4})\n        cout << (n<3 ? 0 : n-2) << '\\n';\n}",
+      "caption": "An empty polygon, point or line produces no faces."
+    }
+  ],
+  "task": "Triangulate a convex ring of vertex IDs. Anchor every triangle at the first supplied ID.",
+  "input": "An integer `N` from 0 to 20, followed by N distinct integer IDs from 0 to 999 in boundary order. Input is whitespace separated.",
+  "output": "Print one triple of IDs per triangle in fan order, separated by spaces. Print `NONE` if there is no triangle.",
+  "sample": {
+    "input": "4 7 1 9 3",
+    "output": "7 1 9\n7 9 3",
+    "explanation": "The diagonal 7–9 joins the two triangles."
+  },
+  "starter": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> p(n);\n    for (int& id : p) cin >> id;\n    // Preserve the cyclic order, even when IDs decrease.\n}",
+  "hint": "The first ID stays fixed while the last two slide by one.",
+  "why": "Each consecutive rim edge from 1→2 through N−2→N−1 belongs to exactly one fan triangle. Adjacent triangles meet only on an internal diagonal. Together they fill the convex polygon with N−2 triangles for N at least three.",
+  "solutions": [
+    {
+      "title": "Keep the ring",
+      "note": "This mirrors how clipped vertices arrive in a vector.",
+      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> p(n);\n    for (int& id : p) cin >> id;\n    if (n<3) cout << \"NONE\\n\";\n    for (int i=1; i+1<n; ++i)\n        cout << p[0] << ' ' << p[i] << ' ' << p[i+1] << '\\n';\n}"
+    },
+    {
+      "title": "Stream the rim",
+      "note": "Constant extra memory is enough for a large ring with a fixed anchor.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    if (n<3) {\n        cout << \"NONE\\n\";\n        return 0;\n    }\n    int first,prev,cur;\n    cin >> first >> prev;\n    for (int i=2; i<n; ++i) {\n        cin >> cur;\n        cout << first << ' ' << prev << ' ' << cur << '\\n';\n        prev=cur;\n    }\n}"
+    }
+  ],
+  "build": "Implement `fan` using full vertices. Clip a triangle with one corner behind the near plane. Check that two output triangles share the same two complete vertices, including UVs.",
+  "cases": [
+    [
+      "0",
+      "NONE"
+    ],
+    [
+      "1 3",
+      "NONE"
+    ],
+    [
+      "2 4 7",
+      "NONE"
+    ],
+    [
+      "3 2 0 7",
+      "2 0 7"
+    ],
+    [
+      "5 8 7 6 5 4",
+      "8 7 6\n8 6 5\n8 5 4"
+    ],
+    [
+      "6 999 3 2 8 0 12",
+      "999 3 2\n999 2 8\n999 8 0\n999 0 12"
+    ]
+  ]
+}

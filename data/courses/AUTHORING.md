@@ -38,7 +38,7 @@ lessons/01.json, lessons/02.json etc, consecutive. Number from filename, no numb
       "input": "Precise stdin format plus constraints. A generic valid-input guarantee is provided by the renderer.",
       "output": "Precise stdout format including ties etc.",
       "sample": {"input":"1 2", "output":"3", "explanation":"Trace the calculation."},
-      "starter": "optional starter code",
+      "starter": "Starter code that handles input or setup without giving away the solution.",
       "hint": "A clue without the full answer.",
       "why": "Reasoning or proof, edge cases, pitfalls. This is hidden inside hint.",
       "solutions": [
@@ -49,6 +49,10 @@ lessons/01.json, lessons/02.json etc, consecutive. Number from filename, no numb
     }
 
 Write at least 2 sections of focused, substantial instruction per lesson. The body of each may contain multiple paragraphs. Use language-specific example code for new constructs in a different context from the exercise. Offer one or two solutions, a second only when genuinely distinct and just as good. Use plain ASCII for test I/O. Use nonempty case inputs/outputs with no trailing newline (checker adds/permits one), no trailing spaces. At least 5 unique checked cases per exercise, in addition to sample. Cover boundary conditions, invalid outputs and typical bugs. Author expected results independently, then test by compiling/executing all solutions against sample and cases. No external packages. Avoid dynamic code execution. Code should terminate quickly. Use only course-local files for content and labs. The last case of the last lesson is reserved for the final exercise, so include at least six distinct cases in that lesson.
+
+## Practice questions
+
+Include a [question with feedback](QUESTIONS.md) for each lesson in `questions.json`. These appear in the lesson and its unit review. Learners may skip them without affecting progress.
 
 ## Publication
 

@@ -1,0 +1,115 @@
+{
+  "unit": 3,
+  "title": "Parse a whole file",
+  "goal": "Connect the scanner and recursive grammar into a parser for every Chalk statement.",
+  "sections": [
+    {
+      "title": "Compose stages with a shared interface",
+      "body": "The exercise programs so far have read source text, pre-separated tokens and small fragments of expressions. Your actual compiler can remove the manual steps. Pass the scanner’s list of `(spelling, offset)` pairs directly to the parser. One object holds the current position. The method `program()` should return a list of nodes and finish at the end marker.\n\nYou can preserve offsets in the scanner even if your compact tree leaves them out. To see how the conversion works, try the following adapter for a small list of pairs. An adapter changes how one piece of software sees another piece’s data.",
+      "code": "pairs = [(\"box\", 0), (\"=\", 4), (\"12\", 6)]\nwords = [word for word, offset in pairs] + [\"<end>\"]\nfor i, word in enumerate(words):\n    print(i, word)",
+      "caption": "The token index 2 selects the number 12. Its source offset is 6. The end marker has no source token. Keep these two kinds of position distinct when you later add diagnostics."
+    },
+    {
+      "title": "Write down each stopping condition",
+      "body": "The scanner ends at the last source character. The top level of the parser ends at the end marker. A nested block stops at a matching brace. A sum ends when no additive operator follows. This allows the same expression function to work before the semicolon in a print and before the opening brace in a repeat.\n\nKeep name resolution and arithmetic out of the parser. The expression `a + b` can be parsed without knowing whether a and b have declarations. Likewise, the parser builds a multiplication tree even if the value would eventually be too large. If you find yourself storing numeric values for variables here, check which stage you are writing.",
+      "table": [
+        [
+          "Method",
+          "Consumes",
+          "Returns"
+        ],
+        [
+          "program",
+          "Everything through the last statement",
+          "A statement list"
+        ],
+        [
+          "statement",
+          "One whole statement",
+          "One tagged node"
+        ],
+        [
+          "block",
+          "A brace pair and its contents",
+          "A statement list"
+        ],
+        [
+          "expression",
+          "One expression",
+          "A leaf or operator node"
+        ]
+      ]
+    },
+    {
+      "title": "Test a complete tree in pieces",
+      "body": "Compare the number of top-level statements first, then the root tags, then the children. If the outer shape is wrong, look at statement boundaries before inspecting multiplication precedence. To print a branch of a Python tree for debugging, index into the lists. Keep those extra prints out of the checked output.",
+      "code": "tree = [[\"print\", 9], [\"repeat\", 2, [[\"print\", 0]]]]\nprint(len(tree))\nprint([statement[0] for statement in tree])\nprint(tree[1][2])",
+      "caption": "The final line displays the second statement’s body. The count 2 is stored just once. A parser leaves repetition for the machine."
+    }
+  ],
+  "task": "Parse a complete Chalk file from raw source, applying the scanner and grammar in the guide. Return a compact JSON list of statements. For this exercise accept names regardless of declaration order, including a let inside a block. Name checks come later.",
+  "input": "At most 512 ASCII characters and 100 tokens. The source may contain comments, empty blocks or invalid expressions and statements. An empty program after removing comments is valid.",
+  "output": "Print the complete compact JSON statement array. Print only `ERROR LEX` if scanning fails, or `ERROR SYNTAX` if the scanned tokens do not form a complete program.",
+  "sample": {
+    "input": "let n=2;\nrepeat n { print n*3; set n=n-1; }",
+    "output": "[[\"let\",\"n\",2],[\"repeat\",\"n\",[[\"print\",[\"*\",\"n\",3]],[\"set\",\"n\",[\"-\",\"n\",1]]]]]",
+    "explanation": "The first node declares n. The second holds n as its count expression and a two-statement body. Both arithmetic expressions are nested inside the statements that use them."
+  },
+  "starter": "import json\nimport sys\n\n# Reuse your scan function and cursor.\n# Extend the expression parser with block(), statement() and program().\n\n\ndef main():\n    tokens = scan(sys.stdin.read())\n    tree = Parser(tokens).program()\n    print(json.dumps(tree, separators=(\",\", \":\")))\n\n\ntry:\n    main()\nexcept ValueError as error:\n    print(\"ERROR\", error)",
+  "hint": "Choose a statement by its first keyword. For let and set, validate the target spelling before expecting a single equal sign. Only the simple statement paths should demand a semicolon.",
+  "why": "The scanner finishes first and creates an ordered token stream. Every successful statement call advances over one keyword and all of its required children. Recursive block calls consume matched braces. The program loop stops only at the end marker, so any unclaimed token causes a syntax error. A comment-only input naturally yields an empty list.",
+  "solutions": [
+    {
+      "title": "Assemble the entire parser",
+      "note": "The scanner, cursor and expression methods are the earlier components. Focus on where the statement method calls the expression and block methods.",
+      "code": "import json\nimport sys\n\nKEYWORDS = {\"let\", \"set\", \"print\", \"repeat\", \"if\", \"else\"}\n\n\ndef is_name(word):\n    # Called on an already scanned token.\n    return \"a\" <= word[0] <= \"z\" and word not in KEYWORDS\n\n\ndef scan(source):\n    tokens = []\n    i = 0\n    while i < len(source):\n        start = i\n        c = source[i]\n        i += 1\n        if c in \" \\t\\r\\n\":\n            continue\n        if c == \"#\":\n            while i < len(source) and source[i] != \"\\n\":\n                i += 1\n            continue\n        if \"a\" <= c <= \"z\":\n            while i < len(source) and (\n                \"a\" <= source[i] <= \"z\" or \"0\" <= source[i] <= \"9\" or source[i] == \"_\"\n            ):\n                i += 1\n        elif \"0\" <= c <= \"9\":\n            while i < len(source) and \"0\" <= source[i] <= \"9\":\n                i += 1\n            if int(source[start:i]) > 1000000:\n                raise ValueError(\"LEX\")\n        elif source.startswith(\"==\", start):\n            i += 1\n        elif c not in \"+-*<=();{}\":\n            raise ValueError(\"LEX\")\n        tokens.append((source[start:i], start))\n    return tokens\n\n\nclass Parser:\n    def __init__(self, tokens):\n        self.words = [word for word, offset in tokens] + [\"<end>\"]\n        self.pos = 0\n\n    def peek(self):\n        return self.words[self.pos]\n\n    def take(self, expected=None):\n        word = self.peek()\n        if word == \"<end>\" or (expected is not None and word != expected):\n            raise ValueError(\"SYNTAX\")\n        self.pos += 1\n        return word\n\n    def atom(self):\n        word = self.take()\n        if word.isdigit():\n            return int(word)\n        if is_name(word):\n            return word\n        if word == \"(\":\n            node = self.expression()\n            self.take(\")\")\n            return node\n        raise ValueError(\"SYNTAX\")\n\n    def unary(self):\n        if self.peek() == \"-\":\n            self.take()\n            return [\"neg\", self.unary()]\n        return self.atom()\n\n    def product(self):\n        node = self.unary()\n        while self.peek() == \"*\":\n            self.take()\n            node = [\"*\", node, self.unary()]\n        return node\n\n    def sum(self):\n        node = self.product()\n        while self.peek() in (\"+\", \"-\"):\n            op = self.take()\n            node = [op, node, self.product()]\n        return node\n\n    def expression(self):\n        node = self.sum()\n        if self.peek() in (\"<\", \"==\"):\n            op = self.take()\n            node = [op, node, self.sum()]\n        return node\n\n    def block(self):\n        self.take(\"{\")\n        body = []\n        while self.peek() != \"}\":\n            body.append(self.statement())\n        self.take(\"}\")\n        return body\n\n    def statement(self):\n        op = self.take()\n        if op in (\"let\", \"set\"):\n            name = self.take()\n            if not is_name(name):\n                raise ValueError(\"SYNTAX\")\n            self.take(\"=\")\n            node = [op, name, self.expression()]\n        elif op == \"print\":\n            node = [op, self.expression()]\n        elif op in (\"if\", \"repeat\"):\n            node = [op, self.expression(), self.block()]\n            if op == \"if\":\n                self.take(\"else\")\n                node.append(self.block())\n            return node\n        else:\n            raise ValueError(\"SYNTAX\")\n        self.take(\";\")\n        return node\n\n    def program(self):\n        body = []\n        while self.peek() != \"<end>\":\n            body.append(self.statement())\n        return body\n\ntry:\n    tree = Parser(scan(sys.stdin.read())).program()\n    print(json.dumps(tree, separators=(\",\", \":\")))\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    }
+  ],
+  "build": "Save the full parser in your project. Pick one token from a working program and remove it. Predict whether the scanner or parser will object. A missing semicolon should fail in parsing, while a forbidden symbol inside a comment should have no effect.",
+  "cases": [
+    [
+      "# only a comment",
+      "[]"
+    ],
+    [
+      "let a=a;",
+      "[[\"let\",\"a\",\"a\"]]"
+    ],
+    [
+      "if 0 {let x=3;} else {}",
+      "[[\"if\",0,[[\"let\",\"x\",3]],[]]]"
+    ],
+    [
+      "print -2*4;",
+      "[[\"print\",[\"*\",[\"neg\",2],4]]]"
+    ],
+    [
+      "set x = 2;print x;",
+      "[[\"set\",\"x\",2],[\"print\",\"x\"]]"
+    ],
+    [
+      "print 1",
+      "ERROR SYNTAX"
+    ],
+    [
+      "repeat 2 { print 3;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "set if=1;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "if 1 {} else {};",
+      "ERROR SYNTAX"
+    ],
+    [
+      "print ); @",
+      "ERROR LEX"
+    ],
+    [
+      "if x==0{print 7;}else{print 3;}",
+      "[[\"if\",[\"==\",\"x\",0],[[\"print\",7]],[[\"print\",3]]]]"
+    ]
+  ]
+}

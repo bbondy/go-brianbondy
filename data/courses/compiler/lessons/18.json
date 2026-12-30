@@ -1,0 +1,89 @@
+{
+  "unit": 4,
+  "title": "Compile names and printed results",
+  "goal": "Give each straight-line statement a zero net stack effect and finish the program with HALT.",
+  "sections": [
+    {
+      "title": "Separate temporary values from named storage",
+      "body": "A stack is convenient for short computations. It is inconvenient for a variable that must survive while many unrelated expressions run. Give the machine a second collection, a table from names to values. `STORE x` pops the top value and writes it to the table. `LOAD x` pushes a copy without erasing the original.\n\nThe compiler handles a statement such as `set x = x + 2;` by emitting the right side before the store. The LOAD in the expression sees the old x. The later STORE replaces it. Since the name checker already distinguishes a declaration from an update, both can share this machine operation.\n\nThe Python example simulates the storage part alone. Trace what is in the stack and the table separately after each line.",
+      "code": "values = {\"counter\": 6}\nstack = [100]\nstack.append(values[\"counter\"])\nstack[-1] += 3\nvalues[\"counter\"] = stack.pop()\nprint(stack, values)",
+      "caption": "The 100 survives. The old counter value left the table only as a copy. It remained 6 until the assignment at the end."
+    },
+    {
+      "title": "Statements own the results of their expressions",
+      "body": "A compiled expression increases stack depth by one. A complete statement should leave the depth exactly as it found it. Either STORE or PRINT consumes the expression’s value. PRINT appends the popped value to the output buffer. The compiler emits PRINT as an instruction without printing a value itself.\n\nThe program ends with one HALT. This gives the machine an explicit final instruction, even when the source contains no statements. Place it outside the loop that emits statements. Later we will also compile lists of statements inside branches. These nested lists must return to the surrounding code without halting the whole program.",
+      "table": [
+        [
+          "Source form",
+          "Instructions after its expression",
+          "Net stack effect"
+        ],
+        [
+          "let x = value;",
+          "STORE x",
+          "0"
+        ],
+        [
+          "set x = value;",
+          "STORE x",
+          "0"
+        ],
+        [
+          "print value;",
+          "PRINT",
+          "0"
+        ],
+        [
+          "End of program",
+          "HALT",
+          "0"
+        ]
+      ]
+    }
+  ],
+  "task": "Compile a complete straight-line Chalk program tree containing only declarations, updates and prints. Emit each expression using lesson 17’s postorder rules. Append STORE with the target name for both let and set, or PRINT for print. End with exactly one HALT.",
+  "input": "One compact JSON array of up to 50 statement nodes and 120 total tree nodes. The valid shapes are `[\"let\",name,value]`, `[\"set\",name,value]` and `[\"print\",value]` with full Chalk expression trees. Names have already been checked.",
+  "output": "Print the bytecode in order, one instruction per line, with a single space before any argument. An empty program prints just `HALT`.",
+  "sample": {
+    "input": "[[\"let\",\"x\",3],[\"set\",\"x\",[\"+\",1,\"x\"]],[\"print\",\"x\"]]",
+    "output": "PUSH 3\nSTORE x\nPUSH 1\nLOAD x\nADD\nSTORE x\nLOAD x\nPRINT\nHALT",
+    "explanation": "The update evaluates 1 and the previous x, then stores their sum. A separate LOAD reads back that updated value for PRINT."
+  },
+  "starter": "import json\nimport sys\n\ntree = json.load(sys.stdin)\n\ncode = []\n# Reuse the expression emitter for the value of each statement.\n# Append a single HALT after the last statement.\nprint(*code, sep=\"\\n\")",
+  "hint": "The value expression is always the final child in the three allowed shapes. The target of a STORE is a literal name to put in the instruction.",
+  "why": "Each emitted expression leaves one temporary value. Consuming it immediately with PRINT or STORE restores the entry depth. The only values surviving between statements are in the variable table or output buffer. Since the final HALT belongs to the program, it is emitted once after every statement has been translated.",
+  "solutions": [
+    {
+      "title": "Compile one statement after another",
+      "note": "Separate statement effects from the expression visitor. This design will let blocks share the same instruction list.",
+      "code": "import json\nimport sys\n\n\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\n\n\ndef emit(node, code):\n    if isinstance(node, int):\n        code.append(f\"PUSH {node}\")\n    elif isinstance(node, str):\n        code.append(\"LOAD \" + node)\n    else:\n        for child in node[1:]:\n            emit(child, code)\n        code.append(OPS[node[0]])\n\n\ndef generate(program):\n    code = []\n    for node in program:\n        if node[0] == \"print\":\n            emit(node[1], code)\n            code.append(\"PRINT\")\n        else:\n            emit(node[2], code)\n            code.append(\"STORE \" + node[1])\n    code.append(\"HALT\")\n    return code\n\n\nprint(\"\\n\".join(generate(json.load(sys.stdin))))"
+    }
+  ],
+  "build": "Use `let x = 2; set x = x * x; print x;`. Inspect the two loads before multiplication. A mistaken early store would disturb the old binding. Record the expected stack depth after each emitted instruction.",
+  "cases": [
+    [
+      "[]",
+      "HALT"
+    ],
+    [
+      "[[\"print\",0]]",
+      "PUSH 0\nPRINT\nHALT"
+    ],
+    [
+      "[[\"let\",\"a\",5]]",
+      "PUSH 5\nSTORE a\nHALT"
+    ],
+    [
+      "[[\"let\",\"x\",0],[\"print\",[\"neg\",\"x\"]]]",
+      "PUSH 0\nSTORE x\nLOAD x\nNEG\nPRINT\nHALT"
+    ],
+    [
+      "[[\"print\",[\"<\",2,3]],[\"print\",4]]",
+      "PUSH 2\nPUSH 3\nLT\nPRINT\nPUSH 4\nPRINT\nHALT"
+    ],
+    [
+      "[[\"let\",\"a\",1],[\"set\",\"a\",2]]",
+      "PUSH 1\nSTORE a\nPUSH 2\nSTORE a\nHALT"
+    ]
+  ]
+}

@@ -59,6 +59,7 @@
     "output": "1 34",
     "explanation": "42 = 32 + 8 + 2. Bit 3 contributes 8. Removing it leaves 34."
   },
+  "starter": "byte, index = map(int, input().split())\n# Inspect the requested switch, then flip it.\n# Print the original bit followed by the edited byte.",
   "hint": "Record the old bit before doing the edit. A mask with a single one identifies the only position you are allowed to change.",
   "why": "Shifting k positions right brings the target to the units position. AND with 1 discards every higher position. XOR with the single-bit mask then complements just the chosen bit. It cannot cause a carry into a neighbor.",
   "build": "Add a toggle function returning both results. Click each of the eight positions of 170 twice. Confirm that the two old bits are opposites and that the second byte is always 170. The screen will reuse this behavior.",

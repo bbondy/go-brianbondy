@@ -1,0 +1,97 @@
+{
+  "unit": 3,
+  "title": "Find every envelope of one variety",
+  "goal": "Build a secondary index whose entries can refer to several primary keys.",
+  "sections": [
+    {
+      "title": "A different access path",
+      "body": "The primary index answers questions about packet numbers. A visitor asking for every basil packet would still force a scan. A secondary index organises the same rows using another field. Here the label points to a posting list, an ordered list of matching primary keys.\n\nPutting page addresses directly in the label index would save a lookup. Storing keys lets a row move to another page without changing every secondary reference. Every matching key then goes through the primary lookup. The choice trades extra work during a query for a simpler connection between structures.",
+      "table": [
+        [
+          "Label",
+          "Matching packet keys"
+        ],
+        [
+          "basil",
+          "7, 44, 82"
+        ],
+        [
+          "mint",
+          "11"
+        ],
+        [
+          "rye",
+          "29, 34"
+        ]
+      ]
+    },
+    {
+      "title": "Create one list per label",
+      "body": "Assigning a new value to a dictionary key that is already present overwrites its previous value. Grouping requires retaining all earlier matches. Python’s `setdefault` returns an existing value or installs the supplied default when the key is new. Append the new member to that list.\n\nIn this separate example, letter buckets hold all matching town names. The outer enumeration sorts the buckets while an inner sort orders the members of each bucket.",
+      "code": "towns = {}\nfor name in [\"York\", \"Bath\", \"Bristol\", \"Belfast\"]:\n    towns.setdefault(name[0], []).append(name)\nfor letter in sorted(towns):\n    print(letter, sorted(towns[letter]))",
+      "caption": "The B group lists Bath, Belfast and Bristol. York gets its own group."
+    },
+    {
+      "title": "Ask what an update invalidates",
+      "body": "An update to stock alone leaves both the primary key and the label membership unchanged. A rename removes one membership and creates another. Removing the last packet of a label should remove the empty group. Deleting a row must remove its key even when its old stock was already zero.\n\nA production engine may update only the affected entries. Our engine rebuilds the in-memory structures from the new committed page set. That is more expensive for frequent writes, but lets us verify the complete mapping every time we open the store."
+    }
+  ],
+  "task": "Write `postings`. For each distinct label, collect every matching key once. Sort labels in ascending ASCII order and sort each group’s integer keys numerically. Include rows whose stock is zero.",
+  "input": "One JSON array `[rows]` with 0 to 4096 valid Seed Shelf rows `[key,stock,label]`. The keys are unique. The rows can arrive in any order.",
+  "output": "Print compact JSON pairs `[label,keys]` inside one array. Keys is the sorted array of matching integers. Empty input gives `[]`.",
+  "sample": {
+    "input": "[[[27,3,\"mint\"],[4,0,\"rye\"],[8,6,\"mint\"]]]",
+    "output": "[[\"mint\",[8,27]],[\"rye\",[4]]]",
+    "explanation": "Mint precedes rye. Its keys sort as 8 then 27. The zero-stock packet still appears under rye."
+  },
+  "starter": "def postings(rows):\n    raise NotImplementedError(\"Add rule 18 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(postings(*args), separators=(\",\", \":\")))",
+  "hint": "The outer dictionary should map one label to a whole list. Sorting the key list after grouping removes any dependency on page order.",
+  "why": "Each row is visited exactly once and contributes its unique key to exactly one label. Sorting the labels and the keys changes neither the grouping nor its multiplicities. The result is deterministic even after repacking the pages.",
+  "solutions": [
+    {
+      "title": "Group before sorting",
+      "note": "Grouping keeps keys together as soon as they are seen. Sorting across all groups takes at most O(n log n) comparisons.",
+      "code": "def postings(rows):\n    index = {}\n    for key, stock, label in rows:\n        index.setdefault(label, []).append(key)\n    return [[label, sorted(index[label])] for label in sorted(index)]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(postings(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Sort by a compound key",
+      "note": "A single sorted stream of label and key pairs puts matching rows next to each other. This can feed a bulk loader.",
+      "code": "def postings(rows):\n    pairs = sorted((label, key) for key, stock, label in rows)\n    result = []\n    for label, key in pairs:\n        if not result or result[-1][0] != label:\n            result.append([label, []])\n        result[-1][1].append(key)\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(postings(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `postings` and run `python3 test_shelf.py 3`. In the lab move a key from mint to rye and inspect both lists after commit. Compare the number of keys per group with the packet counts from lesson 6.",
+  "cases": [
+    [
+      "[[]]",
+      "[]"
+    ],
+    [
+      "[[[1,0,\"pea\"]]]",
+      "[[\"pea\",[1]]]"
+    ],
+    [
+      "[[[65535,65535,\"mint\"],[12,65535,\"mint\"]]]",
+      "[[\"mint\",[12,65535]]]"
+    ],
+    [
+      "[[[9,3,\"rye\"],[3,1,\"rice\"]]]",
+      "[[\"rice\",[3]],[\"rye\",[9]]]"
+    ],
+    [
+      "[[[4,7,\"kale\"],[8,0,\"kale\"],[9,0,\"bean\"]]]",
+      "[[\"bean\",[9]],[\"kale\",[4,8]]]"
+    ],
+    [
+      "[[[2,7,\"yam\"],[3,5,\"bean\"],[7,8,\"yam\"],[4,2,\"bean\"]]]",
+      "[[\"bean\",[3,4]],[\"yam\",[2,7]]]"
+    ],
+    [
+      "[[[4,3,\"arugula\"],[1,5,\"a\"],[9,2,\"aa\"]]]",
+      "[[\"a\",[1]],[\"aa\",[9]],[\"arugula\",[4]]]"
+    ],
+    [
+      "[[[10,2,\"oak\"],[2,3,\"oak\"],[1,4,\"oak\"]]]",
+      "[[\"oak\",[1,2,10]]]"
+    ]
+  ]
+}

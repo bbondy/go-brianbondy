@@ -35,6 +35,27 @@
     "lessons": 30
   },
   {
+    "id": "compiler",
+    "title": "Write a Compiler",
+    "icon": "terminal",
+    "description": "Design a small programming language. Turn source text into a syntax tree, generate bytecode and run it on a virtual machine.",
+    "lessons": 30
+  },
+  {
+    "id": "database",
+    "title": "Build a Database",
+    "icon": "database",
+    "description": "Build a storage engine. Pack records into pages, create indexes and recover committed changes after a crash.",
+    "lessons": 30
+  },
+  {
+    "id": "renderer",
+    "title": "Build a Software Renderer",
+    "icon": "cube",
+    "description": "Render a hilltop observatory in C++17. Turn triangles into pixels, move a camera and add depth, lighting and perspective-correct textures.",
+    "lessons": 30
+  },
+  {
     "id": "lab",
     "title": "Token Lab",
     "icon": "project-diagram",

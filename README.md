@@ -59,7 +59,7 @@ Run `python3 scripts/check_workbooks.py` on reviewed sources to run the
 reference solutions against every sample, checker case and final exercise.
 Provide one or more course IDs to limit the run. For example,
 `python3 scripts/check_workbooks.py emulator --lesson 30` runs the emulator
-capstone. The full check uses Python 3.9+ and Node.js 18+.
+capstone. The full check uses Python 3.9+, Node.js 18+ and a C++17 compiler.
 
 ### Testing
 

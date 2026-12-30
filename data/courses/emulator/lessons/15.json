@@ -22,6 +22,7 @@
     "output": "248 64 0\n248 65 0\n248 1 1",
     "explanation": "Row 4 starts at byte 248. Column 1 sets bit 6 and column 7 sets bit 0. The last pair wraps to column 1 of row 4 and removes its original pixel."
   },
+  "starter": "ram = bytearray(256)\nfor _ in range(int(input())):\n    a, x = map(int, input().split())\n    # Locate the pixel, apply PLOT, then report the change.\n    pass",
   "hint": "Reuse the display address calculation and the single-bit toggle from lesson 3. Convert the old masked byte into a flag before overwriting it.",
   "why": "Each wrapped coordinate selects a unique bit among 128 possible positions. AND reads whether that bit was set. XOR changes only that bit. Recording C before the XOR captures a collision even if the new byte still has other lit pixels.",
   "build": "Add PLOT and CLEAR to step. A useful test plots the same coordinate twice with a different pixel between them. Verify that the first pixel is erased, the middle one survives and C is one. The kit’s display test will also need WAIT and frame support later.",

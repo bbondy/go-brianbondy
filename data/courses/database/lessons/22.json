@@ -1,0 +1,72 @@
+{
+  "unit": 4,
+  "title": "Write a transaction frame",
+  "goal": "Serialize a complete trade with a sequence number, an edit count and an explicit commit line.",
+  "sections": [
+    {
+      "title": "Write the intent before the pages",
+      "body": "A transaction can affect several pages. If the machine stops after one page changes but before the other does, a reader might see half the trade. Our design keeps the last checkpoint untouched and first appends a description of the changes to a journal. Only a committed batch is eligible for replay. This is a small example of write-ahead logging with redo.\n\nEvery change batch receives a sequence one greater than the previous committed sequence. A begin line starts the batch. One line describes each edit. A commit line repeats the sequence and supplies the number of edits. A completed frame has a line feed after every line, including the last.",
+      "code": "B 12\nP 7 14 oat\nD 18\nC 12 2",
+      "caption": "Sequence 12 changes two keys. A complete frame includes the newline following the final 2. Keep the sequence independent of the packet keys."
+    },
+    {
+      "title": "Choose a simple byte grammar",
+      "body": "The label alphabet contains no spaces or newlines. Decimal numbers and uppercase operation names fit in ASCII too. A single space separates fields. Escaping becomes easy because no field can contain the separators. General text would need a different framing strategy.\n\nUse `join` to insert a separator between strings. It never adds one after the final element. If a protocol requires a final delimiter, add that one deliberately.",
+      "code": "parts = [\"green\", \"blue\", \"red\"]\nwire = \"|\".join(parts) + \"|\"\nprint(wire)\nprint(repr(\"line\\n\"))",
+      "caption": "The first result ends with a bar. The second shows a newline as a backslash and the letter n. JSON uses that escape too."
+    },
+    {
+      "title": "Decide what a reply promises",
+      "body": "The kit builds and checks the prospective page set before appending a batch. It writes the journal bytes, flushes language buffers and requests file synchronisation. Only then does it expose the new view and report success. An earlier failure can leave an incomplete suffix to ignore at the next open.\n\nA crash after a complete batch is present but before a reply reaches the user is different. The trade may already be durable. After reopening, check the sequence and state before deciding what to do next. This exercise models a single writer and intact earlier file contents."
+    }
+  ],
+  "task": "Write `write_batch`. Begin with `B sequence`, follow with the supplied edits in order as `P key stock label` or `D key`, and end with `C sequence count`. Use decimal integers without leading zeros, a single space between fields and a line feed after every line.",
+  "input": "One JSON array `[sequence,ops]`. Sequence is an integer from 1 to 4294967295. Ops contains 1 to 4096 valid edits in strictly increasing numeric key order. Each is `[\"P\",key,stock,label]` or `[\"D\",key]`.",
+  "output": "Print the entire journal frame as one JSON string. Line feeds inside the string appear as `\\n`. Keep the final escaped newline before the closing quote.",
+  "sample": {
+    "input": "[6,[[\"P\",1,8,\"pea\"],[\"D\",2]]]",
+    "output": "\"B 6\\nP 1 8 pea\\nD 2\\nC 6 2\\n\"",
+    "explanation": "The opening B and closing C both carry sequence 6. A put followed by a delete accounts for the count 2. The JSON wrapper escapes all four line feeds."
+  },
+  "starter": "def write_batch(sequence, ops):\n    raise NotImplementedError(\"Add rule 22 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(write_batch(*args), separators=(\",\", \":\")))",
+  "hint": "Construct a list of whole logical lines first. Convert numeric fields to their decimal strings before joining.",
+  "why": "A fixed first marker identifies the sequence. Every edit occupies exactly one line because labels and numbers cannot contain separators. The final count covers just the edits. A final line feed gives recovery an unambiguous byte at which the commit line ends.",
+  "solutions": [
+    {
+      "title": "Build lines before joining",
+      "note": "Constructing a list and joining once takes time proportional to the serialized text.",
+      "code": "def write_batch(sequence, ops):\n    lines = [f\"B {sequence}\"]\n    for op in ops:\n        lines.append(\" \".join(str(field) for field in op))\n    lines.append(f\"C {sequence} {len(ops)}\")\n    return \"\\n\".join(lines) + \"\\n\"\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(write_batch(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `write_batch`. Create a two-row batch and display `repr(frame)` as well as `len(frame.encode(\"ascii\"))`. Remove the last character in a test copy and compare lengths. That single missing byte will decide whether the trade survives.",
+  "cases": [
+    [
+      "[1,[[\"P\",1,12,\"pea\"]]]",
+      "\"B 1\\nP 1 12 pea\\nC 1 1\\n\""
+    ],
+    [
+      "[9,[[\"D\",1]]]",
+      "\"B 9\\nD 1\\nC 9 1\\n\""
+    ],
+    [
+      "[20,[[\"P\",1,12,\"pea\"],[\"P\",2,6,\"rye\"],[\"P\",3,0,\"flax\"],[\"P\",4,8,\"oat\"]]]",
+      "\"B 20\\nP 1 12 pea\\nP 2 6 rye\\nP 3 0 flax\\nP 4 8 oat\\nC 20 4\\n\""
+    ],
+    [
+      "[4,[[\"D\",1],[\"P\",2,6,\"rye\"],[\"D\",3]]]",
+      "\"B 4\\nD 1\\nP 2 6 rye\\nD 3\\nC 4 3\\n\""
+    ],
+    [
+      "[4294967295,[[\"P\",65535,65535,\"aaaaaaaaaaaaaaaaaaaa\"]]]",
+      "\"B 4294967295\\nP 65535 65535 aaaaaaaaaaaaaaaaaaaa\\nC 4294967295 1\\n\""
+    ],
+    [
+      "[1000,[[\"P\",3,0,\"flax\"]]]",
+      "\"B 1000\\nP 3 0 flax\\nC 1000 1\\n\""
+    ],
+    [
+      "[8,[[\"D\",1],[\"D\",2],[\"D\",3]]]",
+      "\"B 8\\nD 1\\nD 2\\nD 3\\nC 8 3\\n\""
+    ]
+  ]
+}

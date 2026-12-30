@@ -1,0 +1,72 @@
+{
+  "unit": 3,
+  "title": "Walk a triangle across a plane",
+  "goal": "Clip a triangle into an ordered polygon without duplicate boundary vertices.",
+  "sections": [
+    {
+      "title": "Visit the closing edge",
+      "body": "A triangle is a loop. Walking from A to B and then B to C leaves out C to A. Initialize the previous vertex to C, then visit A, B and C in order. For each pair decide whether the open edge crosses the plane, and whether its destination belongs to the retained half-space.\n\nFor depths (0,3,4) at near depth 1, the first crossing is C toward A. A is discarded. The next crossing is A toward B, followed by B and C themselves. Four output vertices form a quadrilateral.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string prev=\"C\";\n    for (string cur : {\"A\",\"B\",\"C\"}) {\n        cout << prev << cur << '\\n';\n        prev=cur;\n    }\n}",
+      "caption": "The loop emits CA, AB and BC in that order."
+    },
+    {
+      "title": "Touching is different from crossing",
+      "body": "Emit an intersection only when endpoints are strictly on opposite sides. An endpoint exactly on the plane gets emitted on its own visit. This prevents a boundary vertex appearing twice. The clipped shape can shrink to just an edge or a point.\n\nWhen all vertices are behind, the result is empty. When all are kept, the original order survives. Preserving the cyclic order lets the next step build correctly wound triangles.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int d : {-1,0,1})\n        cout << (d>=0 ? \"keep\" : \"discard\") << '\\n';\n}",
+      "caption": "Signed distance zero belongs to the visible half-space."
+    }
+  ],
+  "task": "Trace the near-plane clipper using labels. For each directed edge, append its two-letter name if its endpoints strictly straddle the plane. Then append the destination’s letter if its depth is at least N.",
+  "input": "One line `N za zb zc`. N is 1–100, and depths are integers in [−100,100]. Process CA, AB, BC in that order.",
+  "output": "Print emitted labels separated by one space, or `EMPTY` if none. Keep point and segment results.",
+  "sample": {
+    "input": "2 4 1 5",
+    "output": "A AB BC C",
+    "explanation": "CA stays inside. AB exits. BC reenters and reaches C."
+  },
+  "starter": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int n,z[3];\n    cin >> n >> z[0] >> z[1] >> z[2];\n    string names=\"ABC\";\n    for (int i=0; i<3; ++i) {\n        int prev=(i+2)%3;\n        // Record a strict crossing before any destination label.\n    }\n}",
+  "hint": "Subtract N from each depth. When is the product of the two signed differences negative?",
+  "why": "Every surviving endpoint is emitted once as a destination. Each strict crossing contributes one new vertex because depth is linear. No other interior point can lie on the boundary unless the whole edge does, in which case both endpoints already survive.",
+  "solutions": [
+    {
+      "title": "Cyclic labels",
+      "note": "Appending spaces only between emissions handles even a single retained point.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int n,z[3];\n    cin >> n >> z[0] >> z[1] >> z[2];\n    string names=\"ABC\", out;\n    auto emit = [&](string label) {\n        if (!out.empty()) out+=' ';\n        out+=label;\n    };\n    for (int i=0; i<3; ++i) {\n        int j=(i+2)%3;\n        if ((z[j]-n)*(z[i]-n)<0) emit(string(1,names[j])+names[i]);\n        if (z[i]>=n) emit(string(1,names[i]));\n    }\n    cout << (out.empty() ? \"EMPTY\" : out) << '\\n';\n}"
+    }
+  ],
+  "build": "Add `clip`. Replace emitted edge names with `cut` results and destination names with complete vertices. Confirm the output sizes for all eight patterns of strict inside and outside vertices.",
+  "cases": [
+    [
+      "1 0 0 0",
+      "EMPTY"
+    ],
+    [
+      "1 2 3 4",
+      "A B C"
+    ],
+    [
+      "1 0 2 2",
+      "CA AB B C"
+    ],
+    [
+      "1 2 0 0",
+      "CA A AB"
+    ],
+    [
+      "2 2 0 0",
+      "A"
+    ],
+    [
+      "2 2 2 1",
+      "A B"
+    ],
+    [
+      "2 2 2 2",
+      "A B C"
+    ],
+    [
+      "3 2 3 4",
+      "CA B C"
+    ]
+  ]
+}

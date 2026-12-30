@@ -1,0 +1,96 @@
+{
+  "unit": 5,
+  "title": "Prepare new pages without exposing a half-update",
+  "goal": "Retire changed slots in a private page set while preserving every unaffected address.",
+  "sections": [
+    {
+      "title": "Translate a logical change into page work",
+      "body": "A replacement can be larger than the old record. Overwriting the old body at its byte offset might run into another record. Instead locate all existing keys affected by the transaction, mark their old slots empty in a private page set and insert the replacement bodies using the page allocator.\n\nRetiring all the old bodies first lets an expanding row use room freed by a different delete in the same trade. The committed page set stays available until the complete draft has been checked and its journal frame is durable. A failed attempt can be abandoned without repairing partially exposed rows.",
+      "table": [
+        [
+          "Old state",
+          "Instruction",
+          "Retire?",
+          "Insert?"
+        ],
+        [
+          "Exists",
+          "P",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "Exists",
+          "D",
+          "Yes",
+          "No"
+        ],
+        [
+          "Missing",
+          "P",
+          "No",
+          "Yes"
+        ]
+      ]
+    },
+    {
+      "title": "Copy at the right depth",
+      "body": "A copy of the outer list still points to the same inner page lists. Changing a slot through one alias can therefore corrupt the original. Copy every modified page list or build a fresh list for every page. Individual hex strings remain immutable and can be shared.\n\nHere two seating plans share no editable rows, even though they initially contain the same names.",
+      "code": "old = [[\"Kai\", \"Sol\"], [\"Ada\"]]\nnew = [row.copy() for row in old]\nnew[0][1] = None\nprint(old[0], new[0])",
+      "caption": "The original still seats Sol. `old.copy()` alone would share the first row."
+    },
+    {
+      "title": "Separate addresses from identity",
+      "body": "Once a hole is reused, its page and slot can refer to a different envelope. A row’s permanent identity is its key. Never treat an address remembered from an earlier committed state as a durable user-facing ID. Resolve a key through the current index each time.\n\nThis distinction explains why our journal names keys rather than physical positions. A later compaction can change addresses without changing what a put or delete means."
+    }
+  ],
+  "task": "Write `retire`. Make a private copy of the logical pages, replace each listed address by null and preserve every other position, including existing holes and empty pages. Repeated addresses and holes are harmless. Do not mutate any input list.",
+  "input": "One JSON array `[pages,addresses]`. There are 0 to 1024 logical pages, each with 0 to 30 entries of null or valid record hex strings, fitting in 64 bytes. Addresses contains 0 to 4096 valid zero-based `[page,slot]` pairs.",
+  "output": "Print the new nested array of page lists in compact JSON. Keep each original page and slot count.",
+  "sample": {
+    "input": "[[[\"010000000161\",\"00010002046265616e\"],[\"11002a00046d696e74\",null]],[[0,1],[1,0]]]",
+    "output": "[[\"010000000161\",null],[null,null]]",
+    "explanation": "The second slot of page 0 and first slot of page 1 become holes. The final page remains present even though both its slots are now empty."
+  },
+  "starter": "def retire(pages, addresses):\n    raise NotImplementedError(\"Add rule 27 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(retire(*args), separators=(\",\", \":\")))",
+  "hint": "Make a fresh slot list for each page before applying addresses. Deleting a list element would shift later entries, so replace it in place within the copy.",
+  "why": "All page lists in the result are distinct from the originals. Assigning null preserves the length and the position of every later slot. Each requested address becomes empty regardless of how many times it appears. Untouched strings represent identical record bytes.",
+  "solutions": [
+    {
+      "title": "Copy the page lists",
+      "note": "The cost is linear in the number of pages, slots and requested addresses. Immutable record strings can be shared.",
+      "code": "def retire(pages, addresses):\n    result = [page.copy() for page in pages]\n    for page, slot in addresses:\n        result[page][slot] = None\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(retire(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `retire`. Keep an old page list alive while you retire a position in the new one. Insert a longer replacement using lessons 7, 8 and 12. Check the original bytes afterwards, especially on the page where the replacement landed.",
+  "cases": [
+    [
+      "[[],[]]",
+      "[]"
+    ],
+    [
+      "[[[]],[]]",
+      "[[]]"
+    ],
+    [
+      "[[[\"010000000161\"]],[]]",
+      "[[\"010000000161\"]]"
+    ],
+    [
+      "[[[\"010000000161\"]],[[0,0]]]",
+      "[[null]]"
+    ],
+    [
+      "[[[null,\"010000000161\",\"6300000003706561\"]],[[0,0],[0,2],[0,2]]]",
+      "[[null,\"010000000161\",null]]"
+    ],
+    [
+      "[[[\"00010002046265616e\"],[],[\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\"]],[[2,0]]]",
+      "[[\"00010002046265616e\"],[],[null]]"
+    ],
+    [
+      "[[[\"010000000161\",\"00010002046265616e\",\"11002a00046d696e74\"],[\"6300000003706561\"]],[[0,1],[0,2],[1,0]]]",
+      "[[\"010000000161\",null,null],[null]]"
+    ]
+  ]
+}

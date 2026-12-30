@@ -1,0 +1,102 @@
+{
+  "unit": 6,
+  "title": "Connect a fault to its source line",
+  "goal": "Map instruction positions back to source offsets and produce a precise diagnostic.",
+  "sections": [
+    {
+      "title": "Instructions and source text have different positions",
+      "body": "When a runtime check fails, the machine knows the instruction index. A programmer wants the original line of source. Store a source map alongside the instructions. A simple map has one entry per instruction and records the original offset of the most relevant token.\n\nFor `print 4 + 5;`, a reasonable map attaches PUSH 4 to the 4, PUSH 5 to the 5 and ADD to the plus. PRINT can point back to the print keyword. Notice that the offsets are no longer sorted. An operation often executes after both of its operands even though it appeared between them in the source.\n\nYou need not put a location on every public JSON tree in this course. In a compiler you control, you could keep each node’s source token in a separate object or use a richer private tree. The playground takes this approach so you can select a bytecode instruction and see its origin.",
+      "table": [
+        [
+          "Instruction index",
+          "Text",
+          "Source offset"
+        ],
+        [
+          "0",
+          "PUSH 4",
+          "6"
+        ],
+        [
+          "1",
+          "PUSH 5",
+          "10"
+        ],
+        [
+          "2",
+          "ADD",
+          "8"
+        ],
+        [
+          "3",
+          "PRINT",
+          "0"
+        ]
+      ]
+    },
+    {
+      "title": "Compress consecutive repeats",
+      "body": "A compiler may emit several instructions for a single keyword. Instead of repeating the same offset for every instruction, record only the instruction indices where a new location begins. If the change list says indices 0, 3 and 9 begin new runs, instruction 5 belongs to the run starting at 3.\n\nThis is a predecessor query. Find the greatest key less than or equal to the requested index. The source offsets themselves can go backward, so search by instruction index. A sorted list and binary search are useful for large maps. Python’s `bisect_right` gives the insertion position after equal keys. Subtracting one then gives the predecessor’s index.",
+      "code": "from bisect import bisect_right\n\nchanges = [0, 8, 14]\nlabels = [\"night\", \"morning\", \"afternoon\"]\nfor hour in [7, 8, 13, 14, 21]:\n    i = bisect_right(changes, hour) - 1\n    print(hour, labels[i])",
+      "caption": "At hour 8 the active label is morning. At 13 it is still morning. Using the insertion point before equal keys would assign the previous label exactly when a new segment starts."
+    },
+    {
+      "title": "Translate an offset for a human",
+      "body": "Return to the cursor rule from lesson 1. Once you know the source offset, count the line breaks in the preceding prefix. The last line break gives the column. Blank lines and indentation still contribute characters. Count tabs as one character in this exercise.\n\nA production tool may also render the source line and point to an entire token. The simple pair of line and column is enough to test the mapping independently from how the result will be displayed."
+    }
+  ],
+  "task": "Read a compressed source map, a failing instruction index and the source file. Each mapping pair starts a new run that lasts until the next pair or the end of the bytecode. Find the active source offset for the failing instruction and report its line and column.",
+  "input": "First line, `m pc` with 1 through 100 mappings and a nonnegative instruction index. Next m lines, `instruction offset` with strictly increasing instruction indices starting at 0. The remaining text is up to 512 ASCII source characters. Every offset identifies a real source character. Line breaks count as one LF.",
+  "output": "Print the one-based source line and column separated by one space. A newline belongs to the line it ends. Count every space or tab as one character.",
+  "sample": {
+    "input": "3 5\n0 4\n3 13\n7 0\nlet x=2;\n    print x;",
+    "output": "2 5",
+    "explanation": "The active entry is the run beginning at instruction 3. Its source offset 13 skips the first nine characters and four spaces on the next line, landing at line 2, column 5."
+  },
+  "starter": "import sys\n\nm, pc = map(int, sys.stdin.readline().split())\nmapping = [tuple(map(int, sys.stdin.readline().split())) for _ in range(m)]\nsource = sys.stdin.read()\n# Find the active run by instruction index.\n# Reuse the position calculation from lesson 1.",
+  "hint": "A mapping with start equal to the current pc already applies. Stop before the first mapping that begins later. The selected offset is a character index, not an instruction number.",
+  "why": "The change indices partition the program into contiguous intervals beginning at each key. The greatest start at most pc uniquely selects its interval because the first key is zero. Counting only the source characters before that interval’s offset then yields the requested one-based position. No ordering assumption about the source offsets is needed.",
+  "solutions": [
+    {
+      "title": "Scan the changes in order",
+      "note": "For one lookup, reading the mapping already costs linear time. Keep the most recent eligible offset and then translate it in the original source.",
+      "code": "import sys\n\nm, pc = map(int, sys.stdin.readline().split())\nfor _ in range(m):\n    start, offset = map(int, sys.stdin.readline().split())\n    if start <= pc:\n        chosen = offset\nprefix = sys.stdin.read()[:chosen]\nprint(prefix.count(\"\\n\") + 1, chosen - prefix.rfind(\"\\n\"))"
+    },
+    {
+      "title": "Index the runs for repeated lookups",
+      "note": "For a debugger with many queries, build arrays of instruction starts and offsets once. Each later predecessor query needs logarithmic search time.",
+      "code": "from bisect import bisect_right\nimport sys\n\nm, pc = map(int, sys.stdin.readline().split())\nstarts, offsets = [], []\nfor _ in range(m):\n    start, offset = map(int, sys.stdin.readline().split())\n    starts.append(start)\n    offsets.append(offset)\ni = bisect_right(starts, pc) - 1\noffset = offsets[i]\nprefix = sys.stdin.read()[:offset]\nprint(prefix.count(\"\\n\") + 1, offset - prefix.rfind(\"\\n\"))"
+    }
+  ],
+  "build": "Attach source positions to one kind of operation in your compiler, starting with multiplication. Trigger an overflow and display the line and column of the star that caused it in your debug mode. Keep the checked output as a plain error code.",
+  "cases": [
+    [
+      "1 0\n0 0\nprint 1;",
+      "1 1"
+    ],
+    [
+      "2 3\n0 7\n3 0\nprint 2;",
+      "1 1"
+    ],
+    [
+      "2 2\n0 7\n3 0\nprint 2;",
+      "1 8"
+    ],
+    [
+      "1 99\n0 2\na\nb",
+      "2 1"
+    ],
+    [
+      "3 7\n0 4\n2 0\n7 3\na\n\nbc",
+      "3 1"
+    ],
+    [
+      "2 4\n0 0\n1 1\na\nb",
+      "1 2"
+    ],
+    [
+      "1 1\n0 3\n\t  x",
+      "1 4"
+    ]
+  ]
+}

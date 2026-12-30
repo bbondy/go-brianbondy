@@ -1,0 +1,80 @@
+{
+  "unit": 2,
+  "title": "Insert without moving other addresses",
+  "goal": "Reuse the first available slot and leave the original page unchanged on failure.",
+  "sections": [
+    {
+      "title": "Work with a logical page first",
+      "body": "Separate the question of which slot to use from where the record’s bytes will sit. Represent a logical page as a list of hex strings with `null` for a hole. In Python a JSON null becomes `None`. The list position is stable while the contents can change.\n\nA short hex string can be longer than the gap on paper and still fit on disk. Count pairs of digits. The display `010000000161` occupies twelve characters but only six bytes. A format with a null slot has no body at that position.",
+      "code": "page = [\"010000000161\", None, \"020001000162\"]\nsizes = [0 if value is None else len(value) // 2 for value in page]\nprint(sizes)",
+      "caption": "The result is [6, 0, 6]. The middle entry costs two directory bytes even though its body size is zero."
+    },
+    {
+      "title": "Avoid renumbering live entries",
+      "body": "A second page in memory may already contain an index pointing to slot 2. Calling `insert(1, value)` on a list shifts every later entry to the right. Replacing the value at slot 1 instead preserves slot 2. Appending at the end also preserves every existing address.\n\nPlan the complete operation before changing anything. A full page should report failure and return the old logical contents. The caller can then try another page. This keeps failed attempts from leaving stray holes or partly written metadata."
+    },
+    {
+      "title": "Separate a copy from an alias",
+      "body": "An assignment such as `draft = old` gives two names to one list. To compare versions later, make a fresh outer list. Our elements are immutable strings or None, so one shallow copy suffices.",
+      "code": "original = [\"red\", None, \"blue\"]\ndraft = original.copy()\ndraft[1] = \"green\"\nprint(original, draft)",
+      "caption": "The old list retains its middle hole. Nested mutable objects would need more careful handling."
+    }
+  ],
+  "task": "Write `insert_record`. Choose the lowest hole or append a slot. Count the four-byte header, two bytes per resulting slot and all live record bytes. If the proposed page exceeds 64 bytes, report failure. Keep every other slot number stable and preserve the input.",
+  "input": "One JSON array `[slots,record]`. Slots contains 0 to 30 lowercase valid record hex strings or nulls. The original page fits. Record is one valid 6–25 byte record in lowercase hex. Keys need no checking in this page primitive.",
+  "output": "Print compact JSON `[chosenIndex,resultSlots]`. The index is zero-based. On failure use −1 and the unchanged slots.",
+  "sample": {
+    "input": "[[\"010000000161\",null,\"6300000003706561\"],\"11002a00046d696e74\"]",
+    "output": "[1,[\"010000000161\",\"11002a00046d696e74\",\"6300000003706561\"]]",
+    "explanation": "The new mint record occupies nine bytes. Slot 1 already exists and is the first hole. Slot 2 still refers to the pea packet."
+  },
+  "starter": "def insert_record(slots, record):\n    raise NotImplementedError(\"Add rule 8 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(insert_record(*args), separators=(\",\", \":\")))",
+  "hint": "Decide how many directory entries the result would have. If the complete cost fits, make a copy and either assign one index or append.",
+  "why": "Only insertion into a full directory of live slots increases its length. Every existing body survives and the new body appears once. Summing that proposal before publication protects the old page in both the accepted and rejected cases.",
+  "solutions": [
+    {
+      "title": "Size the proposed list",
+      "note": "This approach makes one small copy and computes the exact space used by the resulting logical page.",
+      "code": "def insert_record(slots, record):\n    result = slots.copy()\n    if None in result:\n        index = result.index(None)\n        result[index] = record\n    else:\n        index = len(result)\n        result.append(record)\n    used = 4 + 2 * len(result) + sum(len(s) // 2 for s in result if s is not None)\n    if used > 64:\n        return [-1, slots]\n    return [index, result]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(insert_record(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `insert_record`. Try a page containing two 25-byte records. Count the remaining six free bytes and check whether a six-byte record can enter. Now replace one record by a hole and rerun. Explain the address reuse.",
+  "cases": [
+    [
+      "[[],\"010000000161\"]",
+      "[0,[\"010000000161\"]]"
+    ],
+    [
+      "[[null,null],\"010000000161\"]",
+      "[0,[\"010000000161\",null]]"
+    ],
+    [
+      "[[\"010000000161\",\"00010002046265616e\"],\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\"]",
+      "[2,[\"010000000161\",\"00010002046265616e\",\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\"]]"
+    ],
+    [
+      "[[\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\",\"08003400147373737373737373737373737373737373737373\"],\"010000000161\"]",
+      "[-1,[\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\",\"08003400147373737373737373737373737373737373737373\"]]"
+    ],
+    [
+      "[[\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\",\"08003400147373737373737373737373737373737373737373\"],\"11002a00046d696e74\"]",
+      "[-1,[\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\",\"08003400147373737373737373737373737373737373737373\"]]"
+    ],
+    [
+      "[[\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\"],\"1f000b000171\"]",
+      "[-1,[\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\"]]"
+    ],
+    [
+      "[[\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\"],\"1f000b000171\"]",
+      "[6,[\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"1f000b000171\"]]"
+    ],
+    [
+      "[[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],\"1f000b000171\"]",
+      "[-1,[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]]"
+    ],
+    [
+      "[[\"010000000161\",null,null],\"ab01050003727965\"]",
+      "[1,[\"010000000161\",\"ab01050003727965\",null]]"
+    ]
+  ]
+}

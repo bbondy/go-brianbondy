@@ -1,0 +1,64 @@
+{
+  "unit": 6,
+  "title": "Depth haze on the hill",
+  "goal": "Blend a distant surface toward the sky using a clamped depth ramp.",
+  "sections": [
+    {
+      "title": "Turn distance into a fraction",
+      "body": "As the floor recedes, its colors approach the surrounding haze. Pick two depths. At or before the first keep the original color. At or beyond the second show only haze. Between them set `t=(z−start)/(end−start)`. Clamping t to [0,1] extends the rule smoothly beyond both ends.\n\nRecover camera depth from `1/q` after interpolation. Applying this ramp directly to q would reverse the effect. Using camera z gives planes of equal haze. A radial distance model would instead use distance to the eye.",
+      "code": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    for (double z : {2,6,10,14})\n        cout << clamp((z-4)/8,0.0,1.0) << '\\n';\n}",
+      "caption": "For a ramp from 4 to 12 the fractions are 0, 0.25, 0.75 and 1."
+    },
+    {
+      "title": "Blend whole colors",
+      "body": "For each channel combine the shaded surface and haze as `(1−t)surface+t haze`. Both weights are nonnegative and sum to one, so the result stays between the endpoint colors. A light haze can brighten a dark roof while muting a bright window.\n\nAn exact integer ramp can keep both terms nonnegative. This avoids negative truncation when the destination channel is darker. Add half the common denominator before dividing.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a=200,b=30;\n    for (int k : {0,1,2})\n        cout << ((2-k)*a+k*b+1)/2 << '\\n';\n}",
+      "caption": "With two intervals, the middle value is 115. The endpoint order is preserved."
+    }
+  ],
+  "task": "Apply the kit’s haze ramp to a shaded color. Use clear color through z=7, solid haze from z=19 and a linear blend in between.",
+  "input": "One integer depth z in [1,1,000]. Next line gives surface `R G B`. Final line gives haze `R G B`. Channels are integers 0–255.",
+  "output": "Print the blended RGB triple rounded to nearest with halves up.",
+  "sample": {
+    "input": "10\n40 80 120\n200 40 20",
+    "output": "80 70 95",
+    "explanation": "Three of twelve depth intervals give one-quarter haze."
+  },
+  "starter": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int z,r,g,b,x,y,w;\n    cin >> z >> r >> g >> b >> x >> y >> w;\n    // Convert z to a clamped step count in [0,12].\n}",
+  "hint": "Use weights k and 12−k for haze and surface respectively.",
+  "why": "Clamping the step count gives exactly the two endpoint cases. Inside the ramp, dividing by 12 normalizes the complementary weights. Adding six before division gives half-up rounding even when a channel is decreasing.",
+  "solutions": [
+    {
+      "title": "Integer ramp",
+      "note": "One ramp position serves all three channels.",
+      "code": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int z,r,g,b,x,y,w;\n    cin >> z >> r >> g >> b >> x >> y >> w;\n    int k=clamp(z-7,0,12);\n    auto fog=[&](int a,int c){return ((12-k)*a+k*c+6)/12;};\n    cout << fog(r,x) << ' ' << fog(g,y) << ' ' << fog(b,w) << '\\n';\n}"
+    }
+  ],
+  "build": "Implement `fog` with continuous depth. Use the kit haze color (104,144,177) in the final loop. Inspect a row of floor tiles at increasing depths and check that contrast fades toward the far side.",
+  "cases": [
+    [
+      "1\n4 5 6\n9 8 7",
+      "4 5 6"
+    ],
+    [
+      "7\n1 2 3\n4 5 6",
+      "1 2 3"
+    ],
+    [
+      "19\n255 2 0\n0 1 7",
+      "0 1 7"
+    ],
+    [
+      "1000\n9 8 7\n4 5 6",
+      "4 5 6"
+    ],
+    [
+      "13\n1 4 255\n2 3 0",
+      "2 4 128"
+    ],
+    [
+      "8\n0 12 6\n6 0 0",
+      "1 11 6"
+    ]
+  ]
+}

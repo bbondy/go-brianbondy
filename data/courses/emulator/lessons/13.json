@@ -22,6 +22,7 @@
     "output": "3 1 2",
     "explanation": "A starts at 250. The store keeps 250 in slot 1. Adding 10 gives 4 with carry, adding RAM[1] gives 254 without carry and adding 5 gives 3 with carry."
   },
+  "starter": "ram = bytearray(256)\na = carry = count = 0\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    # Loads and stores also have to work between additions.\n    pass\nprint(a, carry, count)",
   "hint": "Choose between the literal K and RAM[K] once. Update the diagnostic count only inside the path that performs addition.",
   "why": "Dividing each full sum by 256 gives the carry and low byte. Summing the carry bits over arithmetic operations counts all rollovers exactly once. Counting C on loads or stores would count some of them twice.",
   "build": "Implement ADDM using the same arithmetic as ADD. Compare two short programs with identical effective operands but different addressing modes. Check A and C at each step, leaving out your host diagnostic counter.",

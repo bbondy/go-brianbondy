@@ -54,6 +54,7 @@
     "output": "2000 4",
     "explanation": "Address 2 selects the second word. Fetch advances PC to 4. The future jump has not executed."
   },
+  "starter": "pc = int(input())\nrom = bytes.fromhex(input())\n# Decide if both bytes can be read as one aligned instruction.\n# On failure, leave pc where it is.",
   "hint": "Count bytes when testing the PC, but count words if you index the original list of four-character strings.",
   "why": "Evenness guarantees that PC points to an opcode. The two-byte bound guarantees that the operand exists. Only after both tests pass can you advance the byte counter. Fetching the last word of a short ROM succeeds. A fault can follow on the next attempt.",
   "build": "Add a guard and two-byte read to Machine.step. Implement STOP as the first executable instruction. Run `python3 test_machine.py Tests.test_fetch`. Then try a cartridge whose only instruction is a load and check that the next fetch faults.",

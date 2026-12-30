@@ -1,0 +1,550 @@
+[
+  {
+    "prompt": "A map uses 8-pixel squares. The centre of column 2, row 3 is where, measured from the top left of the sky?",
+    "choices": [
+      [
+        "`[16,24]`",
+        "These are the coordinates of the top left corner. A centre lies halfway across each side."
+      ],
+      [
+        "`[20,28]`",
+        "Two full columns take 16 pixels, three full rows take 24. Another 4 on each axis reaches the centre."
+      ],
+      [
+        "`[28,20]`",
+        "This swaps the axes. The column gives x and the row gives y."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which pair of marker coordinates does a row-by-row scan visit first?",
+    "choices": [
+      [
+        "`(0,1)` then `(1,1)`",
+        "These are both on row 1. Finish the top row before visiting either of them."
+      ],
+      [
+        "`(0,1)` then `(2,0)`",
+        "This picks the smallest column across the whole picture. The outer loop visits rows first."
+      ],
+      [
+        "`(2,0)` then `(0,1)`",
+        "The first row has one marker in its third column. The next row starts with a rock."
+      ]
+    ],
+    "answer": 2,
+    "code": "..D.\n#*..\n.A.."
+  },
+  {
+    "prompt": "With north worth 1, east 2, south 4 and west 8, what is the stone mask for X?",
+    "choices": [
+      [
+        "12",
+        "South and west touch X by a side. Their weights are 4 and 8. The diagonal rock contributes nothing."
+      ],
+      [
+        "14",
+        "The top right rock is diagonal to X. A rock directly east would be needed for the extra 2."
+      ],
+      [
+        "6",
+        "That describes south and east. The stone beside X is to the west."
+      ]
+    ],
+    "answer": 0,
+    "code": "..#\n#X.\n.#."
+  },
+  {
+    "prompt": "What is the fewest number of single-colour horizontal strokes for this row?",
+    "choices": [
+      [
+        "2",
+        "The two blocks of 4s cannot share a stroke because the dots between them must stay transparent."
+      ],
+      [
+        "3",
+        "Two separate runs of 4s need one stroke each. Zero is a visible colour and needs a third stroke."
+      ],
+      [
+        "5",
+        "Five pixels are visible, but neighbouring pixels of the same colour can be painted together."
+      ]
+    ],
+    "answer": 1,
+    "code": "44..440"
+  },
+  {
+    "prompt": "A nine-pixel strip starts at x = −3. The viewport spans `[0,20)`. How many pixels of the strip are visible?",
+    "choices": [
+      [
+        "6",
+        "The strip ends just before x = 6. Visible pixel indices 0 through 5 give six pixels."
+      ],
+      [
+        "7",
+        "The far endpoint 6 is excluded. The last visible pixel has index 5."
+      ],
+      [
+        "9",
+        "Sliding the whole strip to x = 0 would preserve its width. Clipping keeps the strip where it is."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Five drawings numbered 0–4 pulse forward and back. Each visit lasts two ticks. Which drawing appears at tick 11?",
+    "choices": [
+      [
+        "4",
+        "Drawing 4 occupies ticks 8 and 9. Holding it again on reversal adds a pause."
+      ],
+      [
+        "0",
+        "A forward-only loop would restart here. The pulse reverses after the peak."
+      ],
+      [
+        "3",
+        "Tick 11 is in hold 5. The first six holds read 0, 1, 2, 3, 4, 3."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "The accumulator holds 17 ms. A stalled callback arrives 260 ms late. With the game’s 100 ms cap on the new gap and 20 ms ticks, what happens?",
+    "choices": [
+      [
+        "5 ticks, 0 ms left",
+        "This caps the combined total at 100 and throws away the saved 17 ms."
+      ],
+      [
+        "5 ticks, 17 ms left",
+        "Keep 17 and accept 100 from the gap. Spending five ticks leaves the previous remainder intact."
+      ],
+      [
+        "13 ticks, 17 ms left",
+        "That spends the full 260 ms. The callback cap discards 160 of those milliseconds."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "The control flags are left 1, right 2, up 4, down 8. What movement does mask 13 request?",
+    "choices": [
+      [
+        "Left only",
+        "The active flags are 1, 4 and 8. Up and down cancel, leaving left."
+      ],
+      [
+        "Left and down",
+        "This ignores the up flag. A button with a larger bit weight has no extra strength."
+      ],
+      [
+        "No movement",
+        "The vertical pair cancels, but there is no right flag to cancel left."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Horizontal velocity is −3 quarter pixels per tick. The pilot presses right and the axis limit is 6. What is the next velocity?",
+    "choices": [
+      [
+        "−1",
+        "A neutral control brakes by two. An active right command changes the velocity by one."
+      ],
+      [
+        "1",
+        "A command adds thrust to the existing motion. It does not erase the three units of leftward velocity."
+      ],
+      [
+        "−2",
+        "Right contributes +1, so the ship is still moving left, just more slowly."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "An exhaust sprite’s anchor is at −14 quarter pixels. At half-pixel ties the display chooses the larger integer. Where is it drawn?",
+    "choices": [
+      [
+        "−4",
+        "This rounds away from zero. On the number line −3 is the larger candidate."
+      ],
+      [
+        "−3",
+        "The exact position is −3.5. Ties consistently select the integer to the right."
+      ],
+      [
+        "−14",
+        "This treats quarter pixels as whole pixels. Convert the units before choosing a drawing point."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A hull centre at 69 moves +8 in a span of 84. Its half-size is 7. What pair results if only a shortened move loses its velocity?",
+    "choices": [
+      [
+        "`[77,8]`",
+        "The right edge lands exactly on 84. Nothing was cut off, so the velocity remains 8."
+      ],
+      [
+        "`[77,0]`",
+        "The landing touches the limit exactly. Only an attempted move beyond it cancels the velocity."
+      ],
+      [
+        "`[76,0]`",
+        "A right edge equal to the end of the span is legal. Leaving an extra unit of padding shrinks the usable area."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A pilot is paused. The tab loses focus, then the pilot returns and presses the main button once. Which mode follows?",
+    "choices": [
+      [
+        "ready",
+        "Losing focus leaves the paused game intact. A reset would be needed to return to ready."
+      ],
+      [
+        "pause",
+        "The blur keeps the pause, but the subsequent deliberate press resumes flight."
+      ],
+      [
+        "fly",
+        "Blur leaves a paused game alone. The press then resumes it."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Box A spans x `[2,9)` and y `[1,5)`. Box B spans x `[6,12)` and y `[5,8)`. How much area do they share?",
+    "choices": [
+      [
+        "3 square units",
+        "The x overlap has width 3, but a shared y boundary gives it zero height."
+      ],
+      [
+        "0 square units",
+        "Their interiors lie on opposite sides of y = 5. A shared edge is a safe pass."
+      ],
+      [
+        "12 square units",
+        "This uses all of A’s height. B begins exactly where that height ends."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A loaded ferry is approaching an amber A gate. The pilot delivers the ember before crossing it. How does the gate change?",
+    "choices": [
+      [
+        "Open → solid",
+        "A admits a loaded ferry. After delivery the ferry is empty and A joins the blocked tiles."
+      ],
+      [
+        "Solid → open",
+        "That is the behaviour of a blue B gate when cargo is delivered."
+      ],
+      [
+        "It stays open",
+        "The marker stays in the chart but its collision rule depends on the current cargo."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "On a vertical move the ferry spans x `[80,96)`. Tiles are 48 units wide. Which column can obstruct this move?",
+    "choices": [
+      [
+        "Column 2 only",
+        "Column 2 starts at 96, where the ferry ends. There is no positive overlap."
+      ],
+      [
+        "Columns 1 and 2",
+        "Both spans touch 96, but only column 1 shares any width with the ferry."
+      ],
+      [
+        "Column 1 only",
+        "Column 1 occupies `[48,96)` and covers the ferry’s full horizontal band. Column 2 just touches."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A centre moves left from 91 toward 22. The half-width is 5. The candidate walls occupy `[43,52)`, `[67,75)` and `[100,104)`. Where does the centre stop?",
+    "choices": [
+      [
+        "57",
+        "The wall ending at 52 is further away. The hull would already have crossed the nearer wall."
+      ],
+      [
+        "80",
+        "The leading left edge reaches 75 first. The centre remains five units to its right."
+      ],
+      [
+        "75",
+        "At centre 75 the left edge would already be inside the wall. Include the half-width."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A field centred on (0,0) has radius 5. Targets are listed as x, y and ID. Which one is caught?",
+    "choices": [
+      [
+        "ID 1",
+        "Its squared distance is 32. It lies inside a 10-by-10 square but outside the circle."
+      ],
+      [
+        "ID 9",
+        "This target is in range, but ID 6 is equally close and has the smaller ID."
+      ],
+      [
+        "ID 6",
+        "Both axis targets have squared distance 25. They lie on the allowed boundary and ID 6 wins the tie."
+      ]
+    ],
+    "answer": 2,
+    "code": "4 4 1\n0 5 9\n5 0 6"
+  },
+  {
+    "prompt": "The bank mask is 10, and the ferry carries ID 3. A drone hits the unprotected ferry. What remains?",
+    "choices": [
+      [
+        "No cargo, mask 10",
+        "A hit clears the hold and preserves the bank. ID 3 returns to its own tile."
+      ],
+      [
+        "No cargo, mask 14",
+        "Adding bit 4 would bank ID 3. Only a delivery earns that flag."
+      ],
+      [
+        "ID 3, mask 0",
+        "The dock protects banked items. A crash loses the loose cargo instead."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A drone runs between 4 and 13. Its speed is 5, its starting distance along the lap is 3, and the tick is 5. Where is it?",
+    "choices": [
+      [
+        "13",
+        "The drone has moved a unit beyond the upper turn on this lap. Clamping would throw away that unit."
+      ],
+      [
+        "12",
+        "Travel is 28. Remove one 18-unit round trip. The next 9 reach 13 and the final unit brings it to 12."
+      ],
+      [
+        "5",
+        "The one unit after turning starts at the high endpoint, not at the low endpoint."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A drone and a loose ember both touch the ferry on one tick. The hold is empty, the shield has two ticks remaining and the ferry is away from home. Which event wins?",
+    "choices": [
+      [
+        "hit",
+        "A drone takes priority only when the current shield has expired."
+      ],
+      [
+        "none",
+        "Protection suppresses damage, but the cargo system can still receive a pickup."
+      ],
+      [
+        "take",
+        "The shield makes the drone harmless this tick. The empty hold can accept the nearby ember."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "After a crash the surviving pilot has 75 shield ticks. Exactly 73 ordinary flight ticks pass, then the game is paused for a minute. How many protective ticks remain?",
+    "choices": [
+      [
+        "2",
+        "Only simulated ticks consume the shield. Two protected contacts remain possible before the counter reaches zero."
+      ],
+      [
+        "1",
+        "This counts the initial crash as the first protected tick. The shield begins after that crash."
+      ],
+      [
+        "0",
+        "A real-time timer could expire while paused. This timer belongs to the simulation."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A pilot with two hulls earns a non-final delivery at trip tick 99. How many points does this delivery add?",
+    "choices": [
+      [
+        "140",
+        "The second complete second is at tick 100. Tick 99 has incurred only one five-point penalty."
+      ],
+      [
+        "145",
+        "The delivery earns 100 plus 45 for pace. Survival points wait for the chart’s last ember."
+      ],
+      [
+        "195",
+        "The extra 50 would be earned on the last delivery of the chart."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A four-ember chart is the last chart. One hull remains and the bank’s binary digits are `1011`. What should the game do?",
+    "choices": [
+      [
+        "Keep flying",
+        "The bit for ID 3 is still zero. The chart is incomplete and the pilot has a hull left."
+      ],
+      [
+        "Show victory",
+        "A high bit proves the fourth ember arrived, but all four bits must be present for victory."
+      ],
+      [
+        "Show the next chart",
+        "This chart still has a missing delivery and the campaign has no later chart."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "The real score is 10,004 and the pixel strip has four digit cells. What should the strip and the stored score contain?",
+    "choices": [
+      [
+        "0004 and 10,004",
+        "Keeping only the last four digits wraps the visible score and hides the overflow."
+      ],
+      [
+        "9999 and 9,999",
+        "Only the compact display saturates. The engine retains the precise total."
+      ],
+      [
+        "9999 and 10,004",
+        "The four cells show their maximum. The underlying score is still available for the full result."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "The single-row chart is `D.*#`. Paint a dock at column 2, then try to erase column 2 with sky. What is left?",
+    "choices": [
+      [
+        "`...#`",
+        "The sky brush cannot erase the only dock."
+      ],
+      [
+        "`..D#`",
+        "Moving the dock clears its old position and replaces the ember. A later ordinary brush leaves the dock in place."
+      ],
+      [
+        "`D.D#`",
+        "Moving the dock also clears its old position. The editor keeps one dock."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "The proposed row is `DA.D`. With structural checks in the lesson’s priority order, which fault is reported first?",
+    "choices": [
+      [
+        "dock",
+        "There are two docks. Correct that before checking the missing embers or nearby shutter."
+      ],
+      [
+        "gate",
+        "A gate touches the first dock, but counting docks comes before spacing."
+      ],
+      [
+        "lights",
+        "There are no embers, but the dock count has higher priority."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "How many tile moves from D to the star while empty? Only horizontal and vertical moves are allowed.",
+    "choices": [
+      [
+        "2",
+        "The short path through A is closed while empty."
+      ],
+      [
+        "3",
+        "A three-step route would need a diagonal or an illegal shortcut. Go down first and count each edge."
+      ],
+      [
+        "4",
+        "Down, right, right, up takes four moves through the open blue gate."
+      ]
+    ],
+    "answer": 2,
+    "code": "DA*\n.B."
+  },
+  {
+    "prompt": "Trace from target (1,1) toward the zero, trying up, left, right, down in order. Which point is chosen immediately after the target?",
+    "choices": [
+      [
+        "(0,1)",
+        "This predecessor works, but the search checks the upper neighbour first."
+      ],
+      [
+        "(1,0)",
+        "Both up and left reduce the distance by one. Up wins the stated preference."
+      ],
+      [
+        "(0,0)",
+        "The zero is the destination of the walk. Reaching it from (1,1) requires two side moves."
+      ]
+    ],
+    "answer": 1,
+    "code": "0 1 2\n1 2 3"
+  },
+  {
+    "prompt": "Compress the walk below, preserving endpoints and changes of signed direction. How many retained points are there?",
+    "choices": [
+      [
+        "2",
+        "Keeping just the endpoints loses the excursion to x = 3."
+      ],
+      [
+        "5",
+        "Both visits to x = 2 are inside straight runs and need no steering instruction."
+      ],
+      [
+        "3",
+        "Keep the starting point, the turnaround at x = 3 and the repeated finishing point in travel order."
+      ]
+    ],
+    "answer": 2,
+    "code": "(1,1) → (2,1) → (3,1) → (2,1) → (1,1)"
+  },
+  {
+    "prompt": "All routes are open. Which delivery does the planner put first, and why?",
+    "choices": [
+      [
+        "ID 2, because its outward distance is smaller",
+        "A closer ember on the outbound route could otherwise be collected prematurely. Return length is a tie-breaker."
+      ],
+      [
+        "ID 1, because its round trip is shorter",
+        "The planner first avoids accidental early pickups. Total trip length does not set the visit order."
+      ],
+      [
+        "ID 1, because its ID is smaller",
+        "ID breaks a tie only after the outward and return lengths are equal."
+      ]
+    ],
+    "answer": 0,
+    "code": "ID   Out   Back\n1      7      3\n2      5      9"
+  }
+]

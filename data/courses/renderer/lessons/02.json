@@ -1,0 +1,64 @@
+{
+  "unit": 1,
+  "title": "Where bright red stops",
+  "goal": "Quantize a channel without wrapping highlights or losing half steps.",
+  "sections": [
+    {
+      "title": "Three numbers make a color",
+      "body": "A color has three independent intensities, measured here on a 0–255 scale. Equal red, green and blue give a gray. Raising only red warms the color. During shading we keep intermediates wider than a byte. Otherwise a highlight of 256 could turn black as the stored bits wrap around.\n\nA `struct` groups related fields under one name. An RGB value passed by value gives the function a copy. Our framebuffer uses integer fields so we can print them as numbers.",
+      "code": "#include <iostream>\nusing namespace std;\n\nstruct RGB { int r,g,b; };\nint main() {\n    RGB warm{170,100,70};\n    cout << warm.r + 100 << ' ' << warm.g << ' ' << warm.b << '\\n';\n}",
+      "caption": "This prints 270 100 70. The first channel needs a limit before display."
+    },
+    {
+      "title": "Choose the tie deliberately",
+      "body": "Clamping a number confines it to an interval. Rounding then maps a continuous brightness to an integer. Our rule takes an exact half to the larger integer. For positive values, adding one half and taking the floor implements that rule.\n\nIf a sensor gives tenths, you can keep the computation entirely in integers. Add five tenths before dividing by ten. Clamp negatives first because C++ integer division truncates toward zero.",
+      "code": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    for (int x : {-5,14,15,1005}) {\n        int limited = clamp(x,0,1000);\n        cout << (limited+5)/10 << '\\n';\n    }\n}",
+      "caption": "The range here is 0 to 100. The outputs are 0, 1, 2 and 100."
+    }
+  ],
+  "task": "A lighting calculation reports red, green and blue in hundredths of a channel unit. Convert them to displayable intensities.",
+  "input": "Three signed integers `R G B` in [−1,000,000,1,000,000]. Each is 100 times the intended channel value.",
+  "output": "Print three integers in RGB order, each clamped to 0–255 and rounded to nearest with halves up.",
+  "sample": {
+    "input": "-10 12550 26000",
+    "output": "0 126 255",
+    "explanation": "The middle value is 125.5. The other two exceed opposite limits."
+  },
+  "starter": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int r,g,b;\n    cin >> r >> g >> b;\n    // Write a conversion function and call it for each value.\n}",
+  "hint": "The upper limit in the input scale is 25,500.",
+  "why": "For a nonnegative input `100k+r` with `0 ≤ r < 100`, adding 50 produces a carry into the next hundred exactly when `r ≥ 50`. Clamping first keeps every output within range.",
+  "solutions": [
+    {
+      "title": "Clamp hundredths",
+      "note": "Integer intermediates make the tie exact.",
+      "code": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint channel(int n) {\n    return (clamp(n,0,25500)+50)/100;\n}\nint main() {\n    int r,g,b;\n    cin >> r >> g >> b;\n    cout << channel(r) << ' ' << channel(g) << ' ' << channel(b) << '\\n';\n}"
+    }
+  ],
+  "build": "Add `channel` to the kit. It receives a `double` already expressed in channel units. Try `channel(10.49)` and `channel(10.50)` and expect 10 and 11.",
+  "cases": [
+    [
+      "0 0 0",
+      "0 0 0"
+    ],
+    [
+      "49 50 51",
+      "0 1 1"
+    ],
+    [
+      "25449 25450 25500",
+      "254 255 255"
+    ],
+    [
+      "1000000 -1000000 99",
+      "255 0 1"
+    ],
+    [
+      "25501 25499 25549",
+      "255 255 255"
+    ],
+    [
+      "7499 8550 229",
+      "75 86 2"
+    ]
+  ]
+}

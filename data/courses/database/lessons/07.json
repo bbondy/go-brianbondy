@@ -1,0 +1,106 @@
+{
+  "unit": 2,
+  "title": "Budget a 64-byte page",
+  "goal": "Account for a header, a slot directory and variable bodies growing from opposite ends.",
+  "sections": [
+    {
+      "title": "Why add a page layer?",
+      "body": "A file made by joining records together is easy to write once. A growing label in the first record would push every following byte to the right. A fixed-size page limits the area we need to repack. Divide a file into equal blocks and address a row with a page number and a slot number inside that page.\n\nOur 64-byte pages are tiny enough to inspect by eye. Production formats have different sizes and rules. The useful idea is a directory of stable positions pointing at movable bodies. A slot takes two bytes, one for a byte offset within this page and one for a length. We can move a record while keeping its slot number unchanged.",
+      "code": "byte 0        4           4 + 2n               edge           64\n     | header | slots →  |      free gap      | ← records    |",
+      "caption": "The header stores version, slot count, edge and live count in that order. Each occupies one byte. An empty page has its edge at 64."
+    },
+    {
+      "title": "Reserve the address too",
+      "body": "A page with three live records has a four-byte header and six bytes of slots. If the bodies fill 44 bytes, the free gap is 10. A new record needing its own slot can use only 8 of those bytes. A page with a reusable empty slot can spend the entire gap on the body.\n\nDeleting a record leaves a hole, also called a tombstone, in the directory. A hole is written as offset zero and length zero. It still occupies two bytes. Our page writer repacks the live bodies tightly each time, so a deleted body immediately stops consuming payload space.",
+      "table": [
+        [
+          "What is stored",
+          "Byte cost"
+        ],
+        [
+          "Header",
+          "4"
+        ],
+        [
+          "Directory",
+          "2 per slot, including holes"
+        ],
+        [
+          "Body",
+          "Exact record length"
+        ],
+        [
+          "New slot",
+          "2 only if there is no hole"
+        ]
+      ]
+    },
+    {
+      "title": "Look up the first reusable location",
+      "body": "In Python, `list.index(value)` finds the first occurrence of a value. Searching for something absent raises an error, so check for it first. This independent example chooses the first free chair or places another at the end.",
+      "code": "for chairs in [[\"busy\", \"free\", \"free\"], [\"busy\", \"busy\"]]:\n    seat = chairs.index(\"free\") if \"free\" in chairs else len(chairs)\n    print(seat)",
+      "caption": "The chosen indices are 1 and 2. The second index refers to a position that would be appended."
+    }
+  ],
+  "task": "Write `capacity` for the next insertion. Prefer the first zero-length slot. If none exists, reserve space for one more slot. Return the planned index and the number of available body bytes after that reservation, using zero when it would be negative.",
+  "input": "One JSON array `[lengths]`. Lengths contains 0 to 30 integers in slot order, either 0 for an empty slot or 6 to 25 for a record. The current header, directory and bodies fit within 64 bytes.",
+  "output": "Print compact JSON `[slot,availableBytes]` with a zero-based slot. Report the raw byte budget even if it is too small for a valid record.",
+  "sample": {
+    "input": "[[10,0,15,7]]",
+    "output": "[1,20]",
+    "explanation": "The directory costs 8, the bodies cost 32 and the header costs 4. Reusing slot 1 leaves 20 bytes for the new body."
+  },
+  "starter": "def capacity(lengths):\n    raise NotImplementedError(\"Add rule 7 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(capacity(*args), separators=(\",\", \":\")))",
+  "hint": "Compute the occupied bytes for the existing page first. A hole changes the price of the next directory entry.",
+  "why": "With n slots the free gap is `64 − 4 − 2n − sum(lengths)`. Reusing a hole leaves the directory width fixed. Appending a slot consumes two more bytes. Clamping at zero gives a safe budget when the directory cannot grow.",
+  "solutions": [
+    {
+      "title": "Deduct the cost of a new address",
+      "note": "A scan for the first hole and one sum suffice. The directory has at most thirty entries.",
+      "code": "def capacity(lengths):\n    gap = 64 - 4 - 2 * len(lengths) - sum(lengths)\n    if 0 in lengths:\n        return [lengths.index(0), gap]\n    return [len(lengths), max(0, gap - 2)]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(capacity(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `capacity`. In the lab, examine a page with a hole and one without. Compare inserting a six-byte record into each when the gap is exactly six. Sketch the slot and body areas after either choice.",
+  "cases": [
+    [
+      "[[]]",
+      "[0,58]"
+    ],
+    [
+      "[[0]]",
+      "[0,58]"
+    ],
+    [
+      "[[6]]",
+      "[1,50]"
+    ],
+    [
+      "[[25,25]]",
+      "[2,4]"
+    ],
+    [
+      "[[0,0,25,25]]",
+      "[0,2]"
+    ],
+    [
+      "[[12,12,12,12]]",
+      "[4,2]"
+    ],
+    [
+      "[[8,8,8,8,8,8]]",
+      "[6,0]"
+    ],
+    [
+      "[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]",
+      "[0,0]"
+    ],
+    [
+      "[[10,0,0,8]]",
+      "[1,34]"
+    ],
+    [
+      "[[18,18,18]]",
+      "[3,0]"
+    ]
+  ]
+}

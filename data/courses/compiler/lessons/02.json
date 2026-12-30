@@ -1,0 +1,77 @@
+{
+  "unit": 1,
+  "title": "Read an entire numeral",
+  "goal": "Recognize a maximal run of digits without losing its original spelling or starting offset.",
+  "sections": [
+    {
+      "title": "Move a cursor by a variable distance",
+      "body": "A compiler first groups characters into useful pieces called tokens. The sequence `123` represents one integer, so stop reading it only when another character cannot belong to that same numeral. A scanner is the part of a compiler that produces these pieces.\n\nA loop over individual characters works well for fixed-size actions. To consume several at once, use a cursor you advance yourself. The Python example below measures a run of dots at the start of a string. The test on the index must come first. If it fails, Python skips the right side of `and` and avoids reading past the end.",
+      "code": "text = \"....end\"\ni = 0\nwhile i < len(text) and text[i] == \".\":\n    i += 1\nprint(i, text[i:])",
+      "caption": "The output is `4 end`. Replace the text with four dots. Now i reaches the length itself, which is a useful stopping position even though it is no longer a valid index."
+    },
+    {
+      "title": "Spelling and value have different jobs",
+      "body": "Grouping a run gives two useful positions. Remember its start before advancing. The cursor afterward is the first position outside the run, so the slice `text[start:i]` gives exactly the spelling and its length is `i - start`. This half-open interval convention keeps adjacent tokens from sharing a character.\n\nA programmer might type `007`. For arithmetic we need 7, but a diagnostic should highlight all three digits. Preserve the spelling until the parser decides how to use it. Python’s `int` accepts a string of decimal digits with leading zeros. A test such as `\"0\" <= c <= \"9\"` recognizes the ASCII digits in our language.",
+      "code": "text = \"box007!\"\nstart = 3\nend = 6\nword = text[start:end]\nprint(word, int(word), end - start)",
+      "caption": "The printed line is `007 7 3`. The exclamation mark at position 6 stays outside the slice. In a scanner, that character becomes the starting point of the next decision."
+    }
+  ],
+  "task": "Find every maximal digit run on a line. Ignore all characters outside those runs. This is a focused exercise in number scanning, so even the digits inside a name count here. The complete scanner later gives names their own rule.",
+  "input": "One line of 1 through 512 printable ASCII characters. Each consecutive run of decimal digits contains at most 12 digits.",
+  "output": "For each run in source order, print its zero-based start, exact spelling and decimal value on one line, separated by single spaces. If there are no runs print `EMPTY`.",
+  "sample": {
+    "input": "t12 + 007x5",
+    "output": "1 12 12\n6 007 7\n10 5 5",
+    "explanation": "The runs begin at offsets 1, 6 and 10. The second run keeps its leading zeros in the middle column while its value is 7."
+  },
+  "starter": "import sys\n\nsource = sys.stdin.readline().rstrip(\"\\n\")\ni = 0\nrows = []\n# Advance i through one digit run or one ignored character each time.\nprint(*rows or [\"EMPTY\"], sep=\"\\n\")",
+  "hint": "A non-digit should advance by one. A digit should begin an inner loop that advances to the first non-digit. Avoid advancing again after that loop.",
+  "why": "At every outer iteration the cursor points at the first unprocessed character. A non-digit cannot begin a required run. From a digit the inner loop stops at the exact end of the maximal run, so it reports that run once. All characters are consumed in order. Both loop paths make progress.",
+  "solutions": [
+    {
+      "title": "Walk disjoint intervals",
+      "note": "The scan takes linear time. Each input character participates in at most a constant number of tests.",
+      "code": "import sys\n\nsource = sys.stdin.readline().rstrip(\"\\n\")\ni = 0\nrows = []\nwhile i < len(source):\n    if not \"0\" <= source[i] <= \"9\":\n        i += 1\n        continue\n    start = i\n    while i < len(source) and \"0\" <= source[i] <= \"9\":\n        i += 1\n    word = source[start:i]\n    rows.append(f\"{start} {word} {int(word)}\")\nprint(\"\\n\".join(rows) or \"EMPTY\")"
+    },
+    {
+      "title": "Ask for all digit matches",
+      "note": "Python’s regular-expression iterator reports each non-overlapping match and its starting position. Here it is appropriate to skip unmatched text because this exercise explicitly ignores it.",
+      "code": "import re\nimport sys\n\nrows = []\nfor match in re.finditer(r\"[0-9]+\", sys.stdin.readline()):\n    word = match.group()\n    rows.append(f\"{match.start()} {word} {int(word)}\")\nprint(\"\\n\".join(rows) or \"EMPTY\")"
+    }
+  ],
+  "build": "Add a maximum literal value of 1000000 for your future scanner. Verify that 000001 is legal, while 1000001 triggers a diagnostic at its first digit. Keep the spelling for the next stage.",
+  "cases": [
+    [
+      "0",
+      "0 0 0"
+    ],
+    [
+      "print fee;",
+      "EMPTY"
+    ],
+    [
+      "123456789012",
+      "0 123456789012 123456789012"
+    ],
+    [
+      "x-9-8",
+      "2 9 9\n4 8 8"
+    ],
+    [
+      "a000b4",
+      "1 000 0\n5 4 4"
+    ],
+    [
+      "  001 ?",
+      "2 001 1"
+    ],
+    [
+      "9x8x7",
+      "0 9 9\n2 8 8\n4 7 7"
+    ],
+    [
+      "000000000000+1",
+      "0 000000000000 0\n13 1 1"
+    ]
+  ]
+}

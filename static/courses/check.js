@@ -88,6 +88,8 @@ const CourseCheck = (() => {
     ];
     if (course === 'assembly') examples.unshift(['Assembly with runner.py', 'python3 runner.py solution.s', '']);
     if (course === 'arcade') examples.unshift(['Project kit', 'node run.js ' + number, '']);
+    if (course === 'database') examples.unshift(['Project kit', 'python3 run.py ' + number, '']);
+    if (course === 'emulator' && number === 30) examples.unshift(['Project kit', 'python3 replay.py', '']);
     const primary = examples.findIndex(([, run]) => run === runCommand);
     if (primary > 0) examples.unshift(...examples.splice(primary, 1));
     for (const [name, run, compile] of examples) {

@@ -22,6 +22,7 @@
     "output": "2 X",
     "explanation": "The first row agrees. In row 2 both X and C differ. X occurs first in the comparison order."
   },
+  "starter": "def read_trace(count):\n    return [tuple(map(int, input().split())) for _ in range(count)]\n\nn, m = map(int, input().split())\nexpected = read_trace(n)\nobserved = read_trace(m)\nfields = [\"PC\", \"A\", \"X\", \"C\"]\n# Compare the traces. Include the case where one or both are empty.",
   "hint": "Inspect the common prefix before comparing lengths. The two traces may already disagree before one of them ends.",
   "why": "Row-major order, then field order, is the required priority. Stopping at the first unequal pair therefore returns the earliest difference. Once the common length has been exhausted, unequal lengths imply that the very next row is missing.",
   "build": "Write a trace adapter around Machine.step. Inject an error by advancing PC twice on a jump. Save both traces and confirm the tool points to the jump itself. Then introduce a store error and extend your trace until the first wrong write is visible.",

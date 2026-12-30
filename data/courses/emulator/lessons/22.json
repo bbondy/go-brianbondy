@@ -22,6 +22,7 @@
     "output": "WAIT 3 6 8",
     "explanation": "Each KEY replaces A. The first frame uses three attempts. Later frames jump back before reading the new sample, so they use four. The last adds five to three."
   },
+  "starter": "frames, budget = map(int, input().split())\nrom = bytes.fromhex(input())\nrecording = list(map(int, input().split()))\npc = a = 0\nfor frame, keys in enumerate(recording, 1):\n    # Run the frame and decide whether another frame should start.\n    pass\n# Print status, frame, pc and a.",
   "hint": "Keep the guest registers outside both loops. A WAIT ends only the inner loop. A LIMIT, STOP or FAULT ends the replay.",
   "why": "Each iteration of the outer loop starts exactly one frame and supplies one stable mask. The inner loop returns the first event, or LIMIT if none occurs. The advanced PC survives WAIT, so the following frame resumes at the right instruction. Each frame consumes at most B attempts.",
   "build": "Implement frame in machine.py and complete the WAIT instruction. Run Tests.test_display. Use a budget of 8 on the first Sweep frame and 8 on the second. Explain why the second needs one extra attempt to reach WAIT.",

@@ -22,6 +22,7 @@
     "output": "4 1",
     "explanation": "SHL drops the leading one, leaving A = 2 and C = 1. OR with 4 gives 6. XOR with 2 clears bit 1. Neither logical operation changes C."
   },
+  "starter": "a, carry = map(int, input().split())\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    # Implement each logic and shift instruction.\n    pass\nprint(a, carry)",
   "hint": "Use a table with one row per opcode and columns for writes to A and C. A blank in the C column means keep the previous value.",
   "why": "Every mask instruction transforms the eight positions independently and leaves C unchanged. For shifts, the outgoing bit is in position 7 or 0 of the original A. Computing it first and inserting a zero at the opposite end gives exactly one logical shift.",
   "build": "Add all five opcodes. For every input byte, run SHL followed by SHR. Show that the result is the initial byte with its top bit cleared. Explain why looking at the final C cannot recover that top bit.",

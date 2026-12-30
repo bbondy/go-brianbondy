@@ -1,0 +1,68 @@
+{
+  "unit": 1,
+  "title": "A line in either direction",
+  "goal": "Sample a segment without skipping rows or columns, even when it is steep.",
+  "sections": [
+    {
+      "title": "One parameter moves two coordinates",
+      "body": "Let `t` run from zero to one. The expression `a+(b-a)t` starts at a and ends at b. It gives a point halfway between at `t=0.5`. Apply it to x and y with the same t and the result moves on a straight line. This is linear interpolation.\n\nWhen both endpoints lie on the integer grid, choose as many steps as the larger absolute change. The faster coordinate then advances exactly one unit per step. Neither coordinate can jump over a complete pixel.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i=0; i<=3; ++i) {\n        double t = double(i)/3;\n        cout << 1+6*t << ' ' << 8-3*t << '\\n';\n    }\n}",
+      "caption": "The four samples are (1,8), (3,7), (5,6), (7,5). Three steps still skip columns here. Six would visit them all."
+    },
+    {
+      "title": "Round a ratio exactly",
+      "body": "For n steps and nonnegative endpoints, the position at step i is `((n-i)a+ib)/n`. Let the numerator be S. Dividing `2S+n` by `2n` with integer division rounds to nearest, with ties going up. This avoids a half step drifting just below 0.5 in floating point.\n\nCoincident endpoints need special care. The segment is a single sample. Print it once and skip division.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n=4;\n    for (int i=0; i<=n; ++i) {\n        int s=(n-i)*5+i*3;\n        cout << (2*s+n)/(2*n) << '\\n';\n    }\n}",
+      "caption": "Moving from 5 to 3 visits 5, 5, 4, 4, 3. Both halves round toward the larger integer."
+    }
+  ],
+  "task": "List the pixels of a wireframe edge. Use `N=max(|x1-x0|,|y1-y0|)` equal steps. Include both endpoints in traversal order, or the single endpoint for a zero-length segment.",
+  "input": "Four integers `x0 y0 x1 y1` between 0 and 40.",
+  "output": "Print one `x y` pair per line, rounding each coordinate to nearest with halves up.",
+  "sample": {
+    "input": "1 1 3 5",
+    "output": "1 1\n2 2\n2 3\n3 4\n3 5",
+    "explanation": "Four vertical steps sample x at 1, 1.5, 2, 2.5 and 3."
+  },
+  "starter": "#include <iostream>\n#include <algorithm>\n#include <cstdlib>\nusing namespace std;\n\nint main() {\n    int a,b,c,d;\n    cin >> a >> b >> c >> d;\n    int n=max(abs(c-a),abs(d-b));\n    // Include step n. Handle n=0 separately.\n}",
+  "hint": "Reuse the same interpolation function for both axes.",
+  "why": "On the dominant axis the numerator is a multiple of N and the quotient changes by one each step. Consecutive samples are therefore distinct. Reversing the input replaces i with N−i and exactly reverses the list.",
+  "solutions": [
+    {
+      "title": "Weighted integer endpoints",
+      "note": "One constant-time calculation per coordinate per sample.",
+      "code": "#include <iostream>\n#include <algorithm>\n#include <cstdlib>\nusing namespace std;\n\nint main() {\n    int a,b,c,d;\n    cin >> a >> b >> c >> d;\n    int n=max(abs(c-a),abs(d-b));\n    for (int i=0; i<=n; ++i) {\n        auto at = [&](int x,int y) {\n            if (!n) return x;\n            return (2*((n-i)*x+i*y)+n)/(2*n);\n        };\n        cout << at(a,c) << ' ' << at(b,d) << '\\n';\n    }\n}"
+    }
+  ],
+  "build": "Implement `line` in the kit. Endpoints there may lie outside the frame. Use `floor(value+0.5)` for negative values and reject each invalid index. Draw a triangle outline in a 32 × 24 frame.",
+  "cases": [
+    [
+      "0 0 0 0",
+      "0 0"
+    ],
+    [
+      "1 2 4 2",
+      "1 2\n2 2\n3 2\n4 2"
+    ],
+    [
+      "4 3 4 1",
+      "4 3\n4 2\n4 1"
+    ],
+    [
+      "4 1 0 3",
+      "4 1\n3 2\n2 2\n1 3\n0 3"
+    ],
+    [
+      "39 40 40 39",
+      "39 40\n40 39"
+    ],
+    [
+      "0 3 3 2",
+      "0 3\n1 3\n2 2\n3 2"
+    ],
+    [
+      "3 5 1 1",
+      "3 5\n3 4\n2 3\n2 2\n1 1"
+    ]
+  ]
+}

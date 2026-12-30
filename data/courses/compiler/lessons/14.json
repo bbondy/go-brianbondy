@@ -1,0 +1,88 @@
+{
+  "unit": 3,
+  "title": "Audit declarations and uses",
+  "goal": "Create a symbol table and find the first invalid name event.",
+  "sections": [
+    {
+      "title": "A declaration changes what later code may say",
+      "body": "A parser can recognize the shape of `set score = 3;` without knowing whether score exists. The next pass asks that question. This is a semantic check, a rule about what an otherwise well-formed program means. Our language requires a previous top-level declaration for every read or update.\n\nMaintain a symbol table that records the names you have already introduced. In a language with types, each name might also have a declared type. In our first pass a set is enough for membership. A dictionary can additionally remember the source line of the declaration, which makes duplicate-name errors more useful.",
+      "code": "introduced = {}\nfor line, name in enumerate([\"p\", \"q\", \"p\"], 1):\n    if name in introduced:\n        print(name, \"first seen at\", introduced[name])\n    else:\n        introduced[name] = line",
+      "caption": "The second appearance of p reports its original line 1. Keeping the first declaration makes the diagnostic actionable."
+    },
+    {
+      "title": "Choose when a name becomes visible",
+      "body": "In Chalk, a declaration checks its value before the new name becomes available. The statement `let x = x + 1;` therefore tries to read an unknown x. A later `set x = x + 1;` is fine once x has been introduced. The right side sees the previous binding.\n\nTo isolate this timing rule, turn the tree into a small log of events. Record a read whenever an expression uses a name. For a declaration, record reads from the initializer before recording its definition. A write changes a variable’s value but cannot create a new binding. These events describe the source text, so they can be inspected without actually running the program.",
+      "table": [
+        [
+          "Source",
+          "Events in order"
+        ],
+        [
+          "let a = 3;",
+          "DEF a"
+        ],
+        [
+          "let b = a;",
+          "READ a, DEF b"
+        ],
+        [
+          "set b = a + b;",
+          "READ a, READ b, WRITE b"
+        ],
+        [
+          "print b;",
+          "READ b"
+        ]
+      ]
+    }
+  ],
+  "task": "Check an ordered event log for a flat program. `DEF` introduces a new name, `READ` requires an existing name and `WRITE` updates an existing name. Report the first problem, or the number of distinct names if the whole log is legal.",
+  "input": "An integer n between 1 and 100 on the first line, then n lines of `event name`. Every event is DEF, READ or WRITE and each name has a valid non-keyword spelling.",
+  "output": "Print `DUPLICATE i` for a repeated definition or `UNKNOWN i` for an undeclared read or write. Count event lines from 1, excluding the count. If no error occurs print `OK k` where k is the number of declared names.",
+  "sample": {
+    "input": "5\nDEF a\nREAD a\nDEF b\nWRITE c\nDEF c",
+    "output": "UNKNOWN 4",
+    "explanation": "Events 1 through 3 leave a and b in the table. The write to c occurs before its definition. A later definition cannot repair that earlier use."
+  },
+  "starter": "n = int(input())\nnames = set()\nfor i in range(1, n + 1):\n    event, name = input().split()\n    # Check membership before changing the set.",
+  "hint": "Is the name already known? The required answer to that question depends on whether the event creates a name or uses one.",
+  "why": "Immediately before event i the set contains exactly the declarations from legal earlier events. A DEF succeeds only on an absent name and adds it once. The other events require membership without modifying the set. Stopping on the first failed condition gives the earliest error and preserves the count of unique legal declarations.",
+  "solutions": [
+    {
+      "title": "Visit events in order",
+      "note": "A set handles membership and gives the success count directly. Python’s loop else runs only if no break occurred.",
+      "code": "n = int(input())\nknown = set()\nfor i in range(1, n + 1):\n    op, name = input().split()\n    if op == \"DEF\":\n        if name in known:\n            print(\"DUPLICATE\", i)\n            break\n        known.add(name)\n    elif name not in known:\n        print(\"UNKNOWN\", i)\n        break\nelse:\n    print(\"OK\", len(known))"
+    }
+  ],
+  "build": "In a scratch version, store each original declaration offset in a dictionary. For a duplicate show both locations. For an unknown read suggest a similar existing spelling only as an optional message outside the checker output.",
+  "cases": [
+    [
+      "1\nDEF p",
+      "OK 1"
+    ],
+    [
+      "1\nREAD p",
+      "UNKNOWN 1"
+    ],
+    [
+      "1\nWRITE q",
+      "UNKNOWN 1"
+    ],
+    [
+      "3\nDEF n\nWRITE n\nREAD n",
+      "OK 1"
+    ],
+    [
+      "4\nDEF a\nDEF b\nDEF a\nREAD z",
+      "DUPLICATE 3"
+    ],
+    [
+      "3\nREAD a\nDEF a\nDEF a",
+      "UNKNOWN 1"
+    ],
+    [
+      "3\nDEF a\nDEF a1\nREAD a",
+      "OK 2"
+    ]
+  ]
+}

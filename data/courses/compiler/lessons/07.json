@@ -1,0 +1,73 @@
+{
+  "unit": 2,
+  "title": "Represent a value as a tree",
+  "goal": "Build the first expression nodes and encode a chain of unary operations.",
+  "sections": [
+    {
+      "title": "Keep meaning and drop punctuation",
+      "body": "An abstract syntax tree, or AST, is a description of what a program says. It keeps the operator and the things the operator acts on. A value that has no children is a leaf. For instance, the Chalk number `007` can become the integer 7 and the name `hours` can become the string `\"hours\"`. An integer and a string are different kinds of leaves.\n\nAn operator that acts on one value is unary. We’ll represent the negative of hours by the two-element list `[\"neg\",\"hours\"]`. The string at the start is a tag. The remaining element is its child. More complicated expressions can appear as children too. A double negative can be represented without evaluating it.\n\nUse compact JSON so different languages can compare the same tree. A Python list becomes a JSON array. Strings use double quotes. Integers stay numeric. This example builds a tree for two imaginary text operations, then serializes it.",
+      "code": "import json\n\nnode = \"hello\"\nnode = [\"uppercase\", node]\nnode = [\"quote\", node]\nprint(json.dumps(node, separators=(\",\", \":\")))",
+      "caption": "The output is `[\"quote\",[\"uppercase\",\"hello\"]]`. The outer operation receives the entire result of the inner one. Both operations are still visible in the data."
+    },
+    {
+      "title": "Let a rule refer to itself",
+      "body": "A unary expression can be a leaf or a minus followed by another unary expression. That definition is recursive. The smaller subproblem has the same shape as the original. A recursive function needs a base case that returns without making another call. It also needs a way to reach that case.\n\nHere is a recursive data builder for shipping boxes. At each level it puts the rest of the package inside another box. The input gets smaller on every call. Think of the number of remaining prefix signs as an analogous measure when reading a Chalk expression.",
+      "code": "def package(count):\n    if count == 0:\n        return \"gift\"\n    return [\"box\", package(count - 1)]\n\n\nprint(package(2))",
+      "caption": "The returned list has a box containing another box containing the gift. A parser can consume one token before asking for the rest of the unary expression."
+    }
+  ],
+  "task": "Parse an expression containing zero or more leading minus signs followed by one unsigned decimal numeral or one name. The signs and the final leaf are supplied as separate tokens. Preserve every negation in the tree. Do not simplify pairs of minus signs.",
+  "input": "One line of space-separated tokens. There are at most 40 minus tokens. The last token is a Chalk name such as `n2` or a numeral from 0 through 1000000 with optional leading zeros. A valid leaf is guaranteed.",
+  "output": "Print one compact JSON value. Use a number for an integer, a string for a name and `[\"neg\",child]` for each minus. Do not add spaces.",
+  "sample": {
+    "input": "- - 007",
+    "output": "[\"neg\",[\"neg\",7]]",
+    "explanation": "The final token becomes the number 7. The nearer minus wraps it first, then the outer minus wraps that node."
+  },
+  "starter": "import json\n\nwords = input().split()\n# Convert the last token into a leaf, then build its parents.\ntree = words[-1]\nprint(json.dumps(tree, separators=(\",\", \":\")))",
+  "hint": "Read the leaf at the right edge first. Add one enclosing node for each sign working back to the left, or make one recursive call after each sign.",
+  "why": "A numeral contains only digits and becomes an integer even when the source had leading zeros. Any other guaranteed leaf is a name and remains a string. Each earlier minus owns the entire expression after it. Wrapping the leaf from right to left therefore puts the first sign at the root.",
+  "solutions": [
+    {
+      "title": "Wrap one node per sign",
+      "note": "This loop constructs the exact tree without needing a recursive parser yet.",
+      "code": "import json\n\nwords = input().split()\nlast = words[-1]\ntree = int(last) if last.isdigit() else last\nfor sign in reversed(words[:-1]):\n    tree = [\"neg\", tree]\nprint(json.dumps(tree, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Read the rule recursively",
+      "note": "One call consumes one token. The leaf ends the recursion and the returning calls create the enclosing nodes.",
+      "code": "import json\n\ntokens = iter(input().split())\n\n\ndef unary():\n    word = next(tokens)\n    if word == \"-\":\n        return [\"neg\", unary()]\n    return int(word) if word.isdigit() else word\n\n\nprint(json.dumps(unary(), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Add one more tag for an imaginary absolute-value operator in a scratch parser. Draw trees for absolute-value-of-negative and negative-of-absolute-value. Which should be the root in each case? Keep the original Chalk grammar in your project.",
+  "cases": [
+    [
+      "0",
+      "0"
+    ],
+    [
+      "count_1",
+      "\"count_1\""
+    ],
+    [
+      "- x",
+      "[\"neg\",\"x\"]"
+    ],
+    [
+      "- - - 2",
+      "[\"neg\",[\"neg\",[\"neg\",2]]]"
+    ],
+    [
+      "0003",
+      "3"
+    ],
+    [
+      "- 0",
+      "[\"neg\",0]"
+    ],
+    [
+      "- - ifx",
+      "[\"neg\",[\"neg\",\"ifx\"]]"
+    ]
+  ]
+}

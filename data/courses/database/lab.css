@@ -1,0 +1,217 @@
+.course-lab .seed * {
+  box-sizing: border-box;
+}
+.course-lab .seed [hidden] {
+  display: none;
+}
+.course-lab .seed .seed-panel {
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: clamp(12px, 2.6vw, 22px);
+  margin: 20px 0;
+  background: var(--panel-bg);
+  min-width: 0;
+}
+.course-lab .seed .seed-row,
+.course-lab .seed .seed-actions,
+.course-lab .seed .seed-query,
+.course-lab .seed .seed-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.course-lab .seed .seed-row {
+  justify-content: space-between;
+}
+.course-lab .seed .seed-actions,
+.course-lab .seed .seed-key,
+.course-lab .seed .seed-query {
+  margin: 12px 0;
+}
+.course-lab .seed .seed-query {
+  align-items: end;
+}
+.course-lab .seed .seed-query label {
+  margin: 0;
+  max-width: 150px;
+}
+.course-lab .seed button:not(.btn) {
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.course-lab .seed button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.course-lab .seed button:hover:enabled {
+  border-color: var(--accent-color);
+}
+.course-lab .seed :is(button, input, select):focus-visible {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 2px;
+}
+.course-lab .seed .seed-edit {
+  margin-top: 14px;
+  border-top: 1px solid var(--panel-border);
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 8px;
+}
+.course-lab .seed .seed-edit .seed-actions,
+.course-lab .seed .seed-edit small {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.course-lab .seed .seed-edit label {
+  min-width: 0;
+}
+.course-lab .seed .seed-edit input,
+.course-lab .seed .seed-query input {
+  display: block;
+  margin-top: 4px;
+}
+.course-lab .seed .seed-panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.course-lab .seed .seed-panes > * {
+  min-width: 0;
+}
+.course-lab .seed .seed-panes pre {
+  line-height: 1.55;
+  margin: 8px 0;
+  min-height: 90px;
+  max-height: 210px;
+  overflow: auto;
+}
+.course-lab .seed .seed-panes u {
+  text-underline-offset: 3px;
+  color: var(--accent-color);
+  text-decoration-thickness: 2px;
+}
+.course-lab .seed .seed-missing {
+  color: var(--ink-soft);
+}
+.course-lab .seed .seed-scroll {
+  min-width: 0;
+  max-height: 295px;
+  overflow: auto;
+}
+.course-lab .seed .seed-scroll table {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  margin-top: 8px;
+}
+.course-lab .seed .seed-scroll :is(th, td) {
+  white-space: nowrap;
+  text-align: left;
+}
+.course-lab .seed .seed-scroll td button {
+  min-width: 36px;
+  padding: 5px 8px;
+  font: 650 0.86rem var(--mono);
+}
+.course-lab .seed .seed-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.course-lab .seed .seed-checkbox input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.course-lab .seed .seed-row select {
+  width: auto;
+}
+.course-lab .seed .seed-meta,
+.course-lab .seed .seed-status,
+.course-lab .seed .seed-row strong,
+.course-lab .seed .seed-change {
+  color: var(--accent-color);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.course-lab .seed .seed-status:empty {
+  display: none;
+}
+.course-lab .seed .seed-leaves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.course-lab .seed .seed-leaves > div {
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  font: 0.87rem/1.5 var(--mono);
+}
+.course-lab .seed .seed-leaves .seed-current {
+  background: var(--accent-soft);
+  border-color: var(--accent-color);
+}
+.course-lab .seed .seed-key span {
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.course-lab .seed .seed-bytes {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+}
+.course-lab .seed .seed-bytes button {
+  min-width: 0;
+  font: 650 0.84rem var(--mono);
+  padding: 8px 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+.course-lab .seed .seed-bytes button[aria-pressed="true"] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.course-lab .seed .seed-key .seed-head,
+.course-lab .seed .seed-bytes button.seed-head {
+  color: var(--panel-bg);
+  background: var(--accent-color);
+}
+.course-lab .seed .seed-key .seed-dir,
+.course-lab .seed .seed-bytes button.seed-dir {
+  color: var(--accent-color);
+  background: var(--accent-soft);
+}
+.course-lab .seed .seed-key .seed-free,
+.course-lab .seed .seed-bytes button.seed-free {
+  background: var(--bg-color);
+  color: var(--ink-soft);
+}
+.course-lab .seed .seed-key .seed-body,
+.course-lab .seed .seed-bytes button.seed-body {
+  background: color-mix(in srgb, var(--heading-color) 13%, var(--panel-bg));
+  color: var(--heading-color);
+}
+.course-lab .seed .seed-readout {
+  margin: 10px 0;
+  font: 0.84rem/1.5 var(--mono);
+}
+@media (max-width: 500px) {
+  .course-lab .seed .seed-edit {
+    grid-template-columns: 1fr 1fr;
+  }
+  .course-lab .seed .seed-edit label:nth-child(3) {
+    grid-column: span 2;
+  }
+  .course-lab .seed .seed-bytes button {
+    font-size: 0.74rem;
+  }
+}

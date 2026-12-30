@@ -1,0 +1,558 @@
+[
+  {
+    "prompt": "What appears in the output as soon as you finish the fifth instruction?",
+    "choices": [
+      [
+        "18",
+        "The first instruction puts 18 in a0. The third changes it before the print service runs."
+      ],
+      [
+        "14",
+        "The third instruction subtracts four from the current 18. Choosing service 1 leaves that result untouched."
+      ],
+      [
+        "1",
+        "The print service number goes in a7. The service prints the contents of a0."
+      ]
+    ],
+    "answer": 1,
+    "code": "addi a0, zero, 18\naddi a7, zero, 1\naddi a0, a0, -4\naddi zero, zero, 9\necall"
+  },
+  {
+    "prompt": "The input is `27 8`. What does t1 contain after the final instruction?",
+    "choices": [
+      [
+        "19",
+        "The copy in t0 preserves 27 while the second ecall changes a0 to 8. The subtraction uses 27 − 8."
+      ],
+      [
+        "−19",
+        "This would be a0 minus t0. SUB reads its first source as the left operand."
+      ],
+      [
+        "0",
+        "A copy stores a separate value. Changing a0 during the second read leaves t0 alone."
+      ]
+    ],
+    "answer": 0,
+    "code": "li a7, 5\necall\nmv t0, a0\necall\nsub t1, t0, a0"
+  },
+  {
+    "prompt": "If a0 starts at 9, which multiple of the original value ends up in t2?",
+    "choices": [
+      [
+        "3 times",
+        "The middle line does produce three copies. The last line adds another two."
+      ],
+      [
+        "6 times",
+        "Doubling t1 would produce six copies. Here the second source of the final add is t0."
+      ],
+      [
+        "5 times",
+        "t0 holds 18, t1 holds 27, and their sum is 45. The original a0 remains 9."
+      ]
+    ],
+    "answer": 2,
+    "code": "add t0, a0, a0\nadd t1, t0, a0\nadd t2, t1, t0"
+  },
+  {
+    "prompt": "Registers t0 and t1 contain −4 and 2. Which pair appears in a0 and a1?",
+    "choices": [
+      [
+        "1 and 1",
+        "Only the first comparison sees a negative number. The second treats the same pattern as a large unsigned value."
+      ],
+      [
+        "1 and 0",
+        "Signed −4 is below 2. The unsigned reading of that word is 4294967292, which is above 2."
+      ],
+      [
+        "0 and 1",
+        "The u suffix on sltu selects the unsigned interpretation. The first instruction uses signed order."
+      ]
+    ],
+    "answer": 1,
+    "code": "slt a0, t0, t1\nsltu a1, t0, t1"
+  },
+  {
+    "prompt": "A row selector contains −2 in a0. What value does the combined flag in t2 have?",
+    "choices": [
+      [
+        "2",
+        "Comparison instructions produce only zero or one. OR combines these two single-bit results."
+      ],
+      [
+        "0",
+        "The unsigned test fails, but OR needs only one of its inputs to be true."
+      ],
+      [
+        "1",
+        "The signed test succeeds while the unsigned test fails. OR combines 1 and 0 into 1."
+      ]
+    ],
+    "answer": 2,
+    "code": "slti t0, a0, 4\nsltiu t1, a0, 4\nor t2, t0, t1"
+  },
+  {
+    "prompt": "A four-switch panel starts at `0101`. What remains after these two operations?",
+    "choices": [
+      [
+        "`0010`",
+        "OR first makes 0111. XOR then flips positions 0 and 2, leaving only position 1 on."
+      ],
+      [
+        "`0111`",
+        "That is the value immediately after OR. XOR changes every position selected by the second mask."
+      ],
+      [
+        "`0000`",
+        "The two ones from the original state disappear, but the bit just forced on by OR remains."
+      ]
+    ],
+    "answer": 0,
+    "code": "ori a0, a0, 0b0010\nxori a0, a0, 0b0101"
+  },
+  {
+    "prompt": "If a0 holds `0b11100101`, which decimal integer reaches t1?",
+    "choices": [
+      [
+        "57",
+        "57 is the entire shifted value. The mask keeps only its two least significant bits."
+      ],
+      [
+        "1",
+        "The logical shift gives 00111001. Only its last two bits, 01, survive the mask."
+      ],
+      [
+        "3",
+        "The top two bits of the original word are 11. This code selects bits 3 and 2 instead."
+      ]
+    ],
+    "answer": 1,
+    "code": "srli t0, a0, 2\nandi t1, t0, 3"
+  },
+  {
+    "prompt": "Which hexadecimal constant does this pair of real instructions create?",
+    "choices": [
+      [
+        "`0x3008`",
+        "That value would use a positive adjustment of eight. The instruction subtracts eight."
+      ],
+      [
+        "`0x3ff8`",
+        "The low field ff8 encodes −8 when interpreted as a signed immediate. It borrows from the upper part."
+      ],
+      [
+        "`0x2ff8`",
+        "The upper instruction creates 0x3000. Moving eight below this boundary gives 0x2ff8."
+      ]
+    ],
+    "answer": 2,
+    "code": "lui t0, 3\naddi t0, t0, -8"
+  },
+  {
+    "prompt": "The low four bits of a0 are `1010`. What signed integer is in t1 at the end?",
+    "choices": [
+      [
+        "−6",
+        "The first shift moves that four-bit sign to bit 31. The arithmetic shift copies it back down, producing 10 − 16."
+      ],
+      [
+        "10",
+        "A logical right shift would give 10. The arithmetic shift extends the leading one."
+      ],
+      [
+        "−10",
+        "Signed four-bit values range from −8 to 7. The leading bit carries weight −8 and the remaining 1 contributes 2."
+      ]
+    ],
+    "answer": 0,
+    "code": "slli t0, a0, 28\nsrai t1, t0, 28"
+  },
+  {
+    "prompt": "A register contains the shift count 35. Where does the single one in the original 128 land?",
+    "choices": [
+      [
+        "It disappears.",
+        "A count of 35 stored in a register is reduced to its low five bits. The hardware does not shift this 32-bit word 35 places."
+      ],
+      [
+        "Bit 4, value 16.",
+        "The low five bits of 35 mean a shift of 3. The original one at bit 7 moves to bit 4."
+      ],
+      [
+        "Bit 3, value 8.",
+        "Three is the distance to move. Starting at bit 7 and moving three places reaches bit 4."
+      ]
+    ],
+    "answer": 1,
+    "code": "li t0, 128\nli t1, 35\nsrl a0, t0, t1"
+  },
+  {
+    "prompt": "The two input registers both hold 14. Which value is copied into a0?",
+    "choices": [
+      [
+        "0",
+        "The equality case takes the branch, so the replacement by zero is skipped."
+      ],
+      [
+        "28",
+        "The instructions compare and copy. They never add the two inputs."
+      ],
+      [
+        "14",
+        "The greater-than-or-equal branch includes equality. It jumps directly to the copy."
+      ]
+    ],
+    "answer": 2,
+    "code": "bge t0, t1, done\nli t0, 0\ndone:\nmv a0, t0"
+  },
+  {
+    "prompt": "Assume a0 holds 3. What value reaches t0 after this fragment?",
+    "choices": [
+      [
+        "9",
+        "The nonzero test skips the first assignment. The final unconditional jump skips the second alternative."
+      ],
+      [
+        "5",
+        "The first branch is taken because 3 differs from zero. That makes the assignment of 5 unreachable on this input."
+      ],
+      [
+        "12",
+        "The jump after the assignment of 9 goes straight to the end. The assignment of 12 is skipped."
+      ]
+    ],
+    "answer": 0,
+    "code": "bne a0, zero, change\nli t0, 5\nchange:\nli t0, 9\nj done\nli t0, 12\ndone:\nnop"
+  },
+  {
+    "prompt": "For a starting count of 2, how many times does execution reach the instruction labelled test?",
+    "choices": [
+      [
+        "2",
+        "There are two decrements. The loop must still visit the test once more to notice zero."
+      ],
+      [
+        "3",
+        "The test sees 2, 1 and finally 0. Only the first two visits execute the body."
+      ],
+      [
+        "1",
+        "The jump returns to the test after every decrement. It is not a one-time entry check."
+      ]
+    ],
+    "answer": 1,
+    "code": "li t0, 2\ntest:\nbeq t0, zero, done\naddi t0, t0, -1\nj test\ndone:\nnop"
+  },
+  {
+    "prompt": "An accumulator reads digits 1, 0, 0, 1, 1 in that order. At each step it shifts left one and ORs in the digit. It starts at 0. What is the final decimal value?",
+    "choices": [
+      [
+        "19",
+        "The accumulator visits 1, 2, 4, 9 and 19. The first digit ends in the highest occupied position."
+      ],
+      [
+        "25",
+        "25 corresponds to 11001, which would require the opposite input order."
+      ],
+      [
+        "3",
+        "The number of ones is three, but the accumulator also shifts earlier digits into higher positions."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A loop repeatedly computes `v = v AND (v − 1)`. If the current byte is `01101000`, which byte will the next iteration receive?",
+    "choices": [
+      [
+        "`01100111`",
+        "That is v − 1 before the AND removes the newly created low ones."
+      ],
+      [
+        "`00101000`",
+        "The highest one is unaffected by the borrow. The lowest set position is the one that changes."
+      ],
+      [
+        "`01100000`",
+        "Subtracting one produces 01100111. AND keeps the common high ones and clears the lowest set bit."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "After the word store, which hexadecimal byte sits at address 202?",
+    "choices": [
+      [
+        "`7e`",
+        "The least significant byte goes to the starting address 200."
+      ],
+      [
+        "`42`",
+        "The four bytes at increasing addresses are 7e, 18, 42 and 96. Address 202 selects the third."
+      ],
+      [
+        "`18`",
+        "The byte 18 occupies address 201. A byte offset of two starts one position later."
+      ]
+    ],
+    "answer": 1,
+    "code": "li t0, 0x9642187e\nsw t0, 200(zero)"
+  },
+  {
+    "prompt": "A signed byte and an unsigned byte are loaded from the same location. What values appear in t1 and t2?",
+    "choices": [
+      [
+        "129 and 129",
+        "The high bit of 0x81 is set. The signed load must fill the upper positions with ones."
+      ],
+      [
+        "−127 and −127",
+        "Only lb extends the sign. The lbu instruction always produces a value from 0 to 255."
+      ],
+      [
+        "−127 and 129",
+        "Both operations keep the byte 0x81. Signed extension gives 129 − 256 while zero extension gives 129."
+      ]
+    ],
+    "answer": 2,
+    "code": "li t0, 0x81\nsb t0, 20(zero)\nlb t1, 20(zero)\nlbu t2, 20(zero)"
+  },
+  {
+    "prompt": "A byte-array writer stores six elements starting at address 120 and adds one to the pointer after every store. Which address contains the last element?",
+    "choices": [
+      [
+        "125",
+        "The six element offsets are 0 through 5. The final occupied byte is 120 + 5."
+      ],
+      [
+        "126",
+        "The pointer ends at 126, the first free byte after the array."
+      ],
+      [
+        "140",
+        "A stride of four would put the sixth word there. This is a byte array with stride one."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "The pointer to a word array is one past its last element at address 240. Which address should a backward reader use for its second load?",
+    "choices": [
+      [
+        "236",
+        "Subtracting four reaches the most recent word. The second word needs one more backward step."
+      ],
+      [
+        "232",
+        "Each word occupies four bytes. Two decrements by four take the pointer from 240 to 232."
+      ],
+      [
+        "238",
+        "Subtracting two counts bytes. A word load here would also violate alignment."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Bytes 80 through 83 hold 6, 8, 2, 9. You want to move the last three into addresses 80 through 82. Which source should you copy first to avoid overwriting unread bytes without extra storage?",
+    "choices": [
+      [
+        "83",
+        "Storing its value at 82 now would destroy the original value at 82 before you read it."
+      ],
+      [
+        "82",
+        "Writing to 81 now would overwrite the first required source."
+      ],
+      [
+        "81",
+        "Move 81 to 80 first. This leaves 82 and 83 available, so you can continue upward."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A `jal ra, adjust` instruction is located at byte address 4156. The helper starts at 4200. Which address is in ra just after the call?",
+    "choices": [
+      [
+        "4160",
+        "The link is the calling instruction’s address plus four. The helper returns to that next instruction."
+      ],
+      [
+        "4200",
+        "That is the jump destination in the program counter. The link register holds where to come back."
+      ],
+      [
+        "4156",
+        "Returning there would repeat the call. The saved link points one instruction beyond it."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A top-level caller needs a subtotal after invoking a routine that follows the regular calling convention. Which register can hold the subtotal across the call without a separate save by this caller?",
+    "choices": [
+      [
+        "t3",
+        "Temporary registers may be overwritten by the routine. The caller must protect t3 if it still needs the old value."
+      ],
+      [
+        "a1",
+        "Argument registers are available for work and results in a callee. Their previous contents may disappear."
+      ],
+      [
+        "s4",
+        "The called routine must preserve the caller’s value in each saved register, including s4."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A shift-and-add multiplier has a remaining count of 10, a current quantity of 6 and an accumulated sum of 0. What are those three values after processing the lowest digit?",
+    "choices": [
+      [
+        "5, 12, 6",
+        "The low digit of 10 is zero. Doubling the current quantity is correct, but nothing should enter the sum yet."
+      ],
+      [
+        "5, 12, 0",
+        "The even count contributes nothing at this place. Move to count 5 and quantity 12, preserving the outstanding product of 60."
+      ],
+      [
+        "9, 6, 6",
+        "That is one step of repeated addition. The binary algorithm removes one digit of the count each time."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "An inner routine enters with sp = 4080 and reserves 16 bytes. Where does its instruction `sw ra, 12(sp)` begin writing?",
+    "choices": [
+      [
+        "4076",
+        "The new sp is 4064. Adding the offset 12 places the word at 4076 through 4079, inside this frame."
+      ],
+      [
+        "4092",
+        "That calculation used the incoming stack pointer and would reach an older frame."
+      ],
+      [
+        "4052",
+        "The frame reservation subtracts 16, but the store then adds a positive offset of 12."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Which mask results when two suffixes of eight ones, shifted right by 1 and by 4 respectively, are combined with XOR?",
+    "choices": [
+      [
+        "`01111111`",
+        "This is just the first suffix. The region shared with the second suffix still needs to cancel."
+      ],
+      [
+        "`00001111`",
+        "These are the positions shared by both suffixes. XOR clears every shared one."
+      ],
+      [
+        "`01110000`",
+        "The two suffixes are 01111111 and 00001111. Only the three bits where they disagree survive."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A command uses two bits for the operation, three for y, three for x and eight for data. Which decimal number is added to a command when only y increases by one?",
+    "choices": [
+      [
+        "256",
+        "That changes the field immediately above the eight data bits, which is x."
+      ],
+      [
+        "2048",
+        "There are eleven less significant bits below y. A one in its lowest position has weight 2 to the power 11."
+      ],
+      [
+        "16384",
+        "That is the weight of the lowest operation bit. The y field starts three positions below it."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A command toggles column 2 on row 6, then a row replacement writes 9 to row 6. What value survives in that row?",
+    "choices": [
+      [
+        "9",
+        "A row replacement writes all eight positions. It discards the earlier toggle."
+      ],
+      [
+        "41",
+        "This would preserve the earlier value 32 by ORing in 9. A replacement overwrites the whole row."
+      ],
+      [
+        "32",
+        "The toggle initially sets 32 on a blank row, but the later replacement still executes."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A horizontal line mask is `00111000` and the old display row is `01010001`. Which row results after painting?",
+    "choices": [
+      [
+        "`01101001`",
+        "XOR would erase the position already lit in both patterns. A stroke keeps the overlap lit."
+      ],
+      [
+        "`01111001`",
+        "OR keeps each previously lit position and turns on all the positions in the mask."
+      ],
+      [
+        "`00111000`",
+        "This would replace the old row and erase its outer lights. A stroke adds to it."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A vertical stroke starts on row 3 with length 3. The display begins at byte 256. Which byte address is the exclusive end?",
+    "choices": [
+      [
+        "261",
+        "The visible addresses are 259, 260 and 261. The final address written still lies inside the range."
+      ],
+      [
+        "264",
+        "That is the display’s exclusive end. This short line finishes before reaching it."
+      ],
+      [
+        "262",
+        "The start is 259. Adding three gives the first address that should remain unvisited."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "The controller applies these actions to an initially blank display. What is the final decimal value of row 2?",
+    "choices": [
+      [
+        "72",
+        "Row 2 first gains 64 and then gains 16 and 8. The final toggle removes 16, leaving 64 + 8."
+      ],
+      [
+        "88",
+        "The two strokes produce 88 before the final toggle changes the intersection with column 3."
+      ],
+      [
+        "8",
+        "The horizontal stroke preserves the existing vertical light, so the final row still contains 64 as well."
+      ]
+    ],
+    "answer": 0,
+    "code": "Draw down from (1, 1), length 3\nDraw right from (3, 2), length 2\nToggle (3, 2)"
+  }
+]

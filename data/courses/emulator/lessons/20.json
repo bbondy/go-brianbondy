@@ -64,6 +64,7 @@
     "output": "STOP 4 0 2",
     "explanation": "The two calls push 2 and 6. The inner return jumps to 6 and the outer to 2. STOP at 2 leaves PC at 4."
   },
+  "starter": "budget = int(input())\nrom = bytes.fromhex(input())\npc = peak = 0\nstack = []\nfor _ in range(budget):\n    # Reuse your fetch logic. Update the stack and peak when appropriate.\n    pass\n# Include both the final depth and the largest depth in your report.",
   "hint": "Reuse the stack decisions from the debugger script, but now the previous operation chooses the next PC. Keep peak depth separate from current depth.",
   "why": "Each accepted CALL appends the already advanced return address and increases depth by one. Each accepted RET removes the most recent unmatched call. JMP changes only PC. Consequently the largest successful depth equals the maximum number of simultaneously active calls. The failed ninth push cannot contribute to that maximum.",
   "build": "Make the host print a warning when a successful call leaves only one slot free. Write two cartridges with three calls each, one sequential and one nested. Verify that peak depths are 1 and 3, respectively.",

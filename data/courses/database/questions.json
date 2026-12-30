@@ -1,0 +1,552 @@
+[
+  {
+    "prompt": "Two envelopes called basil have keys 6 and 18. The first has no seeds left. Which edit preserves the fact that the first envelope is still on the shelf?",
+    "choices": [
+      [
+        "Delete key 6",
+        "Deletion removes the envelope from the catalogue. The label of key 18 cannot identify the missing envelope."
+      ],
+      [
+        "Change key 6 to key 0",
+        "The key identifies the packet. Zero is outside the key range and says nothing about the stock."
+      ],
+      [
+        "Keep key 6 and set its stock to 0",
+        "An empty envelope is a present row with zero stock. The two keys keep the envelopes distinct."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A two-byte little-endian field displays as `0a02`. Which decimal number does it store?",
+    "choices": [
+      [
+        "522",
+        "Hex 0a contributes ten units and 02 contributes two groups of 256, giving 522."
+      ],
+      [
+        "2562",
+        "That value uses 0a as the high byte. In this display 0a comes first and is the low byte."
+      ],
+      [
+        "12",
+        "Adding the byte values directly ignores the high byte’s weight of 256."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A packet has a two-byte key, two-byte stock, one-byte label length and the ASCII label `radish`. How much space does its body occupy?",
+    "choices": [
+      [
+        "10 bytes",
+        "The two numbers and six letters cost ten bytes together. The reader also needs the length byte."
+      ],
+      [
+        "11 bytes",
+        "The fixed prefix occupies five bytes and the six letters take six more."
+      ],
+      [
+        "22 bytes",
+        "The hex representation has 22 characters. Two characters display each stored byte."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A reader converts the following hex to bytes. Which slice supplies the label alone?",
+    "choices": [
+      [
+        "`data[4:7]`",
+        "Byte 4 contains the length, so this slice includes a control byte and loses the final letter."
+      ],
+      [
+        "`data[10:16]`",
+        "Those are character offsets in the original hex display. After conversion there are only eight bytes."
+      ],
+      [
+        "`data[5:8]`",
+        "The two integers and the length occupy bytes 0 through 4. The final three bytes spell rye."
+      ]
+    ],
+    "answer": 2,
+    "code": "0c 00 02 00 03 72 79 65"
+  },
+  {
+    "prompt": "A record begins with a nonzero key, stock 9 and a label length of 2. Its remaining bytes are `61 62 63`. Which observation should make the reader reject it?",
+    "choices": [
+      [
+        "There is an extra byte",
+        "Two letters are promised, yet three bytes remain. A single record must account for the entire input."
+      ],
+      [
+        "Stock 9 needs a larger field",
+        "A two-byte unsigned field can represent 9 without any difficulty."
+      ],
+      [
+        "The label contains an uppercase letter",
+        "The three bytes represent lowercase a, b and c. The issue is the number of bytes."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Three oat packets have stocks 0, 4 and 6. One further packet contains 12 rye seeds. What should the oat portion of the report say?",
+    "choices": [
+      [
+        "2 packets, 10 seeds",
+        "Counting only positive stocks overlooks the empty oat envelope."
+      ],
+      [
+        "3 packets, 22 seeds",
+        "The packet count is correct, but the seed total includes rye."
+      ],
+      [
+        "3 packets, 10 seeds",
+        "All oat rows count, and their stocks add to ten. Rye belongs in its own group."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A 64-byte page has six slots. One is empty and the five live bodies use 41 bytes altogether. How many body bytes can the next insert use?",
+    "choices": [
+      [
+        "5",
+        "This would reserve an extra two bytes for a slot. An existing hole already supplies the address."
+      ],
+      [
+        "7",
+        "The header costs 4, the six slots cost 12 and the bodies cost 41. All 7 remaining bytes can be used."
+      ],
+      [
+        "9",
+        "An empty slot has no payload but still occupies two bytes in the directory."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A page has an empty slot between two live records. A student uses `slots.insert(1, new)` to fill it. What breaks?",
+    "choices": [
+      [
+        "The old last record changes slot number",
+        "Insertion shifts the hole and every later element right. An index pointing at the original slot can become stale."
+      ],
+      [
+        "The old first record moves to slot 1",
+        "Entries before the insertion point stay at their original positions."
+      ],
+      [
+        "The hole is filled with no other effect",
+        "Replacing a list entry would fill the hole. Insertion creates an additional entry."
+      ]
+    ],
+    "answer": 0,
+    "code": "slot     0     1      2\nvalue    A    null    B"
+  },
+  {
+    "prompt": "Pack two live bodies of lengths 8 and 11 into a fresh 64-byte page, visiting slots in order. What byte offset does the second slot store?",
+    "choices": [
+      [
+        "53",
+        "This starts eleven bytes before the end of the page, overlapping the already packed first body."
+      ],
+      [
+        "45",
+        "The first body consumes bytes 56 through 63. The next eleven begin at 45 and end just before 56."
+      ],
+      [
+        "8",
+        "That is where free space begins after the four-byte header and two directory entries. Bodies grow from the far end."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A page begins at absolute byte 394 in the file. Slot 3 stores the pair `[42,9]`. Where does the body begin in the file?",
+    "choices": [
+      [
+        "404",
+        "This is the directory entry for slot 3. It contains the address rather than the record body."
+      ],
+      [
+        "445",
+        "Adding the length reaches the first byte after the body. Its start comes nine bytes earlier."
+      ],
+      [
+        "436",
+        "The offset is relative to the page start. Adding 42 to 394 gives 436."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A canonical page layout passes its audit. A bit changes inside a stock field without changing any directory bytes. What can the structural page audit conclude?",
+    "choices": [
+      [
+        "The new stock is incorrect",
+        "The layout audit checks offsets, counts and boundaries. It has no independent copy of the stock."
+      ],
+      [
+        "The page can still pass",
+        "Both stock values can fit the same field. This audit cannot detect every legal-looking data change."
+      ],
+      [
+        "The edge in the header must move",
+        "A different stock value still consumes two bytes. The payload size stays the same."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "The available body capacities of pages 0 through 3 are 25, 8, 15 and 15 bytes. A new body needs 14. Where does best fit put it?",
+    "choices": [
+      [
+        "Page 2",
+        "Pages 2 and 3 each leave just one byte. The lower page number breaks the tie."
+      ],
+      [
+        "Page 0",
+        "Page 0 fits first, but it leaves eleven bytes. This would be a first-fit decision."
+      ],
+      [
+        "Page 3",
+        "The available space is tied with page 2. The earlier page wins that tie."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A batch contains keys 33, 2, 18, 4 and 7. With leaf width two, which keys share the second leaf in numeric order?",
+    "choices": [
+      [
+        "4 and 7",
+        "These straddle the boundary after the first two sorted entries."
+      ],
+      [
+        "18 and 4",
+        "These are the third and fourth arrivals. Bulk loading sorts before making groups."
+      ],
+      [
+        "7 and 18",
+        "Sorting gives 2, 4, 7, 18, 33. The middle group contains the third and fourth keys."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A leaf containing `[11,16,24,29]` splits into `[11,16]` and `[24,29]`. Which directory values replace its old upper bound?",
+    "choices": [
+      [
+        "11 and 24",
+        "Those are the smallest keys. The high-key directory stores the largest in each leaf."
+      ],
+      [
+        "16 and 29",
+        "The first group ends at 16. The second retains the old maximum 29."
+      ],
+      [
+        "16 and 24",
+        "The new boundary is correct for the first leaf. The second must also cover key 29."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A directory has upper bounds `[6,15,31,54]`. Which zero-based leaf could contain key 31?",
+    "choices": [
+      [
+        "Leaf 2",
+        "The matching upper bound belongs to leaf 2. Equality counts as an adequate bound."
+      ],
+      [
+        "Leaf 3",
+        "Choosing the first strictly greater bound would skip an exact match at the end of leaf 2."
+      ],
+      [
+        "Leaf 1",
+        "Leaf 1 ends at 15, so it cannot contain 31."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "The directory routes key 41 to a leaf with keys 39, 44 and 48. What should an exact search return?",
+    "choices": [
+      [
+        "The address stored with 44",
+        "That would answer a next-key query. The leaf contains no exact match."
+      ],
+      [
+        "Page 0, slot 0",
+        "That pair is a legitimate address. It must never be used to signal a missing key."
+      ],
+      [
+        "The empty list",
+        "The candidate leaf has a gap. Once the search reaches 44 it knows key 41 is absent."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "For an inclusive query from 6 through 16, which keys should the leaf scan emit?",
+    "choices": [
+      [
+        "6, 10, 16",
+        "Both endpoints qualify. The first matching leaf contributes 6 and 10, then the next leaf contributes 16."
+      ],
+      [
+        "10 only",
+        "That would exclude both boundary keys. This report includes each endpoint."
+      ],
+      [
+        "6, 10",
+        "The first matching leaf is only the starting place. The next leaf begins with an eligible key."
+      ]
+    ],
+    "answer": 0,
+    "code": "leaf 0    1   4\nleaf 1    6  10\nleaf 2   16  22"
+  },
+  {
+    "prompt": "A label index maps `oat` to keys 5 and 27. Packet 5 changes its label to rye while its stock stays zero. What should happen to the oat posting list?",
+    "choices": [
+      [
+        "It becomes empty",
+        "Only packet 5 changed label. Key 27 remains associated with oat."
+      ],
+      [
+        "It contains only 27",
+        "Remove key 5 from oat and add it under rye. Stock has no effect on label membership."
+      ],
+      [
+        "It keeps both keys",
+        "The label changed. Zero stock does not exempt an envelope from the index."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Why can an engine keep only the last `P` operation for a key when these edits are complete replacements?",
+    "choices": [
+      [
+        "A later put adds its quantity to prior quantities",
+        "Adding quantities would require keeping or combining all contributions. A put sets the final amount."
+      ],
+      [
+        "The largest quantity always wins",
+        "The final entry may deliberately lower the amount. Chronological order controls the value."
+      ],
+      [
+        "Each put describes the entire resulting row",
+        "All earlier assignments to this key are superseded. Other keys can be treated independently."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Key 6 begins with 11 seeds. A writer privately replaces it with 2 and then stages a delete. Before commit, what do the writer and the committed reader see?",
+    "choices": [
+      [
+        "The writer sees no row. The committed reader sees 11.",
+        "The private delete hides the row for the writer while the committed table remains unchanged."
+      ],
+      [
+        "Both readers see no row.",
+        "That would expose the unfinished deletion before the writer decides to commit."
+      ],
+      [
+        "The writer sees 2. The committed reader sees 11.",
+        "The later delete supersedes the draft put. The writer must see both operations in order."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A draft adds a new key and then deletes it. It also renames one existing packet from kale to bean without changing its stock. How many edits belong in the minimal journal difference?",
+    "choices": [
+      [
+        "0",
+        "The stock stayed fixed, but the rename still changes a stored field."
+      ],
+      [
+        "1",
+        "The new key leaves no trace in the final state. One whole-row replacement preserves the rename."
+      ],
+      [
+        "3",
+        "This counts every intermediate instruction. The minimal difference compares the two end states."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Every line below ends in one line feed. How many ASCII bytes does the journal frame occupy?",
+    "choices": [
+      [
+        "13",
+        "This omits the three required line feeds from the visible character count."
+      ],
+      [
+        "15",
+        "This would omit the final line feed. A complete commit needs its terminator too."
+      ],
+      [
+        "16",
+        "The three lines occupy 5, 4 and 7 bytes respectively, including one line feed per line."
+      ]
+    ],
+    "answer": 2,
+    "code": "B 31\nD 5\nC 31 1"
+  },
+  {
+    "prompt": "A byte stream is shown with line feeds written as `\\n`. What remains in the unfinished fragment?",
+    "choices": [
+      [
+        "The string `\"Z\"`",
+        "Two separators close two lines, the second of which is empty. The last letter has no terminator."
+      ],
+      [
+        "An empty string",
+        "There is a Z after the final line feed. It is still waiting for its own terminator."
+      ],
+      [
+        "The string `\"\\nZ\"`",
+        "The second separator already closed an empty line. It belongs to the consumed prefix."
+      ]
+    ],
+    "answer": 0,
+    "code": "R\\n\\nZ"
+  },
+  {
+    "prompt": "These three lines arrived with all their terminators. Why must the reader reject the batch?",
+    "choices": [
+      [
+        "Stock zero is forbidden.",
+        "The catalogue allows an empty envelope. That does not invalidate a put."
+      ],
+      [
+        "The commit repeats a different sequence.",
+        "The batch opens at 8 and closes at 9. The reader cannot accept that mismatch."
+      ],
+      [
+        "The closing count should be 3.",
+        "Only edits count. There is exactly one edit between the markers."
+      ]
+    ],
+    "answer": 1,
+    "code": "B 8\nP 17 0 bean\nC 9 1"
+  },
+  {
+    "prompt": "These complete lines were present after an interruption. How many belong to the unfinished suffix?",
+    "choices": [
+      [
+        "0",
+        "The last two lines are complete as text but have no corresponding commit."
+      ],
+      [
+        "1",
+        "The final edit and its begin marker belong to the same uncommitted batch."
+      ],
+      [
+        "2",
+        "Sequence 4 lacks a C line. Keep its begin and its put separate from the committed prefix."
+      ]
+    ],
+    "answer": 2,
+    "code": "B 3\nD 8\nC 3 1\nB 4\nP 9 6 oat"
+  },
+  {
+    "prompt": "A checkpoint includes sequence 32. The journal contains complete batches 31, 32 and 34. Which recovery decision is justified?",
+    "choices": [
+      [
+        "Reject the sequence gap.",
+        "The first new batch should be 33. It could contain a change untouched by 34."
+      ],
+      [
+        "Skip 31 and 32, then apply 34.",
+        "Skipping the stale prefix is safe. Silently passing over missing 33 is not."
+      ],
+      [
+        "Apply all three because the frames are complete.",
+        "A complete frame establishes its own boundary. It cannot prove that no earlier frame is missing."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A student wants a private page list but uses `draft = pages.copy()`. What happens after these lines?",
+    "choices": [
+      [
+        "The old slot still contains A.",
+        "Copying the outer list alone keeps the same inner page. The slot update reaches both views."
+      ],
+      [
+        "The old page also becomes `[null,\"B\"]`.",
+        "Both outer lists point to one mutable inner page. A private edit requires a separate inner list."
+      ],
+      [
+        "The old page shrinks to just B.",
+        "Assignment replaces a value in place, so the page length stays two."
+      ]
+    ],
+    "answer": 1,
+    "code": "pages = [[\"A\", \"B\"]]\ndraft = pages.copy()\ndraft[0][0] = None"
+  },
+  {
+    "prompt": "A checkpoint has a 10-byte header declaring three pages of 64 bytes. The file occupies 201 bytes. What should the container reader do?",
+    "choices": [
+      [
+        "Accept it because the header and first two pages fit.",
+        "All declared pages must fit. The final page is incomplete."
+      ],
+      [
+        "Treat it as a two-page file.",
+        "That would ignore both the declared count and 63 unexplained bytes."
+      ],
+      [
+        "Reject the image as one byte short.",
+        "The exact required length is 10 + 3 × 64 = 202 bytes."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "After trimming only unused suffixes, where must record X remain?",
+    "choices": [
+      [
+        "Page 1, slot 0",
+        "Removing the leading hole from page 1 would shift X and break its existing address."
+      ],
+      [
+        "Page 1, slot 1",
+        "The last page disappears and the trailing hole after X disappears. The empty first page and leading hole remain."
+      ],
+      [
+        "Page 0, slot 1",
+        "Removing the first page would shift the page number of a live record."
+      ]
+    ],
+    "answer": 1,
+    "code": "page 0   [null]\npage 1   [null, X, null]\npage 2   []"
+  },
+  {
+    "prompt": "A checkpoint at 12 contains key 7 with stock 5. Every line below ends with a line feed except the last commit. What stock survives?",
+    "choices": [
+      [
+        "8",
+        "Batch 12 is already covered. Batch 13 is complete. The missing terminator prevents the delete in 14 from taking effect."
+      ],
+      [
+        "No row survives.",
+        "The deletion belongs to an unfinished transaction. A visible commit count without its line feed is insufficient."
+      ],
+      [
+        "5",
+        "The checkpoint supplies the starting stock. The complete newer batch 13 must also be applied."
+      ]
+    ],
+    "answer": 0,
+    "code": "B 12\nP 7 5 oat\nC 12 1\nB 13\nP 7 8 oat\nC 13 1\nB 14\nD 7\nC 14 1  (no line feed)"
+  }
+]

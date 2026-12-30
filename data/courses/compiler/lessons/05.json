@@ -1,0 +1,116 @@
+{
+  "unit": 1,
+  "title": "Ship the Chalk scanner",
+  "goal": "Turn a complete source file into an ordered token stream or one lexical error.",
+  "sections": [
+    {
+      "title": "Separate scanning from printing",
+      "body": "A scanner should also work as a component inside a larger program. Instead of printing tokens inside the scan loop, give it a function boundary. Let `scan(source)` return pairs of the form `(spelling, offset)`. A diagnostic tool can print both values. A parser can use the spelling to choose a rule while keeping the offset for errors.\n\nWhen a character is illegal, stop and tell the caller which phase failed. In Python, raising a `ValueError` transfers control to the nearest matching handler. The example below shows a separate file reader that stops on an invalid rating. Notice that the success output is produced only after the entire conversion finishes.",
+      "code": "def ratings(text):\n    values = []\n    for symbol in text:\n        if symbol not in \"12345\":\n            raise ValueError(\"RATING\")\n        values.append(int(symbol))\n    return values\n\n\ntry:\n    print(ratings(\"43x5\"))\nexcept ValueError as error:\n    print(\"ERROR\", error)",
+      "caption": "The only output is `ERROR RATING`. Replace x with 2 and the function returns four integers. In the project, use the error code LEX for failures at the scanning stage."
+    },
+    {
+      "title": "Decide which rule owns each character",
+      "body": "At a token boundary the current character chooses a rule. A letter starts a name or keyword. A digit begins a numeral. A possible equal sign pair needs a look ahead. A comment consumes the rest of its line. Spaces and line breaks simply advance the cursor. No rule depends on what an entire statement means.\n\nFor instance, `let 42 = 3;` is made of perfectly legal tokens even though 42 cannot serve as a name. It should pass this stage. A program such as `print 1000001;` fails earlier because our language puts a maximum on each numeral. Use the distinction to decide which negative tests belong in this unit.",
+      "table": [
+        [
+          "Text",
+          "Scanning result",
+          "Later question"
+        ],
+        [
+          "x3",
+          "One name",
+          "Was x3 declared?"
+        ],
+        [
+          "3x",
+          "A number, then a name",
+          "Can they be adjacent here?"
+        ],
+        [
+          "-12",
+          "A minus, then a numeral",
+          "Negation or subtraction?"
+        ],
+        [
+          "@",
+          "Lexical error",
+          "No later stage runs"
+        ]
+      ]
+    },
+    {
+      "title": "Read the debug stream",
+      "body": "For the checker, write each offset before the spelling so a reader can line it up with the source. Keep the stored pairs in the program’s preferred order. A small formatting loop lets the public interface and your internal representation evolve independently.",
+      "code": "tokens = [(\"go\", 2), (\"(\", 4), (\")\", 5)]\nfor word, start in tokens:\n    print(start, word)",
+      "caption": "Each iteration unpacks one pair into two names. This diagnostic view does not have to be loaded back into your project. The later stages call scan directly."
+    }
+  ],
+  "task": "Implement the full Chalk scanner. Recognize names and keywords as intact words, decimal numerals up to 1000000, and the symbols `+ - * < = == ( ) { } ;`. Skip whitespace and # comments. Preserve every spelling and original offset. Reject an illegal character outside a comment or an integer literal above the limit.",
+  "input": "One ASCII source file of at most 512 characters, with LF line breaks. Names begin with a lowercase letter and continue with lowercase letters, digits or underscores. Numerals are maximal digit runs with leading zeros allowed. Keywords scan like names. The text need not be grammatically valid.",
+  "output": "Print each zero-based offset and spelling separated by one space, one token per line. Print `EMPTY` for no tokens. On any lexical error print only `ERROR LEX`.",
+  "sample": {
+    "input": "let n=007; # seed\nprint n;",
+    "output": "0 let\n4 n\n5 =\n6 007\n9 ;\n18 print\n24 n\n25 ;",
+    "explanation": "The comment starts at offset 11. The following line still starts at 18. The spelling 007 is preserved, even though its later numeric value will be 7."
+  },
+  "starter": "import sys\n\n\ndef scan(source):\n    tokens = []\n    i = 0\n    # Append (word, start) or raise ValueError(\"LEX\").\n    return tokens\n\n\ntry:\n    tokens = scan(sys.stdin.read())\n    print(\"\\n\".join(f\"{i} {word}\" for word, i in tokens) or \"EMPTY\")\nexcept ValueError as error:\n    print(\"ERROR\", error)",
+  "hint": "Save the starting position at the top of each iteration. After choosing how far to move, one common slice can recover the original text of every token.",
+  "why": "At the start of each iteration the prefix before the cursor has been fully accounted for. A rule consumes exactly one token, whitespace or a complete comment. Every accepted path advances and the unknown-character path rejects immediately. The output loop runs only after successful scanning, so a late error discards all partial results.",
+  "solutions": [
+    {
+      "title": "Dispatch on the first character",
+      "note": "The scanner moves forward without revisiting earlier tokens. Store offsets alongside spellings for later diagnostics.",
+      "code": "import sys\n\ndef scan(source):\n    tokens = []\n    i = 0\n    while i < len(source):\n        start = i\n        c = source[i]\n        i += 1\n        if c in \" \\t\\r\\n\":\n            continue\n        if c == \"#\":\n            while i < len(source) and source[i] != \"\\n\":\n                i += 1\n            continue\n        if \"a\" <= c <= \"z\":\n            while i < len(source) and (\n                \"a\" <= source[i] <= \"z\" or \"0\" <= source[i] <= \"9\" or source[i] == \"_\"\n            ):\n                i += 1\n        elif \"0\" <= c <= \"9\":\n            while i < len(source) and \"0\" <= source[i] <= \"9\":\n                i += 1\n            if int(source[start:i]) > 1000000:\n                raise ValueError(\"LEX\")\n        elif source.startswith(\"==\", start):\n            i += 1\n        elif c not in \"+-*<=();{}\":\n            raise ValueError(\"LEX\")\n        tokens.append((source[start:i], start))\n    return tokens\n\ntry:\n    tokens = scan(sys.stdin.read())\n    print(\"\\n\".join(f\"{i} {word}\" for word, i in tokens) or \"EMPTY\")\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    },
+    {
+      "title": "Match anchored token patterns",
+      "note": "A compiled regular expression can describe every legal piece. Use match at the current position to avoid skipping bad text. Put the two-character operator first.",
+      "code": "import re\nimport sys\n\npattern = re.compile(r\"[ \\t\\r\\n]+|#[^\\n]*|[a-z][a-z0-9_]*|[0-9]+|==|[+*<={};()-]\")\ntext = sys.stdin.read()\nrows = []\ni = 0\nwhile i < len(text):\n    match = pattern.match(text, i)\n    if not match:\n        print(\"ERROR LEX\")\n        break\n    word = match.group()\n    if word.isdigit() and int(word) > 1000000:\n        print(\"ERROR LEX\")\n        break\n    if word[0] != \"#\" and not word.isspace():\n        rows.append(f\"{i} {word}\")\n    i = match.end()\nelse:\n    print(\"\\n\".join(rows) or \"EMPTY\")"
+    }
+  ],
+  "build": "Move the scanner into the kit. Run the scan tests, then inspect the token stream for a program of your own. Compare it with the Tokens tab in the playground. Select individual tokens to verify their offsets.",
+  "cases": [
+    [
+      "3x==x3",
+      "0 3\n1 x\n2 ==\n4 x3"
+    ],
+    [
+      "# @\n# X",
+      "EMPTY"
+    ],
+    [
+      "print 1000001;",
+      "ERROR LEX"
+    ],
+    [
+      "a_7 + -1000000",
+      "0 a_7\n4 +\n6 -\n7 1000000"
+    ],
+    [
+      "if(x<2){}",
+      "0 if\n2 (\n3 x\n4 <\n5 2\n6 )\n7 {\n8 }"
+    ],
+    [
+      "print 2;\n?",
+      "ERROR LEX"
+    ],
+    [
+      "A",
+      "ERROR LEX"
+    ],
+    [
+      "1===2",
+      "0 1\n1 ==\n3 =\n4 2"
+    ],
+    [
+      "  set#\nx",
+      "2 set\n7 x"
+    ],
+    [
+      "_x",
+      "ERROR LEX"
+    ]
+  ]
+}

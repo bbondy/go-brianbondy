@@ -1,0 +1,722 @@
+[
+  {
+    "prompt": "An empty tank gets changes of `+6, −4, +4, −1`. Which reading first sets the maximum level reached after a change?",
+    "answer": 1,
+    "choices": [
+      [
+        "Reading 3",
+        "That reading returns to 6. Replacing the earlier record on a tie would incorrectly choose the last occurrence."
+      ],
+      [
+        "Reading 1",
+        "The levels are 6, 2, 6 and 5. Only a strict improvement should replace the first record."
+      ],
+      [
+        "Reading 4",
+        "The final level is 5. A scan needs to remember an earlier maximum even when later levels fall."
+      ]
+    ]
+  },
+  {
+    "prompt": "A zero-based array has prefix sums `P = [0, 3, 10, 14, 19]`. P[k] counts the first k elements. What is the sum of elements at indices 1 and 2?",
+    "answer": 2,
+    "choices": [
+      [
+        "7",
+        "P[2] − P[1] counts only index 1. The right boundary must advance past index 2."
+      ],
+      [
+        "14",
+        "P[3] counts index 0 as well. Remove the amount before index 1."
+      ],
+      [
+        "11",
+        "Take P[3] − P[1] = 14 − 3. The omitted prefix contains exactly index 0."
+      ]
+    ]
+  },
+  {
+    "prompt": "A sensor fired at minutes `2, 4, 4, 7, 8`. Which observations belong to the half-open interval `[4, 8)`?",
+    "answer": 0,
+    "choices": [
+      [
+        "4, 4, 7",
+        "The opening boundary is inclusive. Both events at 4 count, and 8 is the first time outside."
+      ],
+      [
+        "4, 7",
+        "Equal timestamps can represent different events. Removing a duplicate loses a reading."
+      ],
+      [
+        "4, 4, 7, 8",
+        "The closing parenthesis excludes 8. An event exactly at the end belongs to a later window."
+      ]
+    ]
+  },
+  {
+    "prompt": "You are searching for the first value at least 9. In a half-open candidate range `[lo, hi)` the midpoint value equals 9. Which update keeps the earliest possible answer?",
+    "answer": 1,
+    "choices": [
+      [
+        "Return the midpoint",
+        "An earlier equal value could still be in the left half. Equality proves a candidate exists, not that it is first."
+      ],
+      [
+        "Set `hi = mid`",
+        "All positions after mid can be ruled out. The right boundary itself can be the answer when the search ends."
+      ],
+      [
+        "Set `lo = mid + 1`",
+        "That discards the matching element and every earlier match. Use this update when the midpoint is too small."
+      ]
+    ]
+  },
+  {
+    "prompt": "An index maps each bus line to its departures. Why would sorting only the dictionary keys fail to speed up a search for the next bus on line 5?",
+    "answer": 2,
+    "choices": [
+      [
+        "Line 5 must be the first key",
+        "The key’s position is irrelevant once you can retrieve its list directly."
+      ],
+      [
+        "A dictionary cannot contain a list",
+        "Lists can be dictionary values. The issue is the order of the departures in a retrieved list."
+      ],
+      [
+        "Binary search needs departures on line 5 in time order",
+        "Key lookup chooses the line. Only the order inside that line’s list determines whether a time comparison rules out half the list."
+      ]
+    ]
+  },
+  {
+    "prompt": "An empty buffer starts with capacity 1 and doubles only when a new element would overflow it. How many old elements are copied during the first five appends?",
+    "answer": 0,
+    "choices": [
+      [
+        "7",
+        "It grows just before appends 2, 3 and 5, copying 1 + 2 + 4 existing elements."
+      ],
+      [
+        "5",
+        "One write per new element accounts for the incoming items. The question asks about copying old elements."
+      ],
+      [
+        "15",
+        "The next eight copies happen only on the ninth append. Capacity eight still has room after five."
+      ]
+    ]
+  },
+  {
+    "prompt": "A drawing app applies strokes A, B, C, undoes twice and draws D. It supports a single linear history. What does Redo now restore?",
+    "answer": 2,
+    "choices": [
+      [
+        "B",
+        "B would be the next redo immediately after the second undo. Drawing D discards that future."
+      ],
+      [
+        "C",
+        "The newest undone stroke was B. In any case a new edit clears all redo entries."
+      ],
+      [
+        "Nothing",
+        "After two undos only A remains. D starts a new continuation, so the history is A, D with no redo entries."
+      ]
+    ]
+  },
+  {
+    "prompt": "A four-slot queue holds C, D and E in logical order. The head points to slot 3, counting from zero. Which slot takes the next arrival?",
+    "answer": 1,
+    "choices": [
+      [
+        "0",
+        "After slot 3 the line wraps. Slot 0 already holds D."
+      ],
+      [
+        "2",
+        "C, D and E occupy slots 3, 0 and 1. The next arrival uses the one remaining slot, 2."
+      ],
+      [
+        "3",
+        "The head still marks the next departure. Writing there would discard C."
+      ]
+    ]
+  },
+  {
+    "prompt": "In `A ↔ B ↔ C ↔ D` you remove B. C’s backward link still points to B. What observation could miss this bug?",
+    "answer": 0,
+    "choices": [
+      [
+        "Walking forward from A",
+        "The forward chain A, C, D can look perfect while the reverse chain still passes through B."
+      ],
+      [
+        "Walking backward from D to A",
+        "This walk reaches C and then the removed B. It directly exercises the damaged link."
+      ],
+      [
+        "Checking that C’s predecessor is A",
+        "That check follows exactly the stale link, so it detects the bug immediately."
+      ]
+    ]
+  },
+  {
+    "prompt": "Two keys land at slot 4. The second probes onward to slot 5. Why is it unsafe to mark slot 4 as never used after deleting the first key?",
+    "answer": 2,
+    "choices": [
+      [
+        "A deleted slot can never be reused",
+        "A tombstone may be reused for insertion after checking for an existing copy of the key."
+      ],
+      [
+        "Slot 5 must also be deleted",
+        "A collision does not couple the lifetimes of the two keys. The second entry should remain reachable."
+      ],
+      [
+        "A lookup could stop before reaching slot 5",
+        "A never-used slot ends a search. A tombstone says the probe chain may continue past the deletion."
+      ]
+    ]
+  },
+  {
+    "prompt": "You insert record 2C into `[1A, 2B, 3D]` by ascending numeric key. A stable insertion shifts which records?",
+    "answer": 1,
+    "choices": [
+      [
+        "2B and 3D",
+        "Moving 2B would place 2C before an equal key that arrived earlier."
+      ],
+      [
+        "Only 3D",
+        "3 is greater than 2, so 3D moves. An equal key stays before the incoming record."
+      ],
+      [
+        "None",
+        "3D must move right so the keys remain in ascending order."
+      ]
+    ]
+  },
+  {
+    "prompt": "During a merge, the unconsumed left keys are `[4, 6, 9]` and the next right key is 5. After emitting 4, how many new inversions are counted when 5 is emitted?",
+    "answer": 0,
+    "choices": [
+      [
+        "2",
+        "Both remaining left items, 6 and 9, were earlier in the original array and exceed 5."
+      ],
+      [
+        "1",
+        "Comparing the two front items is enough to decide the merge, but every remaining left item also exceeds 5."
+      ],
+      [
+        "3",
+        "4 is already output and is smaller than 5. It forms no inversion with that right item."
+      ]
+    ]
+  },
+  {
+    "prompt": "You can pick nonoverlapping bookings. Endpoints can touch. Which choice leaves space for the most later bookings?",
+    "answer": 2,
+    "choices": [
+      [
+        "`[0, 7)`",
+        "An early start is tempting but this blocks both of the shorter bookings."
+      ],
+      [
+        "`[4, 6)`",
+        "It ends before 7, but choosing it first misses a booking that could fit before it."
+      ],
+      [
+        "`[2, 4)`",
+        "This booking finishes first and leaves room for [4, 6). Replacing a later-finishing first choice cannot reduce the remaining time."
+      ]
+    ]
+  },
+  {
+    "prompt": "A room hosts one class from minute 1 to 5 and another from 5 to 8. Each interval excludes its end. What is the peak attendance if each class has nine people?",
+    "answer": 1,
+    "choices": [
+      [
+        "18",
+        "Counting arrivals before processing departures at 5 creates a fictitious overlap of zero duration."
+      ],
+      [
+        "9",
+        "The net change at minute 5 is zero. Nine people are present throughout [1, 8)."
+      ],
+      [
+        "0",
+        "The net change at the handoff is zero, but the room already contains nine people just before it."
+      ]
+    ]
+  },
+  {
+    "prompt": "Three rooms become available at minutes 12, 20 and 15. A meeting starts at 11. Why can the scheduler allocate another room after examining only the minimum?",
+    "answer": 0,
+    "choices": [
+      [
+        "Every other room is available no earlier than 12",
+        "If even the first free time is too late, all existing rooms overlap the incoming booking."
+      ],
+      [
+        "The minimum also tells us the duration of the new meeting",
+        "The heap describes existing end times. The new meeting has its own end time."
+      ],
+      [
+        "The heap is fully sorted",
+        "Only the root is guaranteed to hold the minimum. Sibling order is unrestricted."
+      ]
+    ]
+  },
+  {
+    "prompt": "In a binary search tree, the root has six smaller keys in its left subtree. Where is the ninth smallest key, using one-based ranks?",
+    "answer": 2,
+    "choices": [
+      [
+        "Right subtree, rank 3",
+        "Subtract the root as well as its six smaller keys before entering the right subtree."
+      ],
+      [
+        "At the root",
+        "The root has rank 7 because six keys precede it."
+      ],
+      [
+        "Right subtree, rank 2",
+        "After six smaller keys and the root, two more positions reach rank 9."
+      ]
+    ]
+  },
+  {
+    "prompt": "A prefix tree contains `fir`, `fire` and `fish` once each. The node reached by `fir` needs which two facts?",
+    "answer": 1,
+    "choices": [
+      [
+        "One matching name and no ending",
+        "The shorter name itself is a valid match, as is its extension."
+      ],
+      [
+        "Two matching names and a word ending",
+        "Both fir and fire pass through this node. The terminal marker additionally records that fir is a whole word."
+      ],
+      [
+        "Three matching names and a word ending",
+        "Fish diverges after fi. It contributes to that earlier node, not to fir."
+      ]
+    ]
+  },
+  {
+    "prompt": "In a one-based Fenwick tree, the node at index 12 covers a block of size `12 & −12 = 4`. Which indices are in the block?",
+    "answer": 0,
+    "choices": [
+      [
+        "9 through 12",
+        "The block ends at the node and contains four values. The next prefix query index is 8."
+      ],
+      [
+        "8 through 12",
+        "Counting both endpoints gives five values. Index 8 is the previous block’s endpoint."
+      ],
+      [
+        "12 through 15",
+        "This would include values that must be absent from the prefix ending at 12."
+      ]
+    ]
+  },
+  {
+    "prompt": "A segment tree stores the minimum pair `(delay, index)` in lexicographic order. Its children report `(3, 8)` and `(3, 5)`. Which result moves up?",
+    "answer": 2,
+    "choices": [
+      [
+        "`(3, 8)`",
+        "Keeping the first pair encountered ignores the stated tie-breaker."
+      ],
+      [
+        "`(6, 5)`",
+        "A minimum query combines candidates by comparison. Adding the delays changes the quantity."
+      ],
+      [
+        "`(3, 5)`",
+        "Both delays are 3. Comparing the second components selects the lower index, 5."
+      ]
+    ]
+  },
+  {
+    "prompt": "The lower half contains `2, 5` and the upper half `7, 9`. The lower heap must own the extra item on odd lengths. Insert 8. What is the new lower median?",
+    "answer": 1,
+    "choices": [
+      [
+        "5",
+        "The upper side now has three values, so keeping the heaps unchanged violates the size rule."
+      ],
+      [
+        "7",
+        "Move the smallest upper item to the lower side. Its maximum becomes the third item in sorted order."
+      ],
+      [
+        "8",
+        "The inserted value lies above 7. It would have rank four in the new sorted order."
+      ]
+    ]
+  },
+  {
+    "prompt": "A map declares stops A, B and C and lists the directed link A → B twice. After duplicate removal, what is C’s adjacency list?",
+    "answer": 0,
+    "choices": [
+      [
+        "An empty list",
+        "Stop declarations determine membership. A stop with no outgoing links still has a row."
+      ],
+      [
+        "No entry for C",
+        "Building the map only from link endpoints would silently drop the isolated stop."
+      ],
+      [
+        "Both A and B",
+        "Knowing two stops exist supplies no evidence of an outgoing link from C."
+      ]
+    ]
+  },
+  {
+    "prompt": "A breadth-first search discovers V from U at distance 3 from the source. Later W offers another path to V of length 3. When keeping the first shortest path, what happens?",
+    "answer": 2,
+    "choices": [
+      [
+        "Replace U with W",
+        "This changes the chosen path without improving its length."
+      ],
+      [
+        "Enqueue V again",
+        "A second equal-length discovery cannot improve the distances discovered from V. Repeated enqueues can multiply work."
+      ],
+      [
+        "Keep the first parent and distance",
+        "The first discovery at that layer already fixes the minimum hop count. The tie policy preserves its parent."
+      ]
+    ]
+  },
+  {
+    "prompt": "In an undirected chain `2—4—6—8—10` the depots are 10 and 2. Equal distances choose the lower depot number. How can one FIFO search give stop 6 to depot 2?",
+    "answer": 1,
+    "choices": [
+      [
+        "Start at 10, finish its entire search, then add 2",
+        "A single-source traversal would have claimed every stop for 10 before 2 could compete."
+      ],
+      [
+        "Enqueue both depots at distance zero in ascending ID order",
+        "The two waves advance one layer at a time. The smaller source reaches each equal-distance frontier first."
+      ],
+      [
+        "Sort the roads by length",
+        "All roads have the same length. Sorting those lengths does not resolve a source tie."
+      ]
+    ]
+  },
+  {
+    "prompt": "A network has six vertices and undirected edges `1–2, 2–3, 4–5`. How many times must an outer scan start a new depth-first search?",
+    "answer": 2,
+    "choices": [
+      [
+        "2",
+        "That counts the two components containing edges but omits vertex 6."
+      ],
+      [
+        "6",
+        "Starting from every vertex ignores the visited marks left by earlier traversals."
+      ],
+      [
+        "3",
+        "One traversal marks 1, 2 and 3, one marks 4 and 5, and the last marks isolated vertex 6."
+      ]
+    ]
+  },
+  {
+    "prompt": "Jobs 1 and 3 are ready. Job 2 depends only on job 1. Always choose the smallest ID currently ready. Which order results?",
+    "answer": 0,
+    "choices": [
+      [
+        "1, 2, 3",
+        "Completing 1 immediately adds 2 to the ready pool. It takes priority over 3."
+      ],
+      [
+        "1, 3, 2",
+        "A FIFO queue can yield this valid dependency order, but the smallest-ready rule chooses 2 before 3."
+      ],
+      [
+        "2, 1, 3",
+        "Job 2 cannot start before its prerequisite 1 is complete."
+      ]
+    ]
+  },
+  {
+    "prompt": "A disjoint-set structure starts with five isolated sites. It receives links (1,2), (2,3), (3,1), (4,5). How many groups remain?",
+    "answer": 1,
+    "choices": [
+      [
+        "1",
+        "Only links that connect different groups reduce the count. The third link closes a cycle."
+      ],
+      [
+        "2",
+        "The first two links merge three sites. The third changes nothing. The fourth forms the group {4,5}."
+      ],
+      [
+        "3",
+        "The last link also merges two previously separate groups."
+      ]
+    ]
+  },
+  {
+    "prompt": "Three districts are joined by candidate roads AB costing 5, AC costing 2 and BC costing 2. How much does a minimum spanning tree cost?",
+    "answer": 2,
+    "choices": [
+      [
+        "2",
+        "One road can join only two of the three districts."
+      ],
+      [
+        "7",
+        "Including AB pays five where a different two-cost road could connect the last district."
+      ],
+      [
+        "4",
+        "AC and BC connect all three without a cycle and are the two cheapest edges."
+      ]
+    ]
+  },
+  {
+    "prompt": "Two independent preparations last 6 and 9 minutes. A 4-minute inspection needs both. With enough workers, how soon can the inspection finish?",
+    "answer": 1,
+    "choices": [
+      [
+        "10 minutes",
+        "Only the shorter preparation would have finished at minute 6. The inspection must wait for both."
+      ],
+      [
+        "13 minutes",
+        "Parallel preparations finish by minute 9. Add 4 for the inspection."
+      ],
+      [
+        "19 minutes",
+        "Summing all durations assumes the preparations must happen one after the other."
+      ]
+    ]
+  },
+  {
+    "prompt": "A min-heap offers a route to X costing 14. The current table already shows a cost of 9 to X. What should Dijkstra’s algorithm do with the 14 offer when it comes out?",
+    "answer": 0,
+    "choices": [
+      [
+        "Discard this stale offer",
+        "The known path costs less. Extending the older offer along any outgoing edge can never improve on extending the current one."
+      ],
+      [
+        "Replace 9 with 14",
+        "The heap still contains an old record. The table holds the newer, better cost."
+      ],
+      [
+        "Stop the entire search",
+        "Other valid heap entries may remain. Discarding this one does not settle every vertex."
+      ]
+    ]
+  },
+  {
+    "prompt": "Two routes reach the same platform, red at minute 8 and blue at minute 10. Continuing on blue costs 3 minutes. Switching lines costs 5 extra. Which arrival should supply this continuation?",
+    "answer": 2,
+    "choices": [
+      [
+        "Red, finishing at 11",
+        "Coming from red also costs a five-minute switch, so the red continuation finishes at 16."
+      ],
+      [
+        "Either, because the platform is the same",
+        "Future cost depends on the incoming line. The two states are different even at the same platform."
+      ],
+      [
+        "Blue, finishing at 13",
+        "The blue route starts two minutes later but avoids five minutes of transfer time. Keep the incoming line in the state."
+      ]
+    ]
+  },
+  {
+    "prompt": "You can move only down or right through a 3 × 3 grid. The centre is blocked. How many paths join opposite corners, from top left to bottom right?",
+    "answer": 0,
+    "choices": [
+      [
+        "2",
+        "A path that avoids the centre must go along the top and right edges or the left and bottom edges."
+      ],
+      [
+        "4",
+        "Four of the six unrestricted paths actually pass through the centre. They must be removed."
+      ],
+      [
+        "6",
+        "That counts every ordering of two right and two down moves before accounting for the blockage."
+      ]
+    ]
+  },
+  {
+    "prompt": "A seven-day pass starts on calendar day 6. Travel dates still to cover are 6, 9, 12, 13 and 18. Which is the first date the next purchase must cover?",
+    "answer": 1,
+    "choices": [
+      [
+        "12",
+        "Days 6 through 12 inclusive are seven dates. Day 12 is still covered."
+      ],
+      [
+        "13",
+        "The half-open coverage interval is [6, 13). Find the first required date at or after 13."
+      ],
+      [
+        "18",
+        "Skipping days without trips does not extend the validity of a calendar pass."
+      ]
+    ]
+  },
+  {
+    "prompt": "You have one repair kit of weight 3 and value 7, a capacity of 6 and a zeroed table. Why can updating capacities 3 then 6 in ascending order report a false value of 14?",
+    "answer": 2,
+    "choices": [
+      [
+        "Capacity 6 is too large for a smaller item",
+        "An item of weight 3 fits into any capacity of at least 3. Unused capacity is allowed."
+      ],
+      [
+        "Seven should be divided by the item weight",
+        "The table stores total value, not value per unit of weight."
+      ],
+      [
+        "The capacity-6 update reads the same kit’s new capacity-3 result",
+        "A descending pass reads the previous item layer. Ascending order here spends the single kit twice."
+      ]
+    ]
+  },
+  {
+    "prompt": "Compare `A B C D` and `A C B D`. What is the longest common subsequence length?",
+    "answer": 1,
+    "choices": [
+      [
+        "2",
+        "You may skip a stop in either history. Both A B D and A C D are possible."
+      ],
+      [
+        "3",
+        "Keep A and D plus either B or C. Their swapped order prevents keeping both."
+      ],
+      [
+        "4",
+        "The two lists contain the same symbols, but a subsequence must preserve their order."
+      ]
+    ]
+  },
+  {
+    "prompt": "Two partial inspection tours have visited exactly the same stops, but one ends at A and one at B. Why keep two costs for this visited mask?",
+    "answer": 0,
+    "choices": [
+      [
+        "The price of the next leg depends on the current endpoint",
+        "The unvisited set is identical but the outgoing rides may have different prices or availability."
+      ],
+      [
+        "The mask also has to store the exact order of all earlier visits",
+        "Once the endpoint and visited set are fixed, past visit order does not change legal next legs."
+      ],
+      [
+        "Each tour needs a copy of the entire map",
+        "The map is read-only. Both states can use the same fares."
+      ]
+    ]
+  },
+  {
+    "prompt": "A rider is ready at minute 12. Direct trips depart and arrive at (11,15), (12,25), (16,19). Waiting is allowed. Which arrival is best?",
+    "answer": 2,
+    "choices": [
+      [
+        "15",
+        "That ride has already left. Eligibility uses departure, not arrival."
+      ],
+      [
+        "25",
+        "The first boardable ride need not arrive first. The later express overtakes it."
+      ],
+      [
+        "19",
+        "The 16 departure is boardable and reaches the destination before the 12 departure."
+      ]
+    ]
+  },
+  {
+    "prompt": "A first trip reaches B at 22. A second leaves B at 22 and arrives at C at 29. Transfers take no time. Can the forward scan use the second trip?",
+    "answer": 1,
+    "choices": [
+      [
+        "No, arrival must be strictly earlier",
+        "A strict test would impose a positive connection time that the timetable does not require."
+      ],
+      [
+        "Yes, the arrival label is at most the departure time",
+        "Equality allows boarding. The first trip departs before 22, so its arrival update is already available."
+      ],
+      [
+        "Only if the second trip has the lower ID",
+        "Trips are ordered by departure. The first trip departs earlier, so their ID order does not matter."
+      ]
+    ]
+  },
+  {
+    "prompt": "A connection leaves B at 48. You can reach B from A via (29,49), (31,48) or (33,51). What latest departure at A preserves the connection?",
+    "answer": 0,
+    "choices": [
+      [
+        "31",
+        "Only the ride arriving exactly at 48 can connect. Reverse search compares each arrival with the latest permitted time at B."
+      ],
+      [
+        "33",
+        "The latest departure is useful only if its arrival is on time. This one arrives at 51."
+      ],
+      [
+        "29",
+        "Leaving earlier does not guarantee an earlier arrival. This trip misses the connection by one minute."
+      ]
+    ]
+  },
+  {
+    "prompt": "A route scan first sets D’s arrival to 40 using trip 8. Later it encounters a boardable trip 3 arriving at 40 too. Under strict improvement, which predecessor remains?",
+    "answer": 2,
+    "choices": [
+      [
+        "Trip 3",
+        "A smaller ID may order simultaneous departures. It does not replace an already stored equal arrival."
+      ],
+      [
+        "No predecessor",
+        "An equal arrival does not invalidate the itinerary that established the first label."
+      ],
+      [
+        "Trip 8",
+        "Only an earlier arrival replaces the predecessor. Keeping 8 preserves the scan’s deterministic first choice."
+      ]
+    ]
+  },
+  {
+    "prompt": "A journey query uses trip 5. A CLOSE command disables trip 5, and the identical query is run again. Which information is still safe to reuse?",
+    "answer": 1,
+    "choices": [
+      [
+        "All old arrival labels",
+        "Some labels can depend on the cancelled trip, including ones several transfers away."
+      ],
+      [
+        "Sorted timetable indexes with stable trip IDs",
+        "The trip times and IDs are unchanged. Keep the sorted order, consult the current open flags and build fresh search labels."
+      ],
+      [
+        "The old itinerary if the first ride is still open",
+        "Every ride in the journey must be available. A cancellation can break a later transfer."
+      ]
+    ]
+  }
+]

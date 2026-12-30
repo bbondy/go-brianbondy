@@ -1,0 +1,92 @@
+{
+  "unit": 3,
+  "title": "Nest a block inside a statement",
+  "goal": "Recognize a block’s boundary and attach nested lists to the right control statement.",
+  "sections": [
+    {
+      "title": "A block is a list with a boundary",
+      "body": "A program is a list of statements that ends when the source runs out. A block is also a list of statements, but it begins with an opening brace and ends at a matching closing brace. The braces belong to that block. If a statement inside opens another block, the nested call consumes its own pair.\n\nA `repeat` statement owns its count expression and one block. An `if` owns its condition, a true block and a false block. Chalk always requires the keyword `else` and the second block. An empty block is legal. A complete loop or conditional ends at the last closing brace, without an extra semicolon.\n\nThis Python example reads nested lists of words delimited by brackets. The recursive helper begins just after a left bracket and returns just after its matching right bracket. It assumes valid input for this demonstration.",
+      "code": "def group(stream):\n    result = []\n    for word in stream:\n        if word == \"]\":\n            return result\n        result.append(group(stream) if word == \"[\" else word)\n    raise ValueError(\"Missing closing bracket\")\n\n\nwords = iter(\"[ tea [ milk sugar ] ]\".split())\nopening = next(words)\nprint(group(words))",
+      "caption": "The result is a list holding tea and another list. The inner function returns after sugar’s closing bracket. The outer function still needs its own closing bracket."
+    },
+    {
+      "title": "Separate reading from executing",
+      "body": "When a parser sees `repeat 100 { print 7; }`, it records one loop and one print node. The tree size depends on the size of the source. A machine may later execute the print a hundred times. Likewise the parser attaches both branches to an if even when the condition is a known zero.\n\nThis separation makes syntax independent of runtime values. A missing brace in an unselected branch still prevents the program from having a complete tree. Represent each block with an array so an empty block and a missing block remain different cases.",
+      "table": [
+        [
+          "Construct",
+          "Node shape"
+        ],
+        [
+          "print",
+          "`[\"print\",value]`"
+        ],
+        [
+          "repeat",
+          "`[\"repeat\",count,body]`"
+        ],
+        [
+          "if",
+          "`[\"if\",condition,yesBody,noBody]`"
+        ],
+        [
+          "Empty block",
+          "`[]`"
+        ]
+      ]
+    }
+  ],
+  "task": "Parse the restricted control language `print number ;`, `repeat number { statements }` and `if number { statements } else { statements }`. Blocks may be empty and may nest. Build the full tree, including the bodies of zero-count loops and both arms of each conditional.",
+  "input": "One line of 1 through 100 space-separated tokens consisting of unsigned in-range numerals, the four relevant keywords, braces and semicolons. The sequence can be syntactically invalid.",
+  "output": "Print the compact JSON array of statements using the node shapes above, or `ERROR SYNTAX` if any required token is missing or any extra token remains.",
+  "sample": {
+    "input": "repeat 2 { if 0 { } else { print 3 ; } }",
+    "output": "[[\"repeat\",2,[[\"if\",0,[],[[\"print\",3]]]]]]",
+    "explanation": "The loop body contains one conditional. The true branch is an empty list. The false branch contains one print node. Neither operation has executed yet."
+  },
+  "starter": "class Parser:\n    def __init__(self, tokens):\n        self.words = [word for word, offset in tokens] + [\"<end>\"]\n        self.pos = 0\n\n    def peek(self):\n        return self.words[self.pos]\n\n    def take(self, expected=None):\n        word = self.peek()\n        if word == \"<end>\" or (expected is not None and word != expected):\n            raise ValueError(\"SYNTAX\")\n        self.pos += 1\n        return word\n\n    # Implement statement(), block() and program().\n    # The exercise uses numeric tokens for every expression.\n\n\nwords = input().split()\nparser = Parser([(word, i) for i, word in enumerate(words)])",
+  "hint": "Let the block reader call the statement reader until it sees a closing brace. The statement reader can then call the block reader again. Use an explicit end token so a missing brace becomes an error.",
+  "why": "Each call to block consumes exactly one brace pair. Nested calls finish their own pairs before the surrounding loop checks for its closing token. The if case must consume else and a second block. Reaching the end while an operand or closing brace is expected raises a syntax error. Only the program loop may finish at the end marker.",
+  "solutions": [
+    {
+      "title": "Reuse the full statement structure",
+      "note": "The numeric value rule is deliberately small. It can be replaced with the expression grammar without changing the way block ownership works.",
+      "code": "import json\n\nclass Parser:\n    def __init__(self, tokens):\n        self.words = [word for word, offset in tokens] + [\"<end>\"]\n        self.pos = 0\n\n    def peek(self):\n        return self.words[self.pos]\n\n    def take(self, expected=None):\n        word = self.peek()\n        if word == \"<end>\" or (expected is not None and word != expected):\n            raise ValueError(\"SYNTAX\")\n        self.pos += 1\n        return word\n\n    def block(self):\n        self.take(\"{\")\n        body = []\n        while self.peek() != \"}\":\n            body.append(self.statement())\n        self.take(\"}\")\n        return body\n\n    def statement(self):\n        op = self.take()\n        word = self.take()\n        if not word.isdigit():\n            raise ValueError(\"SYNTAX\")\n        node = [op, int(word)]\n        if op == \"print\":\n            self.take(\";\")\n        elif op in (\"if\", \"repeat\"):\n            node.append(self.block())\n            if op == \"if\":\n                self.take(\"else\")\n                node.append(self.block())\n        else:\n            raise ValueError(\"SYNTAX\")\n        return node\n\ntry:\n    parser = Parser([(w, i) for i, w in enumerate(input().split())])\n    program = []\n    while parser.peek() != \"<end>\":\n        program.append(parser.statement())\n    print(json.dumps(program, separators=(\",\", \":\")))\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    }
+  ],
+  "build": "Make a diagram of an outer repeat containing two consecutive inner repeats. Share one cursor, then step through your block calls. A print after the two inner loops should appear as the third statement of the outer body.",
+  "cases": [
+    [
+      "repeat 0 { }",
+      "[[\"repeat\",0,[]]]"
+    ],
+    [
+      "if 1 { print 2 ; } else { }",
+      "[[\"if\",1,[[\"print\",2]],[]]]"
+    ],
+    [
+      "repeat 3 { repeat 1 { } print 4 ; }",
+      "[[\"repeat\",3,[[\"repeat\",1,[]],[\"print\",4]]]]"
+    ],
+    [
+      "repeat 1 {",
+      "ERROR SYNTAX"
+    ],
+    [
+      "print 0 ; }",
+      "ERROR SYNTAX"
+    ],
+    [
+      "if 1 { }",
+      "ERROR SYNTAX"
+    ],
+    [
+      "repeat 1 { } ;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "if 1 { } else { } print 0 ;",
+      "[[\"if\",1,[],[]],[\"print\",0]]"
+    ]
+  ]
+}

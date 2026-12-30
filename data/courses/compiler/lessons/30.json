@@ -1,0 +1,200 @@
+{
+  "unit": 6,
+  "title": "Run a language you built",
+  "goal": "Deliver one command that scans, parses, checks, compiles and executes a complete Chalk source file.",
+  "sections": [
+    {
+      "title": "Your compiler and machine now share a contract",
+      "body": "A tiny language is useful when someone can write a new program in it without changing the implementation. That is your final goal. Pass a source file through the scanner, parser, name resolver and generator from lesson 28. Give the resulting instruction list to the engine from lesson 25. The caller sees only the final output or one error code.\n\nKeep the boundaries visible in your project. A listing mode should still stop before execution. A tree mode should still work on a syntactically valid file with unbound names. A run mode should do every required check. This prevents an unrelated tool from depending on a successful execution.\n\nYou can use one self-contained script for checking or the kit’s command-line driver with your completed modules. In the second case, the run command is `python3 chalk.py run`. The driver reads the source from standard input when you omit a filename.",
+      "table": [
+        [
+          "Result",
+          "When it happens"
+        ],
+        [
+          "ERROR LEX",
+          "Unknown character outside comments or a numeral greater than 1000000"
+        ],
+        [
+          "ERROR SYNTAX",
+          "Tokens do not form a complete program"
+        ],
+        [
+          "ERROR NAME",
+          "Undeclared read or update, duplicate declaration, or let in a block"
+        ],
+        [
+          "ERROR RANGE",
+          "An arithmetic result leaves −1000000 through 1000000"
+        ],
+        [
+          "ERROR COUNT",
+          "A repeat count is outside 0 through 1000"
+        ],
+        [
+          "ERROR STEPS",
+          "A new instruction is needed after 10000 executed instructions"
+        ]
+      ]
+    },
+    {
+      "title": "Trace one program across the boundaries",
+      "body": "Consider `let mark = 6; print mark * 2;`. The scanner keeps both spellings of mark. The parser makes a declaration and a print node. The name pass approves the read because the declaration came first. The generator emits the seven instructions below. A single print appends 12 to the output buffer and HALT releases it.\n\nNow move the print before the declaration. The scanner can still return tokens and the parser can still build both statements, but the name pass must reject the program. Replace the print with a multiplication that exceeds the range and you can instead observe a failure at execution. Make each experiment in a fresh run.",
+      "table": [
+        [
+          "Index",
+          "Instruction",
+          "Stack afterward",
+          "Other effect"
+        ],
+        [
+          "0",
+          "PUSH 6",
+          "6",
+          ""
+        ],
+        [
+          "1",
+          "STORE mark",
+          "Empty",
+          "mark becomes 6"
+        ],
+        [
+          "2",
+          "LOAD mark",
+          "6",
+          ""
+        ],
+        [
+          "3",
+          "PUSH 2",
+          "6, 2",
+          ""
+        ],
+        [
+          "4",
+          "MUL",
+          "12",
+          ""
+        ],
+        [
+          "5",
+          "PRINT",
+          "Empty",
+          "Buffer receives 12"
+        ],
+        [
+          "6",
+          "HALT",
+          "Empty",
+          "Output is released"
+        ]
+      ]
+    },
+    {
+      "title": "Give your language a first application",
+      "body": "The kit includes a small charting tool called `bars.py`. Run `python3 chalk.py run programs/stairs.chalk > values.txt` and then `python3 bars.py values.txt`. The first program emits a series of integers. The second program knows only how to display those numbers. It does not know or care what language produced them.\n\nUse the playground’s chart to compare the same run. Change the initial values or write a new loop. A series of squared distances around zero makes a valley, while a changing increment gives a rising staircase. Check a few hand-computed values and the shape of the graph. A graph can expose a missed update that is hard to spot in a long list of similar numbers.\n\nBefore finishing, test a source file with two independent errors. Check that the earlier compiler stage wins even if its bad token occurs later in the file. Then test a valid file with runtime errors in a skipped block. Those errors should have no effect."
+    }
+  ],
+  "task": "Build the complete Chalk compiler and VM described in the guide. Accept a source file, generate canonical unoptimized bytecode and execute it. Use the exact step budget, checked arithmetic, count limits and name rules. Buffer output until a successful HALT. The exercise checks observable behaviour. Keep the listing and tree views in your project so you can inspect the implementation too.",
+  "input": "One ASCII Chalk source file of at most 512 characters excluding the final input newline. It may contain comments and deliberate errors. All inputs, including those with invalid Chalk programs, respect this file format. The grammar and error rules are in the guide.",
+  "output": "Print the program’s decimal values, one per line, or `EMPTY` on success with no prints. On failure discard all output and print one of the six exact error lines in the table. Scan before parsing, parse before resolving names and resolve before execution. Allow at most 10000 executed instructions including HALT.",
+  "sample": {
+    "input": "let n = 1;\nlet sum = 0;\nrepeat 4 {\n  set sum = sum + n;\n  print sum;\n  set n = n + 1;\n}",
+    "output": "1\n3\n6\n10",
+    "explanation": "Each of four visits adds the next integer to sum. The running values are 1, then 1 + 2, then 3 + 3 and finally 6 + 4. HALT releases all four lines together."
+  },
+  "starter": "import sys\n\n# Reuse scan, Parser, resolve, generate and execute from your project.\n\n\ndef run(source):\n    tokens = scan(source)\n    program = Parser(tokens).program()\n    resolve(program)\n    code = generate(program)\n    return execute(code)\n\n\ntry:\n    print(run(sys.stdin.read()))\nexcept ValueError as error:\n    print(\"ERROR\", error)",
+  "hint": "If your separate stages already pass their tests, look at the driver first. Pass the generated instruction list directly to the VM. Ensure no intermediate stage prints anything. A tiny source with a nested loop can exceed the step limit.",
+  "why": "Scanning the entire file before parsing and resolving the complete tree before execution fixes the error priority. Expression emission preserves operand order and contributes one stack value. Statement translation consumes its temporaries, and patched jumps preserve the condition and loop rules. The VM enforces range, count and step checks at the point each operation executes. Keeping output private until HALT prevents a failing run from releasing partial results.",
+  "solutions": [
+    {
+      "title": "Compile and execute in one command",
+      "note": "This complete reference joins the earlier stages without invoking a host language evaluator. The parser uses several recursive calls for each parenthesized level, so the bounded exercise driver reserves enough call depth for the longest allowed input.",
+      "code": "import sys\n\nKEYWORDS = {\"let\", \"set\", \"print\", \"repeat\", \"if\", \"else\"}\n\n\ndef is_name(word):\n    # Called on an already scanned token.\n    return \"a\" <= word[0] <= \"z\" and word not in KEYWORDS\n\n\ndef scan(source):\n    tokens = []\n    i = 0\n    while i < len(source):\n        start = i\n        c = source[i]\n        i += 1\n        if c in \" \\t\\r\\n\":\n            continue\n        if c == \"#\":\n            while i < len(source) and source[i] != \"\\n\":\n                i += 1\n            continue\n        if \"a\" <= c <= \"z\":\n            while i < len(source) and (\n                \"a\" <= source[i] <= \"z\" or \"0\" <= source[i] <= \"9\" or source[i] == \"_\"\n            ):\n                i += 1\n        elif \"0\" <= c <= \"9\":\n            while i < len(source) and \"0\" <= source[i] <= \"9\":\n                i += 1\n            if int(source[start:i]) > 1000000:\n                raise ValueError(\"LEX\")\n        elif source.startswith(\"==\", start):\n            i += 1\n        elif c not in \"+-*<=();{}\":\n            raise ValueError(\"LEX\")\n        tokens.append((source[start:i], start))\n    return tokens\n\n\nclass Parser:\n    def __init__(self, tokens):\n        self.words = [word for word, offset in tokens] + [\"<end>\"]\n        self.pos = 0\n\n    def peek(self):\n        return self.words[self.pos]\n\n    def take(self, expected=None):\n        word = self.peek()\n        if word == \"<end>\" or (expected is not None and word != expected):\n            raise ValueError(\"SYNTAX\")\n        self.pos += 1\n        return word\n\n    def atom(self):\n        word = self.take()\n        if word.isdigit():\n            return int(word)\n        if is_name(word):\n            return word\n        if word == \"(\":\n            node = self.expression()\n            self.take(\")\")\n            return node\n        raise ValueError(\"SYNTAX\")\n\n    def unary(self):\n        if self.peek() == \"-\":\n            self.take()\n            return [\"neg\", self.unary()]\n        return self.atom()\n\n    def product(self):\n        node = self.unary()\n        while self.peek() == \"*\":\n            self.take()\n            node = [\"*\", node, self.unary()]\n        return node\n\n    def sum(self):\n        node = self.product()\n        while self.peek() in (\"+\", \"-\"):\n            op = self.take()\n            node = [op, node, self.product()]\n        return node\n\n    def expression(self):\n        node = self.sum()\n        if self.peek() in (\"<\", \"==\"):\n            op = self.take()\n            node = [op, node, self.sum()]\n        return node\n\n    def block(self):\n        self.take(\"{\")\n        body = []\n        while self.peek() != \"}\":\n            body.append(self.statement())\n        self.take(\"}\")\n        return body\n\n    def statement(self):\n        op = self.take()\n        if op in (\"let\", \"set\"):\n            name = self.take()\n            if not is_name(name):\n                raise ValueError(\"SYNTAX\")\n            self.take(\"=\")\n            node = [op, name, self.expression()]\n        elif op == \"print\":\n            node = [op, self.expression()]\n        elif op in (\"if\", \"repeat\"):\n            node = [op, self.expression(), self.block()]\n            if op == \"if\":\n                self.take(\"else\")\n                node.append(self.block())\n            return node\n        else:\n            raise ValueError(\"SYNTAX\")\n        self.take(\";\")\n        return node\n\n    def program(self):\n        body = []\n        while self.peek() != \"<end>\":\n            body.append(self.statement())\n        return body\n\n\ndef resolve(program):\n    known = set()\n\n    def check_expr(node):\n        if isinstance(node, str) and node not in known:\n            raise ValueError(\"NAME\")\n        if isinstance(node, list):\n            for child in node[1:]:\n                check_expr(child)\n\n    def visit(body, top):\n        for op, *args in body:\n            if op == \"let\":\n                name, value = args\n                if not top or name in known:\n                    raise ValueError(\"NAME\")\n                check_expr(value)\n                known.add(name)\n            elif op == \"set\":\n                name, value = args\n                if name not in known:\n                    raise ValueError(\"NAME\")\n                check_expr(value)\n            else:\n                check_expr(args[0])\n                for block in args[1:]:\n                    visit(block, False)\n\n    visit(program, True)\n\n\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\n\ndef generate(program):\n    code = []\n    loops = 0\n\n    def expr(node):\n        if isinstance(node, int):\n            code.append(f\"PUSH {node}\")\n        elif isinstance(node, str):\n            code.append(f\"LOAD {node}\")\n        else:\n            for child in node[1:]:\n                expr(child)\n            code.append(OPS[node[0]])\n\n    def emit(body):\n        nonlocal loops\n        for op, *args in body:\n            if op in (\"let\", \"set\"):\n                expr(args[1])\n                code.append(\"STORE \" + args[0])\n            elif op == \"print\":\n                expr(args[0])\n                code.append(\"PRINT\")\n            elif op == \"if\":\n                expr(args[0])\n                test = len(code)\n                code.append(\"JZ ?\")\n                emit(args[1])\n                skip = len(code)\n                code.append(\"JMP ?\")\n                code[test] = f\"JZ {len(code)}\"\n                emit(args[2])\n                code[skip] = f\"JMP {len(code)}\"\n            else:\n                slot = \"$\" + str(loops)\n                loops += 1\n                expr(args[0])\n                code.extend([\"COUNT\", \"STORE \" + slot])\n                head = len(code)\n                code.append(\"LOAD \" + slot)\n                test = len(code)\n                code.append(\"JZ ?\")\n                emit(args[1])\n                code.extend([\"LOAD \" + slot, \"PUSH 1\", \"SUB\",\n                             \"STORE \" + slot, f\"JMP {head}\"])\n                code[test] = f\"JZ {len(code)}\"\n\n    emit(program)\n    code.append(\"HALT\")\n    return code\n\n\ndef checked(value):\n    if not -1000000 <= value <= 1000000:\n        raise ValueError(\"RANGE\")\n    return value\n\n\ndef binary(op, a, b):\n    if op == \"ADD\":\n        return checked(a + b)\n    if op == \"SUB\":\n        return checked(a - b)\n    if op == \"MUL\":\n        return checked(a * b)\n    if op == \"LT\":\n        return int(a < b)\n    if op == \"EQ\":\n        return int(a == b)\n    raise ValueError(\"CODE\")\n\n\ndef execute(code):\n    stack, variables, output = [], {}, []\n    pc = 0\n    for step in range(10000):\n        op, _, arg = code[pc].partition(\" \")\n        pc += 1\n        if op == \"HALT\":\n            return \"\\n\".join(output) or \"EMPTY\"\n        if op == \"PUSH\":\n            stack.append(int(arg))\n        elif op == \"LOAD\":\n            stack.append(variables[arg])\n        elif op == \"STORE\":\n            variables[arg] = stack.pop()\n        elif op == \"NEG\":\n            stack.append(-stack.pop())\n        elif op == \"PRINT\":\n            output.append(str(stack.pop()))\n        elif op == \"JMP\":\n            pc = int(arg)\n        elif op == \"JZ\":\n            if stack.pop() == 0:\n                pc = int(arg)\n        elif op == \"COUNT\":\n            if not 0 <= stack[-1] <= 1000:\n                raise ValueError(\"COUNT\")\n        else:\n            b = stack.pop()\n            a = stack.pop()\n            stack.append(binary(op, a, b))\n    raise ValueError(\"STEPS\")\n\n# Several parser calls may be active for each of 512 source characters.\nsys.setrecursionlimit(max(sys.getrecursionlimit(), 4096))\ntry:\n    tokens = scan(sys.stdin.read())\n    program = Parser(tokens).program()\n    resolve(program)\n    print(execute(generate(program)))\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    }
+  ],
+  "build": "Share a small Chalk program and its expected output with another learner. Have them run it without editing their compiler. Keep one accepted and one rejected file for every new feature. For an extension, design a remainder operation and specify its precedence, zero-divisor rule, instruction, stack effect and error cases before implementing it.",
+  "cases": [
+    [
+      "# empty",
+      "EMPTY"
+    ],
+    [
+      "print 2+3*4; print -(2+3)*4;",
+      "14\n-20"
+    ],
+    [
+      "print 03==3;print -4<1;",
+      "1\n1"
+    ],
+    [
+      "let n=3; repeat n { print n; set n=n-1; }",
+      "3\n2\n1"
+    ],
+    [
+      "let h=0; repeat 2 {repeat 3 {set h=h+1;}print h;}",
+      "3\n6"
+    ],
+    [
+      "if 0 {print 1000000+1;} else {print 9;}",
+      "9"
+    ],
+    [
+      "print 3; print 1000*1001;",
+      "ERROR RANGE"
+    ],
+    [
+      "print missing; print ; @",
+      "ERROR LEX"
+    ],
+    [
+      "print missing; print ;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "if 1 {print 2;}else{print oops;}",
+      "ERROR NAME"
+    ],
+    [
+      "repeat 0 {let p=1;}",
+      "ERROR NAME"
+    ],
+    [
+      "let a=a;",
+      "ERROR NAME"
+    ],
+    [
+      "let a=1;let a=2;",
+      "ERROR NAME"
+    ],
+    [
+      "repeat -1 {}",
+      "ERROR COUNT"
+    ],
+    [
+      "repeat 1001 { print 4; }",
+      "ERROR COUNT"
+    ],
+    [
+      "print 1000001;",
+      "ERROR LEX"
+    ],
+    [
+      "print 3;repeat 1000{repeat 2{}}",
+      "ERROR STEPS"
+    ],
+    [
+      "print 0<1<2;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "repeat 1000 {}",
+      "EMPTY"
+    ],
+    [
+      "let count=5;let value=3;\nrepeat count {\n  if value<12 {set value=value*2;} else {set value=value-5;}\n  print value;\n}",
+      "6\n12\n7\n14\n9"
+    ]
+  ]
+}

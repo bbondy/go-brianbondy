@@ -1,0 +1,64 @@
+{
+  "unit": 2,
+  "title": "How far along an axis?",
+  "goal": "Use the dot product to measure a component and classify facing.",
+  "sections": [
+    {
+      "title": "Three products, one scalar",
+      "body": "Given vectors a and b, the dot product is `ax bx + ay by + az bz`. With the unit x axis, it selects the x coordinate. With a general unit vector, it measures signed distance along that direction. A negative result means part of a points opposite b.\n\nTo see why, split a into a component along b and one perpendicular to it. For an axis pointing straight up, only the height survives. Rotating both vectors together preserves this measurement.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x=4,y=-3,z=5;\n    cout << x*0+y*1+z*0 << '\\n';\n    cout << x*x+y*y+z*z << '\\n';\n}",
+      "caption": "The signed height is −3. The second line gives 50, the squared length by the Pythagorean theorem."
+    },
+    {
+      "title": "A plane through a point",
+      "body": "A plane can be described by an anchor A and a nonzero perpendicular vector N, called a normal. The sign of `dot(P−A,N)` tells which side contains P. A zero result puts P on the plane. Stretching N by a positive factor preserves the sign.\n\nFor a camera looking along positive z, a plane one unit in front has A=(0,0,1) and N=(0,0,1). Its side test simplifies to `Pz−1`. We will use that shortcut for clipping.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int z : {0,1,4}) cout << z-1 << '\\n';\n}",
+      "caption": "The values −1, 0 and 3 describe a point behind the plane, a point on it and a point on its positive side."
+    }
+  ],
+  "task": "Evaluate the signed plane test for a query point. Keep the original normal’s scale.",
+  "input": "Three triples of integers on separate lines give anchor A, nonzero normal N and point P. Components lie in [−100,000,100,000].",
+  "output": "Print the exact integer `dot(P−A,N)` followed by one space and `FRONT` for positive, `BACK` for negative or `ON` for zero.",
+  "sample": {
+    "input": "1 0 2\n2 0 -1\n4 7 5",
+    "output": "3 FRONT",
+    "explanation": "The displacement (3,7,3) yields 6+0−3."
+  },
+  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long x,y,z,a,b,c,u,v,w;\n    cin >> x >> y >> z >> a >> b >> c >> u >> v >> w;\n    // Form P minus A before multiplying.\n}",
+  "hint": "Subtract the anchor before taking the dot product. Use 64-bit arithmetic.",
+  "why": "Every in-plane displacement has dot product zero with N. A step of length k times N adds `k dot(N,N)`, whose sign agrees with k. The absolute sum can reach 60 billion, beyond a signed 32-bit integer.",
+  "solutions": [
+    {
+      "title": "Signed plane value",
+      "note": "All operands are wide before multiplication.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long x,y,z,a,b,c,u,v,w;\n    cin >> x >> y >> z >> a >> b >> c >> u >> v >> w;\n    long long d=(u-x)*a+(v-y)*b+(w-z)*c;\n    cout << d << ' ' << (d>0 ? \"FRONT\" : d<0 ? \"BACK\" : \"ON\") << '\\n';\n}"
+    }
+  ],
+  "build": "Add `dot` and check that `dot(v,v)` never goes negative for the kit’s scene vectors. For the right wall normal (1,0,0), predict which side of x=2 contains the camera at (0,4,−9).",
+  "cases": [
+    [
+      "0 0 0\n1 0 0\n-1 8 2",
+      "-1 BACK"
+    ],
+    [
+      "2 3 4\n-1 5 -6\n2 3 4",
+      "0 ON"
+    ],
+    [
+      "0 0 0\n1 -1 0\n4 4 5",
+      "0 ON"
+    ],
+    [
+      "0 0 1\n0 0 1\n0 0 8",
+      "7 FRONT"
+    ],
+    [
+      "-100000 -100000 -100000\n100000 100000 100000\n100000 100000 100000",
+      "60000000000 FRONT"
+    ],
+    [
+      "1 2 3\n-2 3 1\n2 1 -3",
+      "-11 BACK"
+    ]
+  ]
+}

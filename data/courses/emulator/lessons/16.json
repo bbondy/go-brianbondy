@@ -59,6 +59,7 @@
     "output": "16",
     "explanation": "JNZ sees A = 0, so the instruction falls through. The target 1C hex is ignored and the next PC is 14 + 2."
   },
+  "starter": "pc, a, carry, word = input().split()\npc, a, carry = int(pc), int(a), int(carry)\nop, target = bytes.fromhex(word)\n# Consider both taken and untaken branches.\nprint(pc)",
   "hint": "Compute the ordinary next address and the target separately. JZ and JNZ examine A directly.",
   "why": "Fetch first advances by two modulo 256. A taken jump replaces that result exactly once. A skipped jump leaves it unchanged. This order also handles a jump back to the current PC without accidentally advancing past it.",
   "build": "Add all four branches to your kit. Run the Overflow preset. Before each step predict whether PC will increase by two, and explain why the first STOP can be skipped.",

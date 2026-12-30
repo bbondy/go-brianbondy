@@ -1,0 +1,101 @@
+{
+  "unit": 4,
+  "title": "Read your own uncommitted changes",
+  "goal": "Construct a private transaction view while keeping the committed table intact.",
+  "sections": [
+    {
+      "title": "Two readers at the counter",
+      "body": "The writer is halfway through a trade. To calculate the next edit the writer should see the draft so far. A visitor reading the committed shelf should still see the old rows. Keeping those views separate makes rollback as simple as throwing away a draft.\n\nBegin with a catalogue keyed by packet ID. Overlay each put or delete in arrival order to get the writer’s view. The kit deliberately supports one writer and one committed version. It does not implement concurrent transactions, locks or the many isolation levels of a larger database.",
+      "table": [
+        [
+          "Moment",
+          "Committed stock of key 4",
+          "Writer sees"
+        ],
+        [
+          "Before draft",
+          "8",
+          "8"
+        ],
+        [
+          "After put of 3",
+          "8",
+          "3"
+        ],
+        [
+          "After draft delete",
+          "8",
+          "Absent"
+        ],
+        [
+          "After rollback",
+          "8",
+          "8"
+        ]
+      ]
+    },
+    {
+      "title": "Delete a missing item safely",
+      "body": "Removing a missing key is allowed. A later retry can issue the same delete without creating a new error. In Python `mapping.pop(key, None)` removes a value when present and returns the supplied default otherwise. Use a new dictionary so the caller’s catalogue can still answer a committed read.\n\nHere a temporary queue of library reservations changes independently from the list of permanent bookings.",
+      "code": "bookings = {1: \"Fern\", 3: \"Rae\"}\npreview = bookings.copy()\npreview.pop(1, None)\npreview.pop(2, None)\npreview[4] = \"Ali\"\nprint(sorted(bookings), sorted(preview))",
+      "caption": "The permanent keys are [1, 3]. The preview has [3, 4]."
+    },
+    {
+      "title": "Check a useful equivalence",
+      "body": "Given the same base table, running the complete draft and running just its final edits should produce identical writer views. This is a property you can test on many generated edit sequences. It links the previous lesson to this one.\n\nDo not sort a time-ordered draft by its entire array before applying it. Puts and deletes begin with different letters. A lexical sort would impose an order unrelated to what the librarian intended."
+    }
+  ],
+  "task": "Write `view`. Starting from the base rows, apply every put and delete in order. A put creates or fully replaces a row. A missing delete has no effect. Return the writer’s resulting rows without changing either input.",
+  "input": "One JSON array `[rows,ops]`. Rows contains 0 to 4096 valid distinct-key `[key,stock,label]` triples. Ops contains up to 4096 edits of the form `[\"P\",key,stock,label]` or `[\"D\",key]` in time order. Inputs may be empty.",
+  "output": "Print a compact JSON array of all visible rows, ordered by increasing numeric key. Return `[]` for an empty view.",
+  "sample": {
+    "input": "[[[1,12,\"pea\"],[2,6,\"rye\"]],[[\"D\",2],[\"P\",1,8,\"pea\"],[\"P\",3,0,\"flax\"]]]",
+    "output": "[[1,8,\"pea\"],[3,0,\"flax\"]]",
+    "explanation": "Delete key 2, change key 1 to eight seeds and add an empty flax envelope. The two visible keys are 1 and 3."
+  },
+  "starter": "def view(rows, ops):\n    raise NotImplementedError(\"Add rule 20 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(view(*args), separators=(\",\", \":\")))",
+  "hint": "Build a dictionary from the original rows. A put replaces a value and a delete removes one if present. The order of the final report is independent of the time order of edits.",
+  "why": "After every draft operation the new dictionary maps each key to its most recent put or an untouched base row, excluding keys whose last edit deletes them. This invariant follows by checking the two operations separately. Replacing whole rows leaves the original row lists unmodified.",
+  "solutions": [
+    {
+      "title": "Overlay on a fresh map",
+      "note": "Building and applying the changes takes expected linear work before sorting the remaining keys.",
+      "code": "def view(rows, ops):\n    table = {row[0]: row for row in rows}\n    for op in ops:\n        key = op[1]\n        if op[0] == \"P\":\n            table[key] = op[1:]\n        else:\n            table.pop(key, None)\n    return [table[k] for k in sorted(table)]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(view(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `view`. For a draft with repeated puts, check that `view(rows, ops)` equals `view(rows, last_edits(ops))`. Print the original rows after both calls. A direct update to an original inner list would make this test misleading, so keep independent copies for comparison.",
+  "cases": [
+    [
+      "[[],[]]",
+      "[]"
+    ],
+    [
+      "[[],[[\"D\",1]]]",
+      "[]"
+    ],
+    [
+      "[[],[[\"P\",1,12,\"pea\"],[\"D\",1],[\"P\",3,0,\"flax\"]]]",
+      "[[3,0,\"flax\"]]"
+    ],
+    [
+      "[[[1,12,\"pea\"],[2,6,\"rye\"]],[]]",
+      "[[1,12,\"pea\"],[2,6,\"rye\"]]"
+    ],
+    [
+      "[[[1,12,\"pea\"],[2,6,\"rye\"]],[[\"P\",1,12,\"pea\"],[\"P\",1,12,\"pea\"],[\"D\",3]]]",
+      "[[1,12,\"pea\"],[2,6,\"rye\"]]"
+    ],
+    [
+      "[[[1,12,\"pea\"],[2,6,\"rye\"]],[[\"D\",1],[\"D\",2],[\"D\",1]]]",
+      "[]"
+    ],
+    [
+      "[[[1,12,\"pea\"],[2,6,\"rye\"]],[[\"D\",2],[\"P\",2,6,\"rye\"],[\"P\",4,8,\"oat\"],[\"P\",1,8,\"pea\"]]]",
+      "[[1,8,\"pea\"],[2,6,\"rye\"],[4,8,\"oat\"]]"
+    ],
+    [
+      "[[[2,6,\"rye\"],[1,12,\"pea\"]],[[\"P\",3,0,\"flax\"],[\"D\",1],[\"P\",1,12,\"pea\"]]]",
+      "[[1,12,\"pea\"],[2,6,\"rye\"],[3,0,\"flax\"]]"
+    ]
+  ]
+}

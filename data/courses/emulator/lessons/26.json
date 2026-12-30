@@ -26,6 +26,7 @@
     "output": "4 1",
     "explanation": "The paths from byte zero reach 2 and 6. Address 2 leads to STOP at 4. Byte 6 jumps to odd address 1. The unknown opcode at 8 has no incoming edge."
   },
+  "starter": "rom = bytes.fromhex(input())\npending = [0]\nvalid = set()\nfaults = set()\n# Visit addresses from pending until there is nothing new to inspect.\nprint(len(valid), len(faults))",
   "hint": "Put addresses in the work list. Mark each one seen before following its outgoing arrows. Classify an address before indexing the ROM.",
   "why": "Each visited site is reached by an allowed edge from the start. Conversely, taking a shortest path to any reachable site shows its predecessor must eventually put it on the list. Marking each site once makes cycles harmless. The byte address space bounds the search by 256 distinct sites.",
   "build": "Add an optional inspector warning for unreachable screen writes and potential bad jumps in a small cartridge. Report that JZ paths are approximate. Make a program with an impossible branch to an invalid target and compare the warning with an actual trace.",

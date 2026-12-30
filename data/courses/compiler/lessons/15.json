@@ -1,0 +1,76 @@
+{
+  "unit": 3,
+  "title": "Resolve names in every branch",
+  "goal": "Walk the complete tree before execution and apply scope rules consistently.",
+  "sections": [
+    {
+      "title": "Follow the structure of the data",
+      "body": "A visitor is a function that examines a node and then chooses which children to visit. An expression visitor has only three shapes to handle. Integers never require a binding. A bare string is a variable reference. An operator list begins with a tag, and the children after the tag are expressions.\n\nBeware of treating every string in the tree as a variable. The first element of `[\"+\",\"x\",3]` describes an operation. Visiting it as a name would reject a perfectly good expression. The Python example below collects file leaves from a tree of folders while deliberately skipping each folder’s label.",
+      "code": "def files(node):\n    if isinstance(node, str):\n        return [node]\n    found = []\n    for child in node[1:]:\n        found.extend(files(child))\n    return found\n\n\nprint(files([\"home\", [\"docs\", \"a.txt\"], \"b.txt\"]))",
+      "caption": "Only a.txt and b.txt appear. The node tags home and docs tell you how the tree is organized and have a different role from the leaves."
+    },
+    {
+      "title": "Check code that will never run",
+      "body": "Name resolution works on source structure. If a conditional contains a reference to a misspelled variable in its false branch, that error matters even when the condition is always true. A repeat with count zero still has a body whose references must be valid. Check the test or count, then visit every child block once.\n\nChalk has one additional restriction. Only the outer program may contain `let`. Both branches and all loop bodies may update existing names through set but cannot introduce new ones. Pass a flag telling a statement visitor whether it is processing the outermost list. You do not need to clone the symbol table when entering a block because a valid block cannot change which bindings exist.",
+      "code": "def count_groups(items, top=True):\n    total = 0\n    for item in items:\n        if isinstance(item, list):\n            total += 1 + count_groups(item, False)\n        elif not top and item == \"outside_only\":\n            raise ValueError(\"Unexpected nested item\")\n    return total\n\n\nprint(count_groups([\"outside_only\", [\"ok\", []]]))",
+      "caption": "The example counts two nested lists. Moving outside_only into either list would fail. The flag changes on entry rather than being repaired on return."
+    }
+  ],
+  "task": "Implement Chalk name resolution on an already parsed program tree. A name must be declared exactly once before use. Check each initializer before making its name visible. Reject let below the outermost statement list, unknown targets of set and unknown reads. Visit both branches and every repeat body regardless of runtime values.",
+  "input": "A compact JSON program tree in the format from the guide, with at most 100 nodes and 30 nested levels. Every node is syntactically valid. The program may be empty. The name rules are what you must check.",
+  "output": "Print `OK` if all names obey the rules, otherwise `ERROR NAME`.",
+  "sample": {
+    "input": "[[\"let\",\"x\",2],[\"if\",1,[[\"print\",\"x\"]],[[\"print\",\"y\"]]]]",
+    "output": "ERROR NAME",
+    "explanation": "The true arm prints a declared variable. The false arm reads y, which was never declared. The constant condition does not exempt that block from the name pass."
+  },
+  "starter": "import json\nimport sys\n\ntree = json.load(sys.stdin)\n\n\ndef resolve(program):\n    known = set()\n\n    def check_expr(node):\n        # Inspect names only in expression positions.\n        pass\n\n    def visit(body, top):\n        # Check each statement and its nested blocks.\n        pass\n\n    visit(program, True)\n\n\ntry:\n    resolve(tree)\n    print(\"OK\")\nexcept ValueError as error:\n    print(\"ERROR\", error)",
+  "hint": "When an expression is a list, skip its tag before visiting its children. For a statement, use its tag to decide whether the next string is a target or an expression leaf.",
+  "why": "The outer visitor grows its table only after checking the initializer of a valid new declaration. A nested body can never add a name, so each recursive call sees precisely the bindings available at the statement that owns it. Checking every expression leaf against the table catches all unknown reads. Checking the separate target of set catches undeclared assignments too.",
+  "solutions": [
+    {
+      "title": "Use mutually supporting visitors",
+      "note": "One helper handles expression shapes, the other handles statements and blocks. Visiting each source node once avoids any dependence on runtime loop counts.",
+      "code": "import json\nimport sys\n\ndef resolve(program):\n    known = set()\n\n    def check_expr(node):\n        if isinstance(node, str) and node not in known:\n            raise ValueError(\"NAME\")\n        if isinstance(node, list):\n            for child in node[1:]:\n                check_expr(child)\n\n    def visit(body, top):\n        for op, *args in body:\n            if op == \"let\":\n                name, value = args\n                if not top or name in known:\n                    raise ValueError(\"NAME\")\n                check_expr(value)\n                known.add(name)\n            elif op == \"set\":\n                name, value = args\n                if name not in known:\n                    raise ValueError(\"NAME\")\n                check_expr(value)\n            else:\n                check_expr(args[0])\n                for block in args[1:]:\n                    visit(block, False)\n\n    visit(program, True)\n\ntry:\n    resolve(json.load(sys.stdin))\n    print(\"OK\")\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    }
+  ],
+  "build": "Connect your parser to resolve. For `if 1 { print 2; } else { print z; }` verify that parsing succeeds while resolution fails. Add `let z = 0;` at the beginning, then move it to the end and compare.",
+  "cases": [
+    [
+      "[]",
+      "OK"
+    ],
+    [
+      "[[\"let\",\"x\",\"x\"]]",
+      "ERROR NAME"
+    ],
+    [
+      "[[\"let\",\"n\",3],[\"let\",\"n\",4]]",
+      "ERROR NAME"
+    ],
+    [
+      "[[\"repeat\",0,[[\"let\",\"x\",2]]]]",
+      "ERROR NAME"
+    ],
+    [
+      "[[\"set\",\"x\",2]]",
+      "ERROR NAME"
+    ],
+    [
+      "[[\"let\",\"v\",2],[\"set\",\"v\",[\"+\",1,\"v\"]],[\"print\",\"v\"]]",
+      "OK"
+    ],
+    [
+      "[[\"print\",[\"neg\",[\"*\",\"n\",2]]]]",
+      "ERROR NAME"
+    ],
+    [
+      "[[\"let\",\"n\",1],[\"repeat\",\"n\",[[\"if\",\"n\",[],[[\"set\",\"n\",0]]]]]]",
+      "OK"
+    ],
+    [
+      "[[\"print\",\"m\"],[\"let\",\"m\",3]]",
+      "ERROR NAME"
+    ]
+  ]
+}

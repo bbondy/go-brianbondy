@@ -26,6 +26,7 @@
     "output": "0 960\n1 20\n2 0",
     "explanation": "The first interval supplies 960 units. One more millisecond crosses 1000 and leaves 20. Adding 1980 to that remainder pays for exactly two more frames."
   },
+  "starter": "rate = int(input())\ncredit = 0\nfor elapsed in map(int, input().split()):\n    # Update credit and print the number of frames due and the remainder.\n    pass",
   "hint": "Choose a unit in which one complete frame costs exactly 1000. Keep all arithmetic integral. Inspect what happens if the very first interval owes twenty frames.",
   "why": "After total elapsed time T, let F be the frames already issued and C the remaining credit. The invariant is 1000F + C = R × T, with C between 0 and 999. Division with remainder preserves it on every update. This proves the result cannot drift as you split durations differently.",
   "build": "Write a host wrapper around your console with two test schedules of the same total duration. For a fixed input recording, compare all guest registers at the end. Present only the last image on a slow update and confirm that your frame count stays identical.",

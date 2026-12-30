@@ -1,0 +1,72 @@
+{
+  "unit": 4,
+  "title": "The first filled triangle",
+  "goal": "Combine oriented half-planes, pixel centers and boundary ownership into a mask.",
+  "sections": [
+    {
+      "title": "Inside all three half-planes",
+      "body": "Each directed edge bounds a half-plane. A positive-area triangle is the intersection of its three inward half-planes. For a sample to pass, all three edge tests must accept. Swap B and C for negative area. Skip a zero-area face.\n\nTo sample integer-coordinate triangles at pixel centers, double each vertex coordinate and use odd integers `(2x+1,2y+1)` for the centers. Scaling both axes by two multiplies every determinant by four, preserving signs and exact ties.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i=0; i<4; ++i)\n        cout << 2*i+1 << '\\n';\n}",
+      "caption": "Centers 0.5 through 3.5 become 1, 3, 5 and 7 on the doubled grid."
+    },
+    {
+      "title": "Trace one square",
+      "body": "Take the positive triangle (0,0), (2,0), (0,2). The diagonal edge runs down and left. A center on x+y=2 belongs to the companion triangle because the diagonal is exclusive here. Only center (0.5,0.5) passes all three tests.\n\nFor small exercises it is useful to scan the full image. Once that version is trustworthy, compare its output with a bounded incremental walk. Matching masks prove the optimization preserved coverage for that input.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int y=0; y<2; ++y) {\n        for (int x=0; x<2; ++x)\n            cout << (2*x+1+2*y+1<4 ? '#' : '.');\n        cout << '\\n';\n    }\n}",
+      "caption": "The rows are #. and .. . This shortcut relies on the particular diagonal."
+    }
+  ],
+  "task": "Rasterize a single triangle into an ASCII mask using pixel centers, positive winding and the top-left rule from lesson 17. Ignore zero-area triangles. Accept either input winding.",
+  "input": "First line `W H` in [1,16]. Then six integer screen coordinates `ax ay bx by cx cy` between −32 and 32. They are in ordinary pixel units.",
+  "output": "Print H lines each containing W characters. Use `#` for a covered pixel and `.` otherwise.",
+  "sample": {
+    "input": "4 3\n0 0 4 0 0 3",
+    "output": "###.\n##..\n#...",
+    "explanation": "The diagonal admits centers with 3x+4y below 12 in continuous coordinates. The first row admits x=0.5, 1.5 and 2.5."
+  },
+  "starter": "#include <iostream>\n#include <utility>\nusing namespace std;\n\nstruct Point { long long x,y; };\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft=b.y<a.y || (b.y==a.y && b.x>a.x);\n    return e>0 || (e==0 && topLeft);\n}\n\nint main() {\n    int w,h;\n    Point a,b,c;\n    cin >> w >> h >> a.x >> a.y >> b.x >> b.y >> c.x >> c.y;\n    // Double vertex coordinates. Fix winding before testing centers.\n}",
+  "hint": "A sample on an edge still has to pass the other two edges. Handle zero area before relying on signs.",
+  "why": "Inside a nondegenerate positive triangle all three signed subareas are nonnegative. Outside, at least one is negative. A zero subarea needs the direction test so adjacent faces cannot both paint the same diagonal. The doubled grid avoids approximate comparisons.",
+  "solutions": [
+    {
+      "title": "Direct center tests",
+      "note": "O(W×H) time with constant extra storage. This small reference mask is convenient for checking a faster implementation.",
+      "code": "#include <iostream>\n#include <utility>\nusing namespace std;\n\nstruct Point { long long x,y; };\n\nlong long edge(Point a, Point b, Point p) {\n    return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);\n}\n\nbool pass(Point a, Point b, long long e) {\n    bool topLeft=b.y<a.y || (b.y==a.y && b.x>a.x);\n    return e>0 || (e==0 && topLeft);\n}\n\nint main() {\n    int w,h;\n    cin >> w >> h;\n    auto read = []() {\n        long long x,y;\n        cin >> x >> y;\n        return Point{2*x,2*y};\n    };\n    Point a=read(), b=read(), c=read();\n    long long d=edge(a,b,c);\n    if (d<0) swap(b,c);\n    for (int y=0; y<h; ++y) {\n        for (int x=0; x<w; ++x) {\n            Point p{2*x+1,2*y+1};\n            bool hit=d!=0 && pass(a,b,edge(a,b,p))\n                          && pass(b,c,edge(b,c,p))\n                          && pass(c,a,edge(c,a,p));\n            cout << (hit ? '#' : '.');\n        }\n        cout << '\\n';\n    }\n}"
+    }
+  ],
+  "build": "Implement `covered` and combine it with `bounds` and `stepX` in a practice scan loop. Draw both halves of a square into a buffer of counters. Every interior pixel should end at one.",
+  "cases": [
+    [
+      "2 2\n0 0 2 0 0 2",
+      "#.\n.."
+    ],
+    [
+      "2 2\n2 0 2 2 0 2",
+      ".#\n##"
+    ],
+    [
+      "3 3\n0 0 0 3 3 0",
+      "##.\n#..\n..."
+    ],
+    [
+      "4 2\n0 0 2 1 4 2",
+      "....\n...."
+    ],
+    [
+      "1 1\n-5 -5 12 -5 -5 12",
+      "#"
+    ],
+    [
+      "3 2\n-6 0 -2 2 -3 -3",
+      "...\n..."
+    ],
+    [
+      "5 4\n1 3 2 -2 6 2",
+      ".###.\n.####\n.##..\n....."
+    ],
+    [
+      "4 4\n2 2 2 2 0 0",
+      "....\n....\n....\n...."
+    ]
+  ]
+}

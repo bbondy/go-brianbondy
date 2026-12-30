@@ -1,0 +1,64 @@
+{
+  "unit": 5,
+  "title": "Trace the contents of the stack",
+  "goal": "Execute straight-line bytecode and show the temporary values after each instruction.",
+  "sections": [
+    {
+      "title": "From an instruction string to a state change",
+      "body": "A virtual machine keeps the values that change while instructions execute. Our machine starts with an empty operand stack, a dictionary of variables and an empty output buffer. Keep the bytecode itself separate so that running the same list a second time can begin from an entirely fresh state.\n\nThe word at the beginning of an instruction line is its operation. The possible text after it is an argument. In Python, `line.partition(\" \")` always returns three strings, even when the separator is missing. That lets the dispatch code handle one-word instructions such as PRINT without indexing a missing list element.",
+      "code": "for line in [\"MOVE east\", \"WAIT\", \"MOVE west\"]:\n    op, separator, argument = line.partition(\" \")\n    print(op, repr(argument))",
+      "caption": "The WAIT line has an empty argument string. Only an instruction that expects a number should convert its argument with int. LOAD and STORE arguments stay strings."
+    },
+    {
+      "title": "Choose the instant at which to trace",
+      "body": "A trace is a sequence of observations of a running program. A before-trace shows the inputs to an instruction. An after-trace shows the effect of that instruction. This lesson records the stack after each operation, including HALT. Empty stacks belong in the trace too.\n\nFor example, storing a value clears its temporary copy from the stack. A later load pushes a new one. Two consecutive loads of the same variable must create two stack entries. A dictionary lookup alone cannot stand in for the list of temporary operands.",
+      "code": "import json\n\nstack = []\nhistory = []\nfor value in [3, 7, 1]:\n    stack.append(value)\n    history.append(stack.copy())\nprint(json.dumps(history, separators=(\",\", \":\")))",
+      "caption": "The snapshots are [[3],[3,7],[3,7,1]]. If you append stack itself rather than a copy, all three list entries will refer to the final stack. Serializing a line immediately also captures its value at that moment."
+    }
+  ],
+  "task": "Execute a sequence of PUSH, LOAD, STORE, ADD, SUB, NEG, PRINT and HALT instructions. Record the operand stack after every instruction, including HALT. A PRINT consumes one value, but its ordinary console output is suppressed for this tracing exercise.",
+  "input": "One instruction per line, at most 100 lines. PUSH has a signed decimal integer argument, LOAD and STORE take a variable name. All accesses are defined and all arithmetic stays in range. The final instruction is HALT.",
+  "output": "Print one compact JSON array per instruction. Put the oldest stack value first and the top last. An empty stack appears as `[]`.",
+  "sample": {
+    "input": "PUSH 6\nSTORE n\nLOAD n\nPUSH 2\nSUB\nPRINT\nHALT",
+    "output": "[6]\n[]\n[6]\n[6,2]\n[4]\n[]\n[]",
+    "explanation": "STORE pops 6 into n. LOAD copies 6 back, SUB computes 6 − 2 and PRINT consumes the result. The final HALT leaves the stack empty."
+  },
+  "starter": "import json\nimport sys\n\nstack = []\nmemory = {}\nfor line in sys.stdin.read().splitlines():\n    op, _, arg = line.partition(\" \")\n    # Execute one instruction.\n    print(json.dumps(stack, separators=(\",\", \":\")))",
+  "hint": "Decide the stack effect before writing each instruction. STORE consumes one value and LOAD produces one. PRINT still pops even though you are observing the stack instead of printing that value.",
+  "why": "The trace must reflect the values immediately after each state transition. PUSH and LOAD add entries, STORE and PRINT remove one, NEG replaces the top and a binary operation replaces the last two with one. Serializing at the bottom of the loop records every state before any later mutation can affect it.",
+  "solutions": [
+    {
+      "title": "Serialize the current stack immediately",
+      "note": "This avoids storing copies of all the earlier states. The volume of trace output grows with the sum of the observed stack depths.",
+      "code": "import json\nimport sys\n\nstack = []\nmemory = {}\nfor line in sys.stdin.read().splitlines():\n    op, _, arg = line.partition(\" \")\n    if op == \"PUSH\":\n        stack.append(int(arg))\n    elif op == \"STORE\":\n        memory[arg] = stack.pop()\n    elif op == \"LOAD\":\n        stack.append(memory[arg])\n    elif op == \"PRINT\":\n        stack.pop()\n    elif op == \"NEG\":\n        stack[-1] = -stack[-1]\n    elif op in (\"ADD\", \"SUB\"):\n        b = stack.pop()\n        a = stack.pop()\n        stack.append(a + b if op == \"ADD\" else a - b)\n    print(json.dumps(stack, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Build a debug switch for your own VM that writes the instruction index and stack snapshot to standard error. Verify that the ordinary program output stays identical with tracing enabled. Keep the debug switch off for checks.",
+  "cases": [
+    [
+      "HALT",
+      "[]"
+    ],
+    [
+      "PUSH 0\nNEG\nPRINT\nHALT",
+      "[0]\n[0]\n[]\n[]"
+    ],
+    [
+      "PUSH -4\nNEG\nPRINT\nHALT",
+      "[-4]\n[4]\n[]\n[]"
+    ],
+    [
+      "PUSH 3\nPUSH 8\nSUB\nPRINT\nHALT",
+      "[3]\n[3,8]\n[-5]\n[]\n[]"
+    ],
+    [
+      "PUSH 2\nSTORE a\nLOAD a\nLOAD a\nADD\nPRINT\nHALT",
+      "[2]\n[]\n[2]\n[2,2]\n[4]\n[]\n[]"
+    ],
+    [
+      "PUSH 7\nSTORE k\nPUSH 9\nSTORE k\nLOAD k\nPRINT\nHALT",
+      "[7]\n[]\n[9]\n[]\n[9]\n[]\n[]"
+    ]
+  ]
+}

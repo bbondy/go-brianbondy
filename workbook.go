@@ -40,6 +40,13 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 	if course["title"] != info.Title {
 		return nil, fmt.Errorf("expected course title %q", info.Title)
 	}
+	var warmups []json.RawMessage
+	if err := readCourseJSON(source, "questions.json", &warmups); err != nil {
+		return nil, err
+	}
+	if len(warmups) != info.Lessons {
+		return nil, fmt.Errorf("expected %d warmups for %s", info.Lessons, info.ID)
+	}
 	files := make(map[string][]byte)
 	checks := make(map[int]practiceChecks)
 	var lessons []map[string]json.RawMessage
@@ -81,6 +88,7 @@ func buildWorkbook(info courseInfo, source fs.FS) (map[string][]byte, error) {
 			names = append(names, name)
 			rules.WriteString(body + "\n\n")
 		}
+		lesson["warmup"] = warmups[n-1]
 		delete(lesson, "cases")
 		delete(lesson, "solutions")
 		lessons = append(lessons, lesson)

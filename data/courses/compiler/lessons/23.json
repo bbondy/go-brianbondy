@@ -1,0 +1,130 @@
+{
+  "unit": 5,
+  "title": "Verify stack depth on every path",
+  "goal": "Use a work queue to prove that reachable instructions agree on incoming stack depth.",
+  "sections": [
+    {
+      "title": "Ask a smaller question than execution",
+      "body": "A generator bug can make one branch leave two temporary values and the other leave one. Running a sample may exercise just one path. We can check the whole structure without choosing any concrete inputs. At each reachable instruction, keep only the incoming stack depth. The actual integers are irrelevant for this check.\n\nTreat every instruction as a vertex in a graph. Its outgoing edges lead to possible next instructions. For JZ, consider both successors even when the previous instruction pushed a known value. This conservative check may follow some paths a concrete run could never take. That is intentional. We want every structural route through our generated code to obey the same contracts.\n\nEach operation requires a minimum depth and changes it by a fixed amount. For example ADD needs two entries but replaces them with one, so its change is −1. JZ consumes one on both edges. At HALT this checker requires depth zero.",
+      "table": [
+        [
+          "Instruction",
+          "Needed",
+          "Depth change",
+          "Successors"
+        ],
+        [
+          "PUSH n",
+          "0",
+          "+1",
+          "Next"
+        ],
+        [
+          "ADD",
+          "2",
+          "−1",
+          "Next"
+        ],
+        [
+          "PRINT",
+          "1",
+          "−1",
+          "Next"
+        ],
+        [
+          "JZ t",
+          "1",
+          "−1",
+          "Next and t"
+        ],
+        [
+          "JMP t",
+          "0",
+          "0",
+          "t"
+        ],
+        [
+          "HALT",
+          "0",
+          "0",
+          "None"
+        ]
+      ]
+    },
+    {
+      "title": "Remember what you have already proved",
+      "body": "A work queue stores positions waiting to be processed. Starting from instruction 0 with depth 0, propagate each instruction’s resulting depth to its successors. A new position needs a visit. An old position reached with the same depth needs no new work. If a position is reached with a different depth, the paths disagree and the program fails verification.\n\nThis is a traversal with a small fact attached to each vertex. The Python example below visits reachable stations once, even though one route circles back. The double-ended queue `deque` can append at the right and remove the next item from the left.",
+      "code": "from collections import deque\n\nlinks = {0: [1, 2], 1: [2], 2: [0], 3: []}\nseen = {0}\ntodo = deque([0])\nwhile todo:\n    here = todo.popleft()\n    for there in links[here]:\n        if there not in seen:\n            seen.add(there)\n            todo.append(there)\nprint(sorted(seen))",
+      "caption": "Only 0, 1 and 2 appear. Station 3 is unreachable. For the verifier, a dictionary mapping each instruction to its required depth takes the place of the set."
+    },
+    {
+      "title": "Know the limits of the claim",
+      "body": "This verifier can accept a loop that never halts. A single `JMP 0` does no stack damage. It still consumes the entire runtime budget. Conversely, an unreachable PRINT at depth zero is irrelevant because this exercise checks only instructions structurally reachable from 0.\n\nThe important property is narrower. No reachable operation may pop a missing value. All paths to the same instruction must agree on stack depth. Each reachable HALT must have an empty stack. We can compute this property with a finite queue even when running the code would take forever."
+    }
+  ],
+  "task": "Verify bytecode containing only the six instruction forms in the table. Start at instruction 0 with depth zero. Explore both outgoing edges of each JZ. Reject an underflow, an inconsistent incoming depth, a reachable successor outside the instruction list or a reachable HALT with nonzero depth. Ignore unreachable instructions. Termination is not required.",
+  "input": "Between 1 and 150 instruction lines indexed from zero. All instruction spellings are valid. PUSH takes a signed integer. JMP and JZ take integer target indices that may be out of range.",
+  "output": "Print `OK` when all reachable stack contracts hold. Otherwise print `ERROR CODE`.",
+  "sample": {
+    "input": "PUSH 1\nJZ 4\nPUSH 8\nJMP 5\nJMP 5\nPRINT\nHALT",
+    "output": "ERROR CODE",
+    "explanation": "Instruction 5 has incoming depth 1 via instructions 2 and 3, but incoming depth 0 via instruction 4. The paths disagree. A real run with the constant 1 would miss that defect."
+  },
+  "starter": "import sys\n\ncode = sys.stdin.read().splitlines()\nincoming = {0: 0}\npending = [0]\n# Process each first visit. Compare later arrivals with the recorded depth.",
+  "hint": "You can use a list as a last-in, first-out work collection too. A known destination at the same depth needs no further visit. Do not try to execute an instruction to discover which JZ edge is taken.",
+  "why": "Each newly discovered instruction receives exactly one proposed incoming depth. Applying its fixed effect determines all outgoing depths. A conflicting arrival proves the contract cannot hold. With no conflict, every reachable instruction has been checked for its required inputs, valid successors and HALT condition. Each instruction enters the work collection at most once, so cycles cannot make verification diverge.",
+  "solutions": [
+    {
+      "title": "Propagate incoming depths",
+      "note": "The work list can process instructions in any order. The time and auxiliary storage are linear in the number of instructions because each instruction has at most two successors.",
+      "code": "import sys\n\ncode = sys.stdin.read().splitlines()\n\n\ndef valid(code):\n    incoming = {0: 0}\n    todo = [0]\n    while todo:\n        pc = todo.pop()\n        depth = incoming[pc]\n        op, _, arg = code[pc].partition(\" \")\n        if op == \"HALT\":\n            if depth != 0:\n                return False\n            continue\n        need = {\"ADD\": 2, \"PRINT\": 1, \"JZ\": 1}.get(op, 0)\n        if depth < need:\n            return False\n        change = {\"PUSH\": 1, \"JMP\": 0}.get(op, -1)\n        after = depth + change\n        targets = [int(arg)] if op == \"JMP\" else [pc + 1]\n        if op == \"JZ\":\n            targets.append(int(arg))\n        for target in targets:\n            if not 0 <= target < len(code):\n                return False\n            if target in incoming:\n                if incoming[target] != after:\n                    return False\n            else:\n                incoming[target] = after\n                todo.append(target)\n    return True\n\n\nprint(\"OK\" if valid(code) else \"ERROR CODE\")"
+    }
+  ],
+  "build": "Extend the table to LOAD, STORE, NEG and COUNT. Check that all bytecode your compiler creates passes this depth test. Change a single branch target to land immediately after a STORE and look for a conflicting arrival.",
+  "cases": [
+    [
+      "HALT",
+      "OK"
+    ],
+    [
+      "PRINT\nHALT",
+      "ERROR CODE"
+    ],
+    [
+      "PUSH 7\nHALT",
+      "ERROR CODE"
+    ],
+    [
+      "JMP 0",
+      "OK"
+    ],
+    [
+      "PUSH 1\nJMP 0",
+      "ERROR CODE"
+    ],
+    [
+      "JMP 2\nPRINT\nHALT",
+      "OK"
+    ],
+    [
+      "PUSH 1\nJZ 0\nHALT",
+      "OK"
+    ],
+    [
+      "JMP -1",
+      "ERROR CODE"
+    ],
+    [
+      "PUSH 1\nPRINT",
+      "ERROR CODE"
+    ],
+    [
+      "PUSH 1\nADD\nPRINT\nHALT",
+      "ERROR CODE"
+    ],
+    [
+      "PUSH 0\nJZ 4\nPUSH 1\nJMP 5\nPUSH 2\nPRINT\nHALT",
+      "OK"
+    ]
+  ]
+}

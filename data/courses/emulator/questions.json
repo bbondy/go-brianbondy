@@ -1,0 +1,551 @@
+[
+  {
+    "prompt": "An unsigned byte holds 3. A debugger subtracts 5. Which value fits the machine’s wraparound rule?",
+    "answer": 2,
+    "choices": [
+      [
+        "0",
+        "Stopping at zero would be saturation. This dial keeps going through its last value."
+      ],
+      [
+        "252",
+        "Starting at 3, moving back three reaches 0. Only two more backward steps remain."
+      ],
+      [
+        "254",
+        "The full result is −2, which shares its lowest eight bits with 254."
+      ]
+    ]
+  },
+  {
+    "prompt": "You see `3C` on a hexadecimal display. Which decimal reading describes the same byte?",
+    "answer": 0,
+    "choices": [
+      [
+        "60",
+        "Three groups of 16 plus C, worth 12, give 48 + 12."
+      ],
+      [
+        "42",
+        "That gives the leading digit a weight of ten. Hex places increase by factors of sixteen."
+      ],
+      [
+        "312",
+        "Writing the digit names next to each other loses the positional weights."
+      ]
+    ]
+  },
+  {
+    "prompt": "A byte reads `0000 0010`. You click bit 1 twice, counting from zero at the right. What remains?",
+    "answer": 1,
+    "choices": [
+      [
+        "`0000 0000`",
+        "The first toggle clears the bit. The second reverses that change."
+      ],
+      [
+        "`0000 0010`",
+        "Every toggle complements the chosen bit. Applying the identical mask twice restores the byte."
+      ],
+      [
+        "`0000 0110`",
+        "Clicking bit 1 cannot change position 2. Each mask selects just the indicated position."
+      ]
+    ]
+  },
+  {
+    "prompt": "The opcode is decimal 2 and the operand is decimal 31. Which cartridge word preserves both bytes?",
+    "answer": 2,
+    "choices": [
+      [
+        "`1F02`",
+        "The operand 1F has been placed before the opcode. Lumen-8 reads the opcode first."
+      ],
+      [
+        "`0231`",
+        "The digits 31 in base 16 represent decimal 49. The operand still needs conversion."
+      ],
+      [
+        "`021F`",
+        "02 is the opcode byte and 1F represents one group of sixteen plus fifteen."
+      ]
+    ]
+  },
+  {
+    "prompt": "The inspector is displaying the fifth instruction of a program. What address should it print in hex?",
+    "answer": 0,
+    "choices": [
+      [
+        "`08`",
+        "Four earlier instructions occupy eight bytes. The fifth starts at byte eight."
+      ],
+      [
+        "`04`",
+        "Four is the zero-based word index, while the PC reports a byte offset."
+      ],
+      [
+        "`0A`",
+        "Ten bytes is the size of all five instructions. It points just past the fifth one."
+      ]
+    ]
+  },
+  {
+    "prompt": "A cartridge contains three words. The machine successfully fetches the word at byte 4. Where is PC before that word executes?",
+    "answer": 1,
+    "choices": [
+      [
+        "0",
+        "The counter wraps at byte 256. The end of a shorter cartridge never resets it."
+      ],
+      [
+        "6",
+        "Advance by two. If execution does not redirect PC, the following fetch will fault."
+      ],
+      [
+        "4",
+        "The fetch itself has already succeeded. Its advance happens before the action is decoded."
+      ]
+    ]
+  },
+  {
+    "prompt": "After these three instructions, what does X hold?",
+    "answer": 2,
+    "choices": [
+      [
+        "1",
+        "The final LDI changes A only. An earlier transfer made a copy."
+      ],
+      [
+        "0",
+        "TAX overwrites the reset value in X."
+      ],
+      [
+        "14",
+        "The first load puts 14 in A. TAX copies that number to X before A changes again."
+      ]
+    ],
+    "code": "LDI 14\nTAX\nLDI 1"
+  },
+  {
+    "prompt": "With A = 7, execute SUB 7. What are A and C immediately afterward?",
+    "answer": 1,
+    "choices": [
+      [
+        "A = 0, C = 0",
+        "Zero is a valid result without a borrow. The subtraction carry does not mean positive."
+      ],
+      [
+        "A = 0, C = 1",
+        "The old A is at least the operand, so no borrow is needed. Equality sets C."
+      ],
+      [
+        "A = 255, C = 0",
+        "A would wrap to 255 if the operand exceeded A by one."
+      ]
+    ]
+  },
+  {
+    "prompt": "A begins at decimal 129. Which state follows these two instructions?",
+    "answer": 0,
+    "choices": [
+      [
+        "A = 0, C = 1",
+        "SHR discards the low one into C and produces 64. AND clears A while preserving C."
+      ],
+      [
+        "A = 0, C = 0",
+        "AND clears the data register only. It has no carry write."
+      ],
+      [
+        "A = 64, C = 1",
+        "That is the intermediate result. The final mask clears every bit."
+      ]
+    ],
+    "code": "SHR\nAND 0"
+  },
+  {
+    "prompt": "A two-attempt budget starts at the first word below. Which status should the straight-line interpreter report?",
+    "answer": 2,
+    "choices": [
+      [
+        "STOP",
+        "The third word is present but has not been fetched. An interpreter cannot count a future stop."
+      ],
+      [
+        "FAULT",
+        "Both fetched words are known opcodes at aligned in-range addresses."
+      ],
+      [
+        "LIMIT",
+        "The budget allows one load and one addition. Both return RUN, so the host reports LIMIT."
+      ]
+    ],
+    "code": "0101 1002 0000"
+  },
+  {
+    "prompt": "After the following program, what is in RAM[4]?",
+    "answer": 1,
+    "choices": [
+      [
+        "4",
+        "Four is the address used in the store. Its contents come from A."
+      ],
+      [
+        "22",
+        "The store copies the current A into RAM. A later immediate load does not change that saved byte."
+      ],
+      [
+        "9",
+        "The final load changes A alone. Another store would be needed to update RAM."
+      ]
+    ],
+    "code": "LDI 22\nSTA 4\nLDI 9"
+  },
+  {
+    "prompt": "With X = 250, an indexed store uses base 11. Which decimal RAM index receives the byte?",
+    "answer": 2,
+    "choices": [
+      [
+        "11",
+        "A direct store would use the operand alone. The indexed instruction also reads X."
+      ],
+      [
+        "6",
+        "There are 256 possible addresses. Subtracting 255 instead leaves the result one too high."
+      ],
+      [
+        "5",
+        "The effective address is 261 reduced modulo 256. The address calculation leaves X alone."
+      ]
+    ]
+  },
+  {
+    "prompt": "A = 11, RAM[5] = 9 and C = 1. Which state results from ADDM 5?",
+    "answer": 0,
+    "choices": [
+      [
+        "A = 20, C = 0",
+        "ADDM takes 9 from memory. The sum is below 256, so the new carry is zero."
+      ],
+      [
+        "A = 16, C = 0",
+        "That would add the address 5 itself, as ADD would do."
+      ],
+      [
+        "A = 21, C = 0",
+        "The old carry is an observation of an earlier action. ADDM does not include it in the sum."
+      ]
+    ]
+  },
+  {
+    "prompt": "A blank display receives decimal 1 in the second byte of row zero. Which pixel lights?",
+    "answer": 1,
+    "choices": [
+      [
+        "Column 8, row 0",
+        "Column 8 uses the high bit of the second byte, with value 128."
+      ],
+      [
+        "Column 15, row 0",
+        "The second byte spans columns 8–15. Its low bit sits at the far right."
+      ],
+      [
+        "Column 7, row 0",
+        "Column 7 uses the low bit of the first byte, at address 240."
+      ]
+    ]
+  },
+  {
+    "prompt": "On a blank display you plot (2, 5), then (18, 13). What should the second PLOT leave?",
+    "answer": 2,
+    "choices": [
+      [
+        "Two pixels and C = 0",
+        "Both coordinates wrap to the same visible position."
+      ],
+      [
+        "One pixel and C = 1",
+        "A collision sets C, but the toggle also erases the old pixel."
+      ],
+      [
+        "No pixels and C = 1",
+        "Both positions map to column 2, row 5. The second draw sees a one and toggles it off."
+      ]
+    ]
+  },
+  {
+    "prompt": "PC = 12, A = 0 and C = 1. The instruction is JC 3. What happens during this step?",
+    "answer": 0,
+    "choices": [
+      [
+        "PC becomes 3, and the next fetch will fault",
+        "The carry is set, so the jump replaces the advanced PC. Alignment is tested on the following attempt."
+      ],
+      [
+        "PC stays at 14 because A is zero",
+        "JC tests the carry flag. A is only tested by JZ and JNZ."
+      ],
+      [
+        "PC becomes 17",
+        "The target is an absolute byte address. It is not added to the advanced PC."
+      ]
+    ]
+  },
+  {
+    "prompt": "A starts at zero. The loop below decrements before checking the accumulator. How often is SUB executed before STOP?",
+    "answer": 2,
+    "choices": [
+      [
+        "Zero times",
+        "The first instruction executes unconditionally, even when A starts at zero."
+      ],
+      [
+        "255 times",
+        "After the first decrement A is 255. Another 255 decrements are needed to reach zero."
+      ],
+      [
+        "256 times",
+        "The first decrement wraps to 255, and the next 255 bring A back to zero."
+      ]
+    ],
+    "code": "again:\nSUB 1\nJNZ again\nSTOP"
+  },
+  {
+    "prompt": "A CALL at address 20 enters a routine at 40. That routine immediately calls another at 70. The inner routine now executes RET. What PC is restored?",
+    "answer": 1,
+    "choices": [
+      [
+        "22",
+        "That address belongs to the outer caller and stays on the stack."
+      ],
+      [
+        "42",
+        "The inner call saved its own fall-through address at the top. The return pops it first."
+      ],
+      [
+        "40",
+        "Returning to the CALL itself would repeat the inner call instead of resuming the caller."
+      ]
+    ]
+  },
+  {
+    "prompt": "A self-jump at byte 0 runs with a budget of 17. Which histogram describes successful instruction fetches?",
+    "answer": 0,
+    "choices": [
+      [
+        "Address 0 has 17 visits",
+        "A jump is a full fetch and execution even when it leaves PC unchanged."
+      ],
+      [
+        "Address 0 has one visit",
+        "That would count distinct addresses, while the profile counts every execution."
+      ],
+      [
+        "Address 2 has 17 visits",
+        "The temporary fall-through PC does not identify the word that was fetched."
+      ]
+    ]
+  },
+  {
+    "prompt": "A single CALL to its own address starts with an empty stack. The attempt budget is exactly eight. What happens?",
+    "answer": 1,
+    "choices": [
+      [
+        "FAULT at depth 8",
+        "The ninth push would overflow, but that attempt is outside the budget."
+      ],
+      [
+        "LIMIT at depth 8",
+        "All eight pushes fit and the last instruction still reports RUN. The host has no attempts left."
+      ],
+      [
+        "STOP at depth 0",
+        "A call cannot manufacture a return or a STOP. Every successful step here increases depth."
+      ]
+    ]
+  },
+  {
+    "prompt": "Right is held for three frames. The guest executes KEY twice in the first frame and once in each later frame. What do the four reads return?",
+    "answer": 2,
+    "choices": [
+      [
+        "2, 0, 0, 0",
+        "That behaves like a single press event. KEY reports the currently held level."
+      ],
+      [
+        "2, 0, 2, 2",
+        "Reading a sample does not consume it. Both reads of the first frame see the same value."
+      ],
+      [
+        "2, 2, 2, 2",
+        "Each frame holds a stable sample. The right button contributes bit 1 for as long as it stays down."
+      ]
+    ]
+  },
+  {
+    "prompt": "With a one-attempt budget per frame, what happens across two frames of this cartridge?",
+    "answer": 0,
+    "choices": [
+      [
+        "Frame 1 returns WAIT and frame 2 returns STOP",
+        "Each frame has enough time for its single instruction. Execution resumes after WAIT."
+      ],
+      [
+        "Frame 1 returns LIMIT",
+        "WAIT is itself a terminal event for a frame. It takes precedence on the last attempt."
+      ],
+      [
+        "Both frames return WAIT",
+        "That would require resetting the program counter on each frame."
+      ]
+    ],
+    "code": "3100 0000"
+  },
+  {
+    "prompt": "The assembler encounters the label `done` in this program. Which operand should it put into the JMP word?",
+    "answer": 1,
+    "choices": [
+      [
+        "`02`",
+        "Two words precede the label, but each word accounts for two byte addresses."
+      ],
+      [
+        "`04`",
+        "JMP and WAIT take four bytes. Neither label consumes any space."
+      ],
+      [
+        "`06`",
+        "Counting a label as an instruction shifts the destination by two bytes."
+      ]
+    ],
+    "code": "JMP done\nloop:\nWAIT\ndone:\nSTOP"
+  },
+  {
+    "prompt": "Two traces agree on PC, A, X and C for 30 steps. Can you conclude that both displays are identical?",
+    "answer": 2,
+    "choices": [
+      [
+        "Yes, because PC identifies the display",
+        "PC identifies the next instruction. The display reads its own area of RAM."
+      ],
+      [
+        "Yes, because the accumulator is equal",
+        "The same A can be stored at an incorrect address without altering any of the recorded registers."
+      ],
+      [
+        "No, a store could have written to the wrong RAM byte",
+        "The trace omits memory. Compare screen bytes or add a log of changed addresses and values."
+      ]
+    ]
+  },
+  {
+    "prompt": "A saved RAM image changes the second time you restore it. Which line in this Python code lets later edits alter the saved slot?",
+    "answer": 0,
+    "choices": [
+      [
+        "`live = saved`",
+        "That assignment shares the mutable bytearray. Restore an independent copy instead."
+      ],
+      [
+        "`saved = live.copy()`",
+        "This first copy is independent. The later restore reconnects the two names."
+      ],
+      [
+        "`live[0] = 7` is invalid",
+        "Seven is a valid byte. The problem is that live points into saved storage."
+      ]
+    ],
+    "code": "live = bytearray(256)\nsaved = live.copy()\nlive = saved\nlive[0] = 7"
+  },
+  {
+    "prompt": "The static inspector follows both sides of JZ. Which conclusion is justified for this program?",
+    "answer": 1,
+    "choices": [
+      [
+        "The guest always faults",
+        "The load fixes A at one, so a real run skips the bad target and stops."
+      ],
+      [
+        "The graph reports a possible fault, but this run stops normally",
+        "The graph admits the jump to odd address 1. A concrete value of one makes JZ fall through."
+      ],
+      [
+        "The graph cannot see the bad target",
+        "Both outgoing edges are known from the bytes, even without register values."
+      ]
+    ],
+    "code": "0101 2101 0000"
+  },
+  {
+    "prompt": "A 25-frame-per-second scheduler starts empty. Two updates arrive 25 ms apart, each supplying 25 ms of elapsed time. What is due on the second update?",
+    "answer": 0,
+    "choices": [
+      [
+        "One frame with 250 units left",
+        "Each update earns 625 thousandths. Paying 1000 out of 1250 leaves 250."
+      ],
+      [
+        "Zero frames with 625 units left",
+        "This drops the first interval’s credit and would make the game run slowly."
+      ],
+      [
+        "Two frames with no units left",
+        "Rounding up every partial update creates time that the host never supplied."
+      ]
+    ]
+  },
+  {
+    "prompt": "Beacon starts a frame with both objects on row 7. The catcher is at column 5, the light at 6 and the right button is held. Which event happens?",
+    "answer": 2,
+    "choices": [
+      [
+        "A miss because the old columns differ",
+        "The move happens before the collision check. Compare the updated columns."
+      ],
+      [
+        "A miss because the catcher skips a column",
+        "The movement rule advances by just one column per frame."
+      ],
+      [
+        "A catch at column 6",
+        "The catcher moves to 6 first. The second draw then hits its lit pixel."
+      ]
+    ]
+  },
+  {
+    "prompt": "A test cartridge containing only RET passes after some tests and fails after others. Which missing reset could explain that behavior?",
+    "answer": 1,
+    "choices": [
+      [
+        "The screen pixels were left on",
+        "RET reads a return address. Lit pixels do not affect a standalone RET."
+      ],
+      [
+        "The return stack was reused",
+        "A saved address from an earlier test can make the first RET unexpectedly succeed. Begin every independent run with an empty stack."
+      ],
+      [
+        "The host displayed hexadecimal",
+        "Choosing a display base changes the spelling of a number and leaves the return stack alone."
+      ]
+    ]
+  },
+  {
+    "prompt": "The image matches after every WAIT, yet playback diverges on the next KEY. What should you compare first?",
+    "answer": 0,
+    "choices": [
+      [
+        "The latched mask and input cursor at the frame boundary",
+        "The next KEY copies the current sample. Advancing the recording twice or reusing the prior sample can change the future while earlier images match."
+      ],
+      [
+        "The wall-clock time between redraws",
+        "A recorded replay advances by attempts and frames. A slower display should still read the same masks."
+      ],
+      [
+        "The font used for the screen dump",
+        "Fonts can affect appearance but never the guest’s controller state."
+      ]
+    ]
+  }
+]

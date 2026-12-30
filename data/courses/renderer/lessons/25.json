@@ -1,0 +1,64 @@
+{
+  "unit": 5,
+  "title": "A texture that stays put",
+  "goal": "Recover surface coordinates at a pixel with perspective-correct interpolation.",
+  "sections": [
+    {
+      "title": "Compare two midpoints",
+      "body": "Imagine a long tile with u=0 at depth 2 and u=12 at depth 6. Halfway across its projected image the surface point is only a quarter of the way along the tile. Interpolating u directly gives 6, whereas the surface coordinate should be 3.\n\nStore u and v at each vertex. During rasterization interpolate `u/z`, `v/z` and `1/z` separately. Divide the first two by the third. When all depths match, the common reciprocals cancel and ordinary interpolation is recovered.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double q=.5/2+.5/6;\n    double uq=.5*0/2+.5*12/6;\n    cout << uq/q << '\\n';\n}",
+      "caption": "The corrected coordinate is 3. The nearer end carries three times the influence of the farther one."
+    },
+    {
+      "title": "Convert the weights",
+      "body": "A surface point with world barycentric weights β projects to screen weights proportional to `βi zi`. This follows by substituting `X=Σβi Xi` and `Z=Σβi zi` into X/Z and grouping the factors of Xi/zi. Solve backward by multiplying the screen weights by `qi=1/zi` and normalizing their sum.\n\nThe overall scale of the screen weights cancels, as does any common scale on q. That lets the exercise use integer relative weights and integer reciprocal depths.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int nearWeight=2*9,farWeight=2*3;\n    cout << (nearWeight*4+farWeight*12)/(nearWeight+farWeight) << '\\n';\n}",
+      "caption": "Equal screen weights with a 3 to 1 reciprocal ratio give coordinate 6."
+    }
+  ],
+  "task": "Recover a perspective-correct UV pair for a covered sample. For each corner multiply its relative screen weight by its scaled reciprocal depth, then use the resulting weights to interpolate both coordinates.",
+  "input": "Three lines, one per corner, each with integers `weight q u v`. Weights and coordinates range from 0 to 10,000. Each q is 1–10,000. At least one weight is positive.",
+  "output": "Print the two corrected coordinates rounded down, separated by one space.",
+  "sample": {
+    "input": "1 3 0 4\n1 1 12 0\n0 2 8 9",
+    "output": "3 3",
+    "explanation": "The corrected weights are 3, 1 and 0. The u and v numerators both equal 12."
+  },
+  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long total=0,su=0,sv=0;\n    for (int i=0; i<3; ++i) {\n        long long w,q,u,v;\n        cin >> w >> q >> u >> v;\n        // Accumulate two numerators and their common denominator.\n    }\n}",
+  "hint": "If all q values equal 1 this should reduce to lesson 18 twice.",
+  "why": "The corrected weights are proportional to screen weight times reciprocal depth. Dividing each sum by the same positive denominator makes the weights sum to one. Raw products may reach a trillion. Use 64-bit arithmetic from the start.",
+  "solutions": [
+    {
+      "title": "Unnormalized weights",
+      "note": "No floating-point approximation enters the final floor.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long total=0,su=0,sv=0;\n    for (int i=0; i<3; ++i) {\n        long long w,q,u,v;\n        cin >> w >> q >> u >> v;\n        long long k=w*q;\n        total+=k;\n        su+=k*u;\n        sv+=k*v;\n    }\n    cout << su/total << ' ' << sv/total << '\\n';\n}"
+    }
+  ],
+  "build": "Implement `texture` in the kit. The sample reciprocal `q` is already the denominator for normalized screen weights. Verify the corrected value on a receding floor, then compare the lab’s two interpolation modes.",
+  "cases": [
+    [
+      "1 1 5 6\n1 1 6 9\n1 1 9 7",
+      "6 7"
+    ],
+    [
+      "0 9 1 1\n0 7 5 3\n3 4 6 8",
+      "6 8"
+    ],
+    [
+      "2 3 9 0\n3 2 0 9\n1 6 3 3",
+      "4 4"
+    ],
+    [
+      "1 1 100 1\n1 99 0 8\n0 1 0 0",
+      "1 7"
+    ],
+    [
+      "10000 10000 10000 9999\n10000 10000 10000 9999\n10000 10000 10000 9999",
+      "10000 9999"
+    ],
+    [
+      "1 2 1 2\n3 2 8 3\n2 5 1 6",
+      "3 4"
+    ]
+  ]
+}

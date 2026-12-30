@@ -15,6 +15,7 @@
   const paragraphs = (s) => s.split(/\n\n+/).map((part) =>
     '<p>' + inline(part).replaceAll('\n', '<br>') + '</p>').join('');
   let course, lessons, units, cleanup;
+  const responses = new Map();
 
   async function read(file) {
     const result = await fetch(base + file);
@@ -77,7 +78,9 @@
       <div class="tiles syllabus">${units.map((u, i) =>
         `<section class="sheet"><div class="eyebrow">Unit ${pad(i + 1)} · ${u.lessons.filter((d) => done(d.number)).length} / ${u.lessons.length} passed</div>
            <h3>${escape(u.title)}</h3>${paragraphs(u.goal)}
-           <nav aria-label="Unit ${i + 1} lessons">${u.lessons.map((d) => lessonLink(d)).join('')}</nav></section>`).join('')}</div>`;
+           <nav aria-label="Unit ${i + 1} lessons">${u.lessons.map((d) => lessonLink(d)).join('')}</nav>
+           ${u.lessons.every((d) => d.warmup) ? '<a class="link review-link" href="#review-' + (i + 1) + '">Review this unit</a>' : ''}
+         </section>`).join('')}</div>`;
   }
 
   function setup() {
@@ -104,6 +107,66 @@
       ${course.references?.length ? `<section class="reading"><h2>Further reading</h2><ul>${course.references.map((r) =>
         '<li><a class="link" href="' + escape(r.url) + '">' + escape(r.title) + '</a></li>').join('')}</ul></section>` : ''}
       <div class="bar"><a href="#home">Outline</a><a href="#1" class="btn">Start lesson 1</a></div>`;
+  }
+
+  function feedback(q, choice) {
+    if (choice === undefined) return '';
+    const result = choice === q.answer ? 'Correct.' : 'Try again.';
+    return '<strong>' + result + '</strong> ' + inline(q.choices[choice][1]);
+  }
+
+  function question(d, review = false) {
+    const q = d.warmup;
+    const choice = responses.get(d.number);
+    return `<section class="panel warmup" data-question="${d.number}">
+      <div class="row">
+        <h2>${review ? 'Lesson ' + pad(d.number) : 'Quick check'}</h2>
+        ${review ? '<a class="link" href="#' + d.number + '">Read lesson</a>' : '<small>Optional</small>'}
+      </div>
+      ${q.code ? '<pre tabindex="0">' + escape(q.code) + '</pre>' : ''}
+      <p id="prompt-${d.number}">${inline(q.prompt)}</p>
+      <div class="quiz-options" role="group" aria-labelledby="prompt-${d.number}">
+        ${q.choices.map(([label], index) =>
+          `<button type="button" data-choice="${index}" aria-pressed="${choice === index}">
+            <span aria-hidden="true">${'ABC'[index]}</span><span>${inline(label)}</span>
+          </button>`).join('')}
+      </div>
+      <p class="why-choice" role="status">${feedback(q, choice)}</p>
+    </section>`;
+  }
+
+  function choose(btn) {
+    const panel = btn.closest('[data-question]');
+    const number = Number(panel.dataset.question);
+    const q = lessons[number - 1].warmup;
+    const choice = Number(btn.dataset.choice);
+    responses.set(number, choice);
+    for (const answer of panel.querySelectorAll('[data-choice]')) {
+      answer.setAttribute('aria-pressed', String(btn === answer));
+    }
+    panel.querySelector('[role=status]').innerHTML = feedback(q, choice);
+    const tally = page.querySelector('#review-count');
+    if (tally) tally.textContent = reviewCount(units[lessons[number - 1].unit - 1]);
+  }
+
+  function reviewCount(group) {
+    const solved = group.lessons.filter((d) => responses.get(d.number) === d.warmup.answer);
+    return solved.length + ' of ' + group.lessons.length + ' correct';
+  }
+
+  function reviewUnit(group) {
+    const number = group.lessons[0].unit;
+    return `<div class="eyebrow">Unit ${pad(number)} · Review</div><h1>${escape(group.title)}</h1>
+      <p>Revisit the quick checks from each lesson. Choose an answer to see the reasoning.
+      You can try again or open the lesson for a worked example. These practice answers last until you reload and don’t count toward code checks.</p>
+      ${group.lessons.map((d) => question(d, true)).join('')}
+      <div class="row"><strong id="review-count" role="status">${reviewCount(group)}</strong>
+        <button type="button" class="link" data-restart-review="${number}">Try this unit again</button>
+      </div>
+      <section class="reading"><h2>Unit project</h2>${paragraphs(group.review)}</section>
+      <div class="bar"><a href="#home">Outline</a>
+        <a class="btn" href="#${group.lessons[0].number}">Open lesson ${group.lessons[0].number}</a>
+      </div>`;
   }
 
   function button(target, label, style = 'solution-button', hide = 'Hide ' + label) {
@@ -164,6 +227,7 @@
       </nav>
       <details class="fold"${n === 1 ? ' open' : ''}><summary>Setup and downloads</summary>${setup()}</details>
       ${d.sections.map(section).join('')}
+      ${d.warmup ? question(d) : ''}
       <section class="sheet">
         <div class="eyebrow">Exercise ${pad(n)}</div><h2>Your task</h2>${paragraphs(d.task)}
         <h3>Input</h3>${paragraphs(d.input)}<p>Input is guaranteed to be valid. You don’t need to check the format or reject out-of-range values.</p>
@@ -176,7 +240,10 @@
       <div id="checker"></div>${help(d)}
       <section class="reading"><h2>Build on it</h2>${paragraphs(d.build)}
       ${n === u.lessons.at(-1).number ? '<h3>Unit project</h3>' + paragraphs(u.review) : ''}
-      <div class="actions"><a href="#lab" class="link">Open ${escape(course.lab)}</a><a href="#guide" class="link">Project guide</a></div></section>
+      <div class="actions">
+        ${d === u.lessons.at(-1) && u.lessons.every((item) => item.warmup) ? '<a class="link" href="#review-' + d.unit + '">Review this unit</a>' : ''}
+        <a href="#lab" class="link">Open ${escape(course.lab)}</a><a href="#guide" class="link">Project guide</a>
+      </div></section>
       <nav class="bar" aria-label="Lesson navigation">
         <a href="#${n === 1 ? 'home' : n - 1}">${n === 1 ? 'Outline' : 'Previous'}</a>
         <a class="btn" href="#${end ? 'home' : n + 1}">${end ? 'Back to outline' : pad(n + 1) + ' · ' + escape(lessons[n].title)}</a>
@@ -235,7 +302,8 @@
   function render(event) {
     const key = location.hash.slice(1);
     const d = lessons.find((item) => String(item.number) === key);
-    const tab = d ? key : ['guide', 'lab'].includes(key) ? key : 'home';
+    const review = units.find((u, i) => key === 'review-' + (i + 1) && u.lessons.every((item) => item.warmup));
+    const tab = d || review ? key : ['guide', 'lab'].includes(key) ? key : 'home';
     if (typeof cleanup === 'function') cleanup();
     cleanup = null;
     menu.close();
@@ -253,6 +321,8 @@
           lab(editor.querySelector('.course-lab'), d, check);
         };
       }
+    } else if (review) {
+      page.innerHTML = reviewUnit(review);
     } else if (tab === 'lab') {
       page.innerHTML = `<div class="eyebrow">${escape(course.title)}</div>
         <h1>${escape(course.lab)}</h1><div class="course-lab"></div>
@@ -261,7 +331,7 @@
     } else {
       page.innerHTML = tab === 'guide' ? guide() : outline();
     }
-    const title = d ? d.title : tab === 'lab' ? course.lab : tab === 'guide' ? 'Guide' : 'Outline';
+    const title = review ? review.title : d ? d.title : tab === 'lab' ? course.lab : tab === 'guide' ? 'Guide' : 'Outline';
     document.title = title + ' | ' + course.title;
     if (event) page.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -282,6 +352,12 @@
     page.onclick = (event) => {
       const btn = event.target.closest('button');
       if (!btn || btn.closest('.course-lab')) return;
+      if (btn.hasAttribute('data-choice')) choose(btn);
+      if (btn.hasAttribute('data-restart-review')) {
+        const group = units[Number(btn.dataset.restartReview) - 1];
+        group.lessons.forEach((item) => responses.delete(item.number));
+        render(event);
+      }
       if (btn.hasAttribute('data-search')) openMenu();
       if (btn.hasAttribute('data-reveal')) toggle(btn);
       if (btn.hasAttribute('data-copy')) copy(btn);

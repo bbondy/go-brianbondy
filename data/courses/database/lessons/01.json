@@ -1,0 +1,104 @@
+{
+  "unit": 1,
+  "title": "Decide what a packet means",
+  "goal": "Define a small schema and check the difference between a missing packet and an empty one.",
+  "sections": [
+    {
+      "title": "Give each batch an identity",
+      "body": "Two envelopes on the shelf both say mint. One was saved last summer and contains 22 seeds. The other was donated yesterday and contains 6. A catalogue that remembers only the name cannot answer which envelope to refill. Give each envelope its own permanent integer key.\n\nWe’ll call an entry a row and its parts fields. A schema gives the fields an order, a meaning and a set of acceptable values. The key identifies the envelope. Stock tells how many seeds remain. A label names the variety. The label can repeat. The key must be unique across the catalogue, a condition we will enforce when writing several rows together.",
+      "table": [
+        [
+          "Key",
+          "Stock",
+          "Label"
+        ],
+        [
+          "14",
+          "22",
+          "mint"
+        ],
+        [
+          "37",
+          "6",
+          "mint"
+        ],
+        [
+          "51",
+          "0",
+          "flax"
+        ]
+      ]
+    },
+    {
+      "title": "Separate shape from meaning",
+      "body": "The exercise checker promises a valid input format. In this exercise that means you always receive three fields of the requested types. The values inside the proposed row may violate the catalogue’s rules. Detecting that is the work of the validator.\n\nStock zero is allowed. It means the envelope is present and empty. Deleting the row means the catalogue has lost the envelope altogether. That distinction will affect counts and queries throughout the course."
+    },
+    {
+      "title": "Run a predicate over a string",
+      "body": "For now the label uses only lowercase ASCII letters. Each takes exactly one byte in the encoding we’ll use. A fixed maximum then gives a reliable upper bound on storage space. Later you can experiment with labels in other scripts and count the encoded bytes separately.\n\nIn Python, `all` checks a sequence of conditions. A generator expression supplies them one at a time. Here a parcel code must contain at least one uppercase letter and can use no other characters.",
+      "code": "def parcel(code):\n    return len(code) > 0 and all(\"A\" <= c <= \"Z\" for c in code)\n\nprint(parcel(\"BOX\"), parcel(\"B4\"), parcel(\"\"))",
+      "caption": "The results are True, False and False. An empty sequence alone would satisfy `all`, so the explicit length check matters."
+    }
+  ],
+  "task": "Write `row_status`. Check the key first, stock second and label last. A valid key is 1 to 65535. Stock is 0 to 65535. A label has 1 to 20 lowercase ASCII letters a through z.",
+  "input": "One JSON array `[row]`. The row is `[key,stock,label]`. The integers range from −100,000 to 100,000. Label is a string of 0 to 40 ASCII letters, digits, spaces or hyphens. Only the row values may violate the schema.",
+  "output": "Print one JSON string naming the first bad field, `\"key\"`, `\"stock\"` or `\"label\"`, or `\"ok\"` if all fields pass. Include the double quotes.",
+  "sample": {
+    "input": "[[7,0,\"Pepper\"]]",
+    "output": "\"label\"",
+    "explanation": "Zero stock is legal. The uppercase P breaks the label rule, so the answer is \"label\"."
+  },
+  "starter": "def row_status(row):\n    raise NotImplementedError(\"Add rule 1 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(row_status(*args), separators=(\",\", \":\")))",
+  "hint": "Return immediately after the first failed check. Test the label’s length as well as its individual characters.",
+  "why": "The order of the guards decides the error when several constraints fail. Reaching the success return means every guard passed. Neither the key nor the stock relies on truthiness, so stock zero is handled correctly.",
+  "solutions": [
+    {
+      "title": "Guard each field",
+      "note": "Only the label requires a scan. It contains at most twenty characters after the length test.",
+      "code": "def row_status(row):\n    key, stock, label = row\n    if not 1 <= key <= 65535:\n        return \"key\"\n    if not 0 <= stock <= 65535:\n        return \"stock\"\n    if not 1 <= len(label) <= 20 or not all(\"a\" <= c <= \"z\" for c in label):\n        return \"label\"\n    return \"ok\"\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(row_status(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Open the kit and replace rule 1 in `rules.py`. Run `python3 run.py 1` with a row that has two errors. Fix just the first and run again. In the browser lab, compare changing stock to zero with deleting the same key.",
+  "cases": [
+    [
+      "[[0,-1,\"\"]]",
+      "\"key\""
+    ],
+    [
+      "[[1,0,\"a\"]]",
+      "\"ok\""
+    ],
+    [
+      "[[65535,65535,\"aaaaaaaaaaaaaaaaaaaa\"]]",
+      "\"ok\""
+    ],
+    [
+      "[[65536,2,\"mint\"]]",
+      "\"key\""
+    ],
+    [
+      "[[1,-1,\"A\"]]",
+      "\"stock\""
+    ],
+    [
+      "[[1,65536,\"a\"]]",
+      "\"stock\""
+    ],
+    [
+      "[[15,1,\"\"]]",
+      "\"label\""
+    ],
+    [
+      "[[15,1,\"aaaaaaaaaaaaaaaaaaaaa\"]]",
+      "\"label\""
+    ],
+    [
+      "[[15,1,\"pea2\"]]",
+      "\"label\""
+    ],
+    [
+      "[[99,5,\"pea bean\"]]",
+      "\"label\""
+    ]
+  ]
+}

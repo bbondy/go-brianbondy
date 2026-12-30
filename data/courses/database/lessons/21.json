@@ -1,0 +1,101 @@
+{
+  "unit": 4,
+  "title": "Journal only the difference",
+  "goal": "Compute the minimal set of absolute edits needed to turn one catalogue into another.",
+  "sections": [
+    {
+      "title": "A draft can cancel itself",
+      "body": "Suppose an envelope begins with seven seeds. A librarian changes it to six and immediately corrects it back to seven. The draft contains work, yet the final state matches the committed row. Writing a journal entry would consume space and advance the transaction sequence for no lasting change.\n\nCompare complete rows by key. A key can exist only before, only after, in both with different values or in both unchanged. Those four cases define a complete change set. Equal stock with a renamed label is still a change.",
+      "table": [
+        [
+          "Before",
+          "After",
+          "Journal operation"
+        ],
+        [
+          "Present",
+          "Missing",
+          "D"
+        ],
+        [
+          "Missing",
+          "Present",
+          "P with full row"
+        ],
+        [
+          "Present",
+          "Different",
+          "P with full new row"
+        ],
+        [
+          "Present",
+          "Same",
+          "None"
+        ]
+      ]
+    },
+    {
+      "title": "Visit the union of keys",
+      "body": "If you loop only over the after image, a deletion is invisible. If you loop only over the old image, an insertion disappears. The union of both key sets covers all candidates exactly once. In Python the dictionary’s `keys()` view supports set union with `|`.\n\nA directory of rehearsal rooms illustrates the same pattern. The example emits every room whose booking differs, using None for absence.",
+      "code": "morning = {3: \"Sam\", 4: \"Ana\"}\nevening = {3: \"Sam\", 8: \"Lee\"}\nfor room in sorted(morning.keys() | evening.keys()):\n    if morning.get(room) != evening.get(room):\n        print(room)",
+      "caption": "The changed room numbers are 4 and 8. A filter on the new bookings alone would have missed room 4."
+    },
+    {
+      "title": "Prefer repeatable changes",
+      "body": "An instruction to set the new stock to nine gives nine even when replayed twice with no intervening edits. This property is called idempotence. An increment does not have it. Absolute changes simplify recovery and remove a source of accidental double counting.\n\nOrder still matters across transactions. Replaying an old put of nine after a newer put of eleven would revert the value. Sequence numbers and checkpoints will decide which batches belong in a recovery run."
+    }
+  ],
+  "task": "Write `delta`. Produce one edit for every changed key. Use `[\"D\",key]` for removals and `[\"P\",key,stock,label]` for inserted or replaced rows. Omit unchanged keys. Sort edits by numeric key.",
+  "input": "One JSON array `[before,after]`. Each table contains 0 to 4096 valid `[key,stock,label]` rows with distinct keys in arbitrary order. The two tables may share keys.",
+  "output": "Print a compact JSON array of the minimal edits. Equivalent tables in different orders produce `[]`.",
+  "sample": {
+    "input": "[[[1,12,\"pea\"],[2,6,\"rye\"]],[[2,6,\"rye\"],[3,0,\"flax\"]]]",
+    "output": "[[\"D\",1],[\"P\",3,0,\"flax\"]]",
+    "explanation": "Key 1 vanished, key 2 stayed unchanged and key 3 appeared. Only a delete of 1 and a put of 3 are needed."
+  },
+  "starter": "def delta(before, after):\n    raise NotImplementedError(\"Add rule 21 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(delta(*args), separators=(\",\", \":\")))",
+  "hint": "Compare the old and new value for every key appearing on either side. An absent key is different from a present row with stock zero.",
+  "why": "Unchanged keys need no edit. Each different key requires at least one operation because an edit can affect only a single key. One absolute put or delete suffices for each difference, achieving that lower bound. Sorting the independent edits makes the representation reproducible.",
+  "solutions": [
+    {
+      "title": "Compare the complete key set",
+      "note": "Dictionary lookup makes the comparison direct. Sorting the union determines the output order.",
+      "code": "def delta(before, after):\n    old = {row[0]: row for row in before}\n    new = {row[0]: row for row in after}\n    changes = []\n    for key in sorted(old.keys() | new.keys()):\n        if key not in new:\n            changes.append([\"D\", key])\n        elif new[key] != old.get(key):\n            changes.append([\"P\", *new[key]])\n    return changes\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(delta(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `delta`. Verify that applying `delta(before, after)` to the original table produces the sorted after image. Try applying the same edits a second time. In the lab perform a change and undo it inside one batch. An empty difference should write nothing.",
+  "cases": [
+    [
+      "[[],[]]",
+      "[]"
+    ],
+    [
+      "[[[1,12,\"pea\"],[2,6,\"rye\"]],[[2,6,\"rye\"],[1,12,\"pea\"]]]",
+      "[]"
+    ],
+    [
+      "[[],[[1,12,\"pea\"],[2,6,\"rye\"]]]",
+      "[[\"P\",1,12,\"pea\"],[\"P\",2,6,\"rye\"]]"
+    ],
+    [
+      "[[[1,12,\"pea\"],[2,6,\"rye\"]],[]]",
+      "[[\"D\",1],[\"D\",2]]"
+    ],
+    [
+      "[[[1,12,\"pea\"],[2,6,\"rye\"]],[[1,8,\"pea\"],[2,6,\"rye\"]]]",
+      "[[\"P\",1,8,\"pea\"]]"
+    ],
+    [
+      "[[[1,12,\"pea\"],[2,6,\"rye\"]],[[1,12,\"rye\"],[2,6,\"rye\"]]]",
+      "[[\"P\",1,12,\"rye\"]]"
+    ],
+    [
+      "[[[5,0,\"bean\"]],[[5,0,\"pea\"]]]",
+      "[[\"P\",5,0,\"pea\"]]"
+    ],
+    [
+      "[[[1,12,\"pea\"],[2,6,\"rye\"]],[[11,0,\"ash\"],[1,99,\"pea\"]]]",
+      "[[\"P\",1,99,\"pea\"],[\"D\",2],[\"P\",11,0,\"ash\"]]"
+    ]
+  ]
+}

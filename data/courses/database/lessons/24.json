@@ -1,0 +1,148 @@
+{
+  "unit": 4,
+  "title": "Validate the commit before trusting it",
+  "goal": "Parse one candidate transaction and reject mismatched markers or malformed edits.",
+  "sections": [
+    {
+      "title": "A closed group can still be wrong",
+      "body": "The line splitter proves where lines end. It cannot tell whether a group of them describes one valid transaction. Check for a begin marker, at least one valid edit and a closing commit. The sequence must match at both ends, the count must equal the actual number of edits and keys must strictly increase.\n\nA damaged complete frame deserves a visible error. Silently skipping a damaged middle transaction could make every later answer wrong. In contrast, the incomplete end of an interrupted append has a specific explanation under our model. The next unit separates that unfinished suffix before invoking this validator.",
+      "table": [
+        [
+          "Lines or fragment",
+          "Problem"
+        ],
+        [
+          "B 8 … C 7 1",
+          "Different sequences"
+        ],
+        [
+          "B 9 … C 9 5 with only four edits",
+          "Wrong count"
+        ],
+        [
+          "P 02 3 oat",
+          "Noncanonical integer"
+        ],
+        [
+          "D 7 followed by P 7 1 rye",
+          "Repeated key"
+        ]
+      ]
+    },
+    {
+      "title": "Recognise canonical numbers",
+      "body": "A parser such as `int` accepts spellings our writer never emits. Examples include leading zeros and a plus sign. Restrict the alphabet and verify that converting back to decimal reproduces the original. A missing or empty field must also fail.\n\nIn this separate example a seat number is one or two digits with no leading zero. Reject invalid text before converting it. The input alphabet in our exercise is ASCII.",
+      "code": "def seat(text):\n    if not text.isdigit():\n        return None\n    n = int(text)\n    if not 1 <= n <= 99 or str(n) != text:\n        return None\n    return n\n\nprint([seat(s) for s in [\"6\", \"06\", \"+1\", \"0\", \"17\"]])",
+      "caption": "Only 6 and 17 pass. The stock field differs from a seat because stock zero is allowed."
+    },
+    {
+      "title": "Make the failure value unambiguous",
+      "body": "Return `None` from Python for any rejected group. The JSON wrapper writes `null`. A valid result always has a sequence and an edit list. Check the number of fields on each line before looking up individual components. Splitting on exactly one space makes doubled spaces visible.\n\nA matching sequence and count cannot prove that every original byte is intact. This is structural validation of the format we wrote. Our crash exercises assume previous committed bytes are intact."
+    }
+  ],
+  "task": "Write `read_batch` for a list of complete lines. Accept exactly `B n`, one or more `P key stock label` or `D key` lines with strictly increasing keys, then `C n k` where k is the edit count. Require exactly one space between fields and canonical unsigned decimal numbers with no leading zeros except the single digit 0. Reject any mismatch.",
+  "input": "One JSON array `[lines]`. Lines contains 0 to 4098 strings of up to 100 printable ASCII characters without line feeds. A valid n is 1 to 4294967295. Keys are 1 to 65535, stock is 0 to 65535, labels are 1 to 20 lowercase ASCII letters. The input can deliberately contain bad frames.",
+  "output": "Print compact JSON `[n,ops]` with integers restored and full operation arrays as in lesson 22, or `null` on any error.",
+  "sample": {
+    "input": "[[\"B 3\",\"D 1\",\"P 8 0 rye\",\"C 3 2\"]]",
+    "output": "[3,[[\"D\",1],[\"P\",8,0,\"rye\"]]]",
+    "explanation": "The begin and commit agree on 3, the keys rise from 1 to 8 and the count 2 matches. Zero stock is legal."
+  },
+  "starter": "def read_batch(lines):\n    raise NotImplementedError(\"Add rule 24 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(read_batch(*args), separators=(\",\", \":\")))",
+  "hint": "Validate the two boundary lines first. You already know the required commit text from the sequence and line count. Then parse the interior while remembering the previous key.",
+  "why": "Exact marker strings prove that both endpoints agree with the candidate frame. Checking each operation’s arity, numeric ranges, alphabet and key order enforces the whole grammar. An early error produces null before a partial result can be used.",
+  "solutions": [
+    {
+      "title": "Check the grammar in stages",
+      "note": "The reader consumes each line once. Its working list holds only the parsed operations.",
+      "code": "def read_batch(lines):\n    def number(text, low, high):\n        if not text.isdigit() or len(text) > len(str(high)):\n            return None\n        n = int(text)\n        return n if low <= n <= high and str(n) == text else None\n\n    if len(lines) < 3 or not lines[0].startswith(\"B \"):\n        return None\n    seq = number(lines[0][2:], 1, 4294967295)\n    if seq is None or lines[-1] != f\"C {seq} {len(lines)-2}\":\n        return None\n    ops, previous = [], 0\n    for line in lines[1:-1]:\n        fields = line.split(\" \")\n        if len(fields) == 2 and fields[0] == \"D\":\n            key = number(fields[1], 1, 65535)\n            op = [\"D\", key]\n        elif len(fields) == 4 and fields[0] == \"P\":\n            key = number(fields[1], 1, 65535)\n            stock = number(fields[2], 0, 65535)\n            label = fields[3]\n            if stock is None or not 1 <= len(label) <= 20:\n                return None\n            if not all(\"a\" <= c <= \"z\" for c in label):\n                return None\n            op = [\"P\", key, stock, label]\n        else:\n            return None\n        if key is None or key <= previous:\n            return None\n        previous = key\n        ops.append(op)\n    return [seq, ops]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(read_batch(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `read_batch` and run `python3 test_shelf.py 4`. Take a valid group and change one count, one field separator and one sequence in separate tests. Confirm that a damaged closed frame is rejected, even when every line has a terminator.",
+  "cases": [
+    [
+      "[[\"B 1\",\"P 1 12 pea\",\"C 1 1\"]]",
+      "[1,[[\"P\",1,12,\"pea\"]]]"
+    ],
+    [
+      "[[\"B 9\",\"D 1\",\"C 9 1\"]]",
+      "[9,[[\"D\",1]]]"
+    ],
+    [
+      "[[\"B 20\",\"P 1 12 pea\",\"P 2 6 rye\",\"P 3 0 flax\",\"P 4 8 oat\",\"C 20 4\"]]",
+      "[20,[[\"P\",1,12,\"pea\"],[\"P\",2,6,\"rye\"],[\"P\",3,0,\"flax\"],[\"P\",4,8,\"oat\"]]]"
+    ],
+    [
+      "[[\"B 4\",\"D 1\",\"P 2 6 rye\",\"D 3\",\"C 4 3\"]]",
+      "[4,[[\"D\",1],[\"P\",2,6,\"rye\"],[\"D\",3]]]"
+    ],
+    [
+      "[[\"B 4294967295\",\"P 65535 65535 aaaaaaaaaaaaaaaaaaaa\",\"C 4294967295 1\"]]",
+      "[4294967295,[[\"P\",65535,65535,\"aaaaaaaaaaaaaaaaaaaa\"]]]"
+    ],
+    [
+      "[[\"B 1000\",\"P 3 0 flax\",\"C 1000 1\"]]",
+      "[1000,[[\"P\",3,0,\"flax\"]]]"
+    ],
+    [
+      "[[\"B 8\",\"D 1\",\"D 2\",\"D 3\",\"C 8 3\"]]",
+      "[8,[[\"D\",1],[\"D\",2],[\"D\",3]]]"
+    ],
+    [
+      "[[]]",
+      "null"
+    ],
+    [
+      "[[\"B 1\",\"C 1 0\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 3\",\"D 2\",\"C 4 1\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 1\",\"P 2 8 oak\",\"C 1 2\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 4\",\"D 8\",\"D 7\",\"C 4 2\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 4\",\"D 7\",\"D 7\",\"C 4 2\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 1\",\"D 08\",\"C 1 1\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 1\",\"D  8\",\"C 1 1\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 1\",\"P 8 0 Pea\",\"C 1 1\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 1\",\"P 8 65536 pea\",\"C 1 1\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 0\",\"D 4\",\"C 0 1\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 4294967296\",\"D 1\",\"C 4294967296 1\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 1\",\"X 4\",\"C 1 1\"]]",
+      "null"
+    ],
+    [
+      "[[\"B 1\",\"P 4\",\"C 1 1\"]]",
+      "null"
+    ]
+  ]
+}

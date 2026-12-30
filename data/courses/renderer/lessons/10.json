@@ -1,0 +1,64 @@
+{
+  "unit": 2,
+  "title": "Ride along with the camera",
+  "goal": "Express a world point in right, up and forward coordinates.",
+  "sections": [
+    {
+      "title": "Move the origin to the eye",
+      "body": "A point fixed in the world shifts left in your view when you walk right. Subtracting the eye from the point models that change. The result gives the right direction from the camera, but its components still refer to the world axes.\n\nTo measure the camera components, take the dot product with three perpendicular unit vectors R, U and F. These form a basis. Put each one in a row of a matrix and the three dot products become a matrix-vector multiplication.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int eye=5,point=8;\n    for (int move=0; move<4; ++move)\n        cout << point-(eye+move) << '\\n';\n}",
+      "caption": "The point approaches the eye from the right. Its relative x runs from 3 to 0."
+    },
+    {
+      "title": "Build a level horizon",
+      "body": "Choose `F=unit(target−eye)`, `R=unit(cross(worldUp,F))`, `U=cross(F,R)` with worldUp=(0,1,0). For forward +z, this gives right +x and up +y. Looking straight up makes the first cross product vanish. The kit avoids that camera pose.\n\nA level view along a horizontal coordinate axis needs no square roots. Write `F=(fx,0,fz)`. Then R=(fz,0,−fx) and U=(0,1,0).",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int fx=1,fz=0;\n    int dx=4,dz=7;\n    cout << fz*dx-fx*dz << ' ' << fx*dx+fz*dz << '\\n';\n}",
+      "caption": "Looking along +x puts this displacement seven units left and four units forward."
+    }
+  ],
+  "task": "Transform a point into camera coordinates for a level camera looking along one of four horizontal axes.",
+  "input": "Line 1 is eye `ex ey ez`. Line 2 is `fx fz`, one of `1 0`, `-1 0`, `0 1`, `0 -1`. Line 3 is point `x y z`. All positions are integers between −1,000 and 1,000.",
+  "output": "Print the signed camera coordinates right, up, forward in that order.",
+  "sample": {
+    "input": "1 2 3\n0 -1\n4 6 -2",
+    "output": "-3 4 5",
+    "explanation": "Facing −z makes world −x point right. The displacement (3,4,−5) becomes (−3,4,5)."
+  },
+  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a,b,c,fx,fz,x,y,z;\n    cin >> a >> b >> c >> fx >> fz >> x >> y >> z;\n    // Convert the world displacement to camera components.\n}",
+  "hint": "Write out the camera’s right vector for each allowed forward direction.",
+  "why": "Dotting with each basis vector recovers exactly one coefficient, because each vector has unit length and its dot product with either other vector is zero. The eye itself must always map to (0,0,0).",
+  "solutions": [
+    {
+      "title": "Project onto the basis",
+      "note": "The two horizontal equations are rows of the world-to-camera rotation.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a,b,c,fx,fz,x,y,z;\n    cin >> a >> b >> c >> fx >> fz >> x >> y >> z;\n    x-=a; y-=b; z-=c;\n    cout << fz*x-fx*z << ' ' << y << ' ' << fx*x+fz*z << '\\n';\n}"
+    }
+  ],
+  "build": "Implement the general `view` in the kit. Test both a level camera and one above the target. In either case the target’s camera x and y should be nearly zero, with positive z.",
+  "cases": [
+    [
+      "0 0 0\n0 1\n2 -1 4",
+      "2 -1 4"
+    ],
+    [
+      "0 0 0\n1 0\n2 -1 4",
+      "-4 -1 2"
+    ],
+    [
+      "0 0 0\n-1 0\n2 -1 4",
+      "4 -1 -2"
+    ],
+    [
+      "4 5 6\n0 -1\n4 5 6",
+      "0 0 0"
+    ],
+    [
+      "10 0 6\n1 0\n8 1 2",
+      "4 1 -2"
+    ],
+    [
+      "3 2 1\n0 1\n3 2 -8",
+      "0 0 -9"
+    ]
+  ]
+}

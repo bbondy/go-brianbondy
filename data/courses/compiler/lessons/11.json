@@ -1,0 +1,92 @@
+{
+  "unit": 3,
+  "title": "Parse a sequence of statements",
+  "goal": "Use the first token to choose a statement rule and consume its required punctuation.",
+  "sections": [
+    {
+      "title": "An expression gives a value, a statement does a job",
+      "body": "The expression `2 + 3` describes a calculation. The statement `print 2 + 3;` also requests an effect on the output. A `let` statement introduces a variable and an initial value. A `set` statement changes an existing variable. In the syntax tree we need to remember these different intentions.\n\nThe first token distinguishes these simple statements. Read the keyword once. The print case needs one expression. A let or set needs a name, a single equal sign and an expression. Every case ends with a semicolon. A section of grammar shared by several cases can be implemented once after they rejoin.\n\nThis lesson uses single-token values so you can focus on statement boundaries. In the complete parser the place where you read a single value will call the expression parser instead.",
+      "table": [
+        [
+          "Statement",
+          "Tree"
+        ],
+        [
+          "let n = 3;",
+          "`[\"let\",\"n\",3]`"
+        ],
+        [
+          "set n = m;",
+          "`[\"set\",\"n\",\"m\"]`"
+        ],
+        [
+          "print n;",
+          "`[\"print\",\"n\"]`"
+        ]
+      ]
+    },
+    {
+      "title": "Never discard a required token silently",
+      "body": "A parser consumes expected punctuation even if the punctuation has no place in the tree. Treat a missing separator as a syntax error. Dropping a token without checking it could accidentally accept a broken source file and move the error much farther from its cause.\n\nA Python iterator gives a compact way to read a simple stream when every decision consumes its next token. `next(stream, None)` returns None on an exhausted stream. This lets you tell the difference between the end of a statement list and an unfinished statement.",
+      "code": "def labels(words):\n    stream = iter(words)\n    for item in stream:\n        if next(stream, None) != \":\":\n            raise ValueError(\"SYNTAX\")\n        print(item)\n\n\nlabels(\"red : blue :\".split())",
+      "caption": "The loop consumes two tokens per label. The outer loop gets the name, and the call inside gets the colon. If the last colon disappears, the final call returns None. In a compiler you should buffer completed nodes so an error never leaks partial output."
+    }
+  ],
+  "task": "Parse one or more simple statements supplied as pre-separated tokens. Accept `let name = value ;`, `set name = value ;` and `print value ;`. A value is a single unsigned numeral or name. Check all punctuation and reject keywords as names. Leave declaration order for a later stage.",
+  "input": "One line of 1 through 100 space-separated Chalk tokens. Each token is a legal spelling and numerals are in range. Statement syntax can be wrong. Only the three forms described above are valid here.",
+  "output": "Print a compact JSON array of statement nodes in order or `ERROR SYNTAX`. A name is a string and a numeral is an integer.",
+  "sample": {
+    "input": "let x = 4 ; set x = y ; print x ;",
+    "output": "[[\"let\",\"x\",4],[\"set\",\"x\",\"y\"],[\"print\",\"x\"]]",
+    "explanation": "The first two statements have a name and a value. The final one has only a value. The name y has not been declared, but that is a later check."
+  },
+  "starter": "KEYWORDS = {\"let\", \"set\", \"print\", \"repeat\", \"if\", \"else\"}\n\n\ndef is_name(word):\n    # Called on an already scanned token.\n    return \"a\" <= word[0] <= \"z\" and word not in KEYWORDS\n\nwords = iter(input().split())\nprogram = []\n# Use next(words, None) when an operand is required.\n# Append a statement only after its full shape is valid.",
+  "hint": "Unify let and set by keeping the keyword as the node tag. Build one value reader that refuses punctuation and all six reserved words.",
+  "why": "The first keyword picks exactly one shape. Consuming the required name and equal sign only for declarations and updates leaves the value reader at the correct position. Each accepted statement consumes its semicolon, so the next iteration starts at a statement boundary. An exhausted iterator is legal only between statements.",
+  "solutions": [
+    {
+      "title": "Consume one statement at a time",
+      "note": "The iterator is shared by the for loop and the operand reads. The code checks the entire stream before printing.",
+      "code": "import json\n\nKEYWORDS = {\"let\", \"set\", \"print\", \"repeat\", \"if\", \"else\"}\n\n\ndef is_name(word):\n    # Called on an already scanned token.\n    return \"a\" <= word[0] <= \"z\" and word not in KEYWORDS\n\ntry:\n    words = iter(input().split())\n    program = []\n    for op in words:\n        node = [op]\n        if op in (\"let\", \"set\"):\n            name = next(words, None)\n            if name is None or not is_name(name) or next(words, None) != \"=\":\n                raise ValueError(\"SYNTAX\")\n            node.append(name)\n        elif op != \"print\":\n            raise ValueError(\"SYNTAX\")\n        value = next(words, None)\n        if value is None or not (value.isdigit() or is_name(value)):\n            raise ValueError(\"SYNTAX\")\n        node.append(int(value) if value.isdigit() else value)\n        if next(words, None) != \";\":\n            raise ValueError(\"SYNTAX\")\n        program.append(node)\n    print(json.dumps(program, separators=(\",\", \":\")))\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    }
+  ],
+  "build": "In your working parser replace the value token read with a call to expression. Test `set x = x + 1;` and `print 1 + 2 * 3;`. Confirm that only the statement rule consumes the semicolon.",
+  "cases": [
+    [
+      "print 001 ;",
+      "[[\"print\",1]]"
+    ],
+    [
+      "set total = value ;",
+      "[[\"set\",\"total\",\"value\"]]"
+    ],
+    [
+      "let if = 1 ;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "print 3",
+      "ERROR SYNTAX"
+    ],
+    [
+      "print y ; ;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "repeat 1 { }",
+      "ERROR SYNTAX"
+    ],
+    [
+      "let x == 4 ;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "print 1 + 2 ;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "print x ; print x ;",
+      "[[\"print\",\"x\"],[\"print\",\"x\"]]"
+    ]
+  ]
+}

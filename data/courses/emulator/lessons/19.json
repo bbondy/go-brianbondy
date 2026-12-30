@@ -26,6 +26,7 @@
     "output": "2 3 4",
     "explanation": "Addresses 2 and 4 each run three times. Addresses 0 and 6 run once. The lower address wins the tie."
   },
+  "starter": "budget = int(input())\nrom = bytes.fromhex(input())\npc = a = 0\nvisits = {}\nfor _ in range(budget):\n    # Check the fetch and update the profile, then interpret the word.\n    pass\n# Use the tie rule to choose a single winner.",
   "hint": "Put the counter increment between checking the fetch address and advancing PC. Keep a slot for each byte address, including odd ones that stay at zero.",
   "why": "Every successful fetch contributes to exactly one bin identified by the old PC. The sum of the bins is the number of decoded instructions. At least the first fetch succeeds, so neither an unvisited nor an odd address can win. Scanning bins in increasing order resolves ties consistently.",
   "build": "Add an optional host profiler without changing Machine. Repeat the test with the profiler disabled. Assert that RAM and all guest registers are identical. Use the profile to locate the main loop in Sweep.",

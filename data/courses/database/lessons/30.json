@@ -1,0 +1,108 @@
+{
+  "unit": 5,
+  "title": "Recover every committed trade",
+  "goal": "Restore a checkpoint, replay the correct journal prefix and compute a safe append boundary after a crash.",
+  "sections": [
+    {
+      "title": "Reconstruct a shelf from two kinds of evidence",
+      "body": "A checkpoint tells you exactly which rows were stored at one sequence. The journal tells you which committed changes followed. Begin with a dictionary of checkpoint rows. Keep the sequence next to it. Read durable transactions in physical order. When a complete batch has a newer sequence, apply every edit and then advance that number.\n\nA temporary list holds the edits of the current batch until its commit line is complete. This is the key to atomicity in our model. Stopping after a begin or any number of puts leaves the previous committed state untouched. A complete batch already included in the checkpoint contributes no new edits.",
+      "table": [
+        [
+          "Durable prefix at the crash",
+          "Visible after reopening"
+        ],
+        [
+          "Checkpoint only",
+          "Checkpoint rows"
+        ],
+        [
+          "Begin and all edits",
+          "Checkpoint rows"
+        ],
+        [
+          "Commit text with no final LF",
+          "Checkpoint rows"
+        ],
+        [
+          "Matching commit plus LF",
+          "Entire new trade"
+        ]
+      ]
+    },
+    {
+      "title": "Distinguish retained history from discarded bytes",
+      "body": "Track the byte position just after each complete commit, even one that is too old to replay. The unused suffix begins there. If no commit survived, the whole journal is unused. Count the ending line feed of every complete line when advancing the byte cursor.\n\nHere a separate protocol records finished paragraphs with a period on a line by itself. The visible note includes a complete first paragraph and part of the second. The position of the last complete delimiter gives the retained boundary.",
+      "code": "note = \"Blue\\n.\\nGold\\nOr\"\ncursor = boundary = 0\nfor line in note.split(\"\\n\")[:-1]:\n    cursor += len(line) + 1\n    if line == \".\":\n        boundary = cursor\nprint(boundary, len(note) - boundary)",
+      "caption": "The reader retains 7 bytes and leaves 7. The capstone journal is ASCII too, so character counts and byte counts agree."
+    },
+    {
+      "title": "Compare two recovery paths",
+      "body": "Your capstone computes the logical answer from trusted, well-formed history plus one possible cut. The kit also runs the stricter line, frame and sequence checks, applies changes to actual pages and rebuilds its indexes. It compares the physical result to your logical answer before accepting the recovered store. Different representations give useful cross-checks.\n\nFrame validation matters outside this exercise. An unrecognised operation inside a complete group might indicate a damaged file and must never be silently accepted. This capstone deliberately isolates interruption from corruption by promising a writer-generated prefix."
+    },
+    {
+      "title": "Test the commit point at every byte",
+      "body": "A convincing crash test loops over all prefix lengths of a single new frame. Reopen the same starting image with each prefix. Every incomplete prefix must yield the old table. The full frame must yield the entire new table. Then append a different transaction after each repaired tail and reopen again to catch accidental concatenation.\n\nContinue with a checkpoint experiment. Preserve a copy of the old log before creating the checkpoint. Reopen the new image with that stale log. Verify that neither counts nor labels move backwards. These experiments test process interruption under the stated file model. They give no guarantee for torn earlier bytes or failing hardware."
+    }
+  ],
+  "task": "Write `recover`. Restore rows at the base sequence. Read a journal of complete transactions and an optional unfinished suffix. Apply only complete batches with sequence greater than base, in order. P fully replaces a row and D removes a key if present. Return the final sequence, rows ordered by key and the number of journal bytes after the last completely terminated commit. Older complete frames count toward the retained prefix even when skipped.",
+  "input": "One JSON array `[base,rows,text]`. Base is 0 to 4294967295. Rows contains 0 to 4096 valid distinct-key checkpoint rows. Text has up to 200,000 ASCII bytes and is a prefix of canonical writes from lesson 22. A frame has lines `B n`, one or more `P key stock label` or `D key` edits and `C n count`. Every line requires a line feed, escaped as `\\n` in JSON. Complete frames have matched counts and consecutive sequence numbers. If newer commits exist they start at base + 1. The final cut can be anywhere, even just before the last newline.",
+  "output": "Print compact JSON `[lastSequence,rows,discardedBytes]`. If no newer complete commit survived, keep the base sequence. If no complete commit of any age survived, discard all journal bytes.",
+  "sample": {
+    "input": "[1,[[1,12,\"pea\"],[2,6,\"rye\"]],\"B 2\\nP 1 8 pea\\nD 2\\nP 3 0 flax\\nC 2 3\\nB 3\\nD 1\\nP 4 8 oat\\nC 3 2\"]",
+    "output": "[2,[[1,8,\"pea\"],[3,0,\"flax\"]],23]",
+    "explanation": "Sequence 2 changes key 1 to eight peas, deletes 2 and creates 3. The C line for 3 has no final newline. None of sequence 3 applies. All 23 bytes of that final fragment are discarded."
+  },
+  "starter": "def recover(base, rows, text):\n    raise NotImplementedError(\"Add rule 30 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(recover(*args), separators=(\",\", \":\")))",
+  "hint": "Keep a pending batch and a last complete commit offset. Process only lines with a terminator. Update the offset for every commit, and update the table only for newer ones.",
+  "why": "The starting state already contains every transaction through base. At each complete commit, skipping old history preserves that state and applying a newer whole batch advances it exactly once. Pending edits never affect the committed dictionary. The difference between total length and the last commit position contains all and only the torn suffix, including any complete but uncommitted lines.",
+  "solutions": [
+    {
+      "title": "Publish pending edits only on a complete C line",
+      "note": "One scan processes the journal and a final sort orders the current keys. The frame syntax and sequence promises let this logical model omit the separate structural audit in the kit.",
+      "code": "def recover(base, rows, text):\n    table = {row[0]: row for row in rows}\n    pending = []\n    cursor = boundary = 0\n    last = base\n    for line in text.split(\"\\n\")[:-1]:\n        cursor += len(line) + 1\n        fields = line.split(\" \")\n        tag = fields[0]\n        if tag == \"B\":\n            pending = []\n        elif tag == \"P\":\n            pending.append((int(fields[1]), int(fields[2]), fields[3]))\n        elif tag == \"D\":\n            pending.append((int(fields[1]),))\n        elif tag == \"C\":\n            boundary = cursor\n            seq = int(fields[1])\n            if seq > last:\n                for change in pending:\n                    key = change[0]\n                    if len(change) == 1:\n                        table.pop(key, None)\n                    else:\n                        table[key] = list(change)\n                last = seq\n    return [last, [table[k] for k in sorted(table)], len(text) - boundary]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(recover(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `recover` and run `python3 test_shelf.py 5`. Run `python3 shelf.py --demo` and inspect its snapshot and journal report. Open `python3 shelf.py`, build your own trade and use `TEAR` at a cut of your choice. Reopen with `CRASH`, query keys through both indexes and compare the result with your hand prediction. Finish by taking a checkpoint and verifying another clean reopen.",
+  "cases": [
+    [
+      "[0,[],\"\"]",
+      "[0,[],0]"
+    ],
+    [
+      "[0,[],\"B\"]",
+      "[0,[],1]"
+    ],
+    [
+      "[0,[],\"B 1\\nP 1 12 pea\\nP 2 6 rye\\nC 1 2\"]",
+      "[0,[],30]"
+    ],
+    [
+      "[0,[],\"B 1\\nP 1 12 pea\\nP 2 6 rye\\nC 1 2\\n\"]",
+      "[1,[[1,12,\"pea\"],[2,6,\"rye\"]],0]"
+    ],
+    [
+      "[1,[[2,6,\"rye\"],[1,12,\"pea\"]],\"B 1\\nP 1 12 pea\\nP 2 6 rye\\nC 1 2\\n\"]",
+      "[1,[[1,12,\"pea\"],[2,6,\"rye\"]],0]"
+    ],
+    [
+      "[1,[[1,12,\"pea\"],[2,6,\"rye\"]],\"B 1\\nP 1 12 pea\\nP 2 6 rye\\nC 1 2\\nB 2\\nP 1 8 p\"]",
+      "[1,[[1,12,\"pea\"],[2,6,\"rye\"]],11]"
+    ],
+    [
+      "[1,[[1,12,\"pea\"],[2,6,\"rye\"]],\"B 1\\nP 1 12 pea\\nP 2 6 rye\\nC 1 2\\nB 2\\nP 1 8 pea\\nD 2\\nP 3 0 flax\\nC 2 3\\n\"]",
+      "[2,[[1,8,\"pea\"],[3,0,\"flax\"]],0]"
+    ],
+    [
+      "[2,[[1,8,\"pea\"],[3,0,\"flax\"]],\"B 1\\nP 1 12 pea\\nP 2 6 rye\\nC 1 2\\nB 2\\nP 1 8 pea\\nD 2\\nP 3 0 flax\\nC 2 3\\nB 3\\nD 1\\nP 4 8 oat\\nC 3 2\\n\"]",
+      "[3,[[3,0,\"flax\"],[4,8,\"oat\"]],0]"
+    ],
+    [
+      "[2,[[1,8,\"pea\"],[3,0,\"flax\"]],\"B 3\\nD 1\\nP 4 8 oat\\nC 3 2\\nB 4\\nP 2 6 rye\\nD 3\\nC 4 2\\nB 5\\nD 1\\n\"]",
+      "[4,[[2,6,\"rye\"],[4,8,\"oat\"]],8]"
+    ],
+    [
+      "[3,[[3,0,\"flax\"],[4,8,\"oat\"]],\"B 3\\nD 1\\nP 4 8 oat\\nC 3 2\\nB 4\\nP 2 6 rye\\nD 3\\nC 4 2\\nB 5\\nP 1 12 pea\\nD 2\\nD 3\\nP 4 8 oat\\nC 5 4\\nB 6\\nD 1\\nP 2 6 rye\\nD 3\\nC 6 \"]",
+      "[5,[[1,12,\"pea\"],[4,8,\"oat\"]],26]"
+    ]
+  ]
+}

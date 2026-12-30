@@ -1,0 +1,117 @@
+{
+  "unit": 5,
+  "title": "Skip changes already in the checkpoint",
+  "goal": "Select a contiguous redo suffix and reject missing or repeated sequence numbers.",
+  "sections": [
+    {
+      "title": "Start from a known moment",
+      "body": "A checkpoint is a durable image of committed rows at a particular sequence. If it says 20, transactions up to and including 20 have already contributed to its pages. Reconstructing the next state only requires the committed work after that moment. Applying a recorded change again during recovery is called redo.\n\nA crash can occur after the new checkpoint has replaced the old one but before journal history is retired. It is normal then to find older committed batches in the log. Their presence does not authorise an old version to overwrite the checkpoint.",
+      "table": [
+        [
+          "Checkpoint",
+          "Journal sequences",
+          "Redo"
+        ],
+        [
+          "20",
+          "18, 19, 20, 21",
+          "21"
+        ],
+        [
+          "20",
+          "21, 22",
+          "21, 22"
+        ],
+        [
+          "20",
+          "18, 19, 20",
+          "None"
+        ],
+        [
+          "20",
+          "22, 23",
+          "Error, 21 is missing"
+        ]
+      ]
+    },
+    {
+      "title": "Keep order as evidence",
+      "body": "The writer increments the sequence by one per nonempty commit. A missing number might contain a delete, a replacement or a new envelope. A later update to a different key cannot fill that gap. Reject a broken stream instead of silently sorting or deduplicating it.\n\nOne way to compare neighbours in Python is `zip(values, values[1:])`. This creates pairs consisting of a value and its successor. Use a running variable instead if you want to avoid copying the suffix.",
+      "code": "tickets = [40, 41, 43, 44]\nfor a, b in zip(tickets, tickets[1:]):\n    if b != a + 1:\n        print(\"gap after\", a)",
+      "caption": "The gap follows ticket 41. An empty sequence yields no adjacent pairs."
+    },
+    {
+      "title": "Do not repeat stale writes",
+      "body": "An absolute put of five is repeatable if no other transaction intervenes. Now place a newer put of twelve in the checkpoint. Reapplying that earlier put can still destroy the newer value. Checkpoint filtering addresses an ordering problem that single-operation idempotence cannot solve.\n\nThe kit can retire an entirely stale prefix after validating it. This keeps the next append contiguous with the retained log. A clean checkpoint with an empty journal is a normal starting point."
+    }
+  ],
+  "task": "Write `redo_indices`. Reject a nonempty journal if the first sequence is greater than `base + 1` or if any adjacent pair fails to increase by exactly one. Otherwise report the positions of sequences strictly greater than base. Entirely older histories are allowed if internally consecutive.",
+  "input": "One JSON array `[base,sequences]`. Base is the checkpoint sequence from 0 to 4294967295. Sequences contains 0 to 20,000 positive integers up to 4294967295 in physical journal order. Gaps, repeats and reversals are possible.",
+  "output": "Print a compact JSON array of zero-based positions to replay, `[]` when nothing remains or `null` for a rejected journal.",
+  "sample": {
+    "input": "[7,[5,6,7,8,9]]",
+    "output": "[3,4]",
+    "explanation": "The five sequence numbers are consecutive. The checkpoint already contains 5, 6 and 7. Replay indexes 3 and 4, which contain 8 and 9."
+  },
+  "starter": "def redo_indices(base, sequences):\n    raise NotImplementedError(\"Add rule 26 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(redo_indices(*args), separators=(\",\", \":\")))",
+  "hint": "Validate the first sequence against the checkpoint. Then compare each physical neighbour, including pairs that are too old to replay.",
+  "why": "An accepted sequence list has no internal jump or duplicate. If it crosses the checkpoint, its first new value must be exactly base + 1. All subsequent values follow in order. Returning the original indices keeps the validated movement through the log intact.",
+  "solutions": [
+    {
+      "title": "Validate while collecting positions",
+      "note": "A single pass checks every transition, including the discarded prefix.",
+      "code": "def redo_indices(base, sequences):\n    if sequences and sequences[0] > base + 1:\n        return None\n    result = []\n    for i, seq in enumerate(sequences):\n        if i and seq != sequences[i - 1] + 1:\n            return None\n        if seq > base:\n            result.append(i)\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(redo_indices(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `redo_indices`. Imagine a crash immediately after publishing a checkpoint at sequence 3 while the journal still holds 1 through 3. Test that case, then append 4 and then replace 4 by 5. Explain why only the last variation must fail.",
+  "cases": [
+    [
+      "[0,[]]",
+      "[]"
+    ],
+    [
+      "[0,[1,2]]",
+      "[0,1]"
+    ],
+    [
+      "[0,[2]]",
+      "null"
+    ],
+    [
+      "[8,[9]]",
+      "[0]"
+    ],
+    [
+      "[8,[2,3]]",
+      "[]"
+    ],
+    [
+      "[8,[7,8]]",
+      "[]"
+    ],
+    [
+      "[8,[8,10]]",
+      "null"
+    ],
+    [
+      "[8,[7,7,8]]",
+      "null"
+    ],
+    [
+      "[8,[8,7]]",
+      "null"
+    ],
+    [
+      "[8,[5,7,8,9]]",
+      "null"
+    ],
+    [
+      "[12,[11,12,13]]",
+      "[2]"
+    ],
+    [
+      "[4294967294,[4294967295]]",
+      "[0]"
+    ]
+  ]
+}

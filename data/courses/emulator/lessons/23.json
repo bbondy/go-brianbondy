@@ -58,6 +58,7 @@
     "output": "2004 3100 010F 2102",
     "explanation": "The initial jump and WAIT occupy four bytes before draw. The earlier label loop points to WAIT at address two."
   },
+  "starter": "lines = [input() for _ in range(int(input()))]\nlabels = {}\nwords = []\n# Collect addresses. Emit words only when all names can be resolved.\nprint(*words)",
   "hint": "Save each label as twice the number of instructions collected so far. Resolve branch operands only after the last declaration has been read.",
   "why": "At every first-pass boundary, the number of stored instructions is exactly the count of real words before that point. Doubling gives their byte length. No second-pass decision can change that length, so every address stays valid. Labels on consecutive lines may name the same word.",
   "build": "Compare your encoder with assemble.py on the supported subset. Add a loop label, then insert WAIT before it. Both assemblers should increase every jump to that label by two. Extend your dictionary to CALL and RET.",

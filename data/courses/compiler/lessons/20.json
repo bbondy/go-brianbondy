@@ -1,0 +1,104 @@
+{
+  "unit": 4,
+  "title": "Compile a counted loop",
+  "goal": "Lower repeat statements to guarded counters, forward exits and backward jumps.",
+  "sections": [
+    {
+      "title": "Evaluate the count exactly once",
+      "body": "If a program says `repeat n { set n = n - 1; }`, using the current n as the loop test would connect the number of iterations to changes inside the body. Our rule is different. Read the count once on entry, check that it is between 0 and 1000, and preserve it in a private counter. Only the loop machinery may change that counter.\n\nCompiler-generated variables must never collide with user names. Choose `$0` for the first loop, `$1` for the second and so on, assigning the number when you enter a loop during compilation. A dollar sign cannot occur in a Chalk name. A nested loop receives its own variable before it begins changing anything.\n\nThe Python example shows how a closure can allocate distinct names. The inner function changes a counter in its enclosing function using `nonlocal`. A single compilation can create one allocator and call it throughout the tree.",
+      "code": "def make_labels():\n    counter = 0\n\n    def fresh():\n        nonlocal counter\n        name = \"L\" + str(counter)\n        counter += 1\n        return name\n\n    return fresh\n\n\nfresh = make_labels()\nprint(fresh(), fresh(), fresh())",
+      "caption": "The labels L0, L1 and L2 come from the same running counter. A fresh compilation should begin again at zero."
+    },
+    {
+      "title": "Place the test before the body",
+      "body": "A zero count must skip the entire body. Put the test immediately after initialization, and have the backward jump return to that test instead of recomputing the original count. In Chalk, COUNT validates the top value without popping it. STORE then consumes it. At the test, LOAD produces a fresh copy for JZ to consume.\n\nAfter the body, load the private counter, push 1, subtract, store and jump to the test. The backward target is already known. The forward jump out of the loop needs patching after the backward jump has been emitted. This translation from one high-level form into several smaller operations is called lowering.",
+      "table": [
+        [
+          "Part",
+          "Emit in this order"
+        ],
+        [
+          "Initialize",
+          "Count expression, COUNT, STORE $k"
+        ],
+        [
+          "Head",
+          "LOAD $k, JZ end"
+        ],
+        [
+          "Body",
+          "Compiled statements"
+        ],
+        [
+          "Decrement",
+          "LOAD $k, PUSH 1, SUB, STORE $k"
+        ],
+        [
+          "Back edge",
+          "JMP head"
+        ],
+        [
+          "End",
+          "Next instruction after the loop"
+        ]
+      ]
+    },
+    {
+      "title": "Check the stack at the back edge",
+      "body": "A repeat can execute the same bytecode hundreds of times. Even one leftover value per iteration would grow the operand stack needlessly. Count the changes in depth. The initialization ends with STORE and the condition ends with JZ. Each pair consumes the value it produced. The decrement pushes two values, combines them into one and stores it, giving zero net change.\n\nIf every statement in the body also has zero net effect, control returns to the loop head with exactly the original depth. The counter in private storage is the only extra loop state that must survive."
+    }
+  ],
+  "task": "Generate canonical bytecode for a full, already checked Chalk tree. Support every expression, let, set, print, if and repeat. Use the precise loop template above and the two-jump conditional from lesson 19. Assign private names by source order, entering an outer loop before visiting its body. Compile zero counts and both branches without optimization.",
+  "input": "A compact JSON program with at most 120 nodes and 30 nested levels. It is syntactically valid and all names have been checked. Only code generation is required, even if execution would later fail.",
+  "output": "Print instructions in order, one per line. Jump targets are absolute zero-based indices. Use ordinary decimal literals, counters `$0`, `$1` and so on, and exactly one final HALT.",
+  "sample": {
+    "input": "[[\"repeat\",2,[[\"print\",7]]]]",
+    "output": "PUSH 2\nCOUNT\nSTORE $0\nLOAD $0\nJZ 12\nPUSH 7\nPRINT\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 3\nHALT",
+    "explanation": "The count is saved in $0. Instruction 3 loads the counter for the test. The JZ at 4 jumps to HALT at 12. The backward jump returns to 3, preserving the updated count."
+  },
+  "starter": "import json\nimport sys\n\ntree = json.load(sys.stdin)\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\n\ncode = []\n# Add expression emission and a recursive block compiler.\n# Allocate one private slot on entry to every repeat.\n# Fix forward destinations after emitting their target blocks.",
+  "hint": "Capture the counter name in a local variable before visiting nested statements. Record the current list length at the LOAD used for the test and patch the exit to the position after the final JMP.",
+  "why": "Initialization executes once because the backward edge starts at the test. On entry to each test, the private counter holds the number of iterations still owed. JZ exits immediately for zero. Otherwise the balanced body runs once and the decrement reduces the count by one. Distinct private names prevent an inner loop from overwriting an outer count. Conditional and loop joins all restore the original stack depth.",
+  "solutions": [
+    {
+      "title": "Compile blocks into one instruction stream",
+      "note": "This generator is ready to install in the kit. It uses one shared list and one fresh-counter allocator per program. Each syntactic loop receives a name even when its body never runs.",
+      "code": "import json\nimport sys\n\n\nOPS = {\"+\": \"ADD\", \"-\": \"SUB\", \"*\": \"MUL\", \"<\": \"LT\", \"==\": \"EQ\", \"neg\": \"NEG\"}\n\ndef generate(program):\n    code = []\n    loops = 0\n\n    def expr(node):\n        if isinstance(node, int):\n            code.append(f\"PUSH {node}\")\n        elif isinstance(node, str):\n            code.append(f\"LOAD {node}\")\n        else:\n            for child in node[1:]:\n                expr(child)\n            code.append(OPS[node[0]])\n\n    def emit(body):\n        nonlocal loops\n        for op, *args in body:\n            if op in (\"let\", \"set\"):\n                expr(args[1])\n                code.append(\"STORE \" + args[0])\n            elif op == \"print\":\n                expr(args[0])\n                code.append(\"PRINT\")\n            elif op == \"if\":\n                expr(args[0])\n                test = len(code)\n                code.append(\"JZ ?\")\n                emit(args[1])\n                skip = len(code)\n                code.append(\"JMP ?\")\n                code[test] = f\"JZ {len(code)}\"\n                emit(args[2])\n                code[skip] = f\"JMP {len(code)}\"\n            else:\n                slot = \"$\" + str(loops)\n                loops += 1\n                expr(args[0])\n                code.extend([\"COUNT\", \"STORE \" + slot])\n                head = len(code)\n                code.append(\"LOAD \" + slot)\n                test = len(code)\n                code.append(\"JZ ?\")\n                emit(args[1])\n                code.extend([\"LOAD \" + slot, \"PUSH 1\", \"SUB\",\n                             \"STORE \" + slot, f\"JMP {head}\"])\n                code[test] = f\"JZ {len(code)}\"\n\n    emit(program)\n    code.append(\"HALT\")\n    return code\n\n\nprint(\"\\n\".join(generate(json.load(sys.stdin))))"
+    }
+  ],
+  "build": "Compile `let n = 3; repeat n { print n; set n = n - 1; }`. Inspect where n and $0 change separately. Nest a second loop and verify that it receives $1 and is initialized inside the outer body.",
+  "cases": [
+    [
+      "[]",
+      "HALT"
+    ],
+    [
+      "[[\"repeat\",0,[]]]",
+      "PUSH 0\nCOUNT\nSTORE $0\nLOAD $0\nJZ 10\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 3\nHALT"
+    ],
+    [
+      "[[\"repeat\",2,[[\"repeat\",3,[]]]]]",
+      "PUSH 2\nCOUNT\nSTORE $0\nLOAD $0\nJZ 20\nPUSH 3\nCOUNT\nSTORE $1\nLOAD $1\nJZ 15\nLOAD $1\nPUSH 1\nSUB\nSTORE $1\nJMP 8\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 3\nHALT"
+    ],
+    [
+      "[[\"repeat\",1,[]],[\"repeat\",1,[]]]",
+      "PUSH 1\nCOUNT\nSTORE $0\nLOAD $0\nJZ 10\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 3\nPUSH 1\nCOUNT\nSTORE $1\nLOAD $1\nJZ 20\nLOAD $1\nPUSH 1\nSUB\nSTORE $1\nJMP 13\nHALT"
+    ],
+    [
+      "[[\"let\",\"n\",3],[\"repeat\",\"n\",[[\"set\",\"n\",[\"-\",\"n\",1]]]],[\"print\",\"n\"]]",
+      "PUSH 3\nSTORE n\nLOAD n\nCOUNT\nSTORE $0\nLOAD $0\nJZ 16\nLOAD n\nPUSH 1\nSUB\nSTORE n\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 5\nLOAD n\nPRINT\nHALT"
+    ],
+    [
+      "[[\"if\",1,[[\"repeat\",0,[]]],[[\"repeat\",0,[]]]]]",
+      "PUSH 1\nJZ 13\nPUSH 0\nCOUNT\nSTORE $0\nLOAD $0\nJZ 12\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 5\nJMP 23\nPUSH 0\nCOUNT\nSTORE $1\nLOAD $1\nJZ 23\nLOAD $1\nPUSH 1\nSUB\nSTORE $1\nJMP 16\nHALT"
+    ],
+    [
+      "[[\"repeat\",[\"+\",1,2],[[\"if\",[\"<\",2,3],[[\"print\",1]],[]]]]]",
+      "PUSH 1\nPUSH 2\nADD\nCOUNT\nSTORE $0\nLOAD $0\nJZ 19\nPUSH 2\nPUSH 3\nLT\nJZ 14\nPUSH 1\nPRINT\nJMP 14\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP 5\nHALT"
+    ],
+    [
+      "[[\"let\",\"x\",3],[\"print\",[\"neg\",[\"*\",\"x\",2]]]]",
+      "PUSH 3\nSTORE x\nLOAD x\nPUSH 2\nMUL\nNEG\nPRINT\nHALT"
+    ]
+  ]
+}

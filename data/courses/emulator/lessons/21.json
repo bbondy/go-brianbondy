@@ -54,6 +54,7 @@
     "output": "15 14 14 14 15",
     "explanation": "Holding Left for two frames crosses the left edge. Both buttons and then neither button leave the catcher at 14. Right moves it to 15."
   },
+  "starter": "column = int(input())\nhistory = []\nfor keys in map(int, input().split()):\n    # Move the catcher for this frame.\n    history.append(column)\nprint(*history)",
   "hint": "Assign a signed contribution to each button. Apply both contributions before wrapping the column.",
   "why": "Left contributes −1 and Right contributes +1. When both are present the contributions cancel. A modulo-16 update after each frame maintains the valid position. Using one input per frame keeps movement independent of how often KEY executes.",
   "build": "Add KEY to the emulator. Use a test program that reads a key, stores A at address 0 and reads again. Both reads must agree even if the host’s next recorded frame has a different mask.",

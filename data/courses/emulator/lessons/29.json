@@ -26,6 +26,7 @@
     "output": "STOP 10 0 1 0\nFAULT 1 0 0 1\nFAULT 2 0 0 0",
     "explanation": "The first carry branch skips the invalid return. The second case pushes 2, then faults fetching at address 1. The last case faults immediately after fetching RET from an empty stack."
   },
+  "starter": "def diagnose(rom, budget):\n    pc = a = carry = 0\n    stack = []\n    # Run this diagnostic. Return the five fields as a tuple.\n    raise NotImplementedError(\"Add the test loop\")\n\nfor _ in range(int(input())):\n    limit, words = input().split(maxsplit=1)\n    print(*diagnose(bytes.fromhex(words), int(limit)))",
   "hint": "Write a function that handles one line and owns all mutable state. Advance PC only after fetch succeeds. Return the state even on errors.",
   "why": "A fresh call for each line prevents prior register and stack values from affecting a test. Checking the fetch before advancing distinguishes a missing word from a rejected word. Once a valid word has advanced the PC, the decoder either completes exactly one permitted action or stops without partial side effects.",
   "build": "Save a tiny ROM for each status and each fault reason in your kit. Run tests in both orders. For the full machine, replace unsupported-subset probes with an actually unknown opcode such as FF. Leave the alignment and stack probes unchanged.",

@@ -1,0 +1,64 @@
+{
+  "unit": 3,
+  "title": "A signed area in screen space",
+  "goal": "Use one determinant to distinguish winding, collinearity and triangle area.",
+  "sections": [
+    {
+      "title": "The edge function",
+      "body": "For screen points A, B and P, define `E(A,B,P)=(bx−ax)(py−ay)−(by−ay)(px−ax)`. This is the z component of a cross product after setting the input z coordinates to zero. It measures the signed parallelogram formed by AB and AP. Half its magnitude is the triangle area.\n\nFor a horizontal edge going right, points below it have positive E because screen y grows down. For a vertical edge going down, points to its left have positive E. Draw these two cases to fix the sign convention.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int y : {1,2,3})\n        cout << (6-2)*(y-2) << '\\n';\n}",
+      "caption": "For edge (2,2) to (6,2), rows above, on and below give −4, 0 and 4."
+    },
+    {
+      "title": "Keep the data attached",
+      "body": "In downward screen coordinates a positive area indicates a visually clockwise triangle. Swapping two corners reverses the sign. Our renderer swaps B and C if needed so every surviving triangle uses the same inside rule.\n\nSwap entire records. Each vertex carries both its projected position and values for depth and surface pattern. Moving just x and y transfers the wrong paint and distance to the corner. For a zero determinant, skip the face before dividing by its area.",
+      "code": "#include <iostream>\n#include <utility>\nusing namespace std;\n\nstruct Corner { int x,y,id; };\nint main() {\n    Corner b{0,2,8},c{3,0,9};\n    swap(b,c);\n    cout << b.x << ' ' << b.id << '\\n';\n}",
+      "caption": "Corner x=3 keeps its identifier 9."
+    }
+  ],
+  "task": "Classify a triangle on a screen whose y axis grows downward. Include the signed double area in your answer.",
+  "input": "Six integers `ax ay bx by cx cy`, each between −100,000 and 100,000.",
+  "output": "Print `E(A,B,C)` followed by a space and `CW`, `CCW` or `FLAT` for visually clockwise, counterclockwise or zero area.",
+  "sample": {
+    "input": "1 1 5 2 2 4",
+    "output": "11 CW",
+    "explanation": "The determinant is 4×3−1×1. Screen y grows down."
+  },
+  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long x,y,u,v,s,t;\n    cin >> x >> y >> u >> v >> s >> t;\n    // Compute the signed area before choosing a label.\n}",
+  "hint": "A rightward first edge and a third point below it should give CW.",
+  "why": "The determinant is base times signed perpendicular height. It vanishes for collinear or repeated points. Exchanging two points negates the value, and a common translation cancels from both difference vectors.",
+  "solutions": [
+    {
+      "title": "Signed determinant",
+      "note": "Use 64-bit products before subtraction.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long x,y,u,v,s,t;\n    cin >> x >> y >> u >> v >> s >> t;\n    long long d=(u-x)*(t-y)-(v-y)*(s-x);\n    cout << d << ' ' << (d>0 ? \"CW\" : d<0 ? \"CCW\" : \"FLAT\") << '\\n';\n}"
+    }
+  ],
+  "build": "Add `edge` to the project. For a projected triangle calculate `edge(a,b,c.x,c.y)` and its two cyclic permutations. They should agree within floating-point tolerance.",
+  "cases": [
+    [
+      "0 0 1 0 0 1",
+      "1 CW"
+    ],
+    [
+      "0 0 0 1 1 0",
+      "-1 CCW"
+    ],
+    [
+      "1 2 3 4 5 6",
+      "0 FLAT"
+    ],
+    [
+      "3 5 3 5 9 -1",
+      "0 FLAT"
+    ],
+    [
+      "-100000 -100000 100000 -100000 -100000 100000",
+      "40000000000 CW"
+    ],
+    [
+      "-2 0 2 1 4 -3",
+      "-18 CCW"
+    ]
+  ]
+}

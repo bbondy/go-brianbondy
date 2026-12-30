@@ -1,0 +1,112 @@
+{
+  "unit": 2,
+  "title": "Pack slots into sixty-four bytes",
+  "goal": "Write a canonical page image with offsets, lengths and zero-filled free space.",
+  "sections": [
+    {
+      "title": "Give every byte an owner",
+      "body": "The writer receives the logical slot list and creates a new page image. Use a mutable `bytearray` of length 64. It begins filled with zeros, giving the free gap and unused slots their required representation. Fill the body area from the right and the directory from the left.\n\nThe page header consists of four unsigned bytes. Version 1 identifies the layout we use. The slot count includes holes. The edge is the smallest payload offset, or 64 on a page with no live records. The live count excludes holes.",
+      "table": [
+        [
+          "Offset",
+          "Meaning"
+        ],
+        [
+          "0",
+          "Format version, always 1"
+        ],
+        [
+          "1",
+          "Slot count n"
+        ],
+        [
+          "2",
+          "Edge of packed payload"
+        ],
+        [
+          "3",
+          "Live count"
+        ],
+        [
+          "4 + 2i",
+          "Offset of record in slot i, or 0"
+        ],
+        [
+          "5 + 2i",
+          "Length of record in slot i, or 0"
+        ]
+      ]
+    },
+    {
+      "title": "Grow downwards from an exclusive boundary",
+      "body": "Begin with the edge at 64, the position just beyond the end of the page. To add a body, decrease the edge by the body length and place the bytes starting at that new edge. Visit slots in increasing order. Slot zero’s body therefore ends furthest to the right, if it is live. A hole consumes no payload.\n\nHere a smaller eight-byte buffer receives two pieces of a puzzle. Python slice assignment replaces the indicated region. Use exactly as many bytes as the region contains to keep the buffer from changing size.",
+      "code": "board = bytearray(8)\nedge = 8\nfor piece in [b\"ab\", b\"XYZ\"]:\n    edge -= len(piece)\n    board[edge:edge + len(piece)] = piece\nprint(edge, board.hex())",
+      "caption": "The edge ends at 3. The payload reads XYZab from left to right, reversing the order of the pieces while preserving each piece’s internal order."
+    },
+    {
+      "title": "Make every write reproducible",
+      "body": "The same logical slot list should always produce the same 64 bytes. A canonical image makes comparison tests straightforward and avoids carrying scraps of a removed label into a newly written page. This property does not erase the old bytes from unrelated copies such as previous journals or backups.\n\nAn exact fit has no free gap. The edge can equal the first byte after the directory. Treat that equality as success."
+    }
+  ],
+  "task": "Write `pack_page`. Encode the four-byte header and all slot pairs. Visit slots from index 0 up, packing live records tightly from the end of the page backward. Write zeroes for each hole and the entire unused gap.",
+  "input": "One JSON array `[slots]`. Slots has 0 to 30 entries, each null or a valid lowercase record hex string. The header, slots and bodies fit in 64 bytes. Repeated records are allowed in the layout tests.",
+  "output": "Print one JSON string containing the entire page as exactly 128 lowercase hex digits.",
+  "sample": {
+    "input": "[[\"010000000161\",null]]",
+    "output": "\"01023a013a0600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000161\"",
+    "explanation": "The only body is six bytes, so the edge is 58, hex 3a. The header is `01023a01`. The first slot is `3a06` and the second `0000`. All bytes between the directory and the final body are zero."
+  },
+  "starter": "def pack_page(slots):\n    raise NotImplementedError(\"Add rule 9 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(pack_page(*args), separators=(\",\", \":\")))",
+  "hint": "Keep the edge as a count of bytes from the start. A null slot advances the directory position but leaves the edge untouched.",
+  "why": "After the first i slots the live bodies occupy exactly the suffix ending at byte 64. Subtracting a length places the new body immediately before that suffix. The directory position depends only on the slot index. The size promise keeps the two regions disjoint and the untouched middle zero.",
+  "solutions": [
+    {
+      "title": "Fill a zeroed buffer",
+      "note": "A mutable buffer makes byte offsets easy to inspect. No free-space bytes require a separate write.",
+      "code": "def pack_page(slots):\n    page = bytearray(64)\n    edge, live = 64, 0\n    for i, record in enumerate(slots):\n        if record is None:\n            continue\n        body = bytes.fromhex(record)\n        edge -= len(body)\n        page[edge:edge + len(body)] = body\n        page[4 + 2*i] = edge\n        page[5 + 2*i] = len(body)\n        live += 1\n    page[:4] = bytes([1, len(slots), edge, live])\n    return page.hex()\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(pack_page(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `pack_page`. Pack a one-record page and compare the first six bytes with the final body. In the browser lab inspect the colour bands for the header, the directory, free bytes and bodies. Locate the first record using just its slot pair.",
+  "cases": [
+    [
+      "[[]]",
+      "\"01004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\""
+    ],
+    [
+      "[[null]]",
+      "\"01014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\""
+    ],
+    [
+      "[[\"010000000161\"]]",
+      "\"01013a013a0600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000161\""
+    ],
+    [
+      "[[\"010000000161\",null,\"6300000003706561\"]]",
+      "\"010332023a0600003208000000000000000000000000000000000000000000000000000000000000000000000000000000006300000003706561010000000161\""
+    ],
+    [
+      "[[\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\",\"08003400147373737373737373737373737373737373737373\"]]",
+      "\"01020e0227190e1900000000000008003400147373737373737373737373737373737373737373ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\""
+    ],
+    [
+      "[[\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\"]]",
+      "\"010716073a0634062e06280622061c06160600000000010000000161010000000161010000000161010000000161010000000161010000000161010000000161\""
+    ],
+    [
+      "[[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]]",
+      "\"011e4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\""
+    ],
+    [
+      "[[\"010000000161\",null,\"00010002046265616e\",\"09000a000464696c6c\"]]",
+      "\"010428033a060000310928090000000000000000000000000000000000000000000000000000000009000a000464696c6c00010002046265616e010000000161\""
+    ],
+    [
+      "[[null,\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\",null,\"0c00ff00046b616c65\"]]",
+      "\"01041e020000271900001e090000000000000000000000000000000000000c00ff00046b616c65ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\""
+    ],
+    [
+      "[[\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",\"010000000161\",null,null,null,null,null,null]]",
+      "\"010c1c063a0634062e06280622061c06000000000000000000000000010000000161010000000161010000000161010000000161010000000161010000000161\""
+    ]
+  ]
+}

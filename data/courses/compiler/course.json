@@ -1,0 +1,197 @@
+{
+  "title": "Write a Compiler",
+  "intro": "Who decides that multiplication comes before addition, or when a loop stops? You will. Design the rules for Chalk, a small integer language, then build the tools that turn a page of Chalk into a running program. Inspect every stage in a browser playground.",
+  "prerequisites": "You can write loops and functions, work with lists and read error messages. We introduce recursion and stacks as we use them. The examples and project kit use Python 3.9 or newer and the standard library. A text editor and a terminal are enough.",
+  "language": "Python 3",
+  "setup": "Save each exercise as `solution.py` in a working folder. Put the sample input in `sample.txt`. In a terminal there, run `python3 solution.py < sample.txt`. On Windows with PowerShell use `Get-Content sample.txt | py solution.py`. Each run receives the whole input, which can span several lines. Print only the requested output.\n\nThe examples in the readings illustrate individual ideas. Run Python snippets in a separate scratch file. Enter Chalk programs in the playground, where you can inspect the tokens, syntax tree and bytecode without installing anything. Chalk is the language you are building. Python is the language used to build it.\n\nKeep the project kit in a separate folder. After passing a lesson, move the reusable code into your project and check the milestone in the unit review. You can also write the exercises in another language. The checker compares text output.",
+  "command": "python3 solution.py",
+  "project": "Build a command-line compiler and a virtual machine. Your compiler will translate variables, arithmetic, conditions and counted loops into a list of instructions. Your machine will run that list with its own stack, memory and output.\n\nThe six units produce a scanner, an expression parser, a complete syntax tree with checked names, a bytecode generator, an execution engine and finally a working language tool. Save the parts as you go. The last exercise takes an entire program as input. Use your result to generate a sequence of numbers and compare its graph with the playground.",
+  "lab": "Playground",
+  "kit": "A Python project with stage interfaces, a working command-line driver, smoke tests for individual stages, sample Chalk programs, a bytecode example and a drawing tool for numeric output. Start with README.md. The stage implementations are yours to build.",
+  "units": [
+    {
+      "title": "From characters to tokens",
+      "goal": "Build a scanner that preserves source positions, skips comments and reports invalid characters.",
+      "review": "Implement scan in the kit and run `python3 checks.py scan`. Make a comment containing a forbidden character and verify that removing the comment marker changes the result."
+    },
+    {
+      "title": "Build expression trees",
+      "goal": "Give numbers, names, parentheses and operators a precise order of evaluation.",
+      "review": "Add an expression parser to your project. Run `python3 checks.py expr`. Compare `8 - 2 - 1` with `8 - (2 - 1)`. The two trees must differ at the subtraction beneath the root."
+    },
+    {
+      "title": "Statements, blocks and names",
+      "goal": "Parse a whole program and reject unknown names before execution.",
+      "review": "Finish the parser and name checker. Use `python3 checks.py parse` and `python3 checks.py names`. Test an unknown name in an unreachable branch. You should still receive ERROR NAME."
+    },
+    {
+      "title": "Generate bytecode",
+      "goal": "Emit instructions that evaluate expressions, choose a path and count down a loop.",
+      "review": "Complete generate. Run `python3 checks.py code` and map the branch destinations of the nested example back to their source statements. Every target must be an instruction index."
+    },
+    {
+      "title": "Run a stack machine",
+      "goal": "Implement the virtual machine and test its jumps, failure modes and step budget.",
+      "review": "Complete execute and run `python3 checks.py vm`. Feed the machine the sample bytecode file before involving your own generator. Then exchange one operation for another and predict the first differing stack value."
+    },
+    {
+      "title": "Build a language tool",
+      "goal": "Add diagnostics and testing tools, compare two execution strategies and ship a complete compiler.",
+      "review": "Run `python3 checks.py all`, then compile and execute programs/stairs.chalk. Chart its output with bars.py. Write another program that changes the graph and document which instructions control the shape."
+    }
+  ],
+  "guide": [
+    {
+      "title": "Start with a visible result",
+      "body": "Try this program in the playground. Press Compile, then inspect the three tabs. Tokens preserve the original pieces of text. The tree tells you which operations own which arguments. The bytecode lists a precise order of work. Press Step to execute one instruction. The underlined source location follows it.\n\nThe loop reads n once to choose four iterations. Inside it, n changes from 4 to 3, 2, 1 and finally 0. The accumulated total is 10 and the condition chooses the first branch. Replace the initial 4 with 5 to see the other branch. The comparison is still against 10.",
+      "code": "let n = 4;\nlet sum = 0;\nrepeat n {\n  set sum = sum + n;\n  set n = n - 1;\n}\nif sum == 10 {\n  print sum;\n} else {\n  print -1;\n}"
+    },
+    {
+      "title": "Chalk source rules",
+      "body": "Use at most 512 ASCII characters per program in this course, excluding the final input newline. Spaces, tabs and line breaks separate tokens. A `#` comment extends to the next line break or the end of the text. A name starts with a lowercase letter and continues with lowercase letters, decimal digits or underscores. The six words `let`, `set`, `print`, `if`, `else` and `repeat` are reserved.\n\nRead the longest available name or digit run. A decimal numeral ranges from 0 through 1000000. Leading zeros are permitted. A minus sign is a separate token. The single-character symbols are `+ - * < = ( ) { } ;`. Two adjacent equal signs make a single `==` token. Chalk has no other symbols.\n\nThe scanner produces one pair per token, containing its spelling and zero-based starting character offset. Whitespace inside the source still contributes to offsets. The classroom exercises use ASCII and LF line breaks so those offsets are unambiguous."
+    },
+    {
+      "title": "Grammar at a glance",
+      "body": "Each line names a kind of structure on the left and its possible forms on the right. Quoted text means a literal token. A vertical bar separates alternatives. Square brackets mean zero or one. Braces outside quotes mean zero or more. Blocks in actual Chalk use literal braces. Only the simple statements end with a semicolon.\n\nA comparison has at most one operator at each level. You can group a comparison with parentheses to use its numeric result in another expression. Arithmetic at each binary level groups from the left. Unary negation groups from the right.",
+      "code": "program    = { statement }\nstatement  = \"let\" name \"=\" expression \";\"\n           | \"set\" name \"=\" expression \";\"\n           | \"print\" expression \";\"\n           | \"if\" expression block \"else\" block\n           | \"repeat\" expression block\nblock      = \"{\" { statement } \"}\"\nexpression = sum [ (\"<\" | \"==\") sum ]\nsum        = product { (\"+\" | \"-\") product }\nproduct    = unary { \"*\" unary }\nunary      = \"-\" unary | atom\natom       = number | name | \"(\" expression \")\""
+    },
+    {
+      "title": "A portable tree format",
+      "body": "Numbers are integers and variable references are strings. An operator or statement is an array with its tag first. A program or block is an array of statements. No tag is needed on the block itself. This format leaves parentheses and punctuation out once they have done their work.\n\nExercises that ask for compact JSON expect double quotes and no added whitespace. With Python, use `json.dumps(tree, separators=(\",\", \":\"))`. The first line below represents `3 * -x`. The next two lines are complete programs.",
+      "code": "[\"*\",3,[\"neg\",\"x\"]]\n[[\"let\",\"x\",4],[\"set\",\"x\",[\"-\",\"x\",1]],[\"print\",\"x\"]]\n[[\"if\",1,[[\"repeat\",2,[[\"print\",7]]]],[]]]"
+    },
+    {
+      "title": "Bindings and values",
+      "body": "A `let` declaration is allowed only at the top level. Check its initializer before introducing its name. Each name may be declared once. Read and update a name only after its declaration. Check both arms of every conditional and every loop body even when a branch will not run.\n\nEvery value is an integer in the inclusive range −1000000 to 1000000. Evaluate operands from left to right. Check every arithmetic result, including intermediate values. Comparisons give 1 for true and 0 for false. Any nonzero condition is true. An if runs exactly one block. A repeat evaluates its count once on entry, accepts 0 through 1000 inclusive and runs its block that many times. Blocks may be empty."
+    },
+    {
+      "title": "The instruction set",
+      "body": "A program is an indexed array of instruction strings. Indices start at zero. The instruction pointer starts at zero and moves to the following instruction unless a jump changes it. An operand stack holds intermediate integers with the top at the right. Variables live separately in a table. A machine starts with an empty stack, variable table and output buffer.\n\nFor a binary operation, the first value popped is the right operand. For `SUB` the next value popped goes on the left. A jump target is an absolute instruction index. Both paths through `JZ` consume the test. `COUNT` is the only instruction that checks the allowed repeat range.",
+      "table": [
+        [
+          "Instruction",
+          "Requires",
+          "Change in depth",
+          "Effect"
+        ],
+        [
+          "PUSH n",
+          "0",
+          "1",
+          "Push the integer n"
+        ],
+        [
+          "LOAD name",
+          "0",
+          "1",
+          "Push the current value"
+        ],
+        [
+          "STORE name",
+          "1",
+          "−1",
+          "Pop into a variable"
+        ],
+        [
+          "NEG",
+          "1",
+          "0",
+          "Negate the top"
+        ],
+        [
+          "ADD SUB MUL LT EQ",
+          "2",
+          "−1",
+          "Pop b then a, push a op b"
+        ],
+        [
+          "PRINT",
+          "1",
+          "−1",
+          "Append the popped number to output"
+        ],
+        [
+          "JZ t",
+          "1",
+          "−1",
+          "Pop a test and jump to t if zero"
+        ],
+        [
+          "JMP t",
+          "0",
+          "0",
+          "Jump to t unconditionally"
+        ],
+        [
+          "COUNT",
+          "1",
+          "0",
+          "Check the top is 0 through 1000"
+        ],
+        [
+          "HALT",
+          "0",
+          "0",
+          "Finish and release output"
+        ]
+      ]
+    },
+    {
+      "title": "Canonical compilation rules",
+      "body": "Emit an expression by visiting its children left to right before the parent operation. Emit a number as `PUSH n` in ordinary decimal without leading zeros. Use `LOAD name` for a variable. Unary minus becomes `NEG`. In order, `+ - * < ==` become `ADD SUB MUL LT EQ`. For let and set, emit the value then `STORE name`. For print, emit its expression then `PRINT`.\n\nFor if, emit the test, a `JZ` to the first instruction of the else arm, the true arm, an unconditional `JMP` to the join and the false arm. Keep both jumps even for empty blocks. For repeat, use the template below. Allocate counters `$0`, `$1` and so on in the order you encounter repeat statements, outer first. Substitute numeric targets for labels. Append a single `HALT` to the entire program. No optional optimization is used in the checked compiler.",
+      "code": "<count expression>\nCOUNT\nSTORE $0\nhead: LOAD $0\nJZ end\n<body>\nLOAD $0\nPUSH 1\nSUB\nSTORE $0\nJMP head\nend: <next instruction>"
+    },
+    {
+      "title": "Output and errors",
+      "body": "A successful program prints one decimal integer per line. Use `EMPTY` if it produces no values. Buffer output until HALT. On failure discard all prior output and report exactly one line. Scan the full input first, then parse, then resolve names, then run. An error from an earlier stage takes priority over errors from later stages. During execution the first error wins.\n\nAllow 10000 executed instructions, including HALT. Trying to execute instruction number 10001 fails before it runs. A step is one executed instruction, so taking a loop backward uses more steps even though the instruction list stays short. The playground additionally limits the length of your draft. Exercise inputs already respect the length limit.",
+      "table": [
+        [
+          "Result",
+          "When it happens"
+        ],
+        [
+          "ERROR LEX",
+          "Unknown character outside comments or a numeral greater than 1000000"
+        ],
+        [
+          "ERROR SYNTAX",
+          "Tokens do not form a complete program"
+        ],
+        [
+          "ERROR NAME",
+          "Undeclared read or update, duplicate declaration, or let in a block"
+        ],
+        [
+          "ERROR RANGE",
+          "An arithmetic result leaves −1000000 through 1000000"
+        ],
+        [
+          "ERROR COUNT",
+          "A repeat count is outside 0 through 1000"
+        ],
+        [
+          "ERROR STEPS",
+          "A new instruction is needed after 10000 executed instructions"
+        ]
+      ]
+    },
+    {
+      "title": "Move code into the kit",
+      "body": "Exercises read one input and print one output. The kit works with functions that take data and return data. Keep input and output in the driver. Copy the useful function, remove the exercise-specific printing and use the kit tests to check that the returned value has the intended shape.\n\nFor a tiny end-to-end test, save `print 2 + 3 * 4;` in a file. Expect the instructions PUSH 2, PUSH 3, PUSH 4, MUL, ADD, PRINT and HALT. Expect 14 after execution. If the result differs, compare stages from the beginning until you find the first discrepancy."
+    }
+  ],
+  "references": [
+    {
+      "title": "Python documentation · encoding and decoding JSON",
+      "url": "https://docs.python.org/3/library/json.html"
+    },
+    {
+      "title": "Python documentation · regular expressions",
+      "url": "https://docs.python.org/3/library/re.html"
+    },
+    {
+      "title": "Python documentation · work queues with deque",
+      "url": "https://docs.python.org/3/library/collections.html#collections.deque"
+    }
+  ]
+}

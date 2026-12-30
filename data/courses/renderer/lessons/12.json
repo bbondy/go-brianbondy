@@ -1,0 +1,64 @@
+{
+  "unit": 3,
+  "title": "Cut an edge before division",
+  "goal": "Interpolate a position and its attributes at a near plane.",
+  "sections": [
+    {
+      "title": "Where the edge crosses",
+      "body": "An edge from A to B has depth `az+t(bz−az)`. To find the point at depth n, solve for `t=(n−az)/(bz−az)`. A crossing puts t between zero and one, even if the edge goes from far to near.\n\nFor an edge from depth −1 to 7 and near plane 1, t is 2/8. Keeping the visible portion avoids projecting through zero. Moving the original endpoint straight along z instead would distort the geometry.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double t=(1.0-(-1))/(7-(-1));\n    cout << t << ' ' << 8+(0-8)*t << '\\n';\n}",
+      "caption": "The x coordinate travels one quarter of the way from 8 toward 0, reaching 6."
+    },
+    {
+      "title": "Carry the paint along",
+      "body": "A vertex also tells which place on a surface pattern belongs there. Call these two coordinates u and v. At a newly cut point interpolate them with the same t used for position. Otherwise a checkerboard can slide when the camera approaches.\n\nPostpone clipping in image x and y until we know the screen bounding box. Clipping the near plane comes first because even the projected coordinates depend on a safe z.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double t=.75;\n    for (double start : {4,8})\n        cout << start+(12-start)*t << '\\n';\n}",
+      "caption": "Two different attributes end at the same target 12. At t=0.75 their values are 10 and 11."
+    }
+  ],
+  "task": "Find the x and u coordinates where an edge meets the plane `z=N`. The edge may be supplied in either direction.",
+  "input": "First line `N`. Two lines `x z u` give the endpoints. All integers have magnitude at most 1,000. N is positive, endpoint depths differ and N lies between them inclusive. The resulting x and u are integers.",
+  "output": "Print the intersection’s x and u with one space.",
+  "sample": {
+    "input": "2\n-6 -1 2\n6 5 10",
+    "output": "0 6",
+    "explanation": "Depth advances three of six units, so each attribute is at its midpoint."
+  },
+  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n,x,z,u,X,Z,U;\n    cin >> n >> x >> z >> u >> X >> Z >> U;\n    // Keep the common depth denominator until the last division.\n}",
+  "hint": "Use the same numerator and denominator for both attribute changes.",
+  "why": "The depth varies linearly with nonzero slope, giving a unique t. Substitution into each linear attribute yields its intersection value. Reversing endpoints reverses the sign of the denominator but changes t to 1−t, preserving the point.",
+  "solutions": [
+    {
+      "title": "Interpolate differences",
+      "note": "The guaranteed integer results make signed integer division exact.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n,x,z,u,X,Z,U;\n    cin >> n >> x >> z >> u >> X >> Z >> U;\n    auto cut = [&](int a,int b) {\n        return a+(b-a)*(n-z)/(Z-z);\n    };\n    cout << cut(x,X) << ' ' << cut(u,U) << '\\n';\n}"
+    }
+  ],
+  "build": "Write `cut` for all coordinates and both UV components. Assign z directly to `nearZ` so later plane tests recognize it exactly. Check a crossing in each direction.",
+  "cases": [
+    [
+      "1\n0 0 0\n6 3 9",
+      "2 3"
+    ],
+    [
+      "1\n6 3 9\n0 0 0",
+      "2 3"
+    ],
+    [
+      "5\n8 5 1\n2 9 4",
+      "8 1"
+    ],
+    [
+      "4\n1 -3 -9\n0 4 -1",
+      "0 -1"
+    ],
+    [
+      "2\n0 5 6\n8 1 -2",
+      "6 0"
+    ],
+    [
+      "500\n-1000 -1000 1000\n1000 1000 -1000",
+      "500 -500"
+    ]
+  ]
+}

@@ -26,6 +26,7 @@
     "output": "RUN 16 1\nRUN 48 2\nRUN 22 1\nRUN 6 0",
     "explanation": "The calls save 6 and 22. The first return pops 22. The next pops 6 even though its supplied PC was 28."
   },
+  "starter": "stack = []\nfor _ in range(int(input())):\n    address, word = input().split()\n    pc = int(address)\n    op, k = bytes.fromhex(word)\n    # Simulate just this operation on the persistent stack.\n    # Print its effect even if it faults.\n    pass",
   "hint": "The supplied PC is a fresh debugger input on every line. Add two before deciding whether to push or pop.",
   "why": "Reading a script line sets the current fetch address but cannot change older saved addresses. A successful CALL appends precisely the address used by its matching RET. Removing only the newest value keeps all outer returns intact. Checking depth first ensures faults never partially modify the stack.",
   "build": "Add CALL and RET, then run Tests.test_call. In the Nested calls preset, pause before the inner return. Draw the stack bottom to top. Reverse one step in the lab and check that you recover the earlier stack.",

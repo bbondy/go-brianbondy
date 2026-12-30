@@ -1,0 +1,111 @@
+{
+  "unit": 1,
+  "title": "Choose an order for two bytes",
+  "goal": "Encode an unsigned 16-bit integer in little-endian hexadecimal.",
+  "sections": [
+    {
+      "title": "Read a hex dump",
+      "body": "Files contain bytes. Each byte has eight binary places and can represent an integer from 0 through 255. Writing all eight bits quickly fills a page. Hexadecimal shortens the display by grouping four binary places per digit. The digits after 9 are a through f, worth ten through fifteen. Two hex digits show a whole byte.\n\nA byte written `2b` has value `2 × 16 + 11 = 43`. The display `002b` represents two bytes. The initial zeros tell us there is a whole zero byte at the front. Dropping them would change the width of the field.",
+      "code": "for n in [0, 9, 15, 16, 43, 255]:\n    print(f\"{n:02x}\")",
+      "caption": "The format `02x` produces lowercase hexadecimal at least two characters wide, padded with zeros."
+    },
+    {
+      "title": "A number and its byte order",
+      "body": "Two bytes give 65,536 combinations. Call the byte worth individual units the low byte. The high byte counts groups of 256. In little-endian order the low byte is stored at the smaller file offset. In big-endian order the high byte comes first.\n\nImagine 773 beads packed into bags of 256. Three full bags leave five beads loose. The low byte is five, and the high byte is three. The order is part of our file format. A reader must use the same convention as the writer.",
+      "table": [
+        [
+          "Integer",
+          "Low byte",
+          "High byte",
+          "Little-endian display"
+        ],
+        [
+          "1",
+          "01",
+          "00",
+          "0100"
+        ],
+        [
+          "256",
+          "00",
+          "01",
+          "0001"
+        ],
+        [
+          "773",
+          "05",
+          "03",
+          "0503"
+        ]
+      ]
+    },
+    {
+      "title": "Use an explicit width",
+      "body": "Python integers can grow as large as memory permits. The field inside our file has a fixed width. `to_bytes` accepts a length and a byte order. The `hex` method displays the resulting bytes. Here a separate four-byte, big-endian file header illustrates the API.",
+      "code": "header = (258).to_bytes(4, \"big\")\nprint(header.hex())\nprint(len(header), len(header.hex()))",
+      "caption": "The output begins `00000102`. Four stored bytes require eight display characters."
+    }
+  ],
+  "task": "Write `little_word` to encode a nonnegative integer in exactly two little-endian bytes. Display the two bytes as four lowercase hexadecimal characters.",
+  "input": "One JSON array `[value]` containing one integer from 0 to 65535.",
+  "output": "Print one JSON string containing four lowercase hex digits. Keep leading zeros and include the double quotes. Do not include a prefix.",
+  "sample": {
+    "input": "[4660]",
+    "output": "\"3412\"",
+    "explanation": "4660 is 18 groups of 256 plus 52. The low byte 52 is hex 34, followed by high byte 18, hex 12. The answer is \"3412\"."
+  },
+  "starter": "def little_word(value):\n    raise NotImplementedError(\"Add rule 2 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(little_word(*args), separators=(\",\", \":\")))",
+  "hint": "Find the remainder after dividing by 256 and the quotient. Decide which belongs at the lower address.",
+  "why": "For any allowed value, division with remainder gives exactly one pair of bytes. Recombining with `low + 256 × high` returns the original integer. Formatting both to two characters ensures all values occupy the same width.",
+  "solutions": [
+    {
+      "title": "Use the standard byte conversion",
+      "note": "The width and order appear together in one operation.",
+      "code": "def little_word(value):\n    return value.to_bytes(2, \"little\").hex()\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(little_word(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Separate the two place values",
+      "note": "Integer division works even when your language has no built-in byte conversion.",
+      "code": "def little_word(value):\n    high, low = divmod(value, 256)\n    return f\"{low:02x}{high:02x}\"\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(little_word(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `little_word`. Compare the encodings of keys 1 and 256. Which hex string sorts first as text? Keep this counterexample for the index unit. The kit also uses your encoder for the page count in a checkpoint header.",
+  "cases": [
+    [
+      "[0]",
+      "\"0000\""
+    ],
+    [
+      "[1]",
+      "\"0100\""
+    ],
+    [
+      "[15]",
+      "\"0f00\""
+    ],
+    [
+      "[255]",
+      "\"ff00\""
+    ],
+    [
+      "[256]",
+      "\"0001\""
+    ],
+    [
+      "[257]",
+      "\"0101\""
+    ],
+    [
+      "[4095]",
+      "\"ff0f\""
+    ],
+    [
+      "[32768]",
+      "\"0080\""
+    ],
+    [
+      "[65535]",
+      "\"ffff\""
+    ]
+  ]
+}

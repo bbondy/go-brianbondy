@@ -465,8 +465,10 @@ export function mount(root, lesson, check) {
   function draw() {
     const current = machine?.current;
     const next = $('.rv-next');
-    next.textContent = machine ? machine.steps + ' steps · ' + machine.consumed + '/' +
-      machine.words.length + ' inputs read' : 'Ready to assemble';
+    next.textContent = machine
+      ? machine.steps + (machine.steps === 1 ? ' step' : ' steps') +
+        ' · Inputs read ' + machine.consumed + '/' + machine.words.length
+      : 'Ready to assemble';
     if (machine && !machine.exit && current) {
       next.textContent += '\nNext · PC ' + machine.pc + ' · line ' + current.line + '\n' + current.text;
     } else if (machine?.exit) {

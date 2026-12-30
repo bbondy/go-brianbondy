@@ -54,6 +54,7 @@
     "output": "167 10 7",
     "explanation": "A is worth ten and occupies the sixteens position. Ten groups of sixteen plus seven give 167."
   },
+  "starter": "label = input()\n# Convert the whole label and each of its two digits to numbers.\n# Print the three results on one line.",
   "hint": "Try reconstructing the byte from the two reported parts. The high part must be multiplied by the base before adding the low part.",
   "why": "Integer division by 16 drops the units position. The remainder retains exactly that position. Since each digit is at most 15, the units can never change the quotient.",
   "build": "Write a debugger formatter that returns both a two-character hex byte and its eight-character binary spelling. Use it on all 256 bytes and convert each representation back to decimal to check it.",

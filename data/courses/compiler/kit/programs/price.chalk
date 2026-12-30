@@ -1,0 +1,7 @@
+let price = 11;
+let units = 4;
+if 40 < price * units {
+  print price * units - 5;
+} else {
+  print price * units;
+}

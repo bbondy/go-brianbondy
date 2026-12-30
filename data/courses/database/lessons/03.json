@@ -1,0 +1,110 @@
+{
+  "unit": 1,
+  "title": "Write the first record",
+  "goal": "Turn one row into a binary record whose variable-length label can be located exactly.",
+  "sections": [
+    {
+      "title": "Choose a contract between reader and writer",
+      "body": "Writing the text `125mint` leaves a reader guessing where the key ends and the stock begins. Our record gives both integers a fixed two-byte field. A one-byte length tells the reader how many label bytes follow. No delimiter or closing byte is needed.\n\nThink in byte offsets, starting at zero. The first byte of stock is at offset 2 regardless of the key’s size. The length lives at offset 4. With a three-letter name the next record could begin at offset 8.",
+      "table": [
+        [
+          "Start",
+          "Width in bytes",
+          "Field"
+        ],
+        [
+          "0",
+          "2",
+          "Key, little-endian"
+        ],
+        [
+          "2",
+          "2",
+          "Stock, little-endian"
+        ],
+        [
+          "4",
+          "1",
+          "Label byte count"
+        ],
+        [
+          "5",
+          "1–20",
+          "Lowercase ASCII label"
+        ]
+      ]
+    },
+    {
+      "title": "Make bytes from text",
+      "body": "The text `\"abc\"` is a Python string. Its encoded ASCII bytes have decimal values 97, 98 and 99. A string and a byte sequence do different jobs. Encode before measuring or combining the binary pieces.\n\nFor practice give a luggage tag a one-byte length and a two-letter destination. `bytes([n])` builds a sequence containing one byte worth n. In contrast `bytes(n)` allocates n zero bytes. The difference is visible immediately in a hex dump.",
+      "code": "tag = \"NY\".encode(\"ascii\")\nframe = bytes([len(tag)]) + tag\nprint(frame.hex())\nprint(bytes(2).hex())",
+      "caption": "The frame is `024e59`, while the second expression displays `0000`."
+    },
+    {
+      "title": "Pick a record size budget",
+      "body": "The smallest row consumes six bytes and the largest consumes twenty-five. A fixed-width name field of twenty bytes would simplify arithmetic but spend seventeen unused bytes on the label rye. A variable field buys back those bytes in exchange for storing one length and consulting it during reads.\n\nOur future page will spend two more bytes locating each record. Keep that cost separate. One record may be copied into the journal, sent to a client or packed into a different page layout."
+    }
+  ],
+  "task": "Write `encode` to serialize one valid Seed Shelf row. Follow the offsets above exactly and return the complete record as lowercase hexadecimal.",
+  "input": "One JSON array `[row]`. Row is `[key,stock,label]`. Key is 1 to 65535, stock 0 to 65535 and the label contains 1 to 20 lowercase ASCII letters.",
+  "output": "Print one JSON string containing 12 to 50 lowercase hex digits. Include double quotes. Use no padding after the label.",
+  "sample": {
+    "input": "[[258,7,\"pea\"]]",
+    "output": "\"0201070003706561\"",
+    "explanation": "The four pieces are `0201`, `0700`, `03` and `706561`. Their concatenation is the eight-byte record."
+  },
+  "starter": "def encode(row):\n    raise NotImplementedError(\"Add rule 3 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(encode(*args), separators=(\",\", \":\")))",
+  "hint": "Encode the label first. Put its byte count in a one-element byte sequence, then join four byte sequences in field order.",
+  "why": "The first two unsigned integers account for four bytes. The length byte is exactly the number of remaining bytes. Because our label alphabet maps one-to-one to ASCII bytes, all rows fit the declared layout and decode unambiguously.",
+  "solutions": [
+    {
+      "title": "Assemble the fields",
+      "note": "Keeping the name as a byte sequence makes the size calculation explicit.",
+      "code": "def encode(row):\n    key, stock, label = row\n    name = label.encode(\"ascii\")\n    prefix = key.to_bytes(2, \"little\") + stock.to_bytes(2, \"little\")\n    return (prefix + bytes([len(name)]) + name).hex()\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(encode(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Pack a fixed header",
+      "note": "Python’s struct module uses < for little-endian, H for each two-byte unsigned integer and B for the single length byte.",
+      "code": "def encode(row):\n    import struct\n    key, stock, label = row\n    name = label.encode(\"ascii\")\n    head = struct.pack(\"<HHB\", key, stock, len(name))\n    return (head + name).hex()\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(encode(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `encode`. Create two labels differing only at the final letter. Compare their hex. Now change the number of letters. The byte at offset 4 should tell the reader where each record stops.",
+  "cases": [
+    [
+      "[[1,0,\"a\"]]",
+      "\"010000000161\""
+    ],
+    [
+      "[[256,512,\"bean\"]]",
+      "\"00010002046265616e\""
+    ],
+    [
+      "[[65535,65535,\"zzzzzzzzzzzzzzzzzzzz\"]]",
+      "\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\""
+    ],
+    [
+      "[[17,42,\"mint\"]]",
+      "\"11002a00046d696e74\""
+    ],
+    [
+      "[[427,5,\"rye\"]]",
+      "\"ab01050003727965\""
+    ],
+    [
+      "[[99,0,\"pea\"]]",
+      "\"6300000003706561\""
+    ],
+    [
+      "[[257,259,\"oak\"]]",
+      "\"01010301036f616b\""
+    ],
+    [
+      "[[9,10,\"dill\"]]",
+      "\"09000a000464696c6c\""
+    ],
+    [
+      "[[12,255,\"kale\"]]",
+      "\"0c00ff00046b616c65\""
+    ]
+  ]
+}

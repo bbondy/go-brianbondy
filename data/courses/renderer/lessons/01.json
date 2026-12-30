@@ -1,0 +1,68 @@
+{
+  "unit": 1,
+  "title": "An address for every pixel",
+  "goal": "Turn a screen coordinate into a safe offset in a one-dimensional framebuffer.",
+  "sections": [
+    {
+      "title": "Follow one scan line",
+      "body": "A display is a rectangle of tiny picture elements, or pixels. Our program keeps a color for each one in a framebuffer. Columns start at zero and grow rightward. Rows start at zero and grow downward. A frame 4 pixels wide and 3 tall has a bottom-right pixel at `(3,2)`.\n\nA C++ `vector` stores its elements in order. Put the top row first, then the second row, with no gaps. Moving right advances one element. Moving down skips a whole row. Draw the addresses on graph paper before typing the loop.",
+      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> cells(12);\n    for (int i=0; i<12; ++i) cells[i]=i;\n    for (int y=0; y<3; ++y) {\n        for (int x=0; x<4; ++x)\n            cout << cells[4*y+x] << ' ';\n        cout << '\\n';\n    }\n}",
+      "caption": "The last row reads 8, 9, 10, 11. Changing its first element writes offset 8."
+    },
+    {
+      "title": "Guard the coordinate first",
+      "body": "Suppose a line extends one pixel past the right edge. On the top row, address 4 exists but belongs to the next row. Checking the finished address alone lets a stray mark appear on the left. A negative coordinate can cause the same problem in reverse.\n\nCheck each coordinate independently before indexing. For the exercises `cin` reads whitespace-separated fields. It skips line breaks between numbers. Use `cout` only for the requested answer.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int length, i;\n    cin >> length >> i;\n    if (0 <= i && i < length)\n        cout << \"inside\\n\";\n    else\n        cout << \"outside\\n\";\n}",
+      "caption": "For input 5 5 this prints outside. Write both comparisons explicitly. C++ evaluates a chained comparison like 0 ≤ i < length in two separate steps."
+    }
+  ],
+  "task": "Map a cursor position into a row-major framebuffer. Reject a cursor outside the image.",
+  "input": "Four integers `W H X Y`. Width and height are 1–10,000. Coordinates are between −20,000 and 20,000.",
+  "output": "Print the zero-based element index, or `-1` outside.",
+  "sample": {
+    "input": "6 3 4 2",
+    "output": "16",
+    "explanation": "Two complete rows occupy 12 slots. Four more steps reach slot 16."
+  },
+  "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int w,h,x,y;\n    cin >> w >> h >> x >> y;\n    // Reject a bad column or row before flattening.\n}",
+  "hint": "How many complete rows come before row Y?",
+  "why": "A valid row Y owns exactly the half-open interval from `Y*W` through `(Y+1)*W` exclusive. Adding a column in [0,W) selects one of those entries uniquely. An invalid column might select a different valid row, so rejecting it is essential.",
+  "solutions": [
+    {
+      "title": "Guard both axes",
+      "note": "The largest index is 99,999,999, within a signed 32-bit integer.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int w,h,x,y;\n    cin >> w >> h >> x >> y;\n    if (x<0 || x>=w || y<0 || y>=h) cout << -1;\n    else cout << y*w+x;\n    cout << '\\n';\n}"
+    }
+  ],
+  "build": "Implement `indexOf` in `raster.hpp`. Compile the kit checks and run `./checks 1`. Test one extra point just to the left of row 1. It must leave row 0 untouched.",
+  "cases": [
+    [
+      "1 1 0 0",
+      "0"
+    ],
+    [
+      "4 2 4 0",
+      "-1"
+    ],
+    [
+      "4 2 -1 1",
+      "-1"
+    ],
+    [
+      "2 7 1 7",
+      "-1"
+    ],
+    [
+      "6 2 1 -1",
+      "-1"
+    ],
+    [
+      "10000 10000 9999 9999",
+      "99999999"
+    ],
+    [
+      "2 7 1 6",
+      "13"
+    ]
+  ]
+}

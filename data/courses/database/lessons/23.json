@@ -1,0 +1,74 @@
+{
+  "unit": 4,
+  "title": "Recognise a torn final line",
+  "goal": "Separate completely terminated lines from the unfinished bytes at the end of a file.",
+  "sections": [
+    {
+      "title": "Inspect the last byte",
+      "body": "Suppose the write stops after the text `C 12 2`. It looks like a valid commit to a person reading a terminal. The original line could still have had the count 20. Without a terminator the reader cannot know whether the digits are complete. The framing contract requires a line feed.\n\nAt this layer do no interpretation of transaction markers or numbers. Produce two things, the fully terminated lines without their terminators and a possible unfinished fragment. A later step decides where the last complete batch ended."
+    },
+    {
+      "title": "Choose a split that keeps empty parts",
+      "body": "Many convenient text helpers trim whitespace or discard a final empty field. That behaviour is dangerous for a file protocol where the presence of a delimiter carries meaning. Split using one explicit separator. Python keeps the empty fields of this operation.\n\nHere a luggage scanner reads a pipe-delimited stream, including an empty field between adjacent pipes. The final chunk can tell the caller whether another field has begun.",
+      "code": "for text in [\"a|b|\", \"a||b\", \"\", \"abc\"]:\n    print(text.split(\"|\"))",
+      "caption": "An empty input gives a one-element list containing an empty string. The list always has a final component."
+    },
+    {
+      "title": "Keep offsets measured in bytes",
+      "body": "The kit reads a journal as bytes, then decodes its ASCII text. In this narrow format one character occupies exactly one byte. A complete line containing six visible characters consumes seven bytes with its line feed. Keep track of terminators when computing a safe append point.\n\nAn unfinished tail can include more than one edit. Retaining complete lines alone is insufficient if the matching commit line is absent. Later we will group those lines and keep only the complete transactions."
+    }
+  ],
+  "task": "Write `split_tail`. Extract every complete line ending in a line feed. Preserve empty lines and spaces, remove only their terminators and return the unconsumed final fragment separately. Treat the input as raw text at this stage.",
+  "input": "One JSON array `[text]`. Text has 0 to 65,536 ASCII printable characters or line feeds. A line feed is escaped as `\\n` in the input string. There are no carriage returns.",
+  "output": "Print compact JSON `[completeLines,fragment]`. CompleteLines is an array of strings. A stream ending in a line feed has an empty fragment.",
+  "sample": {
+    "input": "[\"B 9\\nD 12\\nC 9 1\"]",
+    "output": "[[\"B 9\",\"D 12\"],\"C 9 1\"]",
+    "explanation": "The begin and delete are terminated lines. The commit text lacks a final newline, so it belongs entirely to the fragment."
+  },
+  "starter": "def split_tail(text):\n    raise NotImplementedError(\"Add rule 23 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(split_tail(*args), separators=(\",\", \":\")))",
+  "hint": "Split on the exact line feed character. Only the last component could lack a terminator.",
+  "why": "Every separator closes exactly one component. Splitting at every separator therefore produces all complete lines followed by one remaining component, possibly empty. Keeping the last part separate also handles an empty file and a file containing no newline at all.",
+  "solutions": [
+    {
+      "title": "Split once and reserve the tail",
+      "note": "An explicit separator preserves both empty lines and the empty suffix after a final newline.",
+      "code": "def split_tail(text):\n    parts = text.split(\"\\n\")\n    return [parts[:-1], parts[-1]]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(split_tail(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `split_tail`. Generate a complete transaction with `write_batch` and try every prefix of its last line. Inspect when the commit first enters the list of complete lines. Watch for a test helper accidentally adding its own newline to the data string.",
+  "cases": [
+    [
+      "[\"\"]",
+      "[[],\"\"]"
+    ],
+    [
+      "[\"\\n\"]",
+      "[[\"\"],\"\"]"
+    ],
+    [
+      "[\"D 5\"]",
+      "[[],\"D 5\"]"
+    ],
+    [
+      "[\"D 5\\n\"]",
+      "[[\"D 5\"],\"\"]"
+    ],
+    [
+      "[\"A\\n\\nB\\n\"]",
+      "[[\"A\",\"\",\"B\"],\"\"]"
+    ],
+    [
+      "[\"  abc  \\nX \"]",
+      "[[\"  abc  \"],\"X \"]"
+    ],
+    [
+      "[\"B 1\\nP 1 12 pea\\nC 1 1\\n\"]",
+      "[[\"B 1\",\"P 1 12 pea\",\"C 1 1\"],\"\"]"
+    ],
+    [
+      "[\"B 20\\nP 1 12 pea\\nP 2 6 rye\\nP 3 0 flax\\nP 4 8 oat\\nC 2\"]",
+      "[[\"B 20\",\"P 1 12 pea\",\"P 2 6 rye\",\"P 3 0 flax\",\"P 4 8 oat\"],\"C 2\"]"
+    ]
+  ]
+}

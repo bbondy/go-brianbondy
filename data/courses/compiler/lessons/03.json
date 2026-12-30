@@ -1,0 +1,100 @@
+{
+  "unit": 1,
+  "title": "Tell a name from a keyword",
+  "goal": "Recognize identifier boundaries and reserve exact words for the language.",
+  "sections": [
+    {
+      "title": "The first character has its own rule",
+      "body": "A name in Chalk begins with a lowercase ASCII letter. The remaining characters may also be decimal digits or underscores. The names `x`, `x2` and `x_2` all work. A name cannot begin with `_` or a digit. A scanner can start with a narrow test, then switch to a broader test for the remainder.\n\nThis same design appears in many little text formats. Suppose an inventory label must begin with an uppercase letter and continue with exactly three digits. Use one condition for the first position and another for the suffix. Think about why the length test comes first.",
+      "code": "for label in [\"P037\", \"7007\", \"A3B0\", \"V\"]:\n    valid = (len(label) == 4 and \"A\" <= label[0] <= \"Z\"\n             and all(\"0\" <= c <= \"9\" for c in label[1:]))\n    print(label, valid)",
+      "caption": "Only P037 meets all the rules. Chalk names can have variable length, so replace the fixed-length rule with a loop over a valid suffix."
+    },
+    {
+      "title": "Classify after you have the complete spelling",
+      "body": "Keywords are names the language reserves for special syntax. In Chalk these are `let`, `set`, `print`, `if`, `else` and `repeat`. They are recognized only when the entire word matches. A scanner that checks for `if` first and immediately returns a keyword would split `iffy` into two pieces. Instead, read one complete name and look up the result.\n\nA Python set supports membership tests without caring about the order of its elements. Use the `in` operator to test a full string. A set of strings checks equality with its elements. Membership in a single long string would accidentally allow substring matches.",
+      "code": "directions = {\"north\", \"east\", \"south\", \"west\"}\nfor word in [\"east\", \"eastern\", \"ast\"]:\n    print(word, word in directions)",
+      "caption": "Only east is in the set. Use the same idea after finding the end of each candidate name.",
+      "table": [
+        [
+          "Chalk text",
+          "Token kind",
+          "Reason"
+        ],
+        [
+          "set",
+          "Keyword",
+          "Exact reserved word"
+        ],
+        [
+          "setting",
+          "Name",
+          "Longer word"
+        ],
+        [
+          "if0",
+          "Name",
+          "Digits allowed after the first character"
+        ],
+        [
+          "7up",
+          "Two tokens",
+          "A number followed by a name"
+        ]
+      ]
+    }
+  ],
+  "task": "Scan one line made of names separated by spaces, plus signs or equal signs. Skip the separators. Report each whole spelling as either a reserved word or a user name. The three separator types are the only interruptions in this exercise.",
+  "input": "One line of up to 512 ASCII characters. Each word begins with a lowercase letter and continues with lowercase letters, digits or underscores. The line contains at least one word.",
+  "output": "For each word in source order, print `KEY` or `NAME`, one space and its original spelling on a separate line.",
+  "sample": {
+    "input": "let printed=print+if_2",
+    "output": "KEY let\nNAME printed\nKEY print\nNAME if_2",
+    "explanation": "The spellings let and print are exact keywords. The extra characters in printed and if_2 make those ordinary names."
+  },
+  "starter": "import sys\n\nsource = sys.stdin.readline().rstrip(\"\\n\")\nkeywords = {\"let\", \"set\", \"print\", \"if\", \"else\", \"repeat\"}\n# Consume complete names before classifying each one.",
+  "hint": "Do you need the positions yet? With a known set of separators you can normalize them first. In your permanent scanner, keep the positions by walking an index.",
+  "why": "Every word has one maximal spelling ending at a separator or the end of the line. A keyword test against that spelling cannot split a longer name into a reserved prefix and a suffix. Skipping adjacent separators produces no empty words.",
+  "solutions": [
+    {
+      "title": "Scan the suffix before looking up the word",
+      "note": "This is the shape of the name rule you can reuse in the complete scanner.",
+      "code": "import sys\n\nsource = sys.stdin.readline().rstrip(\"\\n\")\nkeywords = {\"let\", \"set\", \"print\", \"if\", \"else\", \"repeat\"}\ni = 0\nwhile i < len(source):\n    if source[i] in \" +=\":\n        i += 1\n        continue\n    start = i\n    i += 1\n    while i < len(source) and (source[i].isalnum() or source[i] == \"_\"):\n        i += 1\n    word = source[start:i]\n    print(\"KEY\" if word in keywords else \"NAME\", word)"
+    },
+    {
+      "title": "Normalize the known separators",
+      "note": "When positions are irrelevant and the only separators are known, simple replacement and splitting preserve each word.",
+      "code": "import sys\n\nsource = sys.stdin.readline().rstrip(\"\\n\")\nkeywords = {\"let\", \"set\", \"print\", \"if\", \"else\", \"repeat\"}\nfor word in source.replace(\"+\", \" \").replace(\"=\", \" \").split():\n    print(\"KEY\" if word in keywords else \"NAME\", word)"
+    }
+  ],
+  "build": "Give the scanner the input `set x2 = x2 + 1;` after adding the numeral and punctuation rules. Check that x2 stays together both times, and that set can never become the target name of another declaration.",
+  "cases": [
+    [
+      "if",
+      "KEY if"
+    ],
+    [
+      "iffy if1 if_ if",
+      "NAME iffy\nNAME if1\nNAME if_\nKEY if"
+    ],
+    [
+      "x0+x_2=repeat",
+      "NAME x0\nNAME x_2\nKEY repeat"
+    ],
+    [
+      "let set print repeat if else",
+      "KEY let\nKEY set\nKEY print\nKEY repeat\nKEY if\nKEY else"
+    ],
+    [
+      "a=b+c++d",
+      "NAME a\nNAME b\nNAME c\nNAME d"
+    ],
+    [
+      "  letters=elsewhere+print2",
+      "NAME letters\nNAME elsewhere\nNAME print2"
+    ],
+    [
+      "set0+=s9_9",
+      "NAME set0\nNAME s9_9"
+    ]
+  ]
+}

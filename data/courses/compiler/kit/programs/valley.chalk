@@ -1,0 +1,5 @@
+let t = -5;
+repeat 11 {
+  print t * t - 9;
+  set t = t + 1;
+}

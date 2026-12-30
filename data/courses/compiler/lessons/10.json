@@ -1,0 +1,117 @@
+{
+  "unit": 2,
+  "title": "Reject partial expressions",
+  "goal": "Parse a complete Chalk expression, enforce comparison rules and distinguish scanning from syntax errors.",
+  "sections": [
+    {
+      "title": "A comparison takes two sums",
+      "body": "Add the two comparison operators `<` and `==` at the loosest level. A comparison first needs a whole sum. If a comparison token follows, consume it and read a second whole sum. That is the complete rule. Using a single conditional here makes comparisons non-associative. Chalk rejects `a < b < c` unless the author adds parentheses to make the grouping explicit.\n\nPlace the recursive unary rule directly above atoms. It must handle both ordinary subtraction and a negative right operand in `5--2`. The first minus belongs to the sum. The second begins the right-hand product, which asks the unary rule for its first value. The two identical tokens have different meanings because the parser sees them in different contexts.",
+      "table": [
+        [
+          "Source",
+          "Root",
+          "Reason"
+        ],
+        [
+          "x + 1 < 4 * y",
+          "<",
+          "Two complete sums"
+        ],
+        [
+          "-(x == 3)",
+          "neg",
+          "Parentheses contain a comparison"
+        ],
+        [
+          "5--2",
+          "−",
+          "The second sign starts a unary expression"
+        ],
+        [
+          "x == y == z",
+          "Error",
+          "A comparison permits only one operator"
+        ]
+      ]
+    },
+    {
+      "title": "A valid prefix can conceal a mistake",
+      "body": "An expression parser should leave a closing parenthesis or semicolon for a caller that expects one. A standalone expression exercise has no enclosing caller. It needs to check for the end explicitly. Otherwise `2 3` would silently become the expression 2 and the extra token would disappear.\n\nAdd an expected-token check to the cursor. If a method requires a closing delimiter, ask for that exact spelling. At the outer boundary require the end marker. The example below parses a two-value record. Try removing its comma and then adding a third value.",
+      "code": "def record(words):\n    if len(words) != 3 or words[1] != \",\":\n        raise ValueError(\"SYNTAX\")\n    return [words[0], words[2]]\n\n\nfor text in [\"a , b\", \"a b\", \"a , b c\"]:\n    try:\n        print(record(text.split()))\n    except ValueError as error:\n        print(\"ERROR\", error)",
+      "caption": "Only the first record is valid. The second is missing a required separator. The third has a valid prefix and an extra token. Treat both as errors."
+    },
+    {
+      "title": "Check the phases in a defined order",
+      "body": "Scan the entire source before parsing it. An illegal character anywhere produces `ERROR LEX`. If scanning succeeds but the tokens do not form exactly one expression, produce `ERROR SYNTAX`. A plain name is a legal leaf here, even before a declaration. Name resolution is a separate stage in the next unit.\n\nA compiler for another language could choose different diagnostics. For this project, agreeing on which check comes first makes the components easier to test independently."
+    }
+  ],
+  "task": "Implement the expression grammar from the guide on raw Chalk source. Support names, integers, parentheses, recursive unary minus, multiplication, binary addition and subtraction, and at most one comparison per expression level. Scan the whole file and reject any extra tokens. Preserve the expression as a tree without running it.",
+  "input": "At most 512 ASCII characters and at most 80 tokens. Comments and whitespace follow Chalk rules. The input can contain lexical or syntax mistakes. There is no final statement semicolon in a valid expression.",
+  "output": "On success print the compact JSON tree, using `[\"neg\",child]` for unary minus. Otherwise print `ERROR LEX` or `ERROR SYNTAX`. Apply scanning errors first.",
+  "sample": {
+    "input": "-x*2+5==3",
+    "output": "[\"==\",[\"+\",[\"*\",[\"neg\",\"x\"],2],5],3]",
+    "explanation": "First negate x. Multiply that result by 2, add 5 and compare the complete sum with 3. No value is needed for x at this stage."
+  },
+  "starter": "import json\nimport sys\n\n# Bring in your scanner, name rule and parser from earlier lessons.\n# Give the cursor an end marker and require matching delimiters.\nsource = sys.stdin.read()\n# Build one expression and verify that the next token is the end.",
+  "hint": "Change the atom rule so parentheses call the loosest rule, expression. Let the comparison level test once. After the call at the top level, check whether any token remains.",
+  "why": "The precedence methods consume operands in order and each accepts only operators at its own level. A nested expression runs between explicitly matched parentheses. Only one comparison is allowed per level. The final cursor check catches stray operands, unmatched closers and a second comparison. Running the scanner before the parser gives lexical errors their specified priority.",
+  "solutions": [
+    {
+      "title": "Complete the recursive-descent parser",
+      "note": "This is the first complete front-end component. The scanner preserves locations for later tools while the parser works on token spellings.",
+      "code": "import json\nimport sys\n\nKEYWORDS = {\"let\", \"set\", \"print\", \"repeat\", \"if\", \"else\"}\n\n\ndef is_name(word):\n    # Called on an already scanned token.\n    return \"a\" <= word[0] <= \"z\" and word not in KEYWORDS\n\n\ndef scan(source):\n    tokens = []\n    i = 0\n    while i < len(source):\n        start = i\n        c = source[i]\n        i += 1\n        if c in \" \\t\\r\\n\":\n            continue\n        if c == \"#\":\n            while i < len(source) and source[i] != \"\\n\":\n                i += 1\n            continue\n        if \"a\" <= c <= \"z\":\n            while i < len(source) and (\n                \"a\" <= source[i] <= \"z\" or \"0\" <= source[i] <= \"9\" or source[i] == \"_\"\n            ):\n                i += 1\n        elif \"0\" <= c <= \"9\":\n            while i < len(source) and \"0\" <= source[i] <= \"9\":\n                i += 1\n            if int(source[start:i]) > 1000000:\n                raise ValueError(\"LEX\")\n        elif source.startswith(\"==\", start):\n            i += 1\n        elif c not in \"+-*<=();{}\":\n            raise ValueError(\"LEX\")\n        tokens.append((source[start:i], start))\n    return tokens\n\n\nclass Parser:\n    def __init__(self, tokens):\n        self.words = [word for word, offset in tokens] + [\"<end>\"]\n        self.pos = 0\n\n    def peek(self):\n        return self.words[self.pos]\n\n    def take(self, expected=None):\n        word = self.peek()\n        if word == \"<end>\" or (expected is not None and word != expected):\n            raise ValueError(\"SYNTAX\")\n        self.pos += 1\n        return word\n\n    def atom(self):\n        word = self.take()\n        if word.isdigit():\n            return int(word)\n        if is_name(word):\n            return word\n        if word == \"(\":\n            node = self.expression()\n            self.take(\")\")\n            return node\n        raise ValueError(\"SYNTAX\")\n\n    def unary(self):\n        if self.peek() == \"-\":\n            self.take()\n            return [\"neg\", self.unary()]\n        return self.atom()\n\n    def product(self):\n        node = self.unary()\n        while self.peek() == \"*\":\n            self.take()\n            node = [\"*\", node, self.unary()]\n        return node\n\n    def sum(self):\n        node = self.product()\n        while self.peek() in (\"+\", \"-\"):\n            op = self.take()\n            node = [op, node, self.product()]\n        return node\n\n    def expression(self):\n        node = self.sum()\n        if self.peek() in (\"<\", \"==\"):\n            op = self.take()\n            node = [op, node, self.sum()]\n        return node\n\ntry:\n    parser = Parser(scan(sys.stdin.read()))\n    tree = parser.expression()\n    if parser.peek() != \"<end>\":\n        raise ValueError(\"SYNTAX\")\n    print(json.dumps(tree, separators=(\",\", \":\")))\nexcept ValueError as error:\n    print(\"ERROR\", error)"
+    }
+  ],
+  "build": "Install the expression parser in the project kit. Add a negative test for `(3 + 4` and another for `a < b == c`. Add a positive test for `(a < b) == c`. Compare the resulting grouping with the Tree tab using a complete print statement.",
+  "cases": [
+    [
+      "5--2",
+      "[\"-\",5,[\"neg\",2]]"
+    ],
+    [
+      "(a<b)==c",
+      "[\"==\",[\"<\",\"a\",\"b\"],\"c\"]"
+    ],
+    [
+      "a < b < c",
+      "ERROR SYNTAX"
+    ],
+    [
+      "2 3",
+      "ERROR SYNTAX"
+    ],
+    [
+      "(1+2",
+      "ERROR SYNTAX"
+    ],
+    [
+      "print",
+      "ERROR SYNTAX"
+    ],
+    [
+      "1+@",
+      "ERROR LEX"
+    ],
+    [
+      ") @",
+      "ERROR LEX"
+    ],
+    [
+      "  2 # note\n* x_3",
+      "[\"*\",2,\"x_3\"]"
+    ],
+    [
+      "-(3--1)*2",
+      "[\"*\",[\"neg\",[\"-\",3,[\"neg\",1]]],2]"
+    ],
+    [
+      "7;",
+      "ERROR SYNTAX"
+    ],
+    [
+      "# no data",
+      "ERROR SYNTAX"
+    ]
+  ]
+}

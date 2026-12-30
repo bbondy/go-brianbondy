@@ -26,6 +26,7 @@
     "output": "11 1 11",
     "explanation": "The store at 250 + 8 wraps to 2. Changing X to 1 lets a load with base 1 find that same byte."
   },
+  "starter": "probe = int(input())\nram = bytearray(256)\na = x = 0\nfor word in input().split():\n    op, k = bytes.fromhex(word)\n    # Decode the word. For memory operations compute a byte address.\n    pass\nprint(a, x, ram[probe])",
   "hint": "Compute the effective address before indexing the array. The probe is a direct address. Do not add X to the probe.",
   "why": "Two sums map to the same index exactly when they differ by a multiple of 256. Taking the remainder before either kind of access guarantees a later load sees the most recent store, even when the base or X has changed.",
   "build": "Implement the indexed modes and run Tests.test_index. Write a test with X = 255 and K = 255. Inspect address 254 and confirm that neither X nor C changed as a side effect of wrapping.",

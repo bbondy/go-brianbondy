@@ -1,0 +1,123 @@
+{
+  "unit": 1,
+  "title": "Find the character that went wrong",
+  "goal": "Map a position in a source string back to a line and column a programmer can find.",
+  "sections": [
+    {
+      "title": "A compiler makes a series of decisions",
+      "body": "Try `print 2 + 3 * 4;` in the playground. The answer is 14. To get there a compiler has to discover the words and symbols, decide which operation goes first and translate those decisions into instructions another program can run. The instruction runner is called a virtual machine. We’ll build both pieces.\n\nNow remove the final number. The compiler has a different job. It should tell you where the problem occurred. That requires keeping track of positions from the very first stage, before you know much about the program.\n\nTo your computer a text file looks like a sequence of characters. An offset is a distance from the beginning. The first character has offset 0. The character just after an eight-character prefix has offset 8. A line break written as LF occupies one character too.",
+      "code": "text = \"red\\nblue\"\nfor offset, character in enumerate(text):\n    print(offset, repr(character))",
+      "caption": "Save the example as a Python file. The function `enumerate` pairs each character with its index and `repr` makes the line break visible. The b of blue has offset 4. A reader would call it line 2, column 1.",
+      "table": [
+        [
+          "Offset",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        [
+          "Character",
+          "r",
+          "e",
+          "d",
+          "LF",
+          "b",
+          "l",
+          "u",
+          "e"
+        ],
+        [
+          "Line",
+          "1",
+          "1",
+          "1",
+          "1",
+          "2",
+          "2",
+          "2",
+          "2"
+        ],
+        [
+          "Column",
+          "1",
+          "2",
+          "3",
+          "4",
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      ]
+    },
+    {
+      "title": "Count the characters before a position",
+      "body": "Imagine placing a cursor immediately before the character you want to describe. A prefix is everything to the left of that cursor. In Python, `text[:k]` gives exactly the first k characters, including any line breaks. The character at index k belongs to the suffix. This matters when that character itself is a newline.\n\nWhen you read from standard input, the stream may contain several lines. `sys.stdin.readline()` reads one of them and `sys.stdin.read()` reads the rest. The driver that runs a check supplies a final newline. In this exercise the requested position always comes before that extra newline, so leave the source untouched. Calling `strip()` could remove meaningful spaces at the start.",
+      "code": "text = \"a\\n  b\"\nfor k in [1, 2, 4]:\n    print(repr(text[:k]), repr(text[k:]))",
+      "caption": "At offset 1 the prefix is just a. At offset 2 it contains the newline. At offset 4 it also contains two spaces. Positions on the two sides of a line break should produce different line numbers."
+    }
+  ],
+  "task": "Write a source-location helper. Read a zero-based character offset followed by a short source file. Print the one-based line and column of the character at that offset. A line break itself belongs to the line it ends.",
+  "input": "The first line contains a nonnegative integer k. The remaining lines contain up to 512 ASCII characters with LF line breaks, excluding the final input newline. Index k refers to an existing character of this text. Count spaces and tabs as one character each.",
+  "output": "Print the line number and column number separated by one space. Both start at 1.",
+  "sample": {
+    "input": "11\nprint 7;\n  print 8;",
+    "output": "2 3",
+    "explanation": "The first line has eight visible characters and a newline. The next two characters are spaces. Offset 11 is the p of the second print, at line 2, column 3."
+  },
+  "starter": "import sys\n\nk = int(sys.stdin.readline())\nsource = sys.stdin.read()\nline = column = 1\n# Walk the characters that precede the requested position.\nprint(line, column)",
+  "hint": "Start at line 1, column 1. After a normal character, advance the column. What should the column become immediately after a line break?",
+  "why": "Before consuming any characters the cursor is at the first position. Each ordinary character moves it one column right. A newline starts column 1 of the next line. Applying these updates to exactly k characters leaves the cursor just before character k, even if it is a newline or follows a blank line.",
+  "solutions": [
+    {
+      "title": "Advance a cursor",
+      "note": "The loop visits the prefix once and keeps two counters. Indexing the original string avoids creating a separate copy of the prefix.",
+      "code": "import sys\n\nk = int(sys.stdin.readline())\nsource = sys.stdin.read()\nline = column = 1\nfor i in range(k):\n    if source[i] == \"\\n\":\n        line += 1\n        column = 1\n    else:\n        column += 1\nprint(line, column)"
+    },
+    {
+      "title": "Use the last line break",
+      "note": "Count the completed lines in the prefix. The last newline index measures where the current line began. A missing newline gives −1, which also produces the correct first-line column.",
+      "code": "import sys\n\nk = int(sys.stdin.readline())\nprefix = sys.stdin.read()[:k]\nprint(prefix.count(\"\\n\") + 1, k - prefix.rfind(\"\\n\"))"
+    }
+  ],
+  "build": "Turn the calculation into `locate(source, offset)`. Add a line of output with a caret below the selected character in a scratch program. Try a blank line and a line indented with spaces. Save the helper for the diagnostics unit.",
+  "cases": [
+    [
+      "0\nx",
+      "1 1"
+    ],
+    [
+      "1\nx\ny",
+      "1 2"
+    ],
+    [
+      "2\nx\ny",
+      "2 1"
+    ],
+    [
+      "3\na\n\nb",
+      "3 1"
+    ],
+    [
+      "4\n    z",
+      "1 5"
+    ],
+    [
+      "2\na\tb",
+      "1 3"
+    ],
+    [
+      "6\nabc\nde?",
+      "2 3"
+    ],
+    [
+      "7\n1\n2\n3\n45",
+      "4 2"
+    ]
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "unit": 4,
+  "title": "Visit only plausible pixels",
+  "goal": "Clamp a conservative half-open bounding rectangle to a framebuffer.",
+  "sections": [
+    {
+      "title": "A cheap rejection",
+      "body": "A triangle lies between the smallest and largest x coordinates of its vertices, and likewise for y. The rasterizer can visit just this rectangle. Most triangles of the dome cover only a tiny fraction of the screen, so this saves substantial work.\n\nWe sample at `(x+0.5,y+0.5)` inside a pixel. Round the minimum down and the maximum up to bound all candidate pixels. The upper bound is exclusive. This may include extra candidates near fractional edges, which a later coverage test discards.",
+      "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double lo=1.8,hi=4.2;\n    for (int i=int(floor(lo)); i<int(ceil(hi)); ++i)\n        cout << i+.5 << '\\n';\n}",
+      "caption": "The four tested centers are 1.5, 2.5, 3.5 and 4.5. Only the middle two lie strictly between the limits."
+    },
+    {
+      "title": "Clamp both ends",
+      "body": "Consider a triangle entirely to the right of a screen of width 6. A range [9,13) should become [6,6), a zero-width loop. Clamping the two bounds independently to [0,W] gives a consistent result even when the entire shape is outside.\n\nCoordinates in this exercise are doubled to represent half pixels. Clamping them to nonnegative values before division lets integer arithmetic implement both floor and ceiling exactly.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int n : {2,3,4,5})\n        cout << n/2 << ' ' << (n+1)/2 << '\\n';\n}",
+      "caption": "Even doubled coordinates have identical rounded bounds. Odd ones differ by one."
+    }
+  ],
+  "task": "Compute the candidate rectangle for a triangle. Floor each minimum, ceil each maximum, then clamp both x bounds to [0,W] and both y bounds to [0,H]. Include degenerate input.",
+  "input": "Line 1 is `W H` in [1,1,000]. Line 2 contains six integers `ax ay bx by cx cy` in [−10,000,10,000]. These vertex coordinates are twice the screen coordinates.",
+  "output": "Print `x0 y0 x1 y1` with exclusive upper bounds. Report the clamped values even for an empty rectangle.",
+  "sample": {
+    "input": "5 4\n-3 3 7 2 12 7",
+    "output": "0 1 5 4",
+    "explanation": "The x span −1.5 to 6 clips to [0,5). The largest y is 3.5."
+  },
+  "starter": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int w,h,a,b,c,d,e,f;\n    cin >> w >> h >> a >> b >> c >> d >> e >> f;\n    // Use min({a,c,e}) and max({a,c,e}) for x.\n}",
+  "hint": "Clamp doubled values to [0,2W] or [0,2H] before halving.",
+  "why": "Clamping commutes with these roundings because the frame limits are integers. Any pixel center in the triangle lies within both coordinate spans. Its integer index therefore lies inside the conservative half-open box, including exact boundary centers.",
+  "solutions": [
+    {
+      "title": "Nonnegative halves",
+      "note": "Clamping before division also avoids truncating a negative half incorrectly.",
+      "code": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int w,h,a,b,c,d,e,f;\n    cin >> w >> h >> a >> b >> c >> d >> e >> f;\n    cout << clamp(min({a,c,e}),0,2*w)/2 << ' '\n         << clamp(min({b,d,f}),0,2*h)/2 << ' '\n         << (clamp(max({a,c,e}),0,2*w)+1)/2 << ' '\n         << (clamp(max({b,d,f}),0,2*h)+1)/2 << '\\n';\n}"
+    }
+  ],
+  "build": "Implement `bounds` for ordinary `double` positions in the kit. Use `floor` and `ceil` before converting to integers. Try a triangle entirely above the screen and verify the height is zero.",
+  "cases": [
+    [
+      "1 1\n0 0 2 2 2 0",
+      "0 0 1 1"
+    ],
+    [
+      "4 4\n10 1 12 2 11 3",
+      "4 0 4 2"
+    ],
+    [
+      "3 8\n-9 -3 -4 -1 -2 -2",
+      "0 0 0 0"
+    ],
+    [
+      "5 5\n1 1 3 1 1 3",
+      "0 0 2 2"
+    ],
+    [
+      "5 5\n2 2 2 2 2 2",
+      "1 1 1 1"
+    ],
+    [
+      "10 6\n7 13 5 30 2 14",
+      "1 6 4 6"
+    ]
+  ]
+}

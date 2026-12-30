@@ -49,6 +49,7 @@
     "output": "#......##.......\n................\n................\n................\n................\n................\n................\n...............#",
     "explanation": "The high and low bits of 129 light columns 0 and 7. The next byte lights column 8. The least significant bit of the last byte lights the bottom-right corner."
   },
+  "starter": "ram = bytearray(256)\nfor _ in range(int(input())):\n    address, value = map(int, input().split())\n    ram[address] = value\n\nfor row in range(8):\n    pixels = []\n    # Decode one row, inserting a character for each column.\n    print(\"\".join(pixels))",
   "hint": "Render only after applying all writes. Check the first pixel, the eighth, the ninth and the very last pixel independently.",
   "why": "The bytes at 240 + 2y and 241 + 2y cover row y once, in order. Eight-character binary formatting emits bit 7 first and keeps all leading zeroes. Replacing each bit with one symbol preserves that order and row width.",
   "build": "Add Machine.screen and compare it with the lab’s Memory page F0. Run a direct store of 128 to address 241. The first pixel in the right half of the top row should light. Try CLEAR (33) and confirm the entire picture disappears.",

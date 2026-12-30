@@ -1,0 +1,108 @@
+{
+  "unit": 1,
+  "title": "Recognise a damaged record",
+  "goal": "Validate record boundaries and contents before a reader trusts an on-disk value.",
+  "sections": [
+    {
+      "title": "Start with what you can prove",
+      "body": "The record reader from lesson 4 assumed a complete record. A file might end halfway through the prefix. Before inspecting byte 4, prove the input has at least five bytes. Before interpreting the label, verify that its advertised length agrees with the available space.\n\nThe format describes exactly one record. Extra bytes are also an error. A reader ignoring trailing data could treat two different byte strings as the same row or disagree with the page reader about where the next object begins.",
+      "table": [
+        [
+          "Observation",
+          "Decision"
+        ],
+        [
+          "Four bytes supplied",
+          "Cannot read a length"
+        ],
+        [
+          "Length 4, three bytes remain",
+          "Truncated label"
+        ],
+        [
+          "Length 2, three bytes remain",
+          "Trailing byte"
+        ],
+        [
+          "Exact length but uppercase text",
+          "Bad alphabet"
+        ]
+      ]
+    },
+    {
+      "title": "Check the alphabet without decoding",
+      "body": "A byte can have values that are outside ASCII. Calling `decode(\"ascii\")` on such a byte raises an exception. A validator can inspect numeric ranges directly. `ord` gives the integer code of a character. Iterating a byte sequence gives integers suitable for those comparisons.\n\nTry this unrelated test for a string of digits. The last byte is deliberately outside the alphabet. It remains a perfectly valid byte for the loop to inspect.",
+      "code": "for raw in [b\"302\", bytes([51, 48, 255])]:\n    digits = all(ord(\"0\") <= b <= ord(\"9\") for b in raw)\n    print(digits)",
+      "caption": "The first sequence passes and the second fails without attempting an ASCII decode."
+    },
+    {
+      "title": "Know which failures remain invisible",
+      "body": "Layout validation can catch a broken length, a zero key or an impossible label. It cannot tell whether a stock of 50 was supposed to be 51. Both values fit in the same two bytes. A legal-looking byte change can survive every structural check we make here.\n\nTreat structural validation as a way to reject some malformed records before they influence the index. Real recovery plans must separately address undetected damage and loss of the only copy of a file."
+    }
+  ],
+  "task": "Write `record_ok`. Return true only for one complete record with a nonzero little-endian key, any two-byte stock, a length from 1 to 20 and exactly that many lowercase ASCII label bytes.",
+  "input": "One JSON array `[record]` containing a valid lowercase hex display of 0 to 80 arbitrary bytes. The proposed record itself may violate any storage rule.",
+  "output": "Print the lowercase JSON boolean `true` or `false`.",
+  "sample": {
+    "input": "[\"01000300036162\"]",
+    "output": "false",
+    "explanation": "The prefix asks for three letters but only two remain. The proposed record is invalid."
+  },
+  "starter": "def record_ok(record):\n    raise NotImplementedError(\"Add rule 5 before running this step.\")\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(record_ok(*args), separators=(\",\", \":\")))",
+  "hint": "Prove that every index you plan to read exists. Test the final size for equality, then inspect all remaining bytes.",
+  "why": "A complete fixed prefix accounts for five bytes, including the advertised length. Checking total length against that count excludes both truncation and trailing data. The key and alphabet checks enforce every remaining restriction. Two bytes of stock already cover exactly the legal range.",
+  "solutions": [
+    {
+      "title": "Validate the byte layout first",
+      "note": "Checking bounds before indexing keeps the empty and short cases safe.",
+      "code": "def record_ok(record):\n    raw = bytes.fromhex(record)\n    if len(raw) < 5 or int.from_bytes(raw[:2], \"little\") == 0:\n        return False\n    length = raw[4]\n    if not 1 <= length <= 20 or len(raw) != 5 + length:\n        return False\n    return all(97 <= byte <= 122 for byte in raw[5:])\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(record_ok(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `record_ok`. Take a passing record, remove its final pair of hex digits, then restore them and alter just a stock digit. Explain why one change is detected and the other can pass.",
+  "cases": [
+    [
+      "[\"\"]",
+      "false"
+    ],
+    [
+      "[\"01000200\"]",
+      "false"
+    ],
+    [
+      "[\"000002000161\"]",
+      "false"
+    ],
+    [
+      "[\"0100ff0000\"]",
+      "false"
+    ],
+    [
+      "[\"010000000141\"]",
+      "false"
+    ],
+    [
+      "[\"0100000001ff\"]",
+      "false"
+    ],
+    [
+      "[\"01000000016162\"]",
+      "false"
+    ],
+    [
+      "[\"0100000015616161616161616161616161616161616161616161\"]",
+      "false"
+    ],
+    [
+      "[\"010000000161\"]",
+      "true"
+    ],
+    [
+      "[\"ffffffff147a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\"]",
+      "true"
+    ],
+    [
+      "[\"11002a00046d696e74\"]",
+      "true"
+    ]
+  ]
+}
