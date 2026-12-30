@@ -68,10 +68,13 @@ func coursePage(course courseInfo) http.HandlerFunc {
 // Build each project's public assets once, on first use. Only registered
 // courses are loaded. Requests never supply paths to the filesystem.
 type workbook struct {
-	info  courseInfo
-	once  sync.Once
-	files map[string][]byte
-	err   error
+	info     courseInfo
+	once     sync.Once
+	files    map[string][]byte
+	err      error
+	packOnce sync.Once
+	pack     []byte
+	packErr  error
 }
 
 var workbooks = func() map[string]*workbook {
@@ -107,6 +110,21 @@ func workbookAsset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := vars["file"]
+	if name == "workbook.zip" {
+		book.packOnce.Do(func() {
+			book.pack, book.packErr = studyPack(book.info, files)
+			if book.packErr != nil {
+				log.Printf("Packaging workbook %s: %v", book.info.ID, book.packErr)
+			}
+		})
+		if book.packErr != nil {
+			http.Error(w, "Offline workbook unavailable", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Disposition", "attachment; filename="+book.info.ID+"-workbook.zip")
+		serveWorkbookFile(w, r, name, book.pack)
+		return
+	}
 	body, ok := files[name]
 	if !ok {
 		http.NotFound(w, r)
@@ -123,14 +141,20 @@ func workbookAsset(w http.ResponseWriter, r *http.Request) {
 }
 
 // Package the same fixtures used for browser checks in one offline script.
+func checkerData(tests []byte) ([]byte, error) {
+	script, err := os.ReadFile("data/courses/check.py")
+	if err != nil {
+		return nil, err
+	}
+	script = append(script, "\nmain(b\""...)
+	script = base64.StdEncoding.AppendEncode(script, tests)
+	return append(script, "\")\n"...), nil
+}
+
 // The course name is fixed at route registration. No learner code reaches Go.
 func courseChecker(course string) http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) {
-		script, err := os.ReadFile("data/courses/check.py")
-		if err != nil {
-			http.Error(w, "Checker unavailable", http.StatusInternalServerError)
-			return
-		}
+		var err error
 		var tests []byte
 		if book := workbooks[course]; book != nil {
 			var files map[string][]byte
@@ -143,10 +167,13 @@ func courseChecker(course string) http.HandlerFunc {
 			http.Error(w, "Tests unavailable", http.StatusInternalServerError)
 			return
 		}
+		script, err := checkerData(tests)
+		if err != nil {
+			http.Error(w, "Checker unavailable", http.StatusInternalServerError)
+			return
+		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Content-Disposition", "attachment; filename="+course+".py")
-		script = append(script, "\nmain(b\""...)
-		script = base64.StdEncoding.AppendEncode(script, tests)
-		_, _ = w.Write(append(script, "\")\n"...))
+		_, _ = w.Write(script)
 	}
 }

@@ -1,0 +1,164 @@
+{{define "inline"}}{{range $i,$text := parts .}}{{if odd $i}}<code>{{$text}}</code>{{else}}{{$text}}{{end}}{{end}}{{end -}}
+{{define "body"}}<p>{{template "inline" .}}</p>{{end -}}
+{{define "reading"}}
+  <h3>{{template "inline" .Title}}</h3>
+  {{template "body" .Body}}
+  {{with .Table}}
+  <div class="scroll"><table>
+    {{range $k,$row := .}}<tr>{{range $row}}{{if eq $k 0}}<th scope="col">{{template "inline" .}}</th>{{else}}<td>{{template "inline" .}}</td>{{end}}{{end}}</tr>
+    {{end}}
+  </table></div>
+  {{end}}
+  {{with .Code}}<pre>{{.}}</pre>{{end}}
+  {{with .Caption}}{{template "body" .}}{{end}}
+{{end -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{.Title}} · Offline workbook</title>
+<style>
+:root { --paper:#fff; --ink:#1e3044; --muted:#415975; --accent:#155b90; --panel:#f0f6fb; --line:#cfdce6 }
+@media screen and (prefers-color-scheme:dark) {
+  :root { --paper:#121b2b; --ink:#dde7f3; --muted:#b2c7db; --accent:#8cd3fd; --panel:#19283b; --line:#34495e }
+}
+* { box-sizing:border-box }
+html { scroll-padding:1.25rem }
+body { max-width:49rem; padding:2rem 1.15rem 5rem; margin:auto; font:1rem/1.65 system-ui,sans-serif; color:var(--ink); background:var(--paper); overflow-wrap:anywhere }
+h1,h2,h3 { font-family:Georgia,serif; line-height:1.18; margin:1.6em 0 .6em; break-after:avoid }
+h1 { font-size:clamp(2rem,7vw,3.2rem); margin-top:.6em; letter-spacing:-.035em }
+h2 { font-size:2rem; margin-top:.45em }
+h3 { font-size:1.45rem }
+h4 { margin:1.5rem 0 .25rem; break-after:avoid }
+p { white-space:pre-wrap; margin:.55rem 0 1rem }
+header,section,article,nav { margin:2.5rem 0; padding-top:1.5rem; border-top:1px solid var(--line) }
+a,summary { color:var(--accent); text-underline-offset:.22em }
+summary { font-weight:650; cursor:pointer }
+li { padding:.2rem 0 }
+code,pre { font: .92em/1.6 ui-monospace,monospace; color:var(--ink); background:var(--panel); border-radius:.4rem }
+pre { padding:1rem; overflow:auto; tab-size:4 }
+code { padding:.15em .25em }
+small { color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em }
+aside,details { margin:1.2rem 0; padding:.9rem 1rem; border:1px solid var(--line); border-radius:.7rem }
+aside { background:var(--panel); border:0 }
+aside h3 { margin-top:.2rem }
+.scroll { overflow:auto }
+table { border-collapse:collapse; width:100%; font-size:.95em }
+td,th { padding:.6rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:top }
+th { background:var(--panel) }
+footer { margin-top:1.5rem; font-size:.9rem; color:var(--muted) }
+@media print {
+  body { font-size:10.5pt; padding:0 }
+  article,section { break-before:page; margin:0; border:0 }
+  pre, .scroll { overflow:visible; white-space:pre-wrap; overflow-wrap:anywhere }
+  tr, h4 + pre { break-inside:avoid }
+  footer,details:not([open]) { display:none }
+}
+</style>
+</head>
+<body id="top">
+<small>Brian R. Bondy · Offline workbook</small>
+<h1>{{.Title}}</h1>
+{{template "body" .Intro}}
+<h3>What you’ll build</h3>{{template "body" .Project}}
+<h3>Before you start</h3>{{template "body" .Prerequisites}}
+<nav aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#setup">Getting started</a> · <a href="#guide">Project guide</a> · <a href="{{.URL}}">Online course</a>
+  {{range $i,$unit := .Units}}
+  <h3><a href="#unit-{{next $i}}">Unit {{next $i}} · {{.Title}}</a></h3>
+  <ol start="{{(index .Lessons 0).Number}}">
+    {{range .Lessons}}<li><a href="#lesson-{{.Number}}">{{.Title}}</a></li>{{end}}
+  </ol>
+  <a href="#debug-{{next $i}}">Debugging workshop · {{.Debug.Title}}</a>
+  {{end}}
+</nav>
+<section id="setup">
+  <h2>Getting started</h2>
+  <p>This file opens without an internet connection. Keep it alongside the extracted files. Use the <a href="README.md">kit instructions</a> for the longer project. The <a href="{{.URL}}#lab">{{.Lab}}</a> and saved progress are on the website.</p>
+  <h3>Try the first exercise</h3>
+  <ol>
+    <li>Open the <a href="#lesson-1">first lesson</a>. Work through its examples. In <code>lessons/01/</code> you’ll find <code>sample.txt</code>, <code>expected.txt</code> and <code>solution.{{.Extension}}</code>. The solution file is a starter for you to complete.</li>
+    <li>Copy the starter to this top-level folder and edit it here. Keep the original starter as a spare. Give your program the sample input. Compare what it prints with <code>expected.txt</code>.</li>
+    <li>Run these commands from this folder after making your changes. The first run uses the sample. The checker runs a new process for each additional case.</li>
+  </ol>
+  <pre>{{if eq .Extension "cpp"}}c++ -std=c++17 solution.cpp -o solution
+{{end}}{{.Command}} &lt; lessons/01/sample.txt
+python3 {{.ID}}.py 1 {{.Command}}</pre>
+  <p>Change both lesson numbers as you go. On Windows use Command Prompt, <code>py</code> for Python and <code>.\solution.exe</code> for compiled C++. You may substitute any command that reads one case from standard input. Print the requested text with no prompts. The checker allows a final newline.</p>
+  <p>Save the passing code for each lesson. When you’re online, open that lesson on the site, expand the instructions for running all tests and paste the code. The final check unlocks there after every lesson passes. The quiz answers and debugging exercises are extra practice.</p>
+  {{template "body" .Setup}}
+  <h3>Inside the kit</h3>{{template "body" .Kit}}
+  <p>Print this file with the answers closed for a blank workbook. Open any explanations or worked solutions you want to include before printing.</p>
+</section>
+{{range $i,$unit := .Units}}
+<header id="unit-{{next $i}}"><small>Unit {{next $i}}</small><h2>{{.Title}}</h2>{{template "body" .Goal}}</header>
+{{range .Lessons}}
+<article id="lesson-{{.Number}}">
+  <small>Lesson {{.Number}} · {{$unit.Title}}</small>
+  <h2>{{.Title}}</h2>
+  {{template "body" .Goal}}
+  {{range .Sections}}{{template "reading" .}}{{end}}
+  {{with $q := .Warmup}}
+  <aside>
+    <h3>Quick check</h3>
+    {{with .Code}}<pre>{{.}}</pre>{{end}}
+    {{template "body" .Prompt}}
+    <ol type="A">{{range .Choices}}<li>{{template "inline" (index . 0)}}</li>{{end}}</ol>
+    <details><summary>Compare your answer</summary>
+      <ol type="A">{{range $j,$pair := .Choices}}<li>{{if eq $j $q.Answer}}<strong>Correct. </strong>{{end}}{{template "inline" (index $pair 1)}}</li>{{end}}</ol>
+    </details>
+  </aside>
+  {{end}}
+  <h3>Your task</h3>{{template "body" .Task}}
+  <h4>Input</h4>{{template "body" .Input}}
+  <p>Inputs satisfy the stated constraints. You don’t need to check for out-of-range values.</p>
+  <h4>Output</h4>{{template "body" .Output}}
+  <h4>Sample input</h4><pre>{{.Sample.Input}}</pre>
+  <h4>Sample output</h4><pre>{{.Sample.Output}}</pre>
+  {{template "body" .Sample.Explanation}}
+  <p>Starter and sample files are in <code>{{.Dir}}</code>. After copying the starter to the top-level folder, complete it there. {{if eq $.Extension "cpp"}}Recompile before testing.{{end}}</p>
+  <pre>python3 {{$.ID}}.py {{.Number}} {{$.Command}}</pre>
+  <details><summary>Hint</summary>{{template "body" .Hint}}
+    <details><summary>Why it works</summary>{{template "body" .Why}}</details>
+  </details>
+  <details><summary>Worked solution · {{$.Language}}</summary>
+    {{range $j,$solution := .Solutions}}
+    {{if $j}}<details><summary>Alternate solution</summary>{{end}}
+    <h4>{{template "inline" .Title}}</h4>{{template "body" .Note}}<pre>{{.Code}}</pre>
+    {{if $j}}</details>{{end}}
+    {{end}}
+  </details>
+  <h3>Build on it</h3>{{template "body" .Build}}
+  <footer><a href="#top">Contents</a> · <a href="#guide">Project guide</a> · <a href="{{$.URL}}#{{.Number}}">Save your result online</a></footer>
+</article>
+{{end}}
+<section id="debug-{{next $i}}">
+  <small>Unit {{next $i}} · Debugging workshop</small>
+  {{with .Debug}}
+  <h2>{{.Title}}</h2>{{template "body" .Report}}
+  <p>Predict the output, then run <code>debug/unit-{{printf "%02d" (next $i)}}.{{$.Extension}}</code> with no input. Try to fix the issue before revealing the repair.</p>
+  <pre>{{.Broken}}</pre>
+  <h4>Intended output</h4><pre>{{.Expected}}</pre>
+  <details><summary>Observed output and clues</summary><pre>{{.Actual}}</pre>{{template "body" .Investigate}}</details>
+  <details><summary>Repair</summary>{{template "body" .Diagnosis}}<pre>{{.Fixed}}</pre>
+    <h4>Regression test</h4>{{template "body" .Regression}}
+  </details>
+  {{end}}
+  <h3>Unit project</h3>{{template "body" .Review}}
+  <footer><a href="#top">Contents</a> · <a href="#guide">Project guide</a></footer>
+</section>
+{{end}}
+<section id="guide">
+  <h2>Project guide</h2>
+  {{range .Guide}}{{template "reading" .}}{{end}}
+  {{with .References}}
+  <h3>Further reading online</h3>
+  <ul>{{range .}}<li><a href="{{.URL}}">{{.Title}}</a></li>{{end}}</ul>
+  {{end}}
+  <footer><a href="#top">Contents</a></footer>
+</section>
+</body>
+</html>

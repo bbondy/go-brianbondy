@@ -55,6 +55,12 @@ The Go server packages the lessons, checker fixtures and project kit on first
 use. Restart it after editing course data. The lab is loaded on demand and
 the server never receives a learner’s solution.
 
+The offline workbook ZIP combines a printable, script-free HTML book,
+the project kit, the checker, each starter and its sample files, and
+debugging workshops. The server creates it on first download. Run
+`python3 scripts/check_workbooks.py --debugging` to verify both versions
+of each workshop program.
+
 Run `python3 scripts/check_workbooks.py` on reviewed sources to run the
 reference solutions against every sample, checker case and final exercise.
 Provide one or more course IDs to limit the run. For example,

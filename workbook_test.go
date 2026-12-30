@@ -44,24 +44,6 @@ func TestProjectPages(t *testing.T) {
 	}
 }
 
-type unitText struct{ Title, Goal, Review string }
-type sectionText struct {
-	Title, Body string
-	Table       [][]string
-}
-type sourceLesson struct {
-	Unit                                                        int
-	Title, Goal, Task, Input, Output, Hint, Why, Build, Starter string
-	Sample                                                      struct{ Input, Output, Explanation string }
-	Sections                                                    []sectionText
-	Solutions                                                   []struct {
-		Title string `json:"title"`
-		Note  string `json:"note"`
-		Code  string `json:"code"`
-	}
-	Cases [][]string
-}
-
 func checkSection(t *testing.T, section sectionText) {
 	t.Helper()
 	require.NotEmpty(t, section.Title)
@@ -207,9 +189,7 @@ func TestWorkbookContent(t *testing.T) {
 				require.NotEmpty(t, u.Title)
 				require.NotEmpty(t, u.Goal)
 				require.NotEmpty(t, u.Review)
-				var workshop struct {
-					Title, Report, Broken, Actual, Expected, Investigate, Diagnosis, Fixed, Regression string
-				}
+				var workshop debugWorkshop
 				require.NoError(t, json.Unmarshal(files[fmt.Sprintf("debug-%d.json", index+1)], &workshop))
 				for _, text := range []string{workshop.Title, workshop.Report, workshop.Broken,
 					workshop.Actual, workshop.Expected, workshop.Investigate, workshop.Diagnosis,
@@ -262,6 +242,53 @@ func TestWorkbookDownloads(t *testing.T) {
 				if strings.HasSuffix(name, ".js") {
 					require.Contains(t, w.Header().Get("Content-Type"), "javascript")
 				}
+			}
+		})
+	}
+}
+
+func TestOfflineWorkbooks(t *testing.T) {
+	for id, book := range workbooks {
+		t.Run(id, func(t *testing.T) {
+			w := courseRequest(t, "/static/courses/"+id+"/workbook.zip")
+			require.Equal(t, "attachment; filename="+id+"-workbook.zip", w.Header().Get("Content-Disposition"))
+			pack, err := zip.NewReader(bytes.NewReader(w.Body.Bytes()), int64(w.Body.Len()))
+			require.NoError(t, err)
+			seen := make(map[string]bool)
+			for _, entry := range pack.File {
+				require.False(t, seen[entry.Name])
+				seen[entry.Name] = true
+			}
+			read := func(name string) string {
+				t.Helper()
+				file, err := pack.Open(name)
+				require.NoError(t, err)
+				body, err := io.ReadAll(file)
+				require.NoError(t, err)
+				require.NoError(t, file.Close())
+				return string(body)
+			}
+			require.Equal(t, courseRequest(t, "/courses/"+id+".py").Body.String(), read(id+".py"))
+			files, err := book.load()
+			require.NoError(t, err)
+			kit, err := zip.NewReader(bytes.NewReader(files["kit.zip"]), int64(len(files["kit.zip"])))
+			require.NoError(t, err)
+			for _, entry := range kit.File {
+				require.True(t, seen[entry.Name])
+			}
+			doc := read("START-HERE.html")
+			require.False(t, strings.Contains(doc, "<script"))
+			require.False(t, strings.Contains(doc, "#ZgotmplZ"))
+			require.Equal(t, book.info.Lessons, strings.Count(doc, `<article id="lesson-`))
+			require.Equal(t, book.info.Lessons, strings.Count(doc, `<strong>Correct. `))
+			var course studyBook
+			require.NoError(t, json.Unmarshal(files["course.json"], &course))
+			require.Equal(t, len(course.Units), strings.Count(doc, `<section id="debug-`))
+			for index, lesson := range course.Lessons {
+				prefix := fmt.Sprintf("lessons/%02d/", index+1)
+				require.Equal(t, lesson.Sample.Input+"\n", read(prefix+"sample.txt"))
+				require.Equal(t, lesson.Sample.Output+"\n", read(prefix+"expected.txt"))
+				require.True(t, strings.Contains(doc, siteURL+book.info.Path()+"#"+fmt.Sprint(index+1)+`"`))
 			}
 		})
 	}

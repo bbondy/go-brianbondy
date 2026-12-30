@@ -141,8 +141,9 @@
         <h3>Before you start</h3>${paragraphs(course.prerequisites)}
         <p>Work in any language that reads standard input and prints text. Each lesson has a sample to trace, a program to write and new cases to check. You can try the checks on this page or run them all with one command on your computer.</p>
         <div class="actions"><a class="link" href="#guide">Setup and project guide</a>
-        <a class="link" href="${base}kit.zip" download="${id}-kit.zip">Download project kit</a>
-        <a class="link" href="/courses/${id}.py" download>Download checker</a></div>
+          ${packLink()}
+        </div>
+        <p class="small">The offline workbook includes the lessons, project kit, starter files and checker. Open <code>START-HERE.html</code> after unzipping.</p>
       </section>
       <div class="row break"><h2>Course outline</h2>
         <button type="button" class="link" data-search>Find a lesson</button>
@@ -155,8 +156,13 @@
          </section>`).join('')}</div>`;
   }
 
+  function packLink() {
+    return `<a href="${base}workbook.zip" download="${id}-workbook.zip" class="link">Download offline workbook (.zip)</a>`;
+  }
+
   function setup() {
-    return `${paragraphs(course.setup)}
+    return `<p>${packLink()} to get the lessons, starter files, project kit and checker together. Extract the folder and open <code>START-HERE.html</code>. You can also download individual tools below.</p>
+      ${paragraphs(course.setup)}
       <div class="actions">
         <a href="${base}kit.zip" download="${id}-kit.zip" class="link">Project kit (.zip)</a>
         ${id === 'assembly' ? '<a class="link" href="' + base + 'runner.py" download>runner.py</a>' : ''}
