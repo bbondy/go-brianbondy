@@ -1,0 +1,108 @@
+{
+  "unit": 1,
+  "title": "Route display calls and exits",
+  "goal": "Turn trap reasons into kernel actions and output records.",
+  "sections": [
+    {
+      "title": "Keep output attributable",
+      "body": "Two ticket counters can both print 17. A log containing only 17 cannot tell which one spoke. Give each running program a process identifier, or PID. Tag each output event with the tick, PID and byte. Tick 0 is the first interval of simulated time. A tick accounts for one attempted instruction, including its kernel work."
+    },
+    {
+      "title": "Return evidence to the caller",
+      "body": "Handlers should supply events to a caller so it can merge records in time order. A list containing one record is different from the record itself. No output is an empty list. EXIT ends a guest and leaves the kernel alive. Any unexpected request reaching this small handler becomes FAULT.",
+      "code": "log = [[0, \"east\"]]\nbatch = [[4, \"west\"]]\nlog.extend(batch)\nprint(log)",
+      "caption": "Extending adds the record itself to the log. Appending batch would add an extra level of nesting."
+    },
+    {
+      "title": "What counts as output?",
+      "body": "A log is an ordered list of records. A guest can produce a valid zero record and then fault. The failure changes what the guest can do next. It cannot take back a byte already shown. Keeping the events separate from the terminal decision will also make it easy to interleave output from several guests.",
+      "table": [
+        [
+          "Tick",
+          "Attempt",
+          "New events"
+        ],
+        [
+          "12",
+          "PID 1 prints 35",
+          "[[12,1,35]]"
+        ],
+        [
+          "13",
+          "PID 0 prints 0",
+          "[[13,0,0]]"
+        ],
+        [
+          "14",
+          "PID 1 fails",
+          "[]"
+        ]
+      ]
+    }
+  ],
+  "task": "Implement `console`. Handle OUT by returning RUN and one event. EXIT gives EXIT and no events. Every other name gives FAULT and no events.",
+  "input": "One JSON array `[t,pid,a,op]`. Tick t is 0–79. PID is 0–3. Use a byte a and a name of 1–8 uppercase ASCII letters.",
+  "output": "Print compact JSON. Return `[action,events]` with each event `[t,pid,a]`.",
+  "sample": {
+    "input": "[6,2,0,\"OUT\"]",
+    "output": "[\"RUN\",[[6,2,0]]]",
+    "explanation": "A zero byte is still a real display event. Process 2 produced it during tick 6."
+  },
+  "starter": "def console(t, pid, a, op):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(console(*args), separators=(\",\", \":\")))",
+  "hint": "Construct a list of events, even when there is only one.",
+  "why": "Keeping the event and the continuation decision together ensures that an exit never creates an extra line of output.",
+  "solutions": [
+    {
+      "title": "Route display calls and exits",
+      "note": "The reusable part begins at `def console`. Keep the JSON adapter outside the kit module.",
+      "code": "def console(t, pid, a, op):\n    if op == \"OUT\":\n        return [\"RUN\", [[t, pid, a]]]\n    if op == \"EXIT\":\n        return [\"EXIT\", []]\n    return [\"FAULT\", []]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(console(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Pass success, exit and fault through your handler. Merge the three event batches and check the total number of events is one.",
+  "cases": [
+    [
+      "[0,0,255,\"OUT\"]",
+      "[\"RUN\",[[0,0,255]]]"
+    ],
+    [
+      "[3,1,6,\"EXIT\"]",
+      "[\"EXIT\",[]]"
+    ],
+    [
+      "[1,2,4,\"FAULT\"]",
+      "[\"FAULT\",[]]"
+    ],
+    [
+      "[4,0,80,\"READ\"]",
+      "[\"FAULT\",[]]"
+    ],
+    [
+      "[5,3,237,\"FAIL\"]",
+      "[\"FAULT\",[]]"
+    ],
+    [
+      "[0,1,0,\"OUT\"]",
+      "[\"RUN\",[[0,1,0]]]"
+    ],
+    [
+      "[30,3,0,\"FAIL\"]",
+      "[\"FAULT\",[]]"
+    ],
+    [
+      "[29,0,0,\"BAD\"]",
+      "[\"FAULT\",[]]"
+    ],
+    [
+      "[2,2,255,\"EXIT\"]",
+      "[\"EXIT\",[]]"
+    ],
+    [
+      "[11,0,255,\"OUT\"]",
+      "[\"RUN\",[[11,0,255]]]"
+    ],
+    [
+      "[24,1,64,\"BAD\"]",
+      "[\"FAULT\",[]]"
+    ]
+  ]
+}

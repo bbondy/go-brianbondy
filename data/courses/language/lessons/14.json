@@ -1,0 +1,128 @@
+{
+  "unit": 3,
+  "title": "Take one predictive stack step",
+  "goal": "Distinguish expanding a phrase from consuming a token.",
+  "sections": [
+    {
+      "title": "Turn recursion into pending work",
+      "body": "A stack stores pending grammar symbols. Put the end marker at the bottom. The rightmost array entry is the top and must be acted on first. When a production says `Pair → key value`, the parser must see key next. Push value and then key. Choosing the rule consumes no input.\n\nWhen the top is a terminal, compare it with the lookahead. A match removes the terminal and advances the input. A mismatch signals an error. For an empty production, expansion removes one nonterminal without adding anything. The same lookahead must be reconsidered after that change."
+    },
+    {
+      "title": "Inspect stack direction",
+      "body": "A stack gives last-in, first-out behavior. Python’s `pop` removes the final list entry. To make a list of errands execute in written order, place the instructions on the stack in reverse order.",
+      "code": "work = [\"home\"]\nwork.extend(reversed([\"mail\", \"shop\"]))\nwhile work:\n    print(work.pop())",
+      "caption": "The order is mail, shop, home. Existing work stays below the new entries."
+    },
+    {
+      "title": "Check the stack against a derivation",
+      "body": "In `R → left N right` and `N → digit`, parse the input `left digit right`. At any point, read the consumed prefix followed by the outstanding stack symbols from top to bottom, omitting the bottom marker. That sequence is a sentential form. Matching a terminal shifts the dividing line without changing the form. Expanding a nonterminal advances the derivation.\n\nWrite down both columns before implementing an action. If an expansion changes the consumed prefix, the cursor moved too soon. If the concatenation puts right before left, the replacement was pushed in source order instead of stack order.",
+      "caption": "After expanding N, what does the next read do to the sentential form? It moves digit across the divider. The combined sequence is still left digit right.",
+      "table": [
+        [
+          "Action",
+          "Read prefix",
+          "Stack from bottom to top"
+        ],
+        [
+          "Start",
+          "empty",
+          "$ R"
+        ],
+        [
+          "Expand R",
+          "empty",
+          "$ right N left"
+        ],
+        [
+          "Read left",
+          "left",
+          "$ right N"
+        ],
+        [
+          "Expand N",
+          "left",
+          "$ right digit"
+        ],
+        [
+          "Read digit",
+          "left digit",
+          "$ right"
+        ],
+        [
+          "Read right",
+          "left digit right",
+          "$"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `step`. Perform one parser action on a stack with its top at the right. A matching terminal pops and reads. A nonterminal expands using the unique table entry for it and the lookahead. A lone $ accepts only lookahead $. A mismatch or missing entry fails.",
+  "input": "One JSON array `[stack,look,table]`. Nonterminals are single uppercase ASCII letters. Terminals are nonempty lowercase ASCII words or one of + - * < = ( ). The marker $ denotes end. Table has up to 40 [nonterminal,lookahead,right] rows with distinct keys. A lookahead is a terminal or $. Each right side has 0–8 symbols excluding $. Stack holds $ followed by up to 40 symbols. Look is one terminal or $.",
+  "output": "Print [\"read\",newStack], [\"expand\",newStack], [\"accept\",[]] or null on failure. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[\"$\",\"z\",\"S\"],\"y\",[[\"S\",\"y\",[\"y\",\"S\",\"z\"]],[\"S\",\"p\",[\"p\"]],[\"A\",\"$\",[]]]]",
+    "output": "[\"expand\",[\"$\",\"z\",\"z\",\"S\",\"y\"]]",
+    "explanation": "The selected right side begins with y. Its reverse sits above the previous pending z. Nothing has consumed y yet."
+  },
+  "starter": "def step(stack, look, table):\n    raise NotImplementedError(\"Install step from lesson 14.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = step(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "After an expansion, which symbol must be visible at the right edge?",
+  "why": "Reading pops one verified terminal. Expansion replaces the first pending phrase with an equivalent list of obligations in execution order. The end marker enforces simultaneous completion. Empty right sides and missing cells require different outcomes.",
+  "solutions": [
+    {
+      "title": "Replace the top symbol",
+      "code": "def step(stack, look, table):\n    top = stack[-1]\n    if top == \"$\":\n        return [\"accept\", []] if look == \"$\" else None\n    if not top.isupper():\n        return [\"read\", stack[:-1]] if top == look else None\n    for left, token, right in table:\n        if left == top and token == look:\n            return [\"expand\", stack[:-1] + right[::-1]]\n    return None\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = step(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Returning a new list preserves the caller’s stack for a stepper. With at most forty rows, a linear search is sufficient."
+    }
+  ],
+  "build": "Install `step` in `rules.py`. Trace `a(3)` in the kit. Mark every line where the lookahead moves. Count expansions before the first read.",
+  "cases": [
+    [
+      "[[\"$\",\"q\",\"S\"],\"q\",[[\"S\",\"m\",[\"m\",\"S\",\"q\"]],[\"S\",\"a\",[\"a\"]],[\"A\",\"$\",[]]]]",
+      "null"
+    ],
+    [
+      "[[\"$\",\"z\"],\"z\",[[\"S\",\"a\",[\"a\",\"S\",\"z\"]],[\"S\",\"y\",[\"y\"]],[\"A\",\"$\",[]]]]",
+      "[\"read\",[\"$\"]]"
+    ],
+    [
+      "[[\"$\",\"q\"],\"p\",[[\"S\",\"p\",[\"p\",\"S\",\"q\"]],[\"S\",\"y\",[\"y\"]],[\"A\",\"$\",[]]]]",
+      "null"
+    ],
+    [
+      "[[\"$\"],\"a\",[[\"S\",\"p\",[\"p\",\"S\",\"m\"]],[\"S\",\"a\",[\"a\"]],[\"A\",\"$\",[]]]]",
+      "null"
+    ],
+    [
+      "[[\"$\"],\"$\",[[\"S\",\"q\",[\"q\",\"S\",\"x\"]],[\"S\",\"m\",[\"m\"]],[\"A\",\"$\",[]]]]",
+      "[\"accept\",[]]"
+    ],
+    [
+      "[[\"$\",\"A\"],\"$\",[[\"S\",\"b\",[\"b\",\"S\",\"p\"]],[\"S\",\"m\",[\"m\"]],[\"A\",\"$\",[]]]]",
+      "[\"expand\",[\"$\"]]"
+    ],
+    [
+      "[[\"$\",\"S\"],\"p\",[[\"S\",\"x\",[\"x\",\"S\",\"b\"]],[\"S\",\"p\",[\"p\"]],[\"A\",\"$\",[]]]]",
+      "[\"expand\",[\"$\",\"p\"]]"
+    ],
+    [
+      "[[\"$\",\"m\",\"S\"],\"p\",[[\"S\",\"p\",[\"p\",\"S\",\"m\"]],[\"S\",\"z\",[\"z\"]],[\"A\",\"$\",[]]]]",
+      "[\"expand\",[\"$\",\"m\",\"m\",\"S\",\"p\"]]"
+    ],
+    [
+      "[[\"$\",\"q\",\"S\"],\"q\",[[\"S\",\"z\",[\"z\",\"S\",\"q\"]],[\"S\",\"m\",[\"m\"]],[\"A\",\"$\",[]]]]",
+      "null"
+    ],
+    [
+      "[[\"$\",\"p\"],\"p\",[[\"S\",\"a\",[\"a\",\"S\",\"p\"]],[\"S\",\"y\",[\"y\"]],[\"A\",\"$\",[]]]]",
+      "[\"read\",[\"$\"]]"
+    ],
+    [
+      "[[\"$\",\"y\"],\"z\",[[\"S\",\"z\",[\"z\",\"S\",\"y\"]],[\"S\",\"q\",[\"q\"]],[\"A\",\"$\",[]]]]",
+      "null"
+    ],
+    [
+      "[[\"$\",\"A\"],\"$\",[]]",
+      "null"
+    ]
+  ]
+}

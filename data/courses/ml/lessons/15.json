@@ -1,0 +1,111 @@
+{
+  "title": "Choose a threshold by cost",
+  "goal": "Search a validation set for a decision rule under unequal penalties.",
+  "unit": 3,
+  "sections": [
+    {
+      "title": "Translate mistakes into decisions",
+      "body": "An unnecessary truck costs two crew hours. An unserved overflow costs six. If the event probability is p, sending has expected mistake cost `2(1−p)` and staying costs `6p`. Equating them gives p = 0.25. The common 50% threshold hides assumptions about cost and probability quality.\n\nThis derivation needs trustworthy probabilities and constant penalties. A model may rank risky days well but report distorted probabilities. With validation labels you can directly evaluate a range of thresholds even when calibration is uncertain."
+    },
+    {
+      "title": "Treat the cutoff as a fitted choice",
+      "body": "Test each candidate on the same validation rows. Include a choice that sends every time and one that never sends. A lower threshold assigns more rows to the positive class. Totals change only when a score crosses the boundary.\n\nKeep the final test set separate. The winning validation cost is optimistic because the cutoff was chosen to make it small. Record the tie rule too. Equally cheap cutoffs on observed scores may behave differently on a future score in a gap.",
+      "code": "for t in [0, 30, 80, 101]:\n    sent = [s for s in [20, 30, 80] if s >= t]\n    print(t, sent)",
+      "caption": "At 80 one trip remains. At 101 even a score of 100 would stay quiet. Sparse score values create entire intervals of equivalent decisions."
+    },
+    {
+      "title": "Add a capacity constraint",
+      "body": "A city can send only two support trucks this morning. Four depots report independent calibrated probabilities. When a miss costs six and an unnecessary trip costs two, sending to a station changes the expected mistake bill by saving `6p − 2(1−p)`. Compute this benefit for each station before allocating the trucks.\n\nWith unlimited capacity, send wherever that number is positive. With two trucks and equal trip times, choose the two largest positive benefits. If a trip takes two trucks or one route can serve several depots, these choices become coupled. A single global threshold cannot encode every route constraint.",
+      "table": [
+        [
+          "Station",
+          "Risk",
+          "Expected saving"
+        ],
+        [
+          "Canal",
+          "0.90",
+          "5.2"
+        ],
+        [
+          "Hill",
+          "0.60",
+          "2.8"
+        ],
+        [
+          "Pier",
+          "0.40",
+          "1.2"
+        ],
+        [
+          "Park",
+          "0.10",
+          "−1.2"
+        ]
+      ],
+      "caption": "Send to Canal and Hill. Pier also has positive benefit but loses out under the two-truck limit. If Hill already has backup, sending its truck to Pier becomes the next best independent action."
+    }
+  ],
+  "task": "Choose an integer threshold from 0 through 101 inclusive minimizing `FP × false_cost + FN × missed_cost`. Alert when score ≥ threshold. Break ties toward the smallest threshold.",
+  "input": "One JSON array `[rows, false_cost, missed_cost]`. 1–30 `[score,label]` rows with integer scores 0–100 and binary labels. Both integer costs are 1–9.",
+  "output": "Print `[threshold,total_cost]`. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[10,0],[40,1],[60,0],[90,1]],2,5]",
+    "output": "[11,2]",
+    "explanation": "At 11 the first false alarm disappears. The remaining false alarm costs 2. Raising the cutoff past 40 would already cost 5 for a miss. Thresholds 11–40 tie."
+  },
+  "hint": "Start with the lowest cutoff. Replace it only on a strict improvement.",
+  "why": "There are only 102 possibilities. Checking all of them covers gaps above the largest score and between observed scores without a special tie algorithm.",
+  "starter": "def choose_threshold(rows, false_cost, missed_cost):\n    # Search a validation set for a decision rule under unequal penalties.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = choose_threshold(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Exhaustive validation",
+      "note": "For bounded integer scores this costs 102 simple scans and makes the operating policy explicit.",
+      "code": "def choose_threshold(rows, false_cost, missed_cost):\n    best = None\n    for threshold in range(102):\n        cost = 0\n        for score, y in rows:\n            if score >= threshold and y == 0:\n                cost += false_cost\n            if score < threshold and y == 1:\n                cost += missed_cost\n        if best is None or cost < best[1]:\n            best = [threshold, cost]\n    return best\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = choose_threshold(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Sweep the alert boundary",
+      "note": "At threshold zero every example triggers. When the threshold moves from s to s+1, only rows scored exactly s switch off. An unnecessary trip disappears or an event becomes a miss. Group their cost changes first so equal scores always move together. This takes O(n + 101) time instead of rescoring every row at every threshold.",
+      "code": "def choose_threshold(rows, false_cost, missed_cost):\n    changes = [0] * 101\n    cost = 0\n    for score, label in rows:\n        if label == 1:\n            changes[score] += missed_cost\n        else:\n            changes[score] -= false_cost\n            cost += false_cost\n\n    choice = [0, cost]\n    for score, change in enumerate(changes):\n        cost += change\n        if cost < choice[1]:\n            choice = [score + 1, cost]\n    return choice\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = choose_threshold(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `choose_threshold` in `rules.py`. Change only the miss cost. Compare the resulting number of alerts on the same validation data. Keep test labels hidden. Run `python3 milestone.py 3`.",
+  "cases": [
+    [
+      "[[[100,0]],1,1]",
+      "[101,0]"
+    ],
+    [
+      "[[[0,1]],1,9]",
+      "[0,0]"
+    ],
+    [
+      "[[[40,1],[40,0]],3,3]",
+      "[0,3]"
+    ],
+    [
+      "[[[66,1]],6,4]",
+      "[0,0]"
+    ],
+    [
+      "[[[15,0],[89,0],[14,0]],4,4]",
+      "[90,0]"
+    ],
+    [
+      "[[[11,1],[46,0],[56,0]],5,5]",
+      "[57,5]"
+    ],
+    [
+      "[[[50,0],[26,0],[62,0],[56,0],[86,1],[59,0]],1,5]",
+      "[63,0]"
+    ],
+    [
+      "[[[98,0],[71,0]],2,2]",
+      "[99,0]"
+    ],
+    [
+      "[[[77,0],[64,0],[85,0],[18,1],[29,1]],2,1]",
+      "[86,2]"
+    ]
+  ]
+}

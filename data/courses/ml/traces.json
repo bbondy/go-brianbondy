@@ -1,0 +1,680 @@
+[
+  {
+    "lesson": 4,
+    "title": "Two errors cancel",
+    "intro": "A kiosk predicted six trips each day. The actual counts were four and eight. Track signed error, running signed total and running absolute total. Bars denote absolute value.",
+    "labels": [
+      "error",
+      "signed",
+      "absolute"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0"
+    ],
+    "listing": [
+      "error = 6 − 4",
+      "signed += error",
+      "absolute += |error|",
+      "error = 6 − 8",
+      "signed += error",
+      "absolute += |error|"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What is the first signed error?",
+        "focus": 0,
+        "values": [
+          "2",
+          "0",
+          "0"
+        ],
+        "explain": "The kiosk overpredicted by two."
+      },
+      {
+        "line": 2,
+        "prompt": "What does the signed total become?",
+        "focus": 1,
+        "values": [
+          "2",
+          "2",
+          "0"
+        ],
+        "explain": "Adding two to zero gives two."
+      },
+      {
+        "line": 3,
+        "prompt": "How much absolute error has accumulated?",
+        "focus": 2,
+        "values": [
+          "2",
+          "2",
+          "2"
+        ],
+        "explain": "The size of the positive miss is two."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the new signed error?",
+        "focus": 0,
+        "values": [
+          "-2",
+          "2",
+          "2"
+        ],
+        "explain": "The second prediction is two too low."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the signed total now?",
+        "focus": 1,
+        "values": [
+          "-2",
+          "0",
+          "2"
+        ],
+        "explain": "The new shortfall cancels the surplus in this sum."
+      },
+      {
+        "line": 6,
+        "prompt": "How many units of absolute error remain?",
+        "focus": 2,
+        "values": [
+          "-2",
+          "0",
+          "4"
+        ],
+        "explain": "Two misses of size two cost four even though the signed total is zero."
+      }
+    ],
+    "experiment": "What changes if the second actual count is six?",
+    "answer": "The second error is zero. Both totals finish at two."
+  },
+  {
+    "lesson": 9,
+    "title": "A step that crosses the bottom",
+    "intro": "A scalar p starts at zero. The objective is half the square of p−6. Its gradient g is p−6. Subtract one and a half times g each step.",
+    "labels": [
+      "p",
+      "g",
+      "step"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0"
+    ],
+    "listing": [
+      "g = p − 6",
+      "step = 1.5 × g",
+      "p = p − step",
+      "g = p − 6",
+      "step = 1.5 × g",
+      "p = p − step"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What is the initial gradient?",
+        "focus": 1,
+        "values": [
+          "0",
+          "-6",
+          "0"
+        ],
+        "explain": "At zero the local slope is negative six."
+      },
+      {
+        "line": 2,
+        "prompt": "Which signed step will we subtract?",
+        "focus": 2,
+        "values": [
+          "0",
+          "-6",
+          "-9"
+        ],
+        "explain": "A learning rate above one amplifies the gradient."
+      },
+      {
+        "line": 3,
+        "prompt": "Where does the parameter land?",
+        "focus": 0,
+        "values": [
+          "9",
+          "-6",
+          "-9"
+        ],
+        "explain": "Subtracting negative nine takes p past the minimum at six."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the new slope?",
+        "focus": 1,
+        "values": [
+          "9",
+          "3",
+          "-9"
+        ],
+        "explain": "On the far side the slope has become positive."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the new signed step?",
+        "focus": 2,
+        "values": [
+          "9",
+          "3",
+          "4.5"
+        ],
+        "explain": "Three halves of three is 4.5."
+      },
+      {
+        "line": 6,
+        "prompt": "What is p after two updates?",
+        "focus": 0,
+        "values": [
+          "4.5",
+          "3",
+          "4.5"
+        ],
+        "explain": "The parameter crosses again. Its distance to the minimum has halved each time."
+      }
+    ],
+    "experiment": "Set the rate to 2. Where do two updates end?",
+    "answer": "The first step sends p to 12. The second sends it back to 0. The error magnitude never shrinks."
+  },
+  {
+    "lesson": 15,
+    "title": "Price a missed call",
+    "intro": "Alerts at scores of 50 or higher cost three units when unnecessary. A missed event costs seven. Track cumulative false alarms, misses and total cost.",
+    "labels": [
+      "false",
+      "missed",
+      "cost"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0"
+    ],
+    "listing": [
+      "score 50, no event",
+      "score 44, no event",
+      "score 49, event",
+      "score 80, event"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many false alarms after this row?",
+        "focus": 0,
+        "values": [
+          "1",
+          "0",
+          "3"
+        ],
+        "explain": "Equality triggers an unnecessary dispatch, costing three."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the cumulative cost?",
+        "focus": 2,
+        "values": [
+          "1",
+          "0",
+          "3"
+        ],
+        "explain": "Correct silence costs nothing."
+      },
+      {
+        "line": 3,
+        "prompt": "How many events have been missed?",
+        "focus": 1,
+        "values": [
+          "1",
+          "1",
+          "10"
+        ],
+        "explain": "An event just under the threshold adds seven to the cost."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the total cost?",
+        "focus": 2,
+        "values": [
+          "1",
+          "1",
+          "10"
+        ],
+        "explain": "This useful trip adds no mistake cost."
+      }
+    ],
+    "experiment": "Move the threshold to 49. What happens to total cost?",
+    "answer": "The third row now earns a correct alert. The first false alarm still costs three, the new total."
+  },
+  {
+    "lesson": 20,
+    "title": "Advance a two-day window",
+    "intro": "A two-day forecast uses the unrounded mean. The completed days were 8 and 4. Then 10 and 2 arrive, in order. Track total, most recent forecast and latest absolute miss.",
+    "labels": [
+      "total",
+      "forecast",
+      "miss"
+    ],
+    "initial": [
+      "12",
+      "0",
+      "0"
+    ],
+    "listing": [
+      "forecast = total / 2",
+      "miss = |forecast − 10|",
+      "total = total − 8 + 10",
+      "forecast = total / 2",
+      "miss = |forecast − 2|",
+      "total = total − 4 + 2"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What is the forecast before observing 10?",
+        "focus": 1,
+        "values": [
+          "12",
+          "6",
+          "0"
+        ],
+        "explain": "Only the two completed days contribute."
+      },
+      {
+        "line": 2,
+        "prompt": "How large is the miss?",
+        "focus": 2,
+        "values": [
+          "12",
+          "6",
+          "4"
+        ],
+        "explain": "The new count exceeds the forecast by four."
+      },
+      {
+        "line": 3,
+        "prompt": "What is the new two-day total?",
+        "focus": 0,
+        "values": [
+          "14",
+          "6",
+          "4"
+        ],
+        "explain": "The most recent observations are now 4 and 10."
+      },
+      {
+        "line": 4,
+        "prompt": "What do you issue before observing 2?",
+        "focus": 1,
+        "values": [
+          "14",
+          "7",
+          "4"
+        ],
+        "explain": "The new value 2 must stay hidden until after prediction."
+      },
+      {
+        "line": 5,
+        "prompt": "How large is this miss?",
+        "focus": 2,
+        "values": [
+          "14",
+          "7",
+          "5"
+        ],
+        "explain": "The prediction exceeds the observation by five."
+      },
+      {
+        "line": 6,
+        "prompt": "What is ready for the next morning?",
+        "focus": 0,
+        "values": [
+          "12",
+          "7",
+          "5"
+        ],
+        "explain": "The oldest remaining day leaves. The current pair is 10 and 2."
+      }
+    ],
+    "experiment": "If the final observation becomes 6, which forecast changes first?",
+    "answer": "Both issued forecasts remain 6 and 7. The next morning uses (10 + 6) / 2 = 8 instead of 6."
+  },
+  {
+    "lesson": 25,
+    "title": "A correction changes sign",
+    "intro": "Begin with predictions of five for two rows whose targets are two and eight. Fit each row with its own exact residual correction. The first and second entries hold predictions. The last entry holds the current residual.",
+    "labels": [
+      "first",
+      "second",
+      "delta"
+    ],
+    "initial": [
+      "5",
+      "5",
+      "0"
+    ],
+    "listing": [
+      "delta = 2 − first",
+      "first += delta",
+      "delta = 8 − second",
+      "second += delta",
+      "delta = 2 − first"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What should the first learner add?",
+        "focus": 2,
+        "values": [
+          "5",
+          "5",
+          "-3"
+        ],
+        "explain": "A surplus of three requires a negative correction."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the new first prediction?",
+        "focus": 0,
+        "values": [
+          "2",
+          "5",
+          "-3"
+        ],
+        "explain": "Adding negative three moves the forecast down to two."
+      },
+      {
+        "line": 3,
+        "prompt": "Which correction belongs to the second row?",
+        "focus": 2,
+        "values": [
+          "2",
+          "5",
+          "3"
+        ],
+        "explain": "The second row still starts at five."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the new second prediction?",
+        "focus": 1,
+        "values": [
+          "2",
+          "8",
+          "3"
+        ],
+        "explain": "Three extra units reach eight."
+      },
+      {
+        "line": 5,
+        "prompt": "What residual remains on the first row?",
+        "focus": 2,
+        "values": [
+          "2",
+          "8",
+          "0"
+        ],
+        "explain": "A new learner sees the corrected prediction, so the residual is zero."
+      }
+    ],
+    "experiment": "What if one shared learner must give both rows the same correction?",
+    "answer": "The starting residuals −3 and 3 average to zero. The best shared correction leaves both predictions at five."
+  },
+  {
+    "lesson": 29,
+    "title": "A border moves",
+    "intro": "Three points on a line are 0, 2 and 7. Centres A and B start at 0 and 3. Round means to nearest integer, ties higher. Track which centre owns point 2. A wins distance ties.",
+    "labels": [
+      "A",
+      "B",
+      "owner"
+    ],
+    "initial": [
+      "0",
+      "3",
+      "none"
+    ],
+    "listing": [
+      "Assign all points to nearest centre",
+      "Update A from its group",
+      "Update B from its group",
+      "Reassign all points",
+      "Update A from its new group",
+      "Update B from its new group"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which letter owns point 2?",
+        "focus": 2,
+        "values": [
+          "0",
+          "3",
+          "B"
+        ],
+        "explain": "The distances are two to A and one to B. B also gets seven."
+      },
+      {
+        "line": 2,
+        "prompt": "Where does A move?",
+        "focus": 0,
+        "values": [
+          "0",
+          "3",
+          "B"
+        ],
+        "explain": "Its only member is zero."
+      },
+      {
+        "line": 3,
+        "prompt": "What is the new integer B?",
+        "focus": 1,
+        "values": [
+          "0",
+          "5",
+          "B"
+        ],
+        "explain": "Two and seven average to 4.5, which rounds upward."
+      },
+      {
+        "line": 4,
+        "prompt": "Which letter now owns point 2?",
+        "focus": 2,
+        "values": [
+          "0",
+          "5",
+          "A"
+        ],
+        "explain": "The distances are two and three. Point two switches groups."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the new A?",
+        "focus": 0,
+        "values": [
+          "1",
+          "5",
+          "A"
+        ],
+        "explain": "Zero and two average to one."
+      },
+      {
+        "line": 6,
+        "prompt": "Where does B finish?",
+        "focus": 1,
+        "values": [
+          "1",
+          "7",
+          "A"
+        ],
+        "explain": "Only seven remains with B."
+      }
+    ],
+    "experiment": "Start B at 4. Who owns 2 in the first round?",
+    "answer": "Both distances equal two. A wins the tie, so the centres become 1 and 7 after just one round."
+  },
+  {
+    "lesson": 34,
+    "title": "A backward signal changes sign",
+    "intro": "A single active unit multiplies input −2 by u = −3 and applies ReLU. The output weight v is −1 and the target is −4. Track hidden activation h, prediction p, loss derivative e and gradient du.",
+    "labels": [
+      "h",
+      "p",
+      "e",
+      "du"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "listing": [
+      "h = max(0, −2 × −3)",
+      "p = −1 × h",
+      "e = p − (−4)",
+      "du = e × (−1) × 1 × (−2)"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How much gets through the hinge?",
+        "focus": 0,
+        "values": [
+          "6",
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "Two negatives multiply to a positive six, so the unit is active."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the signed output?",
+        "focus": 1,
+        "values": [
+          "6",
+          "-6",
+          "0",
+          "0"
+        ],
+        "explain": "The output weight reverses the sign."
+      },
+      {
+        "line": 3,
+        "prompt": "What is the prediction derivative of half squared loss?",
+        "focus": 2,
+        "values": [
+          "6",
+          "-6",
+          "-2",
+          "0"
+        ],
+        "explain": "The output lies two below target."
+      },
+      {
+        "line": 4,
+        "prompt": "Which derivative arrives at u?",
+        "focus": 3,
+        "values": [
+          "6",
+          "-6",
+          "-2",
+          "-4"
+        ],
+        "explain": "Pass through v, the active hinge and the input. Two sign changes preserve a negative gradient."
+      }
+    ],
+    "experiment": "Change u to 3. What derivative reaches it?",
+    "answer": "The raw value is −6. The hidden output and hinge derivative are zero. Although the prediction error is 4, the gradient reaching u is zero."
+  },
+  {
+    "lesson": 40,
+    "title": "Refit after selection",
+    "intro": "The training counts are 2 and 6. A constant model beats a competitor with validation cost 7 on the next day, whose target is 10. Refit before predicting the sealed observation 5. Track the mean, latest prediction and current block’s absolute miss.",
+    "labels": [
+      "mean",
+      "prediction",
+      "miss"
+    ],
+    "initial": [
+      "4",
+      "0",
+      "0"
+    ],
+    "listing": [
+      "Issue validation forecast using mean",
+      "miss = |prediction − 10|",
+      "mean = (2 + 6 + 10) / 3",
+      "Issue test forecast using mean",
+      "miss = |prediction − 5|"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What is the validation prediction?",
+        "focus": 1,
+        "values": [
+          "4",
+          "4",
+          "0"
+        ],
+        "explain": "Two and six average to four."
+      },
+      {
+        "line": 2,
+        "prompt": "What validation cost beats seven?",
+        "focus": 2,
+        "values": [
+          "4",
+          "4",
+          "6"
+        ],
+        "explain": "The miss is six, securing the constant model."
+      },
+      {
+        "line": 3,
+        "prompt": "What is the refitted mean?",
+        "focus": 0,
+        "values": [
+          "6",
+          "4",
+          "6"
+        ],
+        "explain": "The validation day is now available to the frozen model family."
+      },
+      {
+        "line": 4,
+        "prompt": "Which value is issued for the last day?",
+        "focus": 1,
+        "values": [
+          "6",
+          "6",
+          "6"
+        ],
+        "explain": "Use the newly fitted constant six."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the test miss?",
+        "focus": 2,
+        "values": [
+          "6",
+          "6",
+          "1"
+        ],
+        "explain": "The last observation affects scoring only."
+      }
+    ],
+    "experiment": "Change the sealed count to 12. Should the forecast change?",
+    "answer": "It remains six. Only the final absolute error changes, from one to six."
+  }
+]

@@ -1,0 +1,31 @@
+<figure class="concept-figure" data-lesson="19">
+  <h3>Two jumps and a shared destination</h3>
+  <svg viewBox="0 0 440 277" role="img" aria-label="JZ at index one chooses index five for zero or falls through to two for nonzero. JMP at four skips the false branch and leads to HALT at seven.">
+    <text x="220" y="23" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">0    PUSH 0</text>
+    <rect x="154" y="43" width="132" height="34" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="220" y="65.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">1    JZ 5</text>
+    <path d="M154 60 H108 V99" stroke="var(--fig-a)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M104.29 93 L108 100 L111.71 93 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M286 60 H332 V99" stroke="var(--fig-b)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M328.29 93 L332 100 L335.71 93 Z" stroke="var(--fig-b)" stroke-width="1" fill="var(--fig-b)" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="63" y="84" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-a)">nonzero</text>
+    <text x="376" y="84" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-b)">zero</text>
+    <rect x="20" y="104" width="176" height="111" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <rect x="244" y="104" width="176" height="78" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="108" y="132" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">2    PUSH 6</text>
+    <text x="108" y="165" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">3    PRINT</text>
+    <text x="108" y="198" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">4    JMP 7</text>
+    <text x="332" y="132" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">5    PUSH 2</text>
+    <text x="332" y="165" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">6    PRINT</text>
+    <path d="M108 216 V247 H150" stroke="var(--fig-a)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M144 250.71 L151 247 L144 243.29 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M332 183 V247 H290" stroke="var(--fig-b)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M296 243.29 L289 247 L296 250.71 Z" stroke="var(--fig-b)" stroke-width="1" fill="var(--fig-b)" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="154" y="230" width="132" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="220" y="252.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">7    HALT</text>
+  </svg>
+  <figcaption>Instruction addresses count complete instructions starting at zero. The zero on the stack takes the right branch, printing two.</figcaption>
+  <details><summary>Insert another PUSH and PRINT pair just before the JMP. What are the two new destinations?</summary>
+    <p>The false arm slides from five to seven. The final HALT slides from seven to nine. Patch the JZ to seven and the relocated JMP to nine.</p>
+  </details>
+</figure>

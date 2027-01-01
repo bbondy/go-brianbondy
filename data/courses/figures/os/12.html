@@ -1,0 +1,31 @@
+<figure class="concept-figure" data-lesson="12">
+  <h3>A private address finds a physical byte</h3>
+  <svg viewBox="0 0 440 212" role="img" aria-label="Virtual address 13 splits into page 3 and offset 1. The table maps page 3 to frame 2, producing physical byte 9.">
+    <text x="88" y="31.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-a)">Virtual 13</text>
+    <rect x="169" y="7" width="116" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="227" y="30.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Page 3</text>
+    <rect x="307" y="7" width="116" height="36" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="365" y="30.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Offset 1</text>
+    <path d="M227 50 L227 76" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M227 76 L230.62 68.87 223.38 68.87 Z" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <rect x="169" y="83" width="116" height="36" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="227" y="106.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Frame 2</text>
+    <text x="85" y="106.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-line)">Page table</text>
+    <path d="M365 50 V143 H174" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="305" y="133.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-b)">Same offset</text>
+    <rect x="45" y="153.5" width="76" height="39" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="83" y="179.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">8</text>
+    <rect x="136" y="153.5" width="76" height="39" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="174" y="179.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">9</text>
+    <rect x="227" y="153.5" width="76" height="39" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="265" y="179.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">10</text>
+    <rect x="318" y="153.5" width="76" height="39" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="356" y="179.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">11</text>
+    <path d="M174 143 L174 151" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M174 151 L177.62 143.87 170.38 143.87 Z" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+  </svg>
+  <figcaption>Frame 2 covers physical bytes 8 through 11. The offset counts from zero, so the selected byte is 9. The page number may change while the offset stays fixed.</figcaption>
+  <details><summary>Which physical byte holds virtual address 15?</summary>
+    <p>The page is still 3. Its last offset is 3, so the answer is 8 + 3 = 11.</p>
+  </details>
+</figure>

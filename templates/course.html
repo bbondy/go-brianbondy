@@ -29,6 +29,8 @@
     {{end}}
   </header>
   {{template "courseProgress" .}}
+  <style>{{.Course.FigureCSS}}</style>
+  <template id="lesson-figures">{{range .Course.Figures}}{{.}}{{end}}</template>
   <noscript>Enable JavaScript to use this workbook and check your work.</noscript>
   <script src="{{index .Scripts "courses/check.js"}}" defer></script>
   {{if ne .Course.ID "lab"}}

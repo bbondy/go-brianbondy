@@ -1,0 +1,93 @@
+{
+  "unit": 8,
+  "title": "A voting cycle",
+  "goal": "Test whether majority comparisons have an unbeaten winner.",
+  "sections": [
+    {
+      "title": "Rankings need not aggregate transitively",
+      "body": "Three friends each rank three meeting places. A Condorcet winner defeats each alternative in a head-to-head majority contest. An odd number of voters with strict preferences makes every pairwise result decisive. It does not force those results to form one consistent ranking."
+    },
+    {
+      "title": "The agenda can matter",
+      "body": "One voter ranks A over B over C. Another prefers B over C over A. The third orders C over A over B. A defeats B, B defeats C, and C defeats A. A chair who decides which two face off first can influence the outcome of a sequence of elimination votes."
+    },
+    {
+      "title": "Test a different voting rule",
+      "body": "Three people rank the same three locations cyclically. Each location gets one first-place vote and one last-place vote. Now use rankings ABC, BAC and CAB. First-place totals still tie. But A beats B with voters 1 and 3 and beats C with voters 1 and 2. First-place counts alone have discarded information needed for pairwise comparisons."
+    }
+  ],
+  "task": "Return the alternative that beats both others, if any.",
+  "input": "One JSON array. Read three voters’ rankings as a list of three permutations of 0,1,2 with favorite first.",
+  "output": "Print the winning index or −1 if none exists. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[0,1,2],[1,2,0],[2,0,1]]",
+    "output": "-1",
+    "explanation": "Each alternative wins once and loses once, by margins of two votes to one."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Test whether majority comparisons have an unbeaten winner.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Compare positions within each voter’s ranking before counting votes.",
+  "why": "A winner must pass two pairwise tests. Two alternatives cannot both beat one another in a strict majority vote.",
+  "build": "Write an agenda simulator and produce three different winners from the same cycle.",
+  "solutions": [
+    {
+      "title": "Rankings need not aggregate transitively",
+      "note": "For a given pair, each voter contributes one Boolean comparison. Two votes suffice here because there are exactly three voters and all rankings are strict.",
+      "code": "import json\n\n\ndef solve(data):\n    def beats(a, b):\n        return sum(v.index(a) < v.index(b) for v in data) >= 2\n\n    for a in range(3):\n        if all(beats(a, b) for b in range(3) if a != b):\n            return a\n    return -1\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Accumulate pairwise margins",
+      "note": "Each ranking contributes one vote for every earlier candidate against every later one. Subtract a vote in the opposite direction at the same time. The final table shows both the winner and each pairwise margin.",
+      "code": "import json\n\n\ndef solve(data):\n    margins = [[0] * 3 for _ in range(3)]\n    for ballot in data:\n        for i, a in enumerate(ballot):\n            for b in ballot[i + 1 :]:\n                margins[a][b] += 1\n                margins[b][a] -= 1\n    for i, row in enumerate(margins):\n        if sum(x > 0 for x in row) == 2:\n            return i\n    return -1\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[1,2,0],[1,2,0],[1,2,0]]",
+      "1"
+    ],
+    [
+      "[[0,2,1],[0,1,2],[1,2,0]]",
+      "0"
+    ],
+    [
+      "[[0,2,1],[1,0,2],[1,0,2]]",
+      "1"
+    ],
+    [
+      "[[0,2,1],[2,1,0],[2,0,1]]",
+      "2"
+    ],
+    [
+      "[[0,1,2],[2,1,0],[0,2,1]]",
+      "0"
+    ],
+    [
+      "[[2,1,0],[2,0,1],[0,2,1]]",
+      "2"
+    ],
+    [
+      "[[2,0,1],[1,0,2],[0,1,2]]",
+      "0"
+    ],
+    [
+      "[[1,0,2],[2,0,1],[2,0,1]]",
+      "2"
+    ],
+    [
+      "[[0,1,2],[0,2,1],[0,2,1]]",
+      "0"
+    ],
+    [
+      "[[1,2,0],[0,2,1],[1,2,0]]",
+      "1"
+    ],
+    [
+      "[[2,0,1],[1,0,2],[1,2,0]]",
+      "1"
+    ],
+    [
+      "[[1,2,0],[2,0,1],[2,1,0]]",
+      "2"
+    ]
+  ]
+}

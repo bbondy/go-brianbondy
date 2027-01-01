@@ -1,0 +1,116 @@
+{
+  "title": "Boost a forecast by fitting its misses",
+  "goal": "Fit a sequence of additive regression corrections on fixed partitions.",
+  "unit": 5,
+  "sections": [
+    {
+      "title": "Let the next learner study the last mistake",
+      "body": "A constant dispatch estimate misses the morning surge. Train a small model on what is left over, add its predictions and repeat. Boosting builds an additive model in sequence. Later components depend on earlier ones. Bagged models can train independently.\n\nFor half squared error the derivative with respect to a prediction is prediction minus actual. Moving downhill means fitting actual minus prediction, commonly called a residual. Gradient boosting generalizes that idea to other losses by fitting their negative derivatives."
+    },
+    {
+      "title": "Use one correction per region",
+      "body": "Imagine sorted stations split into coastal and inland groups. In each region choose a constant correction that minimizes the remaining squared error. Lesson 5’s mean rule applies to the residuals, which can be negative. A correction of zero is always available, so the best integer correction cannot increase training squared loss.\n\nThis exercise supplies the partitions and takes the full correction each time. Typical implementations learn the cuts, shrink the corrections with a learning rate and stop when validation performance deteriorates.",
+      "code": "actual = [8, 2, 5]\ncurrent = [6, 6, 6]\nresiduals = [y - p for y, p in zip(actual, current)]\nprint(residuals)\nprint([p - 1 for p in current])",
+      "caption": "Residuals are 2, −4 and −1. Their mean is −1. A shared correction lowers all three predictions, even though the first row alone needs an increase."
+    },
+    {
+      "title": "What happens when you shrink a correction?",
+      "body": "A scheduling service predicts ten minutes of delay. A group of similar jobs really averages eighteen minutes. The current mean residual is eight. An unshrunk correction would close that average gap in one round. Taking half of the suggested change leaves room for later learners to respond to other features.\n\nHold this group fixed for a thought experiment. Each new update halves the remaining gap. In practical boosting, later trees can select different partitions. Increasing the number of rounds and reducing the learning rate often need to be considered together. Monitor a validation curve because continuing to improve the fit to past jobs can hurt future estimates.",
+      "table": [
+        [
+          "Round",
+          "Old prediction",
+          "Mean residual",
+          "Added at rate ½"
+        ],
+        [
+          "1",
+          "10",
+          "8",
+          "4"
+        ],
+        [
+          "2",
+          "14",
+          "4",
+          "2"
+        ],
+        [
+          "3",
+          "16",
+          "2",
+          "1"
+        ],
+        [
+          "4",
+          "17",
+          "1",
+          "0.5"
+        ]
+      ],
+      "caption": "After four rounds the prediction is 17.5 in this continuous example. The integer exercise uses a full correction and a stated tie rule. Rounding every tiny fractional change would create different behaviour near the target."
+    }
+  ],
+  "task": "Rows are already in feature order. Initialize every prediction to the mean target rounded to nearest integer, ties higher. For each cut c in sequence, split before index c. In each part add its mean residual (actual minus current), rounded by the same rule, to every prediction there.",
+  "input": "One JSON array `[targets, cuts]`. 2–30 integer targets from 0 to 100 and 1–10 integer cuts. Each cut is at least 1 and less than the target count.",
+  "output": "Print the list of final integer predictions without clipping. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[2,4,8,10],[2,1]]",
+    "output": "[2,3,9,9]",
+    "explanation": "Start at 6. The first split adds −3 and +3, giving 3,3,9,9. Next the first position needs −1. The other residuals 1,−1,1 average one third, rounded to zero."
+  },
+  "hint": "Recompute the residuals after each complete correction.",
+  "why": "The sides of one cut are disjoint, so updating one cannot affect the other’s mean. A later cut can regroup rows and must see the updated predictions.",
+  "starter": "def boost(targets, cuts):\n    # Fit a sequence of additive regression corrections on fixed partitions.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = boost(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Fit residual means",
+      "note": "Each correction uses two scans of the sequence. The shared integer average handles negative ties consistently.",
+      "code": "def boost(targets, cuts):\n    def rounded(total, n):\n        return (2 * total + n) // (2 * n)\n\n    n = len(targets)\n    predictions = [rounded(sum(targets), n)] * n\n    for c in cuts:\n        for start, end in [(0, c), (c, n)]:\n            residual = sum(targets[i] - predictions[i] for i in range(start, end))\n            correction = rounded(residual, end - start)\n            for i in range(start, end):\n                predictions[i] += correction\n    return predictions\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = boost(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Track just the totals at split boundaries",
+      "note": "For a cut, only two residual totals matter. Store prefix sums for the targets and cumulative prediction mass to the left of each prospective boundary. Each update changes that mass by the length of its overlap with each region times the fitted correction. Recover the final predictions from accumulated interval increments. With s cuts this costs O(n+s²), useful when s is much smaller than n.",
+      "code": "def boost(targets, cuts):\n    def rounded(total, size):\n        return (2 * total + size) // (2 * size)\n\n    n = len(targets)\n    prefix = [0]\n    for y in targets:\n        prefix.append(prefix[-1] + y)\n    start = rounded(prefix[-1], n)\n    mass = {k: k * start for k in cuts + [n]}\n    changes = [0] * n\n    changes[0] = start\n    for c in cuts:\n        left_error = prefix[c] - mass[c]\n        total_error = prefix[n] - mass[n]\n        left = rounded(left_error, c)\n        right = rounded(total_error - left_error, n - c)\n        changes[0] += left\n        changes[c] += right - left\n        for k in mass:\n            mass[k] += min(k, c) * left + max(0, k - c) * right\n\n    predictions = []\n    value = 0\n    for change in changes:\n        value += change\n        predictions.append(value)\n    return predictions\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = boost(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `boost` in `rules.py`. Measure training squared error after each prefix of the cuts. Compare the effect of reversing their order. Run `python3 milestone.py 5`.",
+  "cases": [
+    [
+      "[[0,100],[1]]",
+      "[0,100]"
+    ],
+    [
+      "[[2,2,2],[1,2]]",
+      "[2,2,2]"
+    ],
+    [
+      "[[0,1,4,4],[2,2]]",
+      "[1,1,4,4]"
+    ],
+    [
+      "[[3,4,9,1,10],[3,1,4]]",
+      "[2,5,5,6,10]"
+    ],
+    [
+      "[[64,22,100,39,96,31,97,46],[5,6,2,2,2]]",
+      "[43,43,65,65,65,59,77,77]"
+    ],
+    [
+      "[[40,18,49,88,35],[3,3]]",
+      "[36,36,36,62,62]"
+    ],
+    [
+      "[[39,6,64,34,44,90],[2,5,5]]",
+      "[16,16,51,51,51,90]"
+    ],
+    [
+      "[[0,81,64,28,64,7,18,78],[7,4,1,5]]",
+      "[10,59,59,59,48,21,21,62]"
+    ],
+    [
+      "[[17,24,65,13,53,59,24,87,59,91],[7]]",
+      "[36,36,36,36,36,36,36,79,79,79]"
+    ]
+  ]
+}

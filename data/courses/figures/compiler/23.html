@@ -1,0 +1,30 @@
+<figure class="concept-figure" data-lesson="23">
+  <h3>Values can differ at a valid join</h3>
+  <svg viewBox="0 0 440 257" role="img" aria-label="JZ takes a depth of two down to one on either path. Each arm pushes a different literal, so both reach ADD with two entries.">
+    <text x="220" y="23" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">Incoming stack depth = 2</text>
+    <rect x="155.5" y="42" width="129" height="34" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="220" y="64.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">JZ</text>
+    <path d="M153 59 H103 V105" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M99.29 99 L103 106 L106.71 99 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M287 59 H337 V105" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M333.29 99 L337 106 L340.71 99 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="49" y="90" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">pop 1</text>
+    <text x="389" y="90" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">pop 1</text>
+    <rect x="20" y="109" width="166" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="103" y="131.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">PUSH 4</text>
+    <rect x="254" y="109" width="166" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="337" y="131.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">PUSH 8</text>
+    <text x="103" y="174" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-a)">1 + 1 = 2</text>
+    <text x="337" y="174" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-b)">1 + 1 = 2</text>
+    <path d="M105 183 L157 205" stroke="var(--fig-a)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M149.11 205.69 L157 205 L152 198.86 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M335 183 L283 205" stroke="var(--fig-b)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M288 198.86 L283 205 L290.89 205.69 Z" stroke="var(--fig-b)" stroke-width="1" fill="var(--fig-b)" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="122" y="208" width="196" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="220" y="230.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">Join at ADD</text>
+  </svg>
+  <figcaption>These paths agree on stack height. The verifier can check ADD without knowing which literal the machine will add. The arrows represent control flow, including any jumps needed to reach the join.</figcaption>
+  <details><summary>What if the right arm jumps straight to ADD without its PUSH?</summary>
+    <p>It would arrive with only one entry. The depths disagree and that route cannot supply two operands for ADD.</p>
+  </details>
+</figure>

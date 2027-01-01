@@ -1,0 +1,105 @@
+{
+  "title": "Turn a rental log into examples",
+  "goal": "Pair each day’s observation with the next day’s target.",
+  "unit": 1,
+  "sections": [
+    {
+      "title": "Set the prediction clock",
+      "body": "At closing time a bike depot chooses how many bikes to put outside tomorrow. A forecast is a number the dispatcher can use before tomorrow begins. The target is what the depot will measure afterwards. Here that means recorded rentals. If bikes ran out at noon, the count tells only part of the story about demand.\n\nMachine learning starts by showing an algorithm historical questions and their answers. This is supervised learning. Each example has features, the facts available when asking the question, and a label, the recorded answer. Predicting a number is called regression. Deciding whether the depot will run out is a classification problem."
+    },
+    {
+      "title": "Match the calendar",
+      "body": "A lag is a past observation used as a feature. Suppose a bakery records loaves sold on consecutive days. A forecast for Wednesday can use Tuesday’s sales. With four dates you can make three such pairs. A missing Tuesday breaks the meaning of the lag, even if your array still has adjacent entries.\n\nPython lists start at position zero. A slice includes its start and stops just before its end. `zip` reads matching positions together and stops when the shorter input ends.",
+      "code": "sales = [7, 9, 4, 8]\nprint(sales[:-1])   # [7, 9, 4]\nprint(sales[1:])    # [9, 4, 8]\nfor earlier, later in zip(sales[:-1], sales[1:]):\n    print(later - earlier)",
+      "caption": "The changes are 2, −5 and 4. To audit a row, name its two dates before looking at either value."
+    },
+    {
+      "title": "The difference between demand and rentals",
+      "body": "Imagine a station that starts each day with four bicycles and receives no returns until closing. The log below is complete. It still conceals part of the process you care about. On Tuesday the station rented every bike by 09:00. From then on the counter could no longer record another rental, no matter how many people arrived.\n\nA limit on the measurement hides some of the possible outcomes. This is called censoring. A count equal to the available supply gives a lower bound on attempted rentals when each customer requests one bike. A model trained only on the count could keep recommending the same low supply, making the shortage hard to observe.\n\nSketch two possible histories for Tuesday. In one exactly four riders arrive. In the other nine arrive. Which additional observation would help distinguish them?",
+      "table": [
+        [
+          "Day",
+          "Opening bikes",
+          "Rentals",
+          "Time empty"
+        ],
+        [
+          "Monday",
+          "4",
+          "3",
+          "Never"
+        ],
+        [
+          "Tuesday",
+          "4",
+          "4",
+          "09:00"
+        ],
+        [
+          "Wednesday",
+          "4",
+          "4",
+          "17:30"
+        ]
+      ],
+      "caption": "Count failed checkout attempts or record people joining a waitlist. Time spent empty measures exposure to a possible shortage, but it cannot tell you exactly how many riders turned away."
+    }
+  ],
+  "task": "Build a one-day forecast table from a complete chronological rental log. Keep repeated observations.",
+  "input": "One JSON array `[counts]`. `counts` contains 2–30 consecutive daily integers from 0 to 100.",
+  "output": "Print one `[previous,current]` pair per day after the first, oldest first. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[3,0,5,5]]",
+    "output": "[[3,0],[0,5],[5,5]]",
+    "explanation": "Day two pairs 3 with 0. That zero becomes the next feature. Equal counts on the last two days still form an example."
+  },
+  "hint": "Which day first has a predecessor?",
+  "why": "Every index from 1 onward supplies a target with exactly one previous index. Looking ahead from the final entry would invent an answer.",
+  "starter": "def lag_pairs(counts):\n    # Pair each day’s observation with the next day’s target.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = lag_pairs(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Adjacent slices",
+      "note": "The two slices line up by date in linear time. A loop over indices can avoid copying the slices.",
+      "code": "def lag_pairs(counts):\n    return [[before, after] for before, after in zip(counts, counts[1:])]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = lag_pairs(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `lag_pairs` in `rules.py`. Label the dates on a five-day log. Remove the middle day. Explain why the new crossing pair would be suspect.",
+  "cases": [
+    [
+      "[[0,0]]",
+      "[[0,0]]"
+    ],
+    [
+      "[[100,0,100]]",
+      "[[100,0],[0,100]]"
+    ],
+    [
+      "[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]]",
+      "[[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1]]"
+    ],
+    [
+      "[[65,97]]",
+      "[[65,97]]"
+    ],
+    [
+      "[[46,27,22,20,18,80,71]]",
+      "[[46,27],[27,22],[22,20],[20,18],[18,80],[80,71]]"
+    ],
+    [
+      "[[16,83,88,77,98,66,53,53,20,24,100,36,93]]",
+      "[[16,83],[83,88],[88,77],[77,98],[98,66],[66,53],[53,53],[53,20],[20,24],[24,100],[100,36],[36,93]]"
+    ],
+    [
+      "[[87,59,18,81,85,24,10,21]]",
+      "[[87,59],[59,18],[18,81],[81,85],[85,24],[24,10],[10,21]]"
+    ],
+    [
+      "[[42,13,33,40,9,49]]",
+      "[[42,13],[13,33],[33,40],[40,9],[9,49]]"
+    ],
+    [
+      "[[35,67]]",
+      "[[35,67]]"
+    ]
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "title": "Choose a cost for a forecast miss",
+  "goal": "Compute absolute and squared error totals and compare their sensitivity.",
+  "unit": 1,
+  "sections": [
+    {
+      "title": "Give errors a direction",
+      "body": "Suppose three drivers request 5, 10 and 15 bicycles. Sending 7, 8 and 15 gives signed prediction errors +2, −2 and 0. The total is zero, yet four bicycles went to the wrong places. Keep the sign to study systematic overprediction. Use a nonnegative loss to measure how far predictions miss.\n\nAbsolute error charges one unit per missing or surplus bike. Squared error charges disproportionately for large misses. A depot with an emergency truck fee might prefer a different cost again. State which decision the score supports."
+    },
+    {
+      "title": "Compare on the same scale",
+      "body": "Divide the absolute total by the number of rows to get mean absolute error, MAE. Do the same for squares to get MSE. The square root of MSE gives RMSE in the original units. Ranking by totals is safe for two models measured on the very same rows. Across unequal samples report the denominator.",
+      "code": "for errors in ([0, 4], [2, 2]):\n    absolute = sum(abs(e) for e in errors)\n    squares = sum(e**2 for e in errors)\n    print(absolute / 2, squares / 2)",
+      "caption": "Both average two units of absolute error. The concentrated miss has MSE 8, double the other model’s 4. Squaring happens before averaging."
+    },
+    {
+      "title": "Design a loss for a delivery van",
+      "body": "Forecasting lunch orders has asymmetric consequences. One leftover meal costs two units to prepare. One missed order costs six units in lost sales. For a forecast of p meals and actual requests y, charge two times the positive part of p−y and six times the positive part of y−p. These two terms cannot both be positive on the same day.\n\nCompare two policies across three events with requests 8, 10 and 12. The forecasts below have the same total absolute miss. Would you send the same forecast to a kitchen if the donation program suddenly covered the cost of leftovers?",
+      "table": [
+        [
+          "Policy",
+          "Forecasts",
+          "Absolute total",
+          "Operating cost"
+        ],
+        [
+          "Conservative",
+          "8, 8, 10",
+          "4",
+          "24"
+        ],
+        [
+          "Generous",
+          "10, 12, 12",
+          "4",
+          "8"
+        ]
+      ],
+      "caption": "With free leftovers the generous policy has zero cost on these events. A policy of always sending huge quantities would also look good under that incomplete cost. Add van capacity and a real waste constraint before changing the order."
+    }
+  ],
+  "task": "Score a batch of daily rental predictions. Return total absolute error and total squared error.",
+  "input": "One JSON array `[predicted, actual]`. Two lists of equal length 1–30. All values are integer counts in 0–100. Positions identify matching dates.",
+  "output": "Print `[absolute_total,squared_total]`. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[3,10,2],[1,11,2]]",
+    "output": "[3,5]",
+    "explanation": "The errors 2, −1 and 0 contribute 2+1+0 and 4+1+0."
+  },
+  "hint": "Pair dates before taking absolute values.",
+  "why": "Both losses vanish exactly when every pair agrees. Squaring the sum would let errors on different days cancel.",
+  "starter": "def losses(predicted, actual):\n    # Compute absolute and squared error totals and compare their sensitivity.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = losses(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Accumulate both losses",
+      "note": "One pass uses two counters and avoids storing residuals.",
+      "code": "def losses(predicted, actual):\n    absolute = squares = 0\n    for p, y in zip(predicted, actual):\n        error = p - y\n        absolute += abs(error)\n        squares += error * error\n    return [absolute, squares]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = losses(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `losses` in `rules.py`. Create two forecasts with equal absolute total but different squared totals. Pick one for a depot where big misses are especially expensive.",
+  "cases": [
+    [
+      "[[0],[100]]",
+      "[100,10000]"
+    ],
+    [
+      "[[9,9],[9,9]]",
+      "[0,0]"
+    ],
+    [
+      "[[4,6],[6,4]]",
+      "[4,8]"
+    ],
+    [
+      "[[40,45,30],[77,99,97]]",
+      "[158,8774]"
+    ],
+    [
+      "[[5,92,20,63,54,72,21,35,62,58,46,99],[35,83,67,12,43,29,53,98,67,82,90,55]]",
+      "[403,17227]"
+    ],
+    [
+      "[[64,5,45,98,74,7,33,63,32,31],[74,86,6,15,80,20,3,24,74,27]]",
+      "[347,19477]"
+    ],
+    [
+      "[[17,75,94,20,50,49],[39,37,37,37,86,48]]",
+      "[171,6763]"
+    ],
+    [
+      "[[12,34],[59,79]]",
+      "[92,4234]"
+    ],
+    [
+      "[[67,30,18,86,25,30,42],[52,35,68,2,55,7,55]]",
+      "[220,11404]"
+    ]
+  ]
+}

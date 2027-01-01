@@ -1,0 +1,88 @@
+{
+  "unit": 7,
+  "title": "Count everyone’s minutes",
+  "goal": "Turn a congestion curve into a social objective.",
+  "sections": [
+    {
+      "title": "Flow is a count of people",
+      "body": "Each of n drivers must choose A or B. A latency function maps the number on that road to the minutes experienced by each driver there. A linear latency ax+b includes a fixed trip time b and delay a per driver. With x on A, exactly n−x use B. The total is the area of two rectangles with widths equal to loads and heights equal to latencies."
+    },
+    {
+      "title": "Average or total?",
+      "body": "Three people each spend 6 minutes on a bridge. Two people spend 9 apiece on the ferry. Total time is 18+18=36 person-minutes. The mean is 36/5. Summing the two travel times would give 15, which describes nobody’s trip."
+    },
+    {
+      "title": "Sum across people, then compare",
+      "body": "A bridge takes four minutes for each of three drivers. A tunnel takes seven minutes for the remaining driver. The city sees 19 person-minutes. Dividing by four gives the average time, 4.75 minutes. Neither adding the two road times nor using the longest trip gives that total. Ask who benefits if the city changes its objective to minimizing the worst individual trip."
+    }
+  ],
+  "task": "Compute the total experienced travel time at the given split.",
+  "input": "One JSON array. The first five integers `n,a,b,c,d` describe 1–30 drivers and times `A(x)=a*x+b` and `B(y)=c*y+d` at loads x and y. Coefficients are 0–20. Read `[n,a,b,c,d,x]` with integer 0 ≤ x ≤ n.",
+  "output": "Print one integer. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[6,2,0,0,10,3]",
+    "output": "48",
+    "explanation": "Three on A each spend 6, three on B each spend 10. The sum is 48."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Turn a congestion curve into a social objective.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Multiply the per-driver latency by that road’s load.",
+  "why": "The routes partition the population. An empty road contributes zero even when its intercept is positive.",
+  "build": "Draw the two rectangles for each split. Which split has the smallest total area?",
+  "solutions": [
+    {
+      "title": "Flow is a count of people",
+      "note": "Compute the second load as n minus the first. A road can have a nonzero intercept at load zero but contributes no person-minutes when empty.",
+      "code": "import json\n\n\ndef solve(data):\n    n, a, b, c, d, x = data\n    y = n - x\n    return x * (a * x + b) + y * (c * y + d)\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[2,1,0,1,0,0]",
+      "4"
+    ],
+    [
+      "[2,1,0,1,0,2]",
+      "4"
+    ],
+    [
+      "[8,6,0,4,7,6]",
+      "246"
+    ],
+    [
+      "[8,1,4,1,7,7]",
+      "85"
+    ],
+    [
+      "[8,1,1,5,2,4]",
+      "108"
+    ],
+    [
+      "[8,2,5,7,1,0]",
+      "456"
+    ],
+    [
+      "[8,4,1,6,7,2]",
+      "276"
+    ],
+    [
+      "[8,4,5,0,7,3]",
+      "86"
+    ],
+    [
+      "[8,1,7,4,0,0]",
+      "256"
+    ],
+    [
+      "[8,2,6,0,1,8]",
+      "176"
+    ],
+    [
+      "[8,5,6,2,3,0]",
+      "152"
+    ],
+    [
+      "[8,5,4,2,2,0]",
+      "144"
+    ]
+  ]
+}

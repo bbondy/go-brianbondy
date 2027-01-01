@@ -1,0 +1,88 @@
+{
+  "unit": 3,
+  "title": "A signal in an envelope",
+  "goal": "Update a belief using a joint distribution.",
+  "sections": [
+    {
+      "title": "When my instruction tells me about yours",
+      "body": "A referee draws a ticket naming both actions, then privately tells each player only their own. The table of ticket counts is a joint distribution after dividing by the total. An independent mix would factor into row and column probabilities. Shared instructions can create dependence even when each player individually sees a fair coin."
+    },
+    {
+      "title": "Condition by discarding tickets",
+      "body": "Suppose tickets are 4 top-left, 1 top-right, 1 bottom-left, 4 bottom-right. Before opening an envelope the chance of left is 1/2. Seeing top leaves five possible tickets, four of which imply left. A message that never arrives needs no conditional prediction."
+    },
+    {
+      "title": "Same messages, different information",
+      "body": "A traffic light recommends either Go or Wait. In plan A it alternates the two drivers, sending (Go, Wait) or (Wait, Go) equally often. In plan B it uses independent fair coins. In each plan either driver hears Go half the time. Under plan A, hearing Go guarantees the other driver will wait. Under B the chance is only one half. The individual message frequencies cannot recover this distinction."
+    }
+  ],
+  "task": "Find the chance of left given Row’s recommendation.",
+  "input": "One JSON array. Read `[W,r]`. W is a 2 by 2 table of 0–100 ticket counts with positive total. r is 0 or 1. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print a reduced fraction or `[]` when recommendation r is impossible. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[[1,3],[4,2]],1]",
+    "output": "[2,3]",
+    "explanation": "Of six bottom tickets, four also recommend left. Divide 4 and 6 by 2."
+  },
+  "starter": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    # Update a belief using a joint distribution.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Keep just one row before counting.",
+  "why": "Every ticket left after observing r remains equally likely.",
+  "build": "Make two joint tables with identical row and column totals but opposite recommendations.",
+  "solutions": [
+    {
+      "title": "When my instruction tells me about yours",
+      "note": "The row sum counts the compatible tickets. An impossible message has no conditional probability. Check the denominator before constructing a Fraction.",
+      "code": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    w, r = data\n    if not sum(w[r]):\n        return []\n    p = Fraction(w[r][0], sum(w[r]))\n    return [p.numerator, p.denominator]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[[0,0],[1,0]],0]",
+      "[]"
+    ],
+    [
+      "[[[0,2],[0,0]],0]",
+      "[0,1]"
+    ],
+    [
+      "[[[7,6],[0,4]],1]",
+      "[0,1]"
+    ],
+    [
+      "[[[3,1],[4,1]],1]",
+      "[4,5]"
+    ],
+    [
+      "[[[1,1],[1,5]],0]",
+      "[1,2]"
+    ],
+    [
+      "[[[4,8],[2,5]],1]",
+      "[2,7]"
+    ],
+    [
+      "[[[4,4],[1,6]],1]",
+      "[1,7]"
+    ],
+    [
+      "[[[5,5],[8,0]],1]",
+      "[1,1]"
+    ],
+    [
+      "[[[2,7],[4,0]],0]",
+      "[2,9]"
+    ],
+    [
+      "[[[6,2],[6,0]],0]",
+      "[3,4]"
+    ],
+    [
+      "[[[4,5],[6,2]],0]",
+      "[4,9]"
+    ],
+    [
+      "[[[8,5],[4,2]],0]",
+      "[8,13]"
+    ]
+  ]
+}

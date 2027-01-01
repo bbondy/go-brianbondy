@@ -1,0 +1,177 @@
+.course-lab .harbor {
+  --hb-edge: 1px solid var(--panel-border);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.course-lab .harbor * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.course-lab .harbor :is(.hb-line,.hb-head,.hb-meta,.hb-strip,.hb-outputs > div) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.course-lab .harbor .hb-head {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.course-lab .harbor .hb-head label {
+  flex: 0 1 270px;
+}
+.course-lab .harbor :is(.hb-source,.hb-export) {
+  padding: 12px 0;
+  margin: 14px 0;
+  border-top: var(--hb-edge);
+  border-bottom: var(--hb-edge);
+}
+.course-lab .harbor summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent-color);
+}
+.course-lab .harbor :is(.hb-source,.hb-export) :is(label,p,small,textarea) {
+  display: block;
+  margin: 10px 0;
+}
+.course-lab .harbor .hb-source [role=alert]:empty {
+  display: none;
+}
+.course-lab .harbor textarea {
+  font-family: var(--mono);
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+.course-lab .harbor label {
+  font-weight: 650;
+  font-size: .86rem;
+}
+.course-lab .harbor :is(.hb-settings,.hb-guests,.hb-devices) {
+  display: grid;
+  gap: 10px;
+}
+.course-lab .harbor .hb-settings {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.course-lab .harbor :is(.hb-console,section) {
+  padding: clamp(12px,2vw,18px);
+  border: var(--hb-edge);
+  border-radius: 12px;
+  background: var(--panel-bg);
+}
+.course-lab .harbor :is(.hb-console,.hb-outputs) {
+  margin: 16px 0;
+}
+.course-lab .harbor button:not(.btn) {
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 10px 13px;
+}
+.course-lab .harbor :is(button,input,summary,select,textarea):focus-visible {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 3px;
+}
+.course-lab .harbor button:disabled {
+  opacity: .53;
+  cursor: default;
+}
+.course-lab .harbor .hb-status {
+  display: grid;
+  margin: 14px 0;
+  gap: 5px;
+}
+.course-lab .harbor .hb-status strong {
+  color: var(--accent-color);
+}
+.course-lab .harbor .hb-strip {
+  gap: 3px;
+}
+.course-lab .harbor .hb-strip span {
+  font-size: .82rem;
+  text-align: center;
+  font-family: var(--mono);
+  border-radius: 4px;
+  border-bottom: 3px solid var(--accent-color);
+  background: var(--accent-soft);
+  flex: 1 0 19px;
+}
+.course-lab .harbor .hb-strip .future {
+  border-color: var(--panel-border);
+  background: var(--panel-bg);
+}
+.course-lab .harbor input[type=range] {
+  margin: 8px 0 0;
+  cursor: pointer;
+  padding: 0;
+  accent-color: var(--accent-color);
+}
+.course-lab .harbor .hb-meta {
+  margin-bottom: 14px;
+  gap: 6px 18px;
+  font-size: .9rem;
+}
+.course-lab .harbor .hb-guests {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,195px),1fr));
+}
+.course-lab .harbor .hb-devices {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr));
+}
+.course-lab .harbor .hb-guests section {
+  font-size: .92rem;
+  border-top: 4px solid var(--accent-color);
+}
+.course-lab .harbor .hb-guests .hb-next {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+  background: var(--accent-soft);
+}
+.course-lab .harbor .hb-registers {
+  font: .9rem/1.7 var(--mono);
+  white-space: pre-wrap;
+}
+.course-lab .harbor .hb-instruction {
+  font: 700 .95rem/1.8 var(--mono);
+  color: var(--accent-color);
+}
+.course-lab .harbor section h3 {
+  font-size: 1.06rem;
+  margin-bottom: 8px;
+}
+.course-lab .harbor .hb-outputs > div {
+  max-height: 168px;
+  overflow: auto;
+}
+.course-lab .harbor .hb-outputs span {
+  padding: 5px 9px;
+  background: var(--accent-soft);
+  font: .9rem/1.6 var(--mono);
+  border-left: 3px solid var(--accent-color);
+  border-radius: 4px;
+}
+.course-lab .harbor .hb-strip .hb-p1 { border-bottom-style: dashed; }
+.course-lab .harbor .hb-strip .hb-p2 { border-bottom-style: dotted; }
+.course-lab .harbor .hb-strip .hb-p3 { border-bottom-style: double; }
+.course-lab .harbor .hb-guests .hb-p1 { border-top-style: dashed; }
+.course-lab .harbor .hb-guests .hb-p2 { border-top-style: dotted; }
+.course-lab .harbor .hb-guests .hb-p3 { border-top-style: double; }
+.course-lab .harbor .hb-bytes {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 3px;
+  margin: 4px 0 10px;
+}
+.course-lab .harbor .hb-bytes span {
+  font: .87rem/1.8 var(--mono);
+  padding: 2px;
+  border-radius: 4px;
+  border: var(--hb-edge);
+  background: var(--accent-soft);
+  text-align: center;
+}
+.course-lab .harbor .hb-bytes .empty {
+  background: var(--panel-bg);
+}
+.course-lab .harbor .hb-pipe {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}

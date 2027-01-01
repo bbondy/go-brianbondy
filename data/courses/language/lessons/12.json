@@ -1,0 +1,108 @@
+{
+  "unit": 3,
+  "title": "Predict a production from one token",
+  "goal": "Combine starters and boundaries to decide when a production applies.",
+  "sections": [
+    {
+      "title": "Read one token ahead",
+      "body": "A predictive parser keeps the next token visible while deciding how to expand a phrase. This is lookahead. In `Args → item Tail`, item selects the production. For `Tail → comma item Tail` or ε the choice depends on the next token. Comma continues the list. A closing parenthesis can justify finishing it. A stray plus should produce an error.\n\nThe prediction set of a production tells which lookaheads support that particular right side. Use the right side’s starters and include the enclosing FOLLOW set only if the whole sequence can vanish. A nullable prefix inside a longer compulsory sequence is insufficient."
+    },
+    {
+      "title": "Finish a scan naturally",
+      "body": "Python’s `for … else` runs its else suite when the loop finishes without a break. That includes zero iterations. This makes it useful for handling a list of optional components, including the entirely empty list.",
+      "code": "for path in [[], [\"open\"], [\"open\", \"wall\"]]:\n    for tile in path:\n        if tile == \"wall\":\n            print(\"blocked\")\n            break\n    else:\n        print(\"clear\")",
+      "caption": "The empty path and the single open tile are clear. The wall interrupts normal completion."
+    },
+    {
+      "title": "One token can support two incompatible choices",
+      "body": "Let a list require a final name and permit one optional name just before it. Write `List → Opt id` and let Opt produce id or ε. The one-name and two-name sentences each have a unique tree. Yet when the parser reaches Opt and sees id, it cannot know whether to spend that token or save it.\n\nThe empty rule predicts id because id follows Opt. The consuming rule predicts id because id begins its right side. The apparent convenience of an optional prefix produced a real decision problem. Replacing the grammar by `List → id Opt` moves the decision to a place where the next token distinguishes another id from the end.",
+      "caption": "Does this rewrite preserve the meaning of the two roles? It preserves the accepted token strings. If the first name must have a special role only when two names occur, the tree builder must recover that distinction after counting the names.",
+      "table": [
+        [
+          "Original choice",
+          "Source of prediction",
+          "Lookahead"
+        ],
+        [
+          "Opt → id",
+          "FIRST of id",
+          "id"
+        ],
+        [
+          "Opt → ε",
+          "FOLLOW of Opt",
+          "id"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `predict`. Compute the prediction set for one right side. A lowercase or punctuation terminal starts with itself and cannot vanish. If all symbols vanish together, include the supplied FOLLOW tokens too.",
+  "input": "One JSON array `[right,empty,starts,after]`. Nonterminals are single uppercase ASCII letters. Tokens are lowercase ASCII words, one of + - * < = ( ), or the boundary marker $. All sets have at most 20 entries. Right contains up to 10 symbols excluding $. Empty lists nullable names. Starts maps every nonterminal to its FIRST list. After is the enclosing FOLLOW list.",
+  "output": "Print a sorted list without duplicate terminals. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[\"A\",\"B\"],[\"A\"],{\"A\":[\"p\"],\"B\":[\"q\"]},[\"$\"]]",
+    "output": "[\"p\",\"q\"]",
+    "explanation": "A offers p and can disappear. B then offers q and must consume input. The enclosing end marker cannot select this production."
+  },
+  "starter": "def predict(right, empty, starts, after):\n    raise NotImplementedError(\"Install predict from lesson 12.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = predict(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Distinguish finishing a loop from breaking on the first mandatory symbol.",
+  "why": "A possible first terminal comes from one symbol with an entirely nullable prefix or from after the entire phrase. These cases cover every derivation of an applicable lookahead. A set handles overlapping evidence.",
+  "solutions": [
+    {
+      "title": "Scan the exposed prefix",
+      "code": "def predict(right, empty, starts, after):\n    choices = set()\n    for symbol in right:\n        choices.update(starts.get(symbol, [symbol]))\n        if symbol not in empty:\n            break\n    else:\n        choices.update(after)\n    return sorted(choices)\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = predict(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "A loop with a normal-completion clause covers an empty production without a separate branch."
+    }
+  ],
+  "build": "Install `predict` in `rules.py`. Find the prediction set for the empty call suffix K → ε. Explain why opening parenthesis must be excluded from it.",
+  "cases": [
+    [
+      "[[],[\"A\"],{\"A\":[\"y\"],\"B\":[\"z\"]},[\"$\"]]",
+      "[\"$\"]"
+    ],
+    [
+      "[[\"A\"],[\"A\"],{\"A\":[\"m\"],\"B\":[\"q\"]},[\"$\"]]",
+      "[\"$\",\"m\"]"
+    ],
+    [
+      "[[\"B\"],[\"A\"],{\"A\":[\"a\"],\"B\":[\"z\"]},[\"$\"]]",
+      "[\"z\"]"
+    ],
+    [
+      "[[\"A\",\"a\"],[\"A\"],{\"A\":[\"p\"],\"B\":[\"m\"]},[\"$\"]]",
+      "[\"a\",\"p\"]"
+    ],
+    [
+      "[[\"B\",\"A\"],[\"A\"],{\"A\":[\"q\"],\"B\":[\"x\"]},[\"$\"]]",
+      "[\"x\"]"
+    ],
+    [
+      "[[\"A\",\"A\"],[\"A\"],{\"A\":[\"b\"],\"B\":[\"p\"]},[\"$\"]]",
+      "[\"$\",\"b\"]"
+    ],
+    [
+      "[[\"p\"],[\"A\"],{\"A\":[\"x\"],\"B\":[\"b\"]},[\"$\"]]",
+      "[\"p\"]"
+    ],
+    [
+      "[[],[\"A\"],{\"A\":[\"p\"],\"B\":[\"m\"]},[\"$\"]]",
+      "[\"$\"]"
+    ],
+    [
+      "[[\"A\"],[\"A\"],{\"A\":[\"z\"],\"B\":[\"q\"]},[\"$\"]]",
+      "[\"$\",\"z\"]"
+    ],
+    [
+      "[[\"B\"],[\"A\"],{\"A\":[\"a\"],\"B\":[\"p\"]},[\"$\"]]",
+      "[\"p\"]"
+    ],
+    [
+      "[[\"A\",\"B\"],[\"A\"],{\"A\":[\"z\"],\"B\":[\"y\"]},[\"$\"]]",
+      "[\"y\",\"z\"]"
+    ],
+    [
+      "[[\"X\",\"X\"],[\"X\"],{\"X\":[\"j\"]},[\"j\",\"q\"]]",
+      "[\"j\",\"q\"]"
+    ]
+  ]
+}

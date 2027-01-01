@@ -1,0 +1,22 @@
+<figure class="concept-figure" data-lesson="23">
+  <h3>Change the size of a step</h3>
+  <svg viewBox="0 0 440 217" role="img" aria-label="The learning rate rises linearly to a peak. A cosine curve then lowers it slowly, more quickly in the middle, and slowly again near the floor.">
+    <path d="M67 21 L67 173" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M67 173 L411 173" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M149 39 L149 173" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="4 4"/>
+    <path d="M67 150 L411 150" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="4 4"/>
+    <path d="M67 173 L149 39" stroke="var(--fig-a)" stroke-width="4" fill="none"/>
+    <path d="M149 39.0 L156 39.21 L163 39.84 L170 40.89 L177 42.35 L184 44.2 L191 46.44 L198 49.04 L205 51.98 L212 55.26 L219 58.83 L226 62.67 L233 66.75 L240 71.04 L247 75.52 L254 80.14 L261 84.86 L268 89.66 L275 94.5 L282 99.34 L289 104.14 L296 108.86 L303 113.48 L310 117.96 L317 122.25 L324 126.33 L331 130.17 L338 133.74 L345 137.02 L352 139.96 L359 142.56 L366 144.8 L373 146.65 L380 148.11 L387 149.16 L394 149.79 L401 150.0" stroke="var(--fig-b)" stroke-width="4" fill="none"/>
+    <circle cx="149" cy="39" r="5" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <circle cx="401" cy="150" r="5" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="25" y="43" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Peak</text>
+    <text x="27" y="155" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Floor</text>
+    <text x="123" y="21" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-a)">Warmup</text>
+    <text x="312" y="49" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">Cosine decay</text>
+    <text x="241" y="202" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Training step</text>
+  </svg>
+  <figcaption>The horizontal axis is optimizer steps. The vertical axis is the learning rate. A schedule sets the update scale independently of the data in a particular batch.</figcaption>
+  <details><summary>Halfway through cosine decay, where is the learning rate?</summary>
+    <p>It is halfway between peak and floor. The cosine term is zero at the midpoint. A positive floor means the rate there exceeds half the peak.</p>
+  </details>
+</figure>

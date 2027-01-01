@@ -1,0 +1,68 @@
+[
+  {
+    "title": "The last lamp stays dark",
+    "report": "A test panel has a lamp at every valid instruction slot. It should show ON for a legal probe and OFF beyond either end. The three probes request slots 0, 2 and 3.",
+    "broken": "lamps = [\"A\", \"B\", \"C\"]\nfor slot in [0, 2, 3]:\n    last = len(lamps) - 1\n    valid = 0 <= slot < last\n    print(\"ON\" if valid else \"OFF\")",
+    "actual": "ON\nOFF\nOFF",
+    "expected": "ON\nON\nOFF",
+    "investigate": "Print slot and last before each comparison. Which two quantities match in the failed trial?",
+    "diagnosis": "For slot 2 the last legal index is also 2. The strict test excluded it. Include equality with the last legal index or compare strictly with the length.",
+    "fixed": "lamps = [\"A\", \"B\", \"C\"]\nfor slot in [0, 2, 3]:\n    last = len(lamps) - 1\n    valid = 0 <= slot <= last\n    print(\"ON\" if valid else \"OFF\")",
+    "regression": "Try a panel with just A and probes −1, 0 and 1. Expect OFF, ON, OFF."
+  },
+  {
+    "title": "The alarm rings twice",
+    "report": "A display lists the PID of each guest due at or before the current boundary, once per guest. A guest can have one alarm. A negative time means none. At boundaries 4 and 5 each PID should appear only on its first eligible scan.",
+    "broken": "alarms = [4, 5]\nfor now in [4, 5]:\n    due = []\n    for p, alarm in enumerate(alarms):\n        if 0 <= alarm <= now:\n            due.append(p)\n            alarm = -1\n    print(due)",
+    "actual": "[0]\n[0, 1]",
+    "expected": "[0]\n[1]",
+    "investigate": "Print the alarms list immediately after the first scan. Has the value at index zero changed?",
+    "diagnosis": "The loop binds alarm to a number. Reassigning the local name leaves 4 in the list. Clearing the indexed slot removes that deadline from future scans.",
+    "fixed": "alarms = [4, 5]\nfor now in [4, 5]:\n    due = []\n    for p, alarm in enumerate(alarms):\n        if 0 <= alarm <= now:\n            due.append(p)\n            alarms[p] = -1\n    print(due)",
+    "regression": "Use alarms 4 and 4 at the same boundaries. Both wake at 4. The next result is an empty list."
+  },
+  {
+    "title": "Private pages move together",
+    "report": "Two guests start with two unassigned pages each. A loader assigns page 0 of PID 0 to frame 3. It prints one mapping per PID. Only the first guest should see a frame.",
+    "broken": "tables = [[-1, -1]] * 2\ntables[0][0] = 3\nfor row in tables:\n    print(row[0])",
+    "actual": "3\n3",
+    "expected": "3\n-1",
+    "investigate": "Before assigning the frame, print `tables[0] is tables[1]`. Compare that result to testing equality with `==`.",
+    "diagnosis": "The two rows compare equal and are the same mutable object. List repetition copied a reference. Build each row separately so equality of contents can hold without shared storage.",
+    "fixed": "tables = [[-1, -1] for _ in range(2)]\ntables[0][0] = 3\nfor row in tables:\n    print(row[0])",
+    "regression": "Switch the assignment to `tables[1][0] = 0`. The rows should print −1 then 0."
+  },
+  {
+    "title": "A ticket repeats",
+    "report": "A clerk advances past each stored byte. At the end the position must remain unchanged. This scanner reads three stored tickets and reports its position after each read.",
+    "broken": "data = [2, 0, 8]\nposition = 0\nfor _ in range(3):\n    value = data[position] if position < len(data) else 0\n    if value:\n        position += 1\n    print(position)",
+    "actual": "1\n1\n1",
+    "expected": "1\n2\n3",
+    "investigate": "Trace value and position on the second attempt. Did the lookup occur inside the file?",
+    "diagnosis": "The zero at offset 1 is actual data. Using the byte as a condition prevents the advance and repeats that byte forever on later reads. Check the position against length instead.",
+    "fixed": "data = [2, 0, 8]\nposition = 0\nfor _ in range(3):\n    value = data[position] if position < len(data) else 0\n    if position < len(data):\n        position += 1\n    print(position)",
+    "regression": "Use a single stored zero and keep all three attempts. The position should print 1 three times."
+  },
+  {
+    "title": "The longest wait",
+    "report": "Each successful send should wake the oldest waiting reader. Readers enter a waiting room in the listed order. Two independent trials each supply one new byte.",
+    "broken": "for waiting in [[3], [2, 1, 0]]:\n    next_pid = waiting.pop()\n    print(next_pid)",
+    "actual": "3\n0",
+    "expected": "3\n2",
+    "investigate": "Print waiting before and after the removal. Does it lose its first entry or its last?",
+    "diagnosis": "An unqualified list pop removes the newest entry. A queue removes the oldest. A singleton hides this difference because both ends refer to one guest.",
+    "fixed": "for waiting in [[3], [2, 1, 0]]:\n    next_pid = waiting.pop(0)\n    print(next_pid)",
+    "regression": "Use trials [1, 3] and [3, 1]. They should wake 1 then 3, independent of PID order."
+  },
+  {
+    "title": "An extra switch",
+    "report": "A timing report counts direct changes between adjacent real PIDs. An idle marker of −1 breaks adjacency. The analysis works on a busy trace but overcounts a quieter one.",
+    "broken": "for trace in [[0, 1], [0, -1, 1]]:\n    last = -1\n    changes = 0\n    for p in trace:\n        if p == -1:\n            continue\n        if last >= 0 and p != last:\n            changes += 1\n        last = p\n    print(changes)",
+    "actual": "1\n1",
+    "expected": "1\n0",
+    "investigate": "Print the previous PID as each tick begins. Which value survives the idle tick? Should it count as an immediate neighbor?",
+    "diagnosis": "The early continue keeps PID 0 in last when PID 1 starts. The algorithm must remember the immediately preceding tick, including an idle marker. Resetting last on idle fixes adjacency.",
+    "fixed": "for trace in [[0, 1], [0, -1, 1]]:\n    last = -1\n    changes = 0\n    for p in trace:\n        if p == -1:\n            last = -1\n            continue\n        if last >= 0 and p != last:\n            changes += 1\n        last = p\n    print(changes)",
+    "regression": "Try [2, −1, −1, 1, 0] and [1, 1, 1]. Only 1 to 0 is a direct switch. Expect 1 and 0."
+  }
+]

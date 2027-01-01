@@ -2,6 +2,24 @@
 const CourseCheck = (() => {
   const done = CourseProgress.done;
 
+  // Clone the same illustrations into the lesson and the browsable course guide.
+  const pictures = () => document.getElementById('lesson-figures')?.content;
+  function figure(n) {
+    return pictures()?.querySelector('[data-lesson="' + n + '"]')?.outerHTML || '';
+  }
+
+  function guide() {
+    const items = Array.from(pictures()?.children || []);
+    if (!items.length) return '';
+    const links = items.map((item) => {
+      const n = item.dataset.lesson;
+      return `<details><summary>${n} · ${item.querySelector('h3').innerHTML}</summary>
+        ${item.outerHTML}<a href="#${n}" class="link">Open lesson ${n} →</a></details>`;
+    });
+    return `<details class="fold illustrated-guide"><summary>Illustrated guide · ${items.length} diagrams</summary>
+      <p>Choose a diagram and try the question underneath it.</p>${links.join('')}</details>`;
+  }
+
   function workspace(course, number) {
     const project = course !== 'ccc' && course !== 'lab';
     const root = course === 'lab' ? 'token-lab' : course;
@@ -112,6 +130,9 @@ const CourseCheck = (() => {
     }
     const kitCommand = {
       arcade: 'node run.js ' + number,
+      ml: 'python3 run.py ' + number,
+      os: 'python3 run.py ' + number,
+      language: 'python3 run.py ' + number,
       database: 'python3 run.py ' + number,
       emulator: number === 30 && 'python3 replay.py',
       compiler: number === 30 && 'python3 chalk.py run',
@@ -221,5 +242,5 @@ const CourseCheck = (() => {
       return finish();
     };
   }
-  return { done, mount, correct, workspace };
+  return { done, mount, correct, workspace, figure, guide };
 })();

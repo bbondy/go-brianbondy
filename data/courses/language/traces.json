@@ -1,0 +1,490 @@
+[
+  {
+    "lesson": 5,
+    "title": "Two kinds of runs",
+    "intro": "The input is `42p9 5`. Cursor counts consumed characters and Tokens counts completed tokens. Each line consumes one run or skips one blank. Predict the state after that line.",
+    "listing": [
+      "Read the maximal digit run",
+      "Read the maximal name",
+      "Skip one space",
+      "Read the next digit run"
+    ],
+    "labels": [
+      "Cursor",
+      "Tokens"
+    ],
+    "initial": [
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "At which index does the first run stop?",
+        "focus": 0,
+        "values": [
+          "2",
+          "1"
+        ],
+        "explain": "The digits 4 and 2 form one number. The letter p at index two starts a new run."
+      },
+      {
+        "line": 2,
+        "prompt": "How far has the cursor advanced now?",
+        "focus": 0,
+        "values": [
+          "4",
+          "2"
+        ],
+        "explain": "The digit 9 can continue a name that began with p. The next character is a space."
+      },
+      {
+        "line": 3,
+        "prompt": "How many tokens have been emitted after the blank?",
+        "focus": 1,
+        "values": [
+          "5",
+          "2"
+        ],
+        "explain": "The cursor moves one step but the whitespace contributes nothing."
+      },
+      {
+        "line": 4,
+        "prompt": "How many tokens did the scanner emit in total?",
+        "focus": 1,
+        "values": [
+          "6",
+          "3"
+        ],
+        "explain": "The final digit 5 forms a new number after the space."
+      }
+    ],
+    "experiment": "Delete the space between p9 and 5. Which step now reaches the end?",
+    "answer": "Step two consumes the whole name p95. Cursor five marks the end, with two tokens emitted."
+  },
+  {
+    "lesson": 9,
+    "title": "A chain with a hidden exit",
+    "intro": "One pass examines the three rules in the order shown. Each uppercase name starts unmarked. A 1 means that the symbol is known nullable. Add a mark only when its right side can already vanish. Repeat passes until stable.",
+    "listing": [
+      "J → K L",
+      "K → L",
+      "L → ε"
+    ],
+    "labels": [
+      "J",
+      "K",
+      "L"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Can J be marked yet?",
+        "focus": 0,
+        "values": [
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "Neither child has evidence."
+      },
+      {
+        "line": 2,
+        "prompt": "Is K known nullable now?",
+        "focus": 1,
+        "values": [
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "L still lacks a mark at this point in the sweep."
+      },
+      {
+        "line": 3,
+        "prompt": "What mark does the empty rule give L?",
+        "focus": 2,
+        "values": [
+          "0",
+          "0",
+          "1"
+        ],
+        "explain": "An empty sequence requires no other proof."
+      },
+      {
+        "line": 1,
+        "prompt": "At the start of pass two, can J vanish?",
+        "focus": 0,
+        "values": [
+          "0",
+          "0",
+          "1"
+        ],
+        "explain": "Only L is marked. The sequence also needs K."
+      },
+      {
+        "line": 2,
+        "prompt": "What is K after using its dependency?",
+        "focus": 1,
+        "values": [
+          "0",
+          "1",
+          "1"
+        ],
+        "explain": "L now has an empty derivation, so K can use it."
+      },
+      {
+        "line": 3,
+        "prompt": "Does L keep its mark?",
+        "focus": 2,
+        "values": [
+          "0",
+          "1",
+          "1"
+        ],
+        "explain": "Applying the same rule cannot delete the existing proof."
+      },
+      {
+        "line": 1,
+        "prompt": "At the start of pass three, what happens to J?",
+        "focus": 0,
+        "values": [
+          "1",
+          "1",
+          "1"
+        ],
+        "explain": "Both children can vanish. No further mark can be added."
+      }
+    ],
+    "experiment": "Process L, then K, then J in each pass. How soon are all three marked?",
+    "answer": "The first pass supplies evidence in dependency order. A second pass can confirm stability."
+  },
+  {
+    "lesson": 14,
+    "title": "Consume or expand?",
+    "intro": "Parse `g` using R → g H and H → ε when lookahead is $. Top is the last stack symbol. Size includes the bottom marker $. Read counts consumed input tokens. Enter a dash for an empty stack.",
+    "listing": [
+      "Expand R as g H",
+      "Read g",
+      "Expand H as ε",
+      "Accept at $"
+    ],
+    "labels": [
+      "Top",
+      "Size",
+      "Read"
+    ],
+    "initial": [
+      "R",
+      "2",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What becomes the top symbol?",
+        "focus": 0,
+        "values": [
+          "g",
+          "3",
+          "0"
+        ],
+        "explain": "Push H and then g above the existing end marker."
+      },
+      {
+        "line": 2,
+        "prompt": "How many tokens have actually been consumed?",
+        "focus": 2,
+        "values": [
+          "H",
+          "2",
+          "1"
+        ],
+        "explain": "Matching g advances to the end marker. H remains pending."
+      },
+      {
+        "line": 3,
+        "prompt": "How many stack entries remain after H disappears?",
+        "focus": 1,
+        "values": [
+          "$",
+          "1",
+          "1"
+        ],
+        "explain": "The empty production pops H without reading the end marker."
+      },
+      {
+        "line": 4,
+        "prompt": "How many real input tokens have been read after acceptance?",
+        "focus": 2,
+        "values": [
+          "-",
+          "0",
+          "1"
+        ],
+        "explain": "Acceptance discharges the sentinel. It was never part of the input."
+      }
+    ],
+    "experiment": "Append a second g without changing the grammar. Which step would fail?",
+    "answer": "Step three sees g instead of $. H has no production for g, so recognition fails at token index one."
+  },
+  {
+    "lesson": 18,
+    "title": "Two signs at one level",
+    "intro": "Evaluate `18 - 5 + 4 - 2` with a left fold. The first number seeds the accumulator. Used counts operands already folded into that number. Pending counts signs still waiting.",
+    "listing": [
+      "Seed with 18",
+      "Subtract 5",
+      "Add 4",
+      "Subtract 2"
+    ],
+    "labels": [
+      "Value",
+      "Used",
+      "Pending"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "3"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many operands are represented by the seed?",
+        "focus": 1,
+        "values": [
+          "18",
+          "1",
+          "3"
+        ],
+        "explain": "The initial number is an operand even before any sign has run."
+      },
+      {
+        "line": 2,
+        "prompt": "What is the first partial result?",
+        "focus": 0,
+        "values": [
+          "13",
+          "2",
+          "2"
+        ],
+        "explain": "The first subtraction uses 18 as its left operand."
+      },
+      {
+        "line": 3,
+        "prompt": "How many signs are still pending?",
+        "focus": 2,
+        "values": [
+          "17",
+          "3",
+          "1"
+        ],
+        "explain": "Adding four consumes the second sign and leaves only the final subtraction."
+      },
+      {
+        "line": 4,
+        "prompt": "What value is returned?",
+        "focus": 0,
+        "values": [
+          "15",
+          "4",
+          "0"
+        ],
+        "explain": "The final left child has value 17. Subtracting two gives 15."
+      }
+    ],
+    "experiment": "Insert parentheses around 5 + 4. What does the resulting expression return?",
+    "answer": "The sum inside the parentheses gives nine. The outer fold subtracts nine and then two from eighteen, leaving seven."
+  },
+  {
+    "lesson": 25,
+    "title": "An inner room",
+    "intro": "Trace `let x = 7 in (let x = x - 2 in x) * x`. Visible is the current x. Saved holds the completed left result once it exists. Use a dash when a value is missing.",
+    "listing": [
+      "Bind outer x",
+      "Read x in the inner initializer",
+      "Enter the inner body",
+      "Save its value and leave the inner scope",
+      "Read the right operand",
+      "Multiply and leave the outer scope"
+    ],
+    "labels": [
+      "Visible",
+      "Saved",
+      "Value"
+    ],
+    "initial": [
+      "-",
+      "-",
+      "-"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which x is visible now?",
+        "focus": 0,
+        "values": [
+          "7",
+          "-",
+          "7"
+        ],
+        "explain": "The outer initializer contributed seven."
+      },
+      {
+        "line": 2,
+        "prompt": "What does the inner initializer read?",
+        "focus": 2,
+        "values": [
+          "7",
+          "-",
+          "7"
+        ],
+        "explain": "The inner binding begins only with its body."
+      },
+      {
+        "line": 3,
+        "prompt": "After subtracting two, which x is visible?",
+        "focus": 0,
+        "values": [
+          "5",
+          "-",
+          "5"
+        ],
+        "explain": "The inner body sees the new five."
+      },
+      {
+        "line": 4,
+        "prompt": "Which x is visible after leaving the inner scope?",
+        "focus": 0,
+        "values": [
+          "7",
+          "5",
+          "5"
+        ],
+        "explain": "Saving the left result preserves five while restoring the outer environment."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the right operand?",
+        "focus": 2,
+        "values": [
+          "7",
+          "5",
+          "7"
+        ],
+        "explain": "The sibling reads the original binding."
+      },
+      {
+        "line": 6,
+        "prompt": "What value leaves the entire expression?",
+        "focus": 2,
+        "values": [
+          "-",
+          "5",
+          "35"
+        ],
+        "explain": "The operands are five and seven. There is no outer x left in scope."
+      }
+    ],
+    "experiment": "Change the inner initializer to x + 2 and keep all other syntax. Which operand changes?",
+    "answer": "Only the left operand changes. Nine times seven gives 63."
+  },
+  {
+    "lesson": 30,
+    "title": "Count visits across a call",
+    "intro": "Run `(fn t => t * t)(6)` with six units. Entering a node costs one. The body runs only on application. Reads counts lookups of t. Last is the value most recently returned, or a dash before the first return.",
+    "listing": [
+      "Enter application",
+      "Evaluate fn",
+      "Evaluate argument 6",
+      "Enter multiplication",
+      "Read first t",
+      "Read second t and finish the product"
+    ],
+    "labels": [
+      "Fuel",
+      "Reads",
+      "Last"
+    ],
+    "initial": [
+      "6",
+      "0",
+      "-"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What fuel remains after entering the call?",
+        "focus": 0,
+        "values": [
+          "5",
+          "0",
+          "-"
+        ],
+        "explain": "The application itself costs a unit before either child runs."
+      },
+      {
+        "line": 2,
+        "prompt": "How many units remain after creating the closure?",
+        "focus": 0,
+        "values": [
+          "4",
+          "0",
+          "fn"
+        ],
+        "explain": "The function node creates a value and postpones the body."
+      },
+      {
+        "line": 3,
+        "prompt": "What value is passed to t?",
+        "focus": 2,
+        "values": [
+          "3",
+          "0",
+          "6"
+        ],
+        "explain": "The literal evaluates in the caller before the body starts."
+      },
+      {
+        "line": 4,
+        "prompt": "How much fuel remains upon entering multiplication?",
+        "focus": 0,
+        "values": [
+          "2",
+          "0",
+          "6"
+        ],
+        "explain": "The body shares the remaining budget with the caller."
+      },
+      {
+        "line": 5,
+        "prompt": "How many lookups have completed?",
+        "focus": 1,
+        "values": [
+          "1",
+          "1",
+          "6"
+        ],
+        "explain": "The left name consumes another unit. The argument itself is already a value."
+      },
+      {
+        "line": 6,
+        "prompt": "What value comes back from the call?",
+        "focus": 2,
+        "values": [
+          "0",
+          "2",
+          "36"
+        ],
+        "explain": "The last unit pays for the second lookup. Returning and multiplying need no extra node visit."
+      }
+    ],
+    "experiment": "Reduce initial fuel by one. Which operation first fails?",
+    "answer": "The second lookup cannot be entered. The first one has already spent the final unit, and no product returns."
+  }
+]

@@ -1,0 +1,94 @@
+{
+  "unit": 6,
+  "title": "Audit every mapping",
+  "goal": "Check a stopped snapshot for impossible ownership and leaks.",
+  "sections": [
+    {
+      "title": "Write down what must always hold",
+      "body": "An invariant is a statement that should be true at every completed step. Harbor’s private memory policy has three. Every assigned frame exists, its owner is still live and nobody else owns it. Even two pages of the same guest may not share a frame. Such duplicate naming is called aliasing. Other systems can deliberately allow it."
+    },
+    {
+      "title": "Find the earliest broken claim",
+      "body": "A damaged table may contain several defects. A useful report must be repeatable. Read rows in PID order and entries in page order. Check range before ownership, and ownership before duplication, at the particular entry being visited. A later range error cannot hide an earlier leak. Never trust a corrupt frame number as an index.",
+      "code": "seen = set()\nfor item in [\"blue\", \"red\", \"blue\"]:\n    if item in seen:\n        print(\"repeat\", item)\n        break\n    seen.add(item)",
+      "caption": "The second blue value is where the duplication first becomes observable."
+    },
+    {
+      "title": "Catch the first corrupt boundary",
+      "body": "An audit can fail after a long run without telling you which operation caused it. Give the simulator progressively larger budgets and audit after each one. The first failure identifies a transition to inspect. A later exit may erase the broken mapping, so a clean final snapshot alone proves little about earlier boundaries.\n\nFor six physical frames, a reverse map with six owner slots is an alternative to a set. It can name the first owner as well as the process that made a duplicate claim. This is helpful in a diagnostic even though the graded return value only needs the second location."
+    }
+  ],
+  "task": "Implement `audit`. Scan by ascending PID then ascending page. Skip −1. At each other entry report RANGE for a frame outside 0 through frames−1, then LEAK for a terminal owner, then ALIAS for a previously encountered frame. Stop at the first error. RUN, SLEEP, SEND and RECV are live.",
+  "input": "One JSON array `[frames,tables,states]`. Use 1–6 frames, 1–4 tables of four integers −2 through frames+1 and one state per table. States are RUN, SLEEP, SEND, RECV, EXIT, FAULT, ADDR, FULL or IO.",
+  "output": "Print compact JSON. Return `[problem,pid,page]` or `[\"OK\",numberOfFreeFrames]`.",
+  "sample": {
+    "input": "[3,[[0,-1,1,-1],[-1,0,4,-1]],[\"SLEEP\",\"RUN\"]]",
+    "output": "[\"ALIAS\",1,1]",
+    "explanation": "PID 0 still owns both frames while asleep. Page 1 of PID 1 repeats frame 0 before the scan reaches the bad frame 4."
+  },
+  "starter": "def audit(frames, tables, states):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(audit(*args), separators=(\",\", \":\")))",
+  "hint": "Maintain only the valid claims already visited.",
+  "why": "The set contains exactly the unique, lawful claims of the scanned prefix. A passing scan therefore leaves the total count minus its size available for allocation.",
+  "solutions": [
+    {
+      "title": "Audit every mapping",
+      "note": "The reusable part begins at `def audit`. Keep the JSON adapter outside the kit module.",
+      "code": "def audit(frames, tables, states):\n    seen = set()\n    for pid, table in enumerate(tables):\n        for page, frame in enumerate(table):\n            if frame == -1:\n                continue\n            if not 0 <= frame < frames:\n                return [\"RANGE\", pid, page]\n            if states[pid] not in (\"RUN\", \"SLEEP\", \"SEND\", \"RECV\"):\n                return [\"LEAK\", pid, page]\n            if frame in seen:\n                return [\"ALIAS\", pid, page]\n            seen.add(frame)\n    return [\"OK\", frames - len(seen)]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(audit(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Run the audit before and after lesson 15. Deliberately omit one unmap and check which PID and page appear in the diagnostic.",
+  "cases": [
+    [
+      "[1,[[-1,-1,-1,-1]],[\"EXIT\"]]",
+      "[\"OK\",1]"
+    ],
+    [
+      "[1,[[0,0,-1,-1]],[\"RUN\"]]",
+      "[\"ALIAS\",0,1]"
+    ],
+    [
+      "[2,[[-2,-1,-1,-1]],[\"FAULT\"]]",
+      "[\"RANGE\",0,0]"
+    ],
+    [
+      "[2,[[0,-1,-1,-1],[0,-1,-1,-1]],[\"RUN\",\"IO\"]]",
+      "[\"LEAK\",1,0]"
+    ],
+    [
+      "[2,[[0,-1,-1,-1],[1,-1,-1,-1]],[\"RECV\",\"SEND\"]]",
+      "[\"OK\",0]"
+    ],
+    [
+      "[6,[[-1,-1,-1,-1],[-1,-1,-1,-1]],[\"SEND\",\"RECV\"]]",
+      "[\"OK\",6]"
+    ],
+    [
+      "[4,[[1,0,3,4]],[\"SLEEP\"]]",
+      "[\"RANGE\",0,3]"
+    ],
+    [
+      "[4,[[0,3,-1,-1],[1,-1,-1,1]],[\"ADDR\",\"SLEEP\"]]",
+      "[\"LEAK\",0,0]"
+    ],
+    [
+      "[5,[[5,-1,-1,-1]],[\"FAULT\"]]",
+      "[\"RANGE\",0,0]"
+    ],
+    [
+      "[2,[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],[\"RUN\",\"EXIT\",\"FULL\",\"RUN\"]]",
+      "[\"OK\",2]"
+    ],
+    [
+      "[3,[[0,-1,-1,-1],[-1,-1,-1,1],[2,-1,-1,-1]],[\"ADDR\",\"FAULT\",\"ADDR\"]]",
+      "[\"LEAK\",0,0]"
+    ],
+    [
+      "[1,[[0,2,-1,-1]],[\"FAULT\"]]",
+      "[\"LEAK\",0,0]"
+    ],
+    [
+      "[1,[[-1,-1,-1,1]],[\"EXIT\"]]",
+      "[\"RANGE\",0,3]"
+    ]
+  ]
+}

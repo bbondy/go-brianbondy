@@ -1,0 +1,68 @@
+[
+  {
+    "title": "The address of the second word",
+    "report": "A source editor underlines the second word on a line. Words are separated by spaces, and every space counts toward a zero-based character offset. The display works with one space. A writer aligns names in a column with several spaces and sees the underline drift.",
+    "broken": "def second(text):\n    words = text.split()\n    return len(words[0]) + 1\n\nfor text in [\"blue sky\", \"tan    sand\", \"cat cat\"]:\n    print(second(text))",
+    "actual": "5\n4\n4",
+    "expected": "5\n7\n4",
+    "investigate": "Print the two words and the raw character at the reported index on each line. Compare `tan sand` with `tan    sand`. Which information survives splitting?",
+    "diagnosis": "Both tan lines yield the same pair of words. The formula assumes a single separating character. In the longer line index four is still a space. Search the source after the first word. Starting that search after the first occurrence also handles repeated spellings.",
+    "fixed": "def second(text):\n    words = text.split()\n    return text.index(words[1], text.index(words[0]) + len(words[0]))\n\nfor text in [\"blue sky\", \"tan    sand\", \"cat cat\"]:\n    print(second(text))",
+    "regression": "Try `  fox  fox` with two leading and two internal spaces. The second fox starts at index seven."
+  },
+  {
+    "title": "The disappearing start symbol",
+    "report": "A grammar explorer tries to mark phrases that have a finite empty derivation. Each row pairs a left side with one right side. Lowercase tokens can never disappear. The first grammar vanishes. A new version with a required closing token is reported as empty too.",
+    "broken": "def vanishes(rules):\n    found = set()\n    for _ in rules:\n        for name, parts in rules:\n            if not parts or any(part in found for part in parts):\n                found.add(name)\n    return \"S\" in found\n\nfor last in [[], [\"end\"]]:\n    grammar = [(\"S\", [\"P\", \"Q\"]), (\"P\", []), (\"Q\", last)]\n    print(vanishes(grammar))",
+    "actual": "True\nTrue",
+    "expected": "True\nFalse",
+    "investigate": "Record the truth values for the two children of S on the second pass. If just one child disappears, which token remains?",
+    "diagnosis": "P is nullable in both grammars. In the second grammar Q always emits end. The test accepts a sequence if one member disappears. Every member must disappear together before the parent qualifies. Alternative productions still provide independent ways to qualify.",
+    "fixed": "def vanishes(rules):\n    found = set()\n    for _ in rules:\n        for name, parts in rules:\n            if not parts or all(part in found for part in parts):\n                found.add(name)\n    return \"S\" in found\n\nfor last in [[], [\"end\"]]:\n    grammar = [(\"S\", [\"P\", \"Q\"]), (\"P\", []), (\"Q\", last)]\n    print(vanishes(grammar))",
+    "regression": "Change the first production to `S → P Q P`. The same two trials must still print True then False."
+  },
+  {
+    "title": "An argument list eats a typo",
+    "report": "A mini-parser reads one id followed by zero or more comma-id pairs and a mandatory close marker. The input list includes the closing marker. The only legal token that selects an empty tail is close. Predict the first bad token index, or −1 for success.",
+    "broken": "def parse(tokens):\n    i = 1\n    while tokens[i] == \"comma\":\n        i += 1\n        if tokens[i] != \"id\":\n            return i\n        i += 1\n    return -1\n\nfor middle in [[], [\"comma\", \"id\"], [\"id\"]]:\n    print(parse([\"id\"] + middle + [\"close\"]))",
+    "actual": "-1\n-1\n-1",
+    "expected": "-1\n-1\n1",
+    "investigate": "Print the lookahead where the loop stops. The second and third cases both contain two names. Which token separates them?",
+    "diagnosis": "Stopping repetition merely proves the next token is not comma. It may be a misplaced id. The enclosing production still needs close. Testing that boundary reports the missing separator at the second name.",
+    "fixed": "def parse(tokens):\n    i = 1\n    while tokens[i] == \"comma\":\n        i += 1\n        if tokens[i] != \"id\":\n            return i\n        i += 1\n    return -1 if tokens[i] == \"close\" else i\n\nfor middle in [[], [\"comma\", \"id\"], [\"id\"]]:\n    print(parse([\"id\"] + middle + [\"close\"]))",
+    "regression": "Insert the middle tokens `comma id id`. The parser should stop at index three."
+  },
+  {
+    "title": "A row of rebates",
+    "report": "A receipt expression starts with a price. Each following number is a rebate to subtract in order. A tree rewrite seems harmless when a single rebate is present. Compare the tree and receipt when there are two.",
+    "broken": "def amount(items):\n    if len(items) == 1:\n        return items[0]\n    return items[0] - amount(items[1:])\n\nfor row in [[25, 4], [25, 4, 3], [25, 0, 5]]:\n    print(amount(row))",
+    "actual": "21\n24\n30",
+    "expected": "21\n18\n20",
+    "investigate": "Write down the two numbers subtracted by the outermost operation in the second trial. Does the final rebate shrink the total or reduce an earlier rebate?",
+    "diagnosis": "The outer subtraction becomes 25 minus the result of 4 minus 3. That refunds the last rebate. Recurse on the prefix so the final operation removes the last rebate from the total so far. An iterative fold avoids repeated slices for larger receipts.",
+    "fixed": "def amount(items):\n    if len(items) == 1:\n        return items[0]\n    return amount(items[:-1]) - items[-1]\n\nfor row in [[25, 4], [25, 4, 3], [25, 0, 5]]:\n    print(amount(row))",
+    "regression": "Try `[10,2,3,4]`. Subtracting in order must leave one."
+  },
+  {
+    "title": "A shadow reaches the next room",
+    "report": "Both rooms in a game begin with the same light settings. Entering a room with a local lamp overrides its brightness only inside that room. The narrator prints brightness inside and again after leaving.",
+    "broken": "def enter(settings, lamp):\n    local = settings\n    if lamp is not None:\n        local[\"light\"] = lamp\n    return local[\"light\"]\n\nfor lamp in [None, 0, 7]:\n    home = {\"light\": 4}\n    inside = enter(home, lamp)\n    print(inside, home[\"light\"])",
+    "actual": "4 4\n0 0\n7 7",
+    "expected": "4 4\n0 4\n7 4",
+    "investigate": "Temporarily print `local is settings` just before installing a lamp. Is the shared object safe as long as no one writes to it?",
+    "diagnosis": "The two names refer to the same dictionary. Each assignment through local overwrites home as well. Copy the mapping on entry so the outer view stays unchanged. A shallow copy works because the brightness values are immutable numbers.",
+    "fixed": "def enter(settings, lamp):\n    local = settings.copy()\n    if lamp is not None:\n        local[\"light\"] = lamp\n    return local[\"light\"]\n\nfor lamp in [None, 0, 7]:\n    home = {\"light\": 4}\n    inside = enter(home, lamp)\n    print(inside, home[\"light\"])",
+    "regression": "Set lamp to four and then nine using the same home object. The second visit reports 9 4 and the first reports 4 4."
+  },
+  {
+    "title": "Three different ticket prices",
+    "report": "A factory returns one price function per surcharge. Calling a returned function later must use the surcharge associated with its position at creation. A single discount works. Three fare zones seem to charge the same rate.",
+    "broken": "def tariffs(charges):\n    methods = []\n    for fee in charges:\n        def price(base):\n            return base + fee\n        methods.append(price)\n    return methods\n\nfor rates in [[2], [1, 4, 7]]:\n    print(*(f(10) for f in tariffs(rates)))",
+    "actual": "12\n17 17 17",
+    "expected": "12\n11 14 17",
+    "investigate": "Call the newest function inside the loop, then call every function after the loop. At which moment does the first function’s answer change?",
+    "diagnosis": "Python’s loop reuses a binding for fee. Each closure reads that same binding at call time. A default argument is evaluated at definition time, so the repaired functions each store one surcharge. A separate factory call per rate would also give each its own binding.",
+    "fixed": "def tariffs(charges):\n    methods = []\n    for fee in charges:\n        def price(base, fee=fee):\n            return base + fee\n        methods.append(price)\n    return methods\n\nfor rates in [[2], [1, 4, 7]]:\n    print(*(f(10) for f in tariffs(rates)))",
+    "regression": "Try rates 3, 0 and 3 with base five. The results should be 8, 5 and 8."
+  }
+]

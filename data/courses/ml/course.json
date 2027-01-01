@@ -1,0 +1,84 @@
+{
+  "title": "Machine Learning",
+  "intro": "How many bikes should be ready tomorrow? Learn to make a prediction, measure the miss and decide whether a more complicated model earns its keep. Build a small machine learning toolkit from first principles and run a complete forecast trial on unseen days.",
+  "prerequisites": "Bring loops, lists, functions and ordinary arithmetic. We develop the needed algebra, probability and derivatives along the way. Use any language for the checked exercises. The project uses Python 3.9 or later with only its standard library.",
+  "language": "Python 3",
+  "command": "python3 solution.py",
+  "setup": "Save a starter as `solution.py` and replace the function body. Run `python3 solution.py`, paste the sample array on one line and press Enter. On Windows try `py -3 solution.py`. Print only the requested compact JSON value. Keep integer results as integers and omit spaces. One final newline is fine.\n\nFor a file named `case.txt`, use `python3 solution.py < case.txt` in a Unix shell or `Get-Content case.txt | py -3 solution.py` in PowerShell.",
+  "project": "Build Dockside, a local experiment with a bike-share forecast. Each lesson contributes a Python function. Each unit ends with a runnable investigation. You will compare models, freeze a decision and open a test block. The kit includes a synthetic log, one-step checks and a guide to reporting your results.",
+  "lab": "Forecast lab",
+  "kit": "Extract the kit and open README.md. Work in `rules.py` and test a function with `python3 run.py 1`. Run `python3 milestone.py 1` after the first five lessons. Finish with `python3 milestone.py 8` and `python3 dockside.py`.",
+  "units": [
+    {
+      "title": "Build a forecast table",
+      "goal": "Turn rental counts into dated examples, reserve later days and fit a baseline under a declared loss.",
+      "review": "Compare a fixed count with yesterday’s count. Which would look better if a single truck shortage were especially costly?"
+    },
+    {
+      "title": "Fit and optimize a line",
+      "goal": "Move from weighted features to exact least squares, gradients and ridge regularization.",
+      "review": "Fit rising counts against a temperature index. Change one rare extreme. Compare the effect on ordinary and penalized slopes."
+    },
+    {
+      "title": "Decide when to send a truck",
+      "goal": "Model event probabilities, train a classifier and choose an operating point from validation costs.",
+      "review": "A manager doubles the cost of missed calls. Which quantities must you recompute? Test whether the selected policy dispatches more often."
+    },
+    {
+      "title": "Rehearse deployment",
+      "goal": "Audit group overlap, scale features, vote among neighbours and design a rolling evaluation.",
+      "review": "Test the claim that your forecast works at a new depot. Explain why a time split alone could overstate performance."
+    },
+    {
+      "title": "Learn branching rules",
+      "goal": "Grow trees, aggregate their votes and fit a sequence of regression corrections.",
+      "review": "Create a busy middle interval. Compare a stump with a two-level tree. Identify a day where the second question changes the action."
+    },
+    {
+      "title": "Discover station profiles",
+      "goal": "Assign observations to clusters, update centres and audit inertia across starts.",
+      "review": "Run two initializations. Compare scores and actual membership. What evidence would convince you that the groups deserve distinct policies?"
+    },
+    {
+      "title": "Train a neural network",
+      "goal": "Build nonlinear features and a probability layer. Trace gradients back through a two-weight network and update both weights.",
+      "review": "Test your backward pass by perturbing one weight. Explain what happens at a hinge and why a high loss can coexist with zero gradients."
+    },
+    {
+      "title": "Run the Dockside trial",
+      "goal": "Audit publication times, compare four forecasts, refit the winning model and report its test errors by weather.",
+      "review": "Keep your validation record and the result of one sealed trial. State a failure mode and the new data needed to investigate it."
+    }
+  ],
+  "guide": [
+    {
+      "title": "A forecast has a timestamp",
+      "body": "Dockside is a fictional bike-share depot. Its synthetic counts let you inspect every decision. The target is completed daily rentals. At issue time the last completed day and today’s forecast rain flag are known. Actual rain and today’s count arrive later. Each morning can use yesterday’s observed count, even while the fitted parameters stay frozen. This is a rolling one-day task. A week of forecasts issued together would need a different feature table.",
+      "code": "last close → forecast issued → rentals observed → error recorded"
+    },
+    {
+      "title": "Read a row and a formula",
+      "body": "A scalar is one number, a vector is an ordered list and a matrix is a rectangular table. A feature column describes an input. A target column stores the answer you want the model to predict. Use n for the number of observations. A summation sign asks you to add a term over rows. Dividing the sum by n gives its mean. A superscript ² means multiply the quantity by itself.",
+      "code": "x = [2, 4, 9]\nmean = sum(x) / len(x)\nprint(sum(x), mean)\nprint(sum((v - mean)**2 for v in x))",
+      "caption": "The total is 15, the mean 5 and the sum of squares about that mean is 26."
+    },
+    {
+      "title": "Work in Python or another language",
+      "body": "Every input is an array of arguments. For example, an outer array containing one list passes the entire inner list as the first argument. Python’s star operator unpacks just the outer layer. The starter reads one line and prints the returned result. Keep the key mathematical choices in the function. The kit calls that same function without any terminal input.",
+      "code": "import json\nprint(json.dumps([[1, 3], [3, 2]], separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Round exactly once",
+      "body": "Where a lesson asks for nearest integer with higher ties, −1.5 goes to −1 and 1.5 goes to 2. For an exact ratio a/b with b positive, use floor division on (2a+b)/(2b). Some languages truncate negatives toward zero, so check a negative example. Python’s Fraction from the standard library keeps exact values through short training runs. Its constructor takes numerator and denominator. Convert the final result to the requested integer before JSON encoding.",
+      "code": "from fractions import Fraction\nimport math\nprint(math.floor(Fraction(-3, 2) + Fraction(1, 2)))"
+    },
+    {
+      "title": "Use Forecast lab",
+      "body": "Inspect a model card and move the day slider. Change a count or rain flag to create your own training history. Try the festival scenario to explore a shift at deployment. Compare the pattern of validation errors before opening the test block. Which method does best on dry days? Which method misses a sudden change? Changing settings afterwards starts an exploratory rerun on familiar data. Save your first result separately."
+    },
+    {
+      "title": "Distinguish fitting from evaluation",
+      "body": "Choose model settings on validation, refit the chosen method on training and validation together and use test once to measure it. In an actual deployment keep the frozen feature rules, fitted parameters, data version and forecast timestamps. Track misses after outcomes arrive. If the system changes, evaluate against a fresh future block. A low rental error does not by itself prove you improved access to bikes."
+    }
+  ]
+}

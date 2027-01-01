@@ -1,0 +1,103 @@
+{
+  "unit": 2,
+  "title": "Launch a row of processes",
+  "goal": "Give each guest private registers and a place in a shared run queue.",
+  "sections": [
+    {
+      "title": "Same program, different progress",
+      "body": "A program is a list of instructions. A process is one execution of that list with its own changing state. Two ferries may run the same boarding counter yet hold different totals. To switch between them, save the outgoing PC and accumulator together as a context, then restore the incoming pair. Harbor keeps the contexts in PID order."
+    },
+    {
+      "title": "An empty slot still has a number",
+      "body": "A table may have holes. Keeping the slot at its original index means the scheduler can use the PID directly. A separate ready queue lists runnable PIDs in dispatch order. Use a fresh pair per slot. In Python, repeating a list of mutable lists duplicates references, so editing one pair could silently change every guest.",
+      "code": "bad = [[0]] * 2\ngood = [[0] for _ in range(2)]\nbad[0][0] = good[0][0] = 7\nprint(bad, good)",
+      "caption": "Only the second construction leaves the other counter at zero."
+    },
+    {
+      "title": "A switch preserves the next instruction",
+      "body": "Suppose two copies of a counter start at slot 0. The first has executed SET 4 and the second has yet to run. A single shared PC would wrongly send the second copy to slot 1. Write the PID at the left of each saved pair and read the row of the chosen guest just before fetching.\n\nThe ready queue stores small identifiers precisely because the contexts themselves can grow. The later page table and file cursor will attach to the same PID.",
+      "table": [
+        [
+          "PID",
+          "Saved PC",
+          "Saved byte"
+        ],
+        [
+          "0",
+          "1",
+          "4"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ]
+      ]
+    }
+  ],
+  "task": "Implement `launch`. Make one context `[entry,0]` for each entry address, including unused slots marked −1. Queue just the active PIDs in ascending order.",
+  "input": "One JSON array `[entries]`. Supply 1–4 integers from −1 through 31.",
+  "output": "Print compact JSON. Return `[contexts,ready]`.",
+  "sample": {
+    "input": "[[5,-1,0]]",
+    "output": "[[[5,0],[-1,0],[0,0]],[0,2]]",
+    "explanation": "PID 1 has no program. The last entry still belongs to PID 2. Its PC of zero is valid."
+  },
+  "starter": "def launch(entries):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(launch(*args), separators=(\",\", \":\")))",
+  "hint": "Use enumerate to keep each original slot number.",
+  "why": "Queues can change while the table stays indexed by PID. Skipping a context would move every later pair one slot too early.",
+  "solutions": [
+    {
+      "title": "Launch a row of processes",
+      "note": "The reusable part begins at `def launch`. Keep the JSON adapter outside the kit module.",
+      "code": "def launch(entries):\n    contexts, ready = [], []\n    for pid, entry in enumerate(entries):\n        contexts.append([entry, 0])\n        if entry >= 0:\n            ready.append(pid)\n    return [contexts, ready]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(launch(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Change one accumulator in the returned contexts. Check the other guests still have zero and the queue has not moved.",
+  "cases": [
+    [
+      "[[-1]]",
+      "[[[-1,0]],[]]"
+    ],
+    [
+      "[[0]]",
+      "[[[0,0]],[0]]"
+    ],
+    [
+      "[[31,-1,-1,31]]",
+      "[[[31,0],[-1,0],[-1,0],[31,0]],[0,3]]"
+    ],
+    [
+      "[[-1,-1,0,-1]]",
+      "[[[-1,0],[-1,0],[0,0],[-1,0]],[2]]"
+    ],
+    [
+      "[[24,23]]",
+      "[[[24,0],[23,0]],[0,1]]"
+    ],
+    [
+      "[[17,25,30]]",
+      "[[[17,0],[25,0],[30,0]],[0,1,2]]"
+    ],
+    [
+      "[[20,2]]",
+      "[[[20,0],[2,0]],[0,1]]"
+    ],
+    [
+      "[[5,28,13]]",
+      "[[[5,0],[28,0],[13,0]],[0,1,2]]"
+    ],
+    [
+      "[[6,17,7]]",
+      "[[[6,0],[17,0],[7,0]],[0,1,2]]"
+    ],
+    [
+      "[[16,14]]",
+      "[[[16,0],[14,0]],[0,1]]"
+    ],
+    [
+      "[[10]]",
+      "[[[10,0]],[0]]"
+    ]
+  ]
+}

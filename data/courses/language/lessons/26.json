@@ -1,0 +1,117 @@
+{
+  "unit": 6,
+  "title": "Capture a definition environment",
+  "goal": "Keep exactly the visible bindings a function may need later.",
+  "sections": [
+    {
+      "title": "A function outlives its creator",
+      "body": "Evaluate `let make = fn x => fn y => x + y in make(7)`. The result still needs x after the call that supplied seven has returned. A closure pairs code with a definition environment so a later application can recover that seven. Two calls to make can share the same syntax while retaining different values.\n\nSprig uses lexical scope. An occurrence finds its binding by the nesting of the program where the function was written. Dynamic scope would search the caller’s active bindings instead. These policies disagree when a caller happens to use the same spelling as a captured variable. A good test deliberately creates that disagreement."
+    },
+    {
+      "title": "Choose the smallest snapshot",
+      "body": "Keeping the entire definition environment is simple. For immutable values it is also possible to keep only bindings for free names. Each spelling requires just its nearest visible entry. A missing name remains missing. Capturing must not fail just because an unused branch mentions an unbound name.",
+      "code": "needed = {\"map\", \"hat\"}\nbags = [\"hat\", \"cup\", \"map\", \"hat\"]\nprint([v for v in bags if v in needed])",
+      "caption": "Filtering by membership still includes two hats. Determine which occurrence is visible before restoring source order."
+    },
+    {
+      "title": "One body, two remembered values",
+      "body": "A closure’s identity cannot be determined from its syntax alone. Calling a maker twice can create two functions whose body is the very same subtree. They may still give different answers on the same input. A cache indexed only by body and argument would confuse these calls.\n\nTry the program below in Sprig studio. During each maker call write down the binding of k. At the final addition, trace the two applications separately. Each one supplies the argument three, so the difference between the answers comes entirely from the definition environments.",
+      "caption": "The left call returns six. The right returns fifteen. The sum is 21. Swapping the two calls preserves that sum, but a cache keyed only by syntax and argument might return twelve in one order and thirty in the other.",
+      "table": [
+        [
+          "Program fragment",
+          "Binding created"
+        ],
+        [
+          "let scale = fn k => fn n => k * n in",
+          "scale is the maker"
+        ],
+        [
+          "let twice = scale(2) in",
+          "twice remembers k = 2"
+        ],
+        [
+          "let five = scale(5) in",
+          "five remembers k = 5"
+        ],
+        [
+          "twice(3) + five(3)",
+          "Two fresh n bindings"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `capture`. Capture the newest visible binding of each requested name. Drop missing names and preserve the original relative order of retained pairs. Do not reorder according to the request list.",
+  "input": "One JSON array `[env,names]`. Bindings are [name,value] pairs. Names are lowercase ASCII words of length 1–10. Values are integers from −1000 to 1000 or booleans. Up to 30 bindings and up to 30 distinct requested names.",
+  "output": "Print the filtered list of pairs, oldest retained entry first. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[[\"p\",5],[\"q\",12],[\"p\",30]],[\"y\",\"q\",\"p\"]]",
+    "output": "[[\"q\",12],[\"p\",30]]",
+    "explanation": "The older p is hidden. The surviving q precedes the final p. The request for y has no match."
+  },
+  "starter": "def capture(env, names):\n    raise NotImplementedError(\"Install capture from lesson 26.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = capture(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Search backward and remove a request once it is fulfilled. Which order does that produce?",
+  "why": "Walking backward sees the newest candidate first. Removing its name stops all older bindings from surviving. Reversing the retained pairs restores the original order. Immutable bindings make it safe to share their values.",
+  "solutions": [
+    {
+      "title": "Prune a snapshot",
+      "code": "def capture(env, names):\n    wanted = set(names)\n    saved = []\n    for name, value in reversed(env):\n        if name in wanted:\n            saved.append([name, value])\n            wanted.remove(name)\n    return saved[::-1]\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = capture(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "The set of names still wanted shrinks during the backward pass. Only surviving entries need to be reversed."
+    }
+  ],
+  "build": "Install `capture` in `rules.py`. Try a maker returning a function that adds its argument to x. Bind x to 100 outside the returned function and verify that a captured seven still wins.",
+  "cases": [
+    [
+      "[[[\"y\",2],[\"z\",9],[\"y\",17]],[]]",
+      "[]"
+    ],
+    [
+      "[[[\"m\",9],[\"q\",4],[\"m\",16]],[\"q\"]]",
+      "[[\"q\",4]]"
+    ],
+    [
+      "[[[\"a\",12],[\"z\",27],[\"a\",6]],[\"y\",\"z\"]]",
+      "[[\"z\",27]]"
+    ],
+    [
+      "[[[\"p\",24],[\"m\",13],[\"p\",16]],[]]",
+      "[]"
+    ],
+    [
+      "[[[\"q\",26],[\"x\",23],[\"q\",27]],[\"m\"]]",
+      "[]"
+    ],
+    [
+      "[[[\"b\",2],[\"p\",1],[\"b\",5]],[\"m\",\"p\"]]",
+      "[[\"p\",1]]"
+    ],
+    [
+      "[[[\"x\",21],[\"b\",2],[\"x\",3]],[\"p\",\"x\",\"b\"]]",
+      "[[\"b\",2],[\"x\",3]]"
+    ],
+    [
+      "[[[\"p\",5],[\"m\",7],[\"p\",23]],[]]",
+      "[]"
+    ],
+    [
+      "[[[\"z\",9],[\"q\",5],[\"z\",6]],[\"m\"]]",
+      "[]"
+    ],
+    [
+      "[[[\"a\",19],[\"p\",1],[\"a\",7]],[\"p\",\"y\"]]",
+      "[[\"p\",1]]"
+    ],
+    [
+      "[[[\"z\",28],[\"y\",30],[\"z\",25]],[\"y\",\"q\",\"z\"]]",
+      "[[\"y\",30],[\"z\",25]]"
+    ],
+    [
+      "[[],[\"x\"]]",
+      "[]"
+    ],
+    [
+      "[[[\"x\",false],[\"x\",0]],[\"x\"]]",
+      "[[\"x\",0]]"
+    ]
+  ]
+}

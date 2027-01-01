@@ -1,0 +1,110 @@
+{
+  "title": "Seal a forecast and open the holdout",
+  "goal": "Select, refit and evaluate a complete deployment trial.",
+  "unit": 8,
+  "sections": [
+    {
+      "title": "Lock the decision before the last block",
+      "body": "Your final rehearsal has three chronological blocks. Fit all candidates on training and pick one by validation. Freeze the winning model ID, its penalty, the rounding rule and the feature definitions. Refit just that model using training plus validation. Then issue predictions on the untouched test block and compute its error once.\n\nRefitting can change estimates because you now have more historical observations. The model ID cannot change in response to the test score. Keep every test forecast tied to its issue time. A future outcome may supply a later lag once observed, but no test target may enter the fitted statistics."
+    },
+    {
+      "title": "Publish a reproducible result",
+      "body": "A useful model report states the prediction deadline, target, sample sizes, baseline, final errors and failure slices. Include a limitation that matters to the actual decision. Here rentals can understate demand during stockouts. A model that improves error on rentals could still leave customers waiting.\n\nImagine a constant model trained on 4 and 8. It predicts 6. A validation observation of 12 lifts its refitted prediction to 8. Using 6 throughout the final trial would test a different deployment procedure. Changing the test outcome must affect scoring alone when all features remain fixed.",
+      "code": "history = [4, 8]\nvalid = [12]\nfrozen = sum(history + valid) / len(history + valid)\nfor test_value in [5, 10]:\n    print(frozen, abs(test_value - frozen))",
+      "caption": "The forecast stays at 8. Only the loss changes, from 3 to 2. This is a useful automated check against accidental target leakage."
+    },
+    {
+      "title": "Plan what happens after launch",
+      "body": "A dispatcher can use a forecast only if the inputs arrive, a truck can still be moved and the eventual result can be measured. Separate a model’s numerical performance from the impact of acting on it. More bikes at a depot can increase observed rentals simply because fewer customers give up.\n\nWrite one fallback for a missing feature and one monitoring rule. Log forecasts with their issue time, predicted count, feature version and model ID. Once labels arrive, append the outcomes and compare the running miss against the prespecified baseline on exactly the same days. Preserve the original trial report even when a later model replaces it.",
+      "table": [
+        [
+          "Incident",
+          "Immediate check",
+          "Possible response"
+        ],
+        [
+          "Missing rain feed",
+          "Which rows lack the flag?",
+          "Use a pretested fallback"
+        ],
+        [
+          "Persistent underprediction",
+          "Have actual counts or delays changed?",
+          "Review recent issue-time data"
+        ],
+        [
+          "Few wet examples",
+          "How many have labels yet?",
+          "Collect more before drawing conclusions"
+        ]
+      ],
+      "caption": "For a final extension, design a later trial that records time spent empty as well as rental counts. Write down how you would distinguish improved service from a simple change in the weather mix."
+    }
+  ],
+  "task": "Score each of the four models fitted on train by total absolute error on validation. Choose the lowest cost, breaking ties by smaller model ID. Refit only that winning rule on train followed by validation. Predict the entire test block with that frozen fit. Report total test absolute error. Model 0 predicts the training mean. Model 1 predicts the supplied lag. Model 2 predicts the training mean for matching rain, falling back to the overall mean if absent. Model 3 fits `m × lag + b` to minimize the training sum of squared errors plus `4 m²`, with an unpenalized intercept. For every model round only final predictions to nearest integer, ties higher, and clamp to 0–100.",
+  "input": "One JSON array `[train, validation, test]`. Each labelled row is `[lag,rain,target]`. Lag and target are integer rentals in 0–100. Rain is a forecast flag, 0 or 1. Each of train, validation and test contains 1–30 rows. Use each supplied lag as known at issue time. No continuity check or updating during the test block is needed. The combined refit block can contain up to 60 rows.",
+  "output": "Print `[winning_id,[test_predictions],total_test_absolute_error]` in original test order. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[4,0,5],[5,1,2],[2,0,7],[7,1,2]],[[2,0,8],[8,1,3]],[[3,0,6],[6,1,2],[2,0,8]]]",
+    "output": "[2,[7,2,7],2]",
+    "explanation": "Validation totals are 5, 11, 3 and 4. Model 2 wins. After refitting, dry targets 5, 7 and 8 give a rounded 7. Wet targets 2, 2 and 3 give 2. The test misses are 1, 0 and 1."
+  },
+  "hint": "Keep selection, refitting and scoring in distinct stages. Check which arguments each stage is allowed to see.",
+  "why": "The ID depends only on training and validation. The refitted parameters use those same blocks together. Given fixed test features, changing a test target can alter the loss but neither the winning ID nor any prediction. The result estimates this particular one-day-ahead protocol on the held-out dates.",
+  "starter": "import math\nfrom fractions import Fraction\n\n\ndef trial(train, validation, test):\n    # Select, refit and evaluate a complete deployment trial.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = trial(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Stage the trial",
+      "note": "The earlier helpers are included for a standalone run. Only the last expression reads the test labels. All four candidates use identical validation rows.",
+      "code": "import math\nfrom fractions import Fraction\n\n\ndef trial(train, validation, test):\n    def forecast(train, queries, model):\n        n = len(train)\n        overall = Fraction(sum(y for x, r, y in train), n)\n        if model == 3:\n            centre = Fraction(sum(x for x, r, y in train), n)\n            spread = sum((x - centre)**2 for x, r, y in train)\n            cross = sum((x - centre) * (y - overall) for x, r, y in train)\n            slope = cross / (spread + 4)\n        predictions = []\n        for lag, rain in queries:\n            if model == 0:\n                value = overall\n            elif model == 1:\n                value = lag\n            elif model == 2:\n                group = [y for x, r, y in train if r == rain]\n                value = Fraction(sum(group), len(group)) if group else overall\n            else:\n                value = overall + slope * (lag - centre)\n            rounded = math.floor(value + Fraction(1, 2))\n            predictions.append(max(0, min(100, rounded)))\n        return predictions\n\n    def select(train, validation):\n        queries = [row[:2] for row in validation]\n        errors = []\n        for model in range(4):\n            estimates = forecast(train, queries, model)\n            loss = sum(abs(p - row[2]) for p, row in zip(estimates, validation))\n            errors.append(loss)\n        best = errors.index(min(errors))\n        return [best, errors]\n\n    winner, costs = select(train, validation)\n    features = [row[:2] for row in test]\n    predictions = forecast(train + validation, features, winner)\n    loss = sum(abs(p - r[2]) for p, r in zip(predictions, test))\n    return [winner, predictions, loss]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = trial(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Update sufficient statistics at the refit boundary",
+      "note": "Fit a compact state containing counts, column sums, the squared lag sum, cross products and rain-group totals. Each new observation updates these statistics once. The forecast takes constant time. Validation labels enter this state only after the winner is fixed. This gives a linear-time trial with fixed auxiliary storage beyond the returned predictions.",
+      "code": "def trial(train, validation, test):\n    from fractions import Fraction\n\n    n = sx = sy = sxx = sxy = 0\n    group_n = [0, 0]\n    group_y = [0, 0]\n\n    def add(rows):\n        nonlocal n, sx, sy, sxx, sxy\n        for x, rain, y in rows:\n            n += 1\n            sx += x\n            sy += y\n            sxx += x * x\n            sxy += x * y\n            group_n[rain] += 1\n            group_y[rain] += y\n\n    def predict(model, x, rain):\n        if model == 0 or (model == 2 and group_n[rain] == 0):\n            value = Fraction(sy, n)\n        elif model == 1:\n            value = Fraction(x)\n        elif model == 2:\n            value = Fraction(group_y[rain], group_n[rain])\n        else:\n            slope = Fraction(n * sxy - sx * sy, n * (sxx + 4) - sx * sx)\n            value = (sy + slope * (n * x - sx)) / n\n        rounded = (2 * value.numerator + value.denominator) // (2 * value.denominator)\n        return min(100, max(0, rounded))\n\n    add(train)\n    costs = [0] * 4\n    for x, rain, target in validation:\n        for model in range(4):\n            costs[model] += abs(predict(model, x, rain) - target)\n    winner = costs.index(min(costs))\n    add(validation)\n    forecasts = []\n    total = 0\n    for x, rain, target in test:\n        p = predict(winner, x, rain)\n        forecasts.append(p)\n        total += abs(p - target)\n    return [winner, forecasts, total]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = trial(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `trial` in `rules.py`. Run the complete trial in the kit. Write a short decision memo using the wet and dry breakdown. Explain what further evidence you would want before sending bikes. Run `python3 milestone.py 8`.",
+  "cases": [
+    [
+      "[[[1,0,2]],[[1,0,2]],[[1,0,2]]]",
+      "[0,[2],0]"
+    ],
+    [
+      "[[[0,0,4],[5,0,14],[10,1,24],[15,1,34]],[[20,0,44],[18,1,40]],[[25,0,54]]]",
+      "[3,[54],0]"
+    ],
+    [
+      "[[[4,0,5],[5,1,2],[2,0,7],[7,1,2]],[[5,1,5],[2,0,2]],[[3,0,6],[6,1,2],[2,0,8]]]",
+      "[1,[3,6,2],13]"
+    ],
+    [
+      "[[[4,0,5],[5,1,2],[2,0,7],[7,1,2]],[[6,0,4],[7,1,4]],[[3,0,6],[6,1,2],[2,0,8]]]",
+      "[0,[4,4,4],8]"
+    ],
+    [
+      "[[[4,0,5],[5,1,2],[2,0,7],[7,1,2]],[[2,0,8],[8,1,3]],[[1,1,100],[1,1,0]]]",
+      "[2,[2,2],100]"
+    ],
+    [
+      "[[[12,1,3],[16,1,1],[16,1,12],[16,1,18]],[[2,0,15],[24,1,18],[0,0,22]],[[11,1,20],[6,0,21],[20,0,7],[8,0,20],[7,0,0]]]",
+      "[0,[13,13,13,13,13],41]"
+    ],
+    [
+      "[[[20,1,23],[24,0,1],[4,0,17],[12,1,14],[22,0,12],[12,0,12],[23,1,17],[7,1,4],[12,0,11],[12,1,13]],[[16,1,2],[8,0,24],[23,1,3]],[[18,1,3],[20,1,12],[11,1,15],[23,0,0]]]",
+      "[0,[12,12,12,12],24]"
+    ],
+    [
+      "[[[1,0,24],[19,1,14],[8,0,18],[6,1,4],[9,0,8],[23,0,11],[19,1,2],[17,0,12],[1,0,1],[0,1,15],[21,0,10]],[[5,1,13],[18,1,8],[15,1,20]],[[23,1,4],[17,1,14],[5,0,2],[8,1,3],[24,0,14],[1,0,13]]]",
+      "[3,[10,11,12,12,10,13],32]"
+    ],
+    [
+      "[[[9,1,18],[23,1,16],[13,1,6]],[[7,1,15],[15,0,17],[23,0,22],[16,1,5]],[[4,1,13],[0,0,19],[6,0,7],[11,1,3],[5,0,4],[4,0,8],[1,1,24],[11,0,4]]]",
+      "[1,[4,0,6,11,5,4,1,11],72]"
+    ],
+    [
+      "[[[0,1,4],[23,1,13],[5,0,20],[16,0,23],[15,1,4],[20,1,0],[5,0,2],[11,0,6],[18,0,18],[18,1,6],[13,0,20],[16,1,10]],[[20,0,14],[2,1,9],[6,0,11],[13,0,1]],[[4,1,4],[8,0,15],[18,0,3],[19,1,6],[15,1,9],[15,1,5]]]",
+      "[3,[9,9,11,11,10,10],30]"
+    ]
+  ]
+}

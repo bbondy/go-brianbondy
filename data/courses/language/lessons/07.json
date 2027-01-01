@@ -1,0 +1,120 @@
+{
+  "unit": 2,
+  "title": "Read a parse tree from its leaves",
+  "goal": "Recover the terminal sequence while ignoring empty productions.",
+  "sections": [
+    {
+      "title": "Separate structure from order",
+      "body": "A parse tree records one occurrence of a nonterminal at each internal node. Its ordered children are the symbols chosen by a production. An expansion to ε contributes no terminal. Reading terminals from left to right gives the yield, which should be the original token sequence.\n\nTake S → A B, A → rain and B → sun. Expanding A before B gives the same tree as expanding B before A. The tree remembers which children each node acquired. It does not record the time of each expansion. Distinct rewrite schedules alone cannot establish ambiguity."
+    },
+    {
+      "title": "Recurse on smaller trees",
+      "body": "Structural recursion follows the shape of the data. A leaf is a base case with an immediate answer. At an internal node, combine answers for its children. If each call receives a proper subtree, the number of nodes remaining on that path decreases.",
+      "code": "def height(tree):\n    if isinstance(tree, str):\n        return 1\n    return 1 + max((height(c) for c in tree), default=0)\n\nprint(height([\"a\", [\"b\", \"c\"]]))",
+      "caption": "The deepest path visits the outer list, the inner list and a string. The result is three. The default handles childless lists."
+    },
+    {
+      "title": "Check a tree against the source",
+      "body": "A useful invariant for a concrete parser is that the tree’s yield reproduces the original token spellings in exactly the same order. This detects a forgotten delimiter and a builder that swaps two children. It cannot establish that each parent used a legal production.\n\nConsider two different trees for the same spelling sequence. One groups two color names under a palette before reading a label. The other treats the second color as part of a label. If only the first structure is permitted, a yield comparison alone will pass the second one as well. A separate grammar check must inspect the arrangement of children.",
+      "caption": "Both outlines read red, blue, box across the leaves. Which check would catch the second tree? A rule requiring exactly two color children under Palette would fail because its Palette node has only one child.",
+      "table": [
+        [
+          "Tree",
+          "Palette children",
+          "Label children",
+          "Yield"
+        ],
+        [
+          "First",
+          "red, blue",
+          "box",
+          "red blue box"
+        ],
+        [
+          "Second",
+          "red",
+          "blue, box",
+          "red blue box"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `leaves`. Recover a concrete tree’s yield in child order. A string leaf contributes its spelling. Each list starts with a nonterminal label to ignore and then contains zero or more child trees.",
+  "input": "One JSON array `[tree]`. Up to 80 nodes and depth 20. Labels are single uppercase letters. Leaves are nonempty printable ASCII token spellings up to 20 characters.",
+  "output": "Print a list of terminal strings, preserving duplicates and omitting empty productions. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[\"T\",[\"B\",\"id\"],[\"T\",[\"B\",\"id\"],[\"T\",\"p\",[\"A\"],[\"T\"]]]]]",
+    "output": "[\"id\",\"id\",\"p\"]",
+    "explanation": "The first two B nodes each contribute id. The last p precedes two childless nodes that contribute nothing."
+  },
+  "starter": "def leaves(tree):\n    raise NotImplementedError(\"Install leaves from lesson 7.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = leaves(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Which list positions are real children?",
+  "why": "The leaf case yields one terminal. If every child produces its ordered yield, concatenating those yields in order gives the parent’s yield. A childless expansion contributes an empty list.",
+  "solutions": [
+    {
+      "title": "Concatenate subtree yields",
+      "code": "def leaves(tree):\n    if isinstance(tree, str):\n        return [tree]\n    result = []\n    for child in tree[1:]:\n        result.extend(leaves(child))\n    return result\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = leaves(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Each call returns an ordinary list. A token can be copied once per ancestor. A shared output list can save those copies on deeper trees."
+    },
+    {
+      "title": "Use a stack of unexplored subtrees",
+      "note": "Visit the leftmost child first by pushing children in reverse order. Every leaf appends its spelling directly to one shared result list. This avoids repeated concatenation as well as relying on the host call stack for deep trees.",
+      "code": "def leaves(tree):\n    output = []\n    pending = [tree]\n    while pending:\n        node = pending.pop()\n        if isinstance(node, str):\n            output.append(node)\n        else:\n            pending.extend(reversed(node[1:]))\n    return output\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = leaves(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `leaves` in `rules.py`. Find the yield check in `sprig.py`. Remove a closing parenthesis from a hand-drawn tree and compare the result with the scanner.",
+  "cases": [
+    [
+      "[[\"T\"]]",
+      "[]"
+    ],
+    [
+      "[[\"T\",[\"B\",\"+\"],[\"T\"]]]",
+      "[\"+\"]"
+    ],
+    [
+      "[[\"T\",[\"B\",\"+\"],[\"T\",[\"B\",\"+\"],[\"T\"]]]]",
+      "[\"+\",\"+\"]"
+    ],
+    [
+      "[[\"T\",[\"B\",\"p\"],[\"T\",[\"B\",\"p\"],[\"T\",\"a\",[\"A\"],[\"T\",\"num\",[\"A\"],[\"T\"]]]]]]",
+      "[\"p\",\"p\",\"a\",\"num\"]"
+    ],
+    [
+      "[[\"T\",[\"B\",\"+\"],[\"T\",[\"B\",\"num\"],[\"T\",\"q\",[\"A\"],[\"T\",\"m\",[\"A\"],[\"T\",\"num\",[\"A\"],[\"T\"]]]]]]]",
+      "[\"+\",\"num\",\"q\",\"m\",\"num\"]"
+    ],
+    [
+      "[[\"T\",\"id\",[\"A\"],[\"T\",[\"B\",\"m\"],[\"T\",\"+\",[\"A\"],[\"T\",\"m\",[\"A\"],[\"T\",[\"B\",\"+\"],[\"T\",\"p\",[\"A\"],[\"T\"]]]]]]]]",
+      "[\"id\",\"m\",\"+\",\"m\",\"+\",\"p\"]"
+    ],
+    [
+      "[[\"T\",\"+\",[\"A\"],[\"T\",\"x\",[\"A\"],[\"T\",\"id\",[\"A\"],[\"T\",\"num\",[\"A\"],[\"T\",[\"B\",\"b\"],[\"T\",\"x\",[\"A\"],[\"T\",\"p\",[\"A\"],[\"T\"]]]]]]]]]",
+      "[\"+\",\"x\",\"id\",\"num\",\"b\",\"x\",\"p\"]"
+    ],
+    [
+      "[[\"T\",[\"B\",\"p\"],[\"T\",[\"B\",\"p\"],[\"T\",\"+\",[\"A\"],[\"T\",\"id\",[\"A\"],[\"T\",[\"B\",\"z\"],[\"T\",\"p\",[\"A\"],[\"T\",[\"B\",\"z\"],[\"T\",\"z\",[\"A\"],[\"T\"]]]]]]]]]]",
+      "[\"p\",\"p\",\"+\",\"id\",\"z\",\"p\",\"z\",\"z\"]"
+    ],
+    [
+      "[[\"T\",\"num\",[\"A\"],[\"T\",\"z\",[\"A\"],[\"T\",\"id\",[\"A\"],[\"T\",\"num\",[\"A\"],[\"T\",\"z\",[\"A\"],[\"T\",\"id\",[\"A\"],[\"T\",\"id\",[\"A\"],[\"T\",[\"B\",\"z\"],[\"T\",[\"B\",\"m\"],[\"T\"]]]]]]]]]]]",
+      "[\"num\",\"z\",\"id\",\"num\",\"z\",\"id\",\"id\",\"z\",\"m\"]"
+    ],
+    [
+      "[[\"T\",\"q\",[\"A\"],[\"T\"]]]",
+      "[\"q\"]"
+    ],
+    [
+      "[[\"T\",[\"B\",\"z\"],[\"T\",[\"B\",\"z\"],[\"T\"]]]]",
+      "[\"z\",\"z\"]"
+    ],
+    [
+      "[\"true\"]",
+      "[\"true\"]"
+    ],
+    [
+      "[[\"Q\",[\"A\"],[\"D\"]]]",
+      "[]"
+    ]
+  ]
+}

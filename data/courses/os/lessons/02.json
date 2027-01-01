@@ -1,0 +1,93 @@
+{
+  "unit": 1,
+  "title": "Fit a register into one byte",
+  "goal": "Model arithmetic that keeps exactly eight bits.",
+  "sections": [
+    {
+      "title": "Hardware chooses a width",
+      "body": "The accumulator a is Harbor’s one working register. Its 256 possible patterns represent 0 through 255. SET replaces the old pattern. ADD combines the old value with an operand. Hardware has a fixed width even though a Python integer can grow. A count of 255 followed by one more therefore becomes zero."
+    },
+    {
+      "title": "Keep the remainder",
+      "body": "Dividing a whole number by 256 leaves a unique remainder in the byte range. In Python, a positive divisor gives a nonnegative remainder even for a negative input. In a language whose remainder can be negative, add the modulus to a negative result. Wrapping is an explicit CPU rule. We will treat addresses differently.",
+      "code": "for hour in [-1, 24, 51]:\n    print(hour % 24)",
+      "caption": "A 24-hour dial shows 23, 0 and 3. Two complete revolutions disappear in the last case."
+    },
+    {
+      "title": "See the carry that disappears",
+      "body": "A bit has two possible states. Its place doubles in value as you move left, from 1 to 2 to 4 and so on. The eight lowest places can represent 255 in total. Adding one more needs a ninth place worth 256. Harbor keeps just the lowest eight places.\n\nA mask is a pattern specifying which places to keep. Python’s `&` keeps a bit only where both operands have one. The small example shows a three-bit counter. The same reasoning works at byte width.",
+      "code": "for total in [6, 7, 8, 9, 17]:\n    print(total, format(total, \"05b\"), total & 0b111)",
+      "caption": "The five displayed patterns end in 110, 111, 000, 001 and 001. The last column reads 6, 7, 0, 1 and 1."
+    }
+  ],
+  "task": "Implement `arithmetic`. Return the resulting byte for SET or ADD with operand n.",
+  "input": "One JSON array `[a,op,n]`. The starting byte a is 0–255, op is SET or ADD and n is −300 to 300.",
+  "output": "Print compact JSON. Return one integer.",
+  "sample": {
+    "input": "[2,\"ADD\",-5]",
+    "output": "253",
+    "explanation": "The mathematical sum is −3. The byte with that remainder is 253."
+  },
+  "starter": "def arithmetic(a, op, n):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(arithmetic(*args), separators=(\",\", \":\")))",
+  "hint": "Choose the full mathematical value before narrowing it.",
+  "why": "Numbers separated by any multiple of 256 share the same low eight bits. Taking the remainder preserves those bits exactly.",
+  "solutions": [
+    {
+      "title": "Wrap with a remainder",
+      "note": "The reusable part begins at `def arithmetic`. Keep the JSON adapter outside the kit module.",
+      "code": "def arithmetic(a, op, n):\n    value = n if op == \"SET\" else a + n\n    return value % 256\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(arithmetic(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Mask off the low byte",
+      "note": "The hexadecimal mask 0xFF has eight ones. For a power-of-two width it keeps exactly the remainder bits, even for a negative total in Python. The modulo version generalizes to arbitrary counter sizes.",
+      "code": "def arithmetic(a, op, n):\n    total = n if op == \"SET\" else a + n\n    return total & 0xFF\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(arithmetic(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Try adding 256 and setting 256 with a nonzero starting value. Explain why one operation preserves the register.",
+  "cases": [
+    [
+      "[255,\"ADD\",1]",
+      "0"
+    ],
+    [
+      "[0,\"ADD\",-1]",
+      "255"
+    ],
+    [
+      "[30,\"SET\",-1]",
+      "255"
+    ],
+    [
+      "[255,\"SET\",0]",
+      "0"
+    ],
+    [
+      "[4,\"ADD\",256]",
+      "4"
+    ],
+    [
+      "[255,\"ADD\",300]",
+      "43"
+    ],
+    [
+      "[255,\"SET\",-108]",
+      "148"
+    ],
+    [
+      "[0,\"ADD\",-126]",
+      "130"
+    ],
+    [
+      "[255,\"ADD\",-27]",
+      "228"
+    ],
+    [
+      "[255,\"SET\",45]",
+      "45"
+    ],
+    [
+      "[0,\"ADD\",-138]",
+      "118"
+    ]
+  ]
+}

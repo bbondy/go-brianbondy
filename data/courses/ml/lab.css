@@ -1,0 +1,132 @@
+.course-lab .ds-lab {
+  --ds-line: var(--panel-border);
+  --ds-muted: var(--ink-soft);
+  --ds-accent: var(--accent-color);
+  --ds-fg: var(--heading-color);
+  color: var(--text-color);
+  line-height: 1.6;
+  min-width: 0;
+  container-type: inline-size;
+}
+.course-lab .ds-lab * { box-sizing: border-box; }
+.course-lab .ds-lab [hidden] { display: none; }
+.course-lab .ds-lab p { margin-block: 16px; }
+.course-lab .ds-head,
+.course-lab .ds-edit,
+.course-lab .ds-action,
+.course-lab .ds-lab figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.course-lab .ds-head { align-items: flex-end; }
+.course-lab .ds-lab label { margin: 0; font-weight: 600; }
+.course-lab .ds-head label { flex: 1 1 260px; }
+.course-lab .ds-lab :is(select, button, input[type=number]) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ds-line);
+  background: var(--panel-bg);
+}
+.course-lab .ds-lab select { display: block; width: 100%; margin-top: 4px; }
+.course-lab .ds-lab button {
+  color: var(--ds-accent);
+  font-size: .94rem;
+  cursor: pointer;
+}
+.course-lab .ds-lab button:disabled { cursor: default; opacity: 1; }
+.course-lab .ds-lab button:enabled:hover,
+.course-lab .ds-lab button[aria-pressed=true] {
+  background: var(--accent-soft);
+  border-color: var(--ds-accent);
+  color: var(--ds-fg);
+}
+.course-lab .ds-lab :is(button, input, select, summary):focus-visible {
+  outline: 3px solid var(--ds-accent);
+  outline-offset: 3px;
+}
+.course-lab .ds-lab .ds-choices,
+.course-lab .ds-lab .ds-metrics {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px;
+}
+.course-lab .ds-lab .ds-choices button { line-height: 1.4; overflow-wrap: anywhere; }
+.course-lab .ds-lab .ds-choices button[aria-pressed=true] {
+  box-shadow: inset 0 -3px var(--ds-accent);
+}
+.course-lab .ds-lab .ds-choices span,
+.course-lab .ds-lab small,
+.course-lab .ds-lab .ds-audit {
+  font-size: .85rem;
+  font-weight: 400;
+  color: var(--ds-muted);
+}
+.course-lab .ds-lab .ds-description { font-size: .96rem; }
+.course-lab .ds-lab .ds-metrics > div {
+  font-size: .88rem;
+  font-weight: 600;
+  text-align: center;
+}
+.course-lab .ds-lab :is(.ds-metrics, .ds-choices) strong {
+  display: block;
+  padding-top: 4px;
+  font: 700 1.4rem/1.3 var(--mono, monospace);
+  color: var(--ds-fg);
+}
+.course-lab .ds-lab figure {
+  margin: 0;
+  padding: 10px;
+  background: var(--panel-bg);
+  border: 1px solid var(--ds-line);
+  border-radius: 14px;
+}
+.course-lab .ds-lab figcaption {
+  margin: 2px 8px 10px;
+  font-size: .9rem;
+  color: var(--ds-fg);
+}
+.course-lab .ds-lab figcaption strong { margin-right: auto; }
+.course-lab .ds-lab .ds-key { color: var(--ds-accent); font-weight: 650; }
+.course-lab .ds-lab svg { display: block; width: 100%; height: auto; cursor: crosshair; }
+.course-lab .ds-lab svg text { font: 600 15px system-ui, sans-serif; fill: var(--ds-fg); }
+.course-lab .ds-lab .ds-shade { fill: var(--accent-soft); }
+.course-lab .ds-lab .ds-lock { fill: var(--ds-muted); opacity: .12; }
+.course-lab .ds-lab .ds-rule { stroke: var(--ds-line); }
+.course-lab .ds-lab .ds-dot { fill: var(--ds-fg); }
+.course-lab .ds-lab .ds-real { fill: none; stroke: var(--ds-fg); stroke-width: 2; }
+.course-lab .ds-lab .ds-error { stroke: var(--ds-accent); stroke-width: 3; }
+.course-lab .ds-lab .ds-cursor { stroke: var(--ds-muted); stroke-width: 2; stroke-dasharray: 5 5; }
+.course-lab .ds-lab .ds-pred { fill: none; stroke: var(--ds-accent); stroke-width: 2.5; }
+.course-lab .ds-lab .ds-inspector {
+  padding: 14px;
+  margin: 10px 0 20px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.course-lab .ds-lab input[type=range] { display: block; width: 100%; min-height: 32px; }
+.course-lab .ds-lab output { display: block; font: .93rem/1.6 var(--mono, monospace); }
+.course-lab .ds-lab .ds-edit { margin-block: 12px 8px; }
+.course-lab .ds-lab .ds-edit label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.course-lab .ds-lab input[type=number] { width: 5rem; }
+.course-lab .ds-lab input[type=checkbox] { width: 20px; height: 20px; }
+.course-lab .ds-lab .ds-audit { text-align: center; margin-top: 12px; }
+.course-lab .ds-lab .ds-action { margin: 18px 0; padding-block: 18px; border-block: 1px solid var(--ds-line); }
+.course-lab .ds-action p { flex: 1 1 290px; font-weight: 600; margin: 0; }
+.course-lab .ds-lab .ds-action button { background: var(--ds-accent); color: var(--panel-bg); }
+.course-lab .ds-scroll { overflow-x: auto; }
+.course-lab .ds-scroll table { width: 100%; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.course-lab .ds-scroll :is(td,th) { padding: 6px; border-bottom: 1px solid var(--ds-line); text-align: right; }
+.course-lab .ds-scroll caption { margin-block: 10px; text-align: left; }
+@container (max-width: 560px) {
+  .course-lab .ds-lab .ds-choices,
+  .course-lab .ds-lab .ds-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .course-lab .ds-lab svg text { font-size: 19px; }
+  .course-lab .ds-lab figure { padding-inline: 2px; }
+  .course-lab .ds-lab figcaption strong { width: 100%; }
+  .course-lab .ds-lab .ds-action button { flex: 1; }
+}

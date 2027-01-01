@@ -42,6 +42,33 @@
   ],
   "guide": [
     {
+      "title": "Follow a single bit",
+      "body": "Try these three instructions at the start of a fresh program. Step after each one. The low eight bits are printed here in two groups so you can count places. Notice that writing a result to t1 leaves t0 untouched. The original value is still available to the final instruction.\n\nPredict what changes if the shift distance becomes 2. The middle result becomes 4 and the final result becomes 5. If the middle result is right but the last one stays 4, check which registers the final instruction reads.",
+      "table": [
+        [
+          "After",
+          "t0",
+          "t1"
+        ],
+        [
+          "Load",
+          "0000 0001",
+          "0000 0000"
+        ],
+        [
+          "Shift",
+          "0000 0001",
+          "0000 1000"
+        ],
+        [
+          "Combine",
+          "0000 0001",
+          "0000 1001"
+        ]
+      ],
+      "code": "li t0, 1\nslli t1, t0, 3\nor t1, t1, t0\nli a7, 10\necall"
+    },
+    {
       "title": "Three ways to debug",
       "body": "For a short program, press `Step`. The next line shows the address and the actual instruction after shorthand expands. Select any register to see its bits. If the last instruction wrote a register, it is underlined. Watch the number of inputs read if a value seems to disappear.\n\nPlace the cursor on a line with an instruction and choose `Use cursor line`, or enter its number under `Stop before source line`. Press `Run` to pause before the first instruction on that line. If `li` expands into two instructions, `Step` lets you inspect each one. Press `Run` again to continue until the line runs again or the program ends. Clear the line number to run without stopping.\n\n`Back one step` replays the program up to the previous instruction. `Reset machine` clears registers, memory and output while keeping the source and input.\n\nTo test a new input or finish the final check, replace the contents of `Input` with the new numbers. Leave your program in the editor. Press `Run` until the debugger reports completion. Choose `Copy output`, then paste all the lines into the answer field. `Run all checks` uses the lesson’s practice cases separately.\n\nThe checker runs each test with a fresh machine. It compares the printed numbers in order. When an exercise asks you to use a particular instruction, preserve a register or write to a specific address, check that part yourself with `Step` and the register and memory views. A program can produce the right numbers by a different route."
     },

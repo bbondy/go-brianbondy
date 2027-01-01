@@ -1,0 +1,96 @@
+{
+  "unit": 4,
+  "title": "Keep the syntax that matters",
+  "goal": "Lower several concrete productions into a common tagged representation.",
+  "sections": [
+    {
+      "title": "Choose what to discard",
+      "body": "After parsing `let rate = 7 in rate` the keywords and equals sign have identified three meaningful fields. The binder is a spelling, the initializer is a tree and the body is a tree. Store `[\"let\",\"rate\",[\"num\",7],[\"name\",\"rate\"]]`. The binder introduces a name. The name node requests a lookup when the body runs.\n\nA grouped expression can simply return its inner tree because the tree itself preserves grouping. Numeric spellings like `007` and `7` may become the same integer. A formatter would want the original tokens as well. Keep source ranges alongside nodes if exact diagnostics are part of the design."
+    },
+    {
+      "title": "Lower children before parents",
+      "body": "Build each subtree first, then replace the surrounding production. This traversal is called postorder. A parent can accept completed children without understanding how their own punctuation worked. A keyword at the beginning selects the relevant field positions.",
+      "code": "fields = [\"from\", \"bay\", \"to\", \"hill\"]\nrecord = [\"route\", fields[1], fields[3]]\nprint(record)",
+      "caption": "Both pieces of punctuation disappear and the order of meaningful fields survives."
+    },
+    {
+      "title": "Save enough information to explain an error",
+      "body": "The checked tree deliberately discards punctuation and source positions. When an evaluator reports a bad operand, it is often worth adding location information separately. A useful location is the half-open interval from the first character offset through the position immediately after the last character. Python slices use that same convention.\n\nFor a grouped expression there are two reasonable spans. The inner node may cover just the meaningful tokens. The surrounding expression may also need the parentheses when a tool replaces the entire phrase. Sprig studio keeps the grouping span when highlighting a node. Both choices lower to the same compact tree.",
+      "caption": "The slices show `a+1`, `(a+1)` and `a`. If a diagnostic needs to underline just the unknown name, storing only the root span would leave the editor guessing.",
+      "code": "text = \"7 * (a+1)\"\nfor start, end in [(5, 8), (4, 9), (5, 6)]:\n    print(text[start:end])"
+    }
+  ],
+  "task": "Write `compact`. Compact one matched production. A single name x gives [\"name\",x], digits give [\"num\",integer], the spelling `true` or `false` gives [\"bool\",boolean]. Parentheses around a child return that child. In let, if, fn and rec keep the leading tag and the remaining names and children in order, dropping =, =>, in, then and else.",
+  "input": "One JSON array `[parts]`. An operand leaf is [\"num\",n], [\"bool\",b] or [\"name\",s] for integers 0–999, booleans and lowercase names of length 1–10. One list matching a single lexeme as above, ( child ), let x = child in child, if child then child else child, fn x => child, or rec f x => child in child. Each child is a leaf, names are lowercase words excluding keywords, digits have length 1–9.",
+  "output": "Print the compact AST node. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[\"let\",\"q\",\"=\",[\"num\",26],\"in\",[\"name\",\"q\"]]]",
+    "output": "[\"let\",\"q\",[\"num\",26],[\"name\",\"q\"]]",
+    "explanation": "The binder q remains a raw spelling. The initializer and the final name already have their own tags."
+  },
+  "starter": "def compact(parts):\n    raise NotImplementedError(\"Install compact from lesson 19.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = compact(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Select a layout by the first part. A closing parenthesis is never a semantic child.",
+  "why": "The parser has established an exact shape. For each distinct leading form, the position of each remaining field is fixed. Numeric conversion and boolean conversion must preserve their distinct output types.",
+  "solutions": [
+    {
+      "title": "Select a production layout",
+      "code": "def compact(parts):\n    head = parts[0]\n    if head == \"let\":\n        return [\"let\", parts[1], parts[3], parts[5]]\n    if head == \"if\":\n        return [\"if\", parts[1], parts[3], parts[5]]\n    if head == \"fn\":\n        return [\"fn\", parts[1], parts[3]]\n    if head == \"rec\":\n        return [\"rec\", parts[1], parts[2], parts[4], parts[6]]\n    if head == \"(\":\n        return parts[1]\n    if head in (\"true\", \"false\"):\n        return [\"bool\", head == \"true\"]\n    if head.isdigit():\n        return [\"num\", int(head)]\n    return [\"name\", head]\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = compact(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Indexing the fields is safe after recognition. A parser working directly on uncertain input would also have to check lengths and delimiters."
+    }
+  ],
+  "build": "Install `compact` in `rules.py`. Compare the printed trees of `(007)` and `7`. Note two source details a pretty-printer could no longer recover from that tree alone.",
+  "cases": [
+    [
+      "[[\"y\"]]",
+      "[\"name\",\"y\"]"
+    ],
+    [
+      "[[\"09\"]]",
+      "[\"num\",9]"
+    ],
+    [
+      "[[\"false\"]]",
+      "[\"bool\",false]"
+    ],
+    [
+      "[[\"true\"]]",
+      "[\"bool\",true]"
+    ],
+    [
+      "[[\"(\",[\"name\",\"p\"],\")\"]]",
+      "[\"name\",\"p\"]"
+    ],
+    [
+      "[[\"fn\",\"p\",\"=>\",[\"name\",\"b\"]]]",
+      "[\"fn\",\"p\",[\"name\",\"b\"]]"
+    ],
+    [
+      "[[\"if\",[\"name\",\"x\"],\"then\",[\"num\",2],\"else\",[\"name\",\"b\"]]]",
+      "[\"if\",[\"name\",\"x\"],[\"num\",2],[\"name\",\"b\"]]"
+    ],
+    [
+      "[[\"rec\",\"p\",\"m\",\"=>\",[\"name\",\"m\"],\"in\",[\"name\",\"p\"]]]",
+      "[\"rec\",\"p\",\"m\",[\"name\",\"m\"],[\"name\",\"p\"]]"
+    ],
+    [
+      "[[\"z\"]]",
+      "[\"name\",\"z\"]"
+    ],
+    [
+      "[[\"019\"]]",
+      "[\"num\",19]"
+    ],
+    [
+      "[[\"(\",[\"name\",\"q\"],\")\"]]",
+      "[\"name\",\"q\"]"
+    ],
+    [
+      "[[\"001\"]]",
+      "[\"num\",1]"
+    ],
+    [
+      "[[\"rec\",\"x\",\"x\",\"=>\",[\"name\",\"x\"],\"in\",[\"name\",\"x\"]]]",
+      "[\"rec\",\"x\",\"x\",[\"name\",\"x\"],[\"name\",\"x\"]]"
+    ]
+  ]
+}

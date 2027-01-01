@@ -1,0 +1,118 @@
+{
+  "unit": 4,
+  "title": "Build nested calls from suffixes",
+  "goal": "Replace a sequence of application suffixes by a nested expression tree.",
+  "sections": [
+    {
+      "title": "What makes a tree abstract?",
+      "body": "A concrete parse tree records every grammar production, including scaffolding needed to predict the next token. An abstract syntax tree, or AST, retains the structure needed to assign meaning. A function application needs two children, the expression producing a function and the expression producing its argument. The parentheses have already done their work.\n\nSprig calls take one argument. A function can return another function. In `mix(red)(blue)` the first call produces whatever is applied to blue. The second pair of parentheses belongs to the result of the first call. The parser recognizes a base followed by zero or more suffixes."
+    },
+    {
+      "title": "Use a tagged list",
+      "body": "A tag in the first slot tells later code how to read the remaining slots. For example, a parcel can be wrapped twice, each new wrapper storing the previous parcel as a child. Reassigning a variable does not change the old list inside a new one.",
+      "code": "box = [\"gift\", \"ink\"]\nfor layer in [\"paper\", \"ribbon\"]:\n    box = [layer, box]\nprint(box)",
+      "caption": "The outer ribbon contains the paper and the paper contains the gift. The outermost operation is the last one added."
+    },
+    {
+      "title": "A parser can build a call that will fail",
+      "body": "Sprig permits a call suffix after any base expression. This allows a parenthesized function to be applied directly. It also accepts `7(2)` as a syntactically valid call. At runtime the callee is an integer. Sprig reports a type error after evaluating the argument.\n\nRestricting the callee to a name in the grammar would reject the anonymous function below. Even that restriction would still permit `let f = 7 in f(2)`. The spelling of a name says little about its value. Keeping syntax and callability separate preserves higher-order programs while giving the evaluator one precise check to perform.",
+      "caption": "If the first program adds a second call suffix, what happens? The first call returns five, which cannot serve as the callee of the second. The tree builder still constructs both call nodes.",
+      "table": [
+        [
+          "Expression",
+          "Parser outcome",
+          "Runtime outcome"
+        ],
+        [
+          "(fn x => x + 1)(4)",
+          "Call",
+          "5"
+        ],
+        [
+          "7(2)",
+          "Call",
+          "type"
+        ],
+        [
+          "let f = 7 in f(2)",
+          "Binding and call",
+          "type"
+        ],
+        [
+          "f()",
+          "Missing argument",
+          "Never runs"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `calls`. Given an already built base tree and argument trees in source order, create one [\"call\",callee,argument] node per suffix. The result of each call becomes the next callee. Leave an empty chain unchanged.",
+  "input": "One JSON array `[base,args]`. An operand leaf is [\"num\",n], [\"bool\",b] or [\"name\",s] for integers 0–999, booleans and lowercase names of length 1–10. Args contains 0–12 such leaves.",
+  "output": "Print the resulting tree. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[\"name\",\"y\"],[[\"num\",12],[\"name\",\"a\"]]]",
+    "output": "[\"call\",[\"call\",[\"name\",\"y\"],[\"num\",12]],[\"name\",\"a\"]]",
+    "explanation": "Apply y to 12 first. That complete call is the callee of the outer call with argument a."
+  },
+  "starter": "def calls(base, args):\n    raise NotImplementedError(\"Install calls from lesson 16.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = calls(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "What expression has already been built when the second argument arrives?",
+  "why": "After k iterations the accumulator denotes the base followed by exactly the first k suffixes. Wrapping it in one new node extends that invariant. Reversing the arguments would call a different function first.",
+  "solutions": [
+    {
+      "title": "Wrap the previous result",
+      "code": "def calls(base, args):\n    result = base\n    for arg in args:\n        result = [\"call\", result, arg]\n    return result\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = calls(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Each argument adds exactly one new node. The previous tree becomes a child without a deep copy."
+    }
+  ],
+  "build": "Install `calls` in `rules.py`. Run the kit with `--tree` on `mix(1)(2)`. The tree should print even though mix has no runtime binding.",
+  "cases": [
+    [
+      "[[\"name\",\"p\"],[]]",
+      "[\"name\",\"p\"]"
+    ],
+    [
+      "[[\"name\",\"a\"],[[\"num\",9]]]",
+      "[\"call\",[\"name\",\"a\"],[\"num\",9]]"
+    ],
+    [
+      "[[\"name\",\"y\"],[[\"num\",5],[\"name\",\"p\"],[\"num\",12]]]",
+      "[\"call\",[\"call\",[\"call\",[\"name\",\"y\"],[\"num\",5]],[\"name\",\"p\"]],[\"num\",12]]"
+    ],
+    [
+      "[[\"name\",\"a\"],[[\"num\",24],[\"name\",\"p\"],[\"num\",13],[\"name\",\"m\"]]]",
+      "[\"call\",[\"call\",[\"call\",[\"call\",[\"name\",\"a\"],[\"num\",24]],[\"name\",\"p\"]],[\"num\",13]],[\"name\",\"m\"]]"
+    ],
+    [
+      "[[\"name\",\"m\"],[]]",
+      "[\"name\",\"m\"]"
+    ],
+    [
+      "[[\"name\",\"m\"],[[\"num\",2]]]",
+      "[\"call\",[\"name\",\"m\"],[\"num\",2]]"
+    ],
+    [
+      "[[\"name\",\"p\"],[[\"num\",21],[\"name\",\"x\"]]]",
+      "[\"call\",[\"call\",[\"name\",\"p\"],[\"num\",21]],[\"name\",\"x\"]]"
+    ],
+    [
+      "[[\"name\",\"z\"],[[\"num\",5],[\"name\",\"p\"],[\"num\",7]]]",
+      "[\"call\",[\"call\",[\"call\",[\"name\",\"z\"],[\"num\",5]],[\"name\",\"p\"]],[\"num\",7]]"
+    ],
+    [
+      "[[\"name\",\"m\"],[[\"num\",9],[\"name\",\"z\"],[\"num\",5],[\"name\",\"q\"]]]",
+      "[\"call\",[\"call\",[\"call\",[\"call\",[\"name\",\"m\"],[\"num\",9]],[\"name\",\"z\"]],[\"num\",5]],[\"name\",\"q\"]]"
+    ],
+    [
+      "[[\"name\",\"y\"],[]]",
+      "[\"name\",\"y\"]"
+    ],
+    [
+      "[[\"name\",\"q\"],[[\"num\",28]]]",
+      "[\"call\",[\"name\",\"q\"],[\"num\",28]]"
+    ],
+    [
+      "[[\"num\",1],[]]",
+      "[\"num\",1]"
+    ]
+  ]
+}

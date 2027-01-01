@@ -1,0 +1,80 @@
+{
+  "title": "Combine an ensemble of trees",
+  "goal": "Aggregate per-tree predictions and examine disagreement.",
+  "unit": 5,
+  "sections": [
+    {
+      "title": "When a vote helps",
+      "body": "A small change to the data can switch a tree’s first split and change much of its structure. Bagging trains many models on bootstrap samples, each drawn with replacement from the original rows. Some rows appear several times and others never appear in that sample. Averaging predictions can reduce fluctuations caused by individual fits.\n\nA random forest typically adds diversity by offering only a random subset of features at each split. If all trees make the same mistakes, a larger forest simply repeats them. Variety helps when members still contain useful information."
+    },
+    {
+      "title": "Keep the axes straight",
+      "body": "For classification we can collect a hard class vote per tree. Rows of the prediction table correspond to trees. Columns correspond to queries. The fraction of trees voting positive can summarize agreement but it need not be a calibrated probability.\n\nUse a fixed seed to repeat an experiment. A useful check is to predict each training row using only trees whose bootstrap sample left that row out. These are called out-of-bag predictions. A small forest may have none for some rows.",
+      "code": "import random\nrng = random.Random(8)\ndraws = [rng.randrange(5) for _ in range(5)]\nprint(draws)\nprint(sorted(set(range(5)) - set(draws)))",
+      "caption": "Repeating the draw from the same initial seed reproduces the same sample. Count the distinct IDs before deciding how many rows have been left out."
+    },
+    {
+      "title": "How many observations does a bootstrap sample miss?",
+      "body": "Draw four IDs with replacement from four training rows. For a chosen row, each draw misses it with probability 3/4. Four independent misses have probability (3/4)⁴, about 0.316. The chance can look surprisingly large because a popular row can fill several places in the sample.\n\nA forest can collect predictions on a row from trees whose samples excluded it. This gives each row a different set of voters. Exclude any tree that saw that row, even if it saw it just once. Report the number of available voters. A row with no such voters needs to be marked unavailable.",
+      "code": "draws = [[0, 1, 1, 3], [2, 3, 3, 0], [0, 2, 2, 1]]\nfor row in range(4):\n    voters = [i for i, sample in enumerate(draws) if row not in sample]\n    print(row, voters)",
+      "caption": "Row 0 has no eligible trees in this tiny forest. Row 1 can use tree 1, row 2 can use tree 0 and row 3 can use tree 2. More trees can improve coverage but cannot repair an inappropriate split by person or time."
+    }
+  ],
+  "task": "Aggregate binary predictions from multiple trees. Each tree supplies one row. Output the strict majority for each query, resolving a tied vote to 0.",
+  "input": "One JSON array `[trees]`. `trees` has 1–30 rows, each containing the same 1–30 binary predictions.",
+  "output": "Print one class per column as a list. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[1,0,1],[1,0,0],[0,1,1],[1,1,0]]]",
+    "output": "[1,0,0]",
+    "explanation": "The positive counts are 3, 2 and 2 among four trees. Only the first column has a strict majority."
+  },
+  "hint": "Transpose the rectangular table or loop over column indices.",
+  "why": "Every tree contributes exactly one vote to each query. The inequality twice the positives greater than the tree count works for odd and even sizes.",
+  "starter": "def forest(trees):\n    # Aggregate per-tree predictions and examine disagreement.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = forest(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Count by query",
+      "note": "A column scan uses one counter for each current prediction and visits every vote once.",
+      "code": "def forest(trees):\n    result = []\n    for column in range(len(trees[0])):\n        positives = sum(row[column] for row in trees)\n        result.append(int(2 * positives > len(trees)))\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = forest(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `forest` in `rules.py`. Bootstrap labelled rows several times and call your stump on each draw. Feed the predictions to the voter. Try making all draws identical.",
+  "cases": [
+    [
+      "[[[0,1]]]",
+      "[0,1]"
+    ],
+    [
+      "[[[1],[0]]]",
+      "[0]"
+    ],
+    [
+      "[[[1],[1],[0]]]",
+      "[1]"
+    ],
+    [
+      "[[[1,0,1,0],[1,1,1,0],[0,0,1,1],[0,1,1,0],[1,1,1,1],[1,1,0,0],[1,0,1,0],[1,0,0,0],[1,1,0,0],[0,0,0,1],[0,0,0,0]]]",
+      "[1,0,1,0]"
+    ],
+    [
+      "[[[1,1,0],[0,0,0],[0,0,1],[0,0,1],[1,0,1],[0,1,1],[1,0,1]]]",
+      "[0,0,1]"
+    ],
+    [
+      "[[[1,1,0],[1,0,0],[0,1,1],[0,1,1],[1,1,0],[1,0,0]]]",
+      "[1,1,0]"
+    ],
+    [
+      "[[[0,1,1,1,0]]]",
+      "[0,1,1,1,0]"
+    ],
+    [
+      "[[[1],[1],[1],[1],[1],[1],[1]]]",
+      "[1]"
+    ],
+    [
+      "[[[0,1],[1,1],[1,1]]]",
+      "[1,1]"
+    ]
+  ]
+}

@@ -1,0 +1,22 @@
+<figure class="concept-figure" data-lesson="2">
+  <h3>Where a digit becomes legal</h3>
+  <svg viewBox="0 0 440 188" role="img" aria-label="Start requires a lowercase letter. In the accepting state another lowercase letter, digit or underscore keeps the name valid.">
+    <text x="76" y="27" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">First character</text>
+    <text x="313" y="27" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">Later characters</text>
+    <rect x="15" y="67" width="106" height="48" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="68" y="96.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">Start</text>
+    <path d="M124 91 L263 91" stroke="var(--fig-a)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M256 94.71 L263 91 L256 87.29 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="192" y="77" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-a)">a to z</text>
+    <rect x="268" y="63" width="140" height="56" rx="22" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <rect x="273" y="68" width="130" height="46" rx="17" fill="none" stroke="var(--fig-c)" stroke-width="1.5"/>
+    <text x="338" y="97" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">Valid name</text>
+    <path d="M375 119 V150 Q375 162 363 162 H313 Q301 162 301 150 V121" stroke="var(--fig-c)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M304.71 127 L301 120 L297.29 127 Z" stroke="var(--fig-c)" stroke-width="1" fill="var(--fig-c)" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="149" y="167" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-c)">a to z, 0 to 9 or underscore</text>
+  </svg>
+  <figcaption>Follow one arrow per character. A missing arrow rejects the spelling. The double border marks a place where the name can end.</figcaption>
+  <details><summary>Which arrow fails for 4a, and why does a4 work?</summary>
+    <p>There is no initial arrow for 4. Starting with a reaches the accepting state, where the loop allows 4.</p>
+  </details>
+</figure>

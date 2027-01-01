@@ -1,0 +1,722 @@
+[
+  {
+    "prompt": "Column changes its action. What changes in both lookups?",
+    "choices": [
+      [
+        "Table order",
+        "Ownership never changes."
+      ],
+      [
+        "First index",
+        "Row kept its action."
+      ],
+      [
+        "Second index",
+        "The column moves in both tables."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Which actions reply best to scores −3 and −8?",
+    "choices": [
+      [
+        "Second only",
+        "A larger cost is worse."
+      ],
+      [
+        "Neither",
+        "A player must still choose. Legal actions have a maximum."
+      ],
+      [
+        "First only",
+        "A loss of 3 beats a loss of 8."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "One difference is positive and one negative. What follows?",
+    "choices": [
+      [
+        "First dominates",
+        "Winning once is insufficient."
+      ],
+      [
+        "Tie",
+        "Cancellation of differences is a different test."
+      ],
+      [
+        "Neither row dominates",
+        "Each loses somewhere."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Does an indifferent player prevent equilibrium?",
+    "choices": [
+      [
+        "No",
+        "Only a strict gain breaks stability."
+      ],
+      [
+        "Only if both tie",
+        "A single tie is fine too."
+      ],
+      [
+        "Always",
+        "A tie is still optimal."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Is (3,7) a Pareto improvement on (3,6)?",
+    "choices": [
+      [
+        "Yes",
+        "The first score holds and the second rises."
+      ],
+      [
+        "No",
+        "Both need not gain strictly."
+      ],
+      [
+        "Only if the first player moves",
+        "Which actions changed is irrelevant here."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Doubling every ticket count does what?",
+    "choices": [
+      [
+        "Leaves the average unchanged",
+        "Both total and count double."
+      ],
+      [
+        "Reduces variance per draw",
+        "The proportions have not changed."
+      ],
+      [
+        "Doubles the average",
+        "The denominator doubles too."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "What does a strict gap rule out?",
+    "choices": [
+      [
+        "Mixed strategies",
+        "Random choices can close the gap."
+      ],
+      [
+        "The existence of a best reply",
+        "Every finite column still has a largest entry."
+      ],
+      [
+        "A pure saddle point",
+        "A pure saddle would pin both bounds to its payoff."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Which probability sets Row’s indifference?",
+    "choices": [
+      [
+        "Row’s",
+        "This determines Column’s incentives."
+      ],
+      [
+        "Column’s",
+        "It sets the weights on Row’s outcomes."
+      ],
+      [
+        "Neither",
+        "Expected utilities depend on the opposing distribution."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Can a fully mixed equilibrium coexist with pure equilibria?",
+    "choices": [
+      [
+        "Yes",
+        "Coordination gives an example."
+      ],
+      [
+        "Never",
+        "A crossing need not eliminate other best replies."
+      ],
+      [
+        "Only in zero-sum games",
+        "The coordination example has shared rewards."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Can the best deviation gain be negative?",
+    "choices": [
+      [
+        "Yes with losses",
+        "You subtract the current payoff, even if negative."
+      ],
+      [
+        "No",
+        "Keeping the same strategy is an option."
+      ],
+      [
+        "Yes at equilibrium",
+        "At equilibrium the best gain is zero."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which benchmark can switch actions each round?",
+    "choices": [
+      [
+        "External regret’s fixed action",
+        "Fixed means one action throughout."
+      ],
+      [
+        "A hindsight oracle for each round",
+        "It is stronger than one fixed action."
+      ],
+      [
+        "An always-top strategy",
+        "It has only one move."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Why include one imaginary observation per action?",
+    "choices": [
+      [
+        "To see the next move",
+        "They contain no future information."
+      ],
+      [
+        "To force random actions",
+        "The best reply here is deterministic."
+      ],
+      [
+        "To define a first distribution",
+        "The starting weights have positive sum."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "All tickets are diagonal. Seeing top tells you what?",
+    "choices": [
+      [
+        "Right for sure",
+        "Top-right is off the diagonal."
+      ],
+      [
+        "Left for sure",
+        "Only top-left remains possible if top was observed."
+      ],
+      [
+        "Nothing",
+        "The recommendations are linked."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A flip gains 0. Does it invalidate the device?",
+    "choices": [
+      [
+        "Only if the signal is rare",
+        "A zero gain remains zero."
+      ],
+      [
+        "Yes",
+        "Equilibrium allows indifference."
+      ],
+      [
+        "No",
+        "Obedience is still optimal."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Why can a larger ticket budget hurt average utility?",
+    "choices": [
+      [
+        "A larger set always helps",
+        "Changing a required sum can remove options."
+      ],
+      [
+        "Utility must be positive",
+        "Feasibility is independent of that assumption."
+      ],
+      [
+        "Exact proportions may no longer fit",
+        "A half is impossible with three tickets."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Does an unreached decision need an action?",
+    "choices": [
+      [
+        "No",
+        "That gives a path only."
+      ],
+      [
+        "Only after a tie",
+        "An earlier player needs to anticipate all replies."
+      ],
+      [
+        "Yes",
+        "A strategy is a complete plan."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Why keep the whole payoff pair?",
+    "choices": [
+      [
+        "The sum determines every choice",
+        "Players maximize individual utilities."
+      ],
+      [
+        "An earlier mover needs their own score",
+        "Preferences can differ."
+      ],
+      [
+        "Both players move simultaneously",
+        "Each node has a single mover."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "What survives when δ is zero?",
+    "choices": [
+      [
+        "Last reward",
+        "Future weights vanish."
+      ],
+      [
+        "Nothing",
+        "The present weight is one."
+      ],
+      [
+        "First reward",
+        "Its exponent is zero."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Why check play after punishment starts?",
+    "choices": [
+      [
+        "It changes past payoffs",
+        "Past rounds are sunk."
+      ],
+      [
+        "It makes the horizon finite",
+        "The horizon stays indefinite."
+      ],
+      [
+        "The threat must be credible",
+        "Otherwise the continuation can unravel."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Can a tournament win prove equilibrium?",
+    "choices": [
+      [
+        "Only over 100 rounds",
+        "A longer tournament is still a sample of rivals."
+      ],
+      [
+        "Yes",
+        "A single profitable deviation can remain."
+      ],
+      [
+        "No",
+        "A tournament depends on the opponent pool."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "If both types always wear a badge, what happens?",
+    "choices": [
+      [
+        "Every prior becomes one half",
+        "Group sizes still matter."
+      ],
+      [
+        "Beliefs stay at the prior",
+        "There is no separation."
+      ],
+      [
+        "Expertise becomes certain",
+        "Everyone wears one."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which plan is specified before learning your type?",
+    "choices": [
+      [
+        "Only the most common type’s action",
+        "Rare types also need a plan."
+      ],
+      [
+        "An action for every type",
+        "This is a complete contingent strategy."
+      ],
+      [
+        "The average value",
+        "A value is a parameter, not a choice."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Both costs equal the premium. Which action is optimal?",
+    "choices": [
+      [
+        "Badge only",
+        "The entire premium is spent."
+      ],
+      [
+        "Skip only",
+        "Skipping does not strictly improve payoffs."
+      ],
+      [
+        "Either",
+        "Both senders are indifferent."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "If bids are 8, 8, 5 what is the second price?",
+    "choices": [
+      [
+        "0",
+        "The winning tie still has a price."
+      ],
+      [
+        "5",
+        "That is only the next distinct bid."
+      ],
+      [
+        "8",
+        "A losing bidder also offered 8."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Can an untruthful bid tie the truthful payoff under second price?",
+    "choices": [
+      [
+        "Only when v is zero",
+        "Any two winning bids pay the same amount."
+      ],
+      [
+        "Yes",
+        "Multiple bids can win at the same price."
+      ],
+      [
+        "No",
+        "Weak dominance allows ties."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which product scores an offer [6,8] with fallback [4,3]?",
+    "choices": [
+      [
+        "48",
+        "Subtract the fallback first."
+      ],
+      [
+        "10",
+        "The gains are 2 and 5."
+      ],
+      [
+        "7",
+        "This adds gains."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which mask selects B and C?",
+    "choices": [
+      [
+        "6",
+        "The bits are 2 and 4."
+      ],
+      [
+        "5",
+        "This selects A and C."
+      ],
+      [
+        "3",
+        "This selects A and B."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "If everyone is overpaid, is that in the core?",
+    "choices": [
+      [
+        "No",
+        "The allocation exceeds the budget."
+      ],
+      [
+        "Yes",
+        "All coalition inequalities alone are insufficient."
+      ],
+      [
+        "Only with three players",
+        "Budget balance applies at every size."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Which quantity stays the same across orders?",
+    "choices": [
+      [
+        "First player’s score",
+        "The first player may change."
+      ],
+      [
+        "Largest marginal",
+        "Complementarities can change its size."
+      ],
+      [
+        "Sum of contributions",
+        "Intermediate values cancel."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A player adds zero to every team. What value do they get?",
+    "choices": [
+      [
+        "One third",
+        "Symmetry requires interchangeable roles."
+      ],
+      [
+        "The grand worth",
+        "That is the sum across players."
+      ],
+      [
+        "Zero",
+        "All six increments vanish."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "An empty road has intercept 8. How many minutes does it contribute?",
+    "choices": [
+      [
+        "8",
+        "That is a latency, not a sum."
+      ],
+      [
+        "0",
+        "No traveler incurs its latency."
+      ],
+      [
+        "Depends on the slope",
+        "Its load is zero."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "B has two drivers. Evaluate B for a driver leaving A at what load?",
+    "choices": [
+      [
+        "2",
+        "That omits the new arrival."
+      ],
+      [
+        "3",
+        "The traveler joins two others."
+      ],
+      [
+        "1",
+        "The traveler is leaving A."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "What costs does the planner include?",
+    "choices": [
+      [
+        "Only the longest trip",
+        "This minimizes a different objective."
+      ],
+      [
+        "Everyone’s time",
+        "A switch can affect bystanders."
+      ],
+      [
+        "The switching driver alone",
+        "That is the equilibrium test."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "The best stable split is optimal. Is the worst ratio necessarily one?",
+    "choices": [
+      [
+        "It must be below one",
+        "Nothing feasible costs less than the optimum."
+      ],
+      [
+        "No",
+        "Other stable splits may cost more."
+      ],
+      [
+        "Yes",
+        "That establishes a best-case claim only."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "What changes by exactly the mover’s savings?",
+    "choices": [
+      [
+        "Potential",
+        "One last term disappears and another appears."
+      ],
+      [
+        "The number of players",
+        "The population stays fixed."
+      ],
+      [
+        "Total person-minutes",
+        "Other users’ times can change too."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A student prefers another project. Is that enough to block?",
+    "choices": [
+      [
+        "Yes",
+        "The project can refuse."
+      ],
+      [
+        "Only for the first student",
+        "Index order does not confer priority."
+      ],
+      [
+        "No",
+        "The project must also prefer that student."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Which list never gets worse during the procedure?",
+    "choices": [
+      [
+        "Each student’s project",
+        "Students can be rejected later."
+      ],
+      [
+        "The number of free students strictly drops each turn",
+        "Replacements can leave this count unchanged."
+      ],
+      [
+        "Each project’s held rank",
+        "Projects replace a hold only for a better proposal."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Does a cycle require one voter to be inconsistent?",
+    "choices": [
+      [
+        "Only with an even electorate",
+        "Three voters suffice."
+      ],
+      [
+        "Yes",
+        "The three rankings can each be transitive."
+      ],
+      [
+        "No",
+        "Aggregation can create the cycle."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "What changes the toll when the load is fixed?",
+    "choices": [
+      [
+        "The name of the route",
+        "Labels have no effect."
+      ],
+      [
+        "A change in intercept",
+        "Fixed time cancels."
+      ],
+      [
+        "A change in slope",
+        "Slope sets extra delay per user."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Why consider every stable split?",
+    "choices": [
+      [
+        "The city cannot select the outcome",
+        "A favorable equilibrium may not occur."
+      ],
+      [
+        "All splits are equally likely",
+        "The model supplies no such distribution."
+      ],
+      [
+        "Tolls are travel time",
+        "The policy changes incentives and excludes transfers from delay."
+      ]
+    ],
+    "answer": 0
+  }
+]

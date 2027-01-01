@@ -1,0 +1,38 @@
+<figure class="concept-figure" data-lesson="38">
+  <h3>Different local batches, one update</h3>
+  <svg viewBox="0 0 440 250" role="img" aria-label="Three equally sized worker batches give gradients two, negative one and five. Averaging gives two. Every replica applies the same update from ten to nine.">
+    <text x="77" y="22" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Worker 1</text>
+    <rect x="27" y="35" width="100" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="77" y="60" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">+2</text>
+    <path d="M77 75 L220 112" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M211.3 114.2 L220 112 L213.4 105.8" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <text x="220" y="22" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Worker 2</text>
+    <rect x="170" y="35" width="100" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="220" y="60" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">−1</text>
+    <path d="M220 75 L220 112" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M215.7 104.1 L220 112 L224.3 104.1" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <text x="363" y="22" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Worker 3</text>
+    <rect x="313" y="35" width="100" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="363" y="60" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">+5</text>
+    <path d="M363 75 L220 112" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M226.6 105.8 L220 112 L228.7 114.2" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <rect x="132" y="116" width="176" height="38" rx="5" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="220" y="141" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Mean gradient  2</text>
+    <path d="M220 157 L77 197" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <path d="M83.4 190.7 L77 197 L85.8 199.0" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <rect x="27" y="201" width="100" height="34" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="77" y="224" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">w = 9</text>
+    <path d="M220 157 L220 197" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <path d="M215.7 189.1 L220 197 L224.3 189.1" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <rect x="170" y="201" width="100" height="34" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="220" y="224" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">w = 9</text>
+    <path d="M220 157 L363 197" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <path d="M354.2 199.0 L363 197 L356.6 190.7" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <rect x="313" y="201" width="100" height="34" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="363" y="224" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">w = 9</text>
+  </svg>
+  <figcaption>All three copies start with weight 10 and use learning rate 0.5. They average gradients before applying plain gradient descent. Equal local batch sizes make this the same gradient as a single combined batch.</figcaption>
+  <details><summary>What would happen if each worker applied its own gradient without communicating?</summary>
+    <p>Their weights would become 9, 10.5 and 7.5. The next batches would start from three different models.</p>
+  </details>
+</figure>

@@ -1,0 +1,31 @@
+<figure class="concept-figure" data-lesson="20">
+  <h3>A write moves just one cursor</h3>
+  <svg viewBox="0 0 440 220" role="img" aria-label="Two processes open an empty file at offset 0. After P0 writes 53, P0 has offset 1 while P1 can still read the byte at offset 0.">
+    <rect x="244" y="10" width="182" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="335" y="33.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">P0 writes 53</text>
+    <text x="335" y="71.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-a)">Offset 0</text>
+    <text x="335" y="120.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-a)">Offset 1</text>
+    <path d="M335 80 L335 96" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M335 96 L338.62 88.87 331.38 88.87 Z" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <path d="M335 130 V142 H298 V149" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M298 149 L298 160" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M298 160 L301.62 152.87 294.38 152.87 Z" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <rect x="14" y="10" width="182" height="36" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="105" y="33.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">P1 waits</text>
+    <text x="105" y="71.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-c)">Offset 0</text>
+    <text x="105" y="120.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-c)">Offset 0</text>
+    <path d="M105 80 L105 96" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M105 96 L108.62 88.87 101.38 88.87 Z" fill="var(--fig-c)" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <path d="M105 130 V142 H142 V149" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M142 149 L142 160" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M142 160 L145.62 152.87 138.38 152.87 Z" fill="var(--fig-c)" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <rect x="145" y="161" width="150" height="40" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="220" y="187.8" text-anchor="middle" font-size="20" font-weight="600" fill="currentColor">53</text>
+    <text x="90" y="186.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-line)">Start</text>
+    <text x="350" y="186.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-line)">End</text>
+  </svg>
+  <figcaption>A single file has one stored byte and two valid positions. P1 still points before the byte. P0 points just past it.</figcaption>
+  <details><summary>What does P0 read now, and what does P1 read?</summary>
+    <p>P0 receives the end value zero and stays at position 1. P1 receives 53 and advances to position 1.</p>
+  </details>
+</figure>

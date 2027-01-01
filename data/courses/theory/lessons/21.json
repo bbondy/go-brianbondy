@@ -1,0 +1,88 @@
+{
+  "unit": 5,
+  "title": "Learn from a noisy signal",
+  "goal": "Update a probability after hearing a report.",
+  "sections": [
+    {
+      "title": "Type, prior and likelihood",
+      "body": "A type is private information that affects choices or payoffs. Before observing evidence a buyer has a prior belief about a seller’s type. A likelihood describes how often each type sends a particular signal. The buyer wants the reverse probability, the seller’s type given the signal.\n\nImagine a crowd. Multiply each group size by the fraction of that group who would send the message. Normalize the surviving counts. This is Bayes’ rule for this two-type setting."
+    },
+    {
+      "title": "A rare badge",
+      "body": "Of 100 vendors, 10 are expert. All experts and a third of the other 90 display a badge. Among the 40 badge holders, 10 are expert. A badge is guaranteed for experts, yet the posterior chance of expertise given a badge is only 1/4."
+    },
+    {
+      "title": "Reverse the question carefully",
+      "body": "Suppose half the town are experts and every expert has a badge. A third of the others have one too. Imagine 60 residents. There are 30 expert badge holders and 10 other badge holders. The same badge now implies a 75% chance of expertise. The badge rule stayed fixed, but the starting population changed. A report that gives only the success rate among experts cannot answer a visitor’s question."
+    }
+  ],
+  "task": "Return the posterior chance of an expert given a badge.",
+  "input": "One JSON array. Read `[experts,others,e,o]`. Both population counts are integers 1–100. Badge rates e and o are integer percentages 0–100 respectively. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print a reduced fraction or `[]` when a badge is impossible. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[20,80,60,10]",
+    "output": "[3,5]",
+    "explanation": "Twelve experts and eight others are expected to wear the badge. The posterior is 12/20."
+  },
+  "starter": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    # Update a probability after hearing a report.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "The common factor 1/100 cancels.",
+  "why": "Conditioning restricts the denominator to badge holders. A zero denominator leaves the posterior unspecified.",
+  "build": "Reverse the signal and compute the probability given no badge.",
+  "solutions": [
+    {
+      "title": "Type, prior and likelihood",
+      "note": "Weight each group by its badge rate. The factor of 100 cancels between numerator and denominator. If no group can receive a badge, the observation cannot be conditioned on.",
+      "code": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    a, b, x, y = data\n    if a * x + b * y == 0:\n        return []\n    p = Fraction(a * x, a * x + b * y)\n    return [p.numerator, p.denominator]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[1,1,0,0]",
+      "[]"
+    ],
+    [
+      "[3,9,0,5]",
+      "[0,1]"
+    ],
+    [
+      "[3,9,2,0]",
+      "[1,1]"
+    ],
+    [
+      "[25,49,53,5]",
+      "[265,314]"
+    ],
+    [
+      "[9,37,97,8]",
+      "[873,1169]"
+    ],
+    [
+      "[4,6,10,46]",
+      "[10,79]"
+    ],
+    [
+      "[16,38,69,16]",
+      "[69,107]"
+    ],
+    [
+      "[16,20,13,92]",
+      "[13,128]"
+    ],
+    [
+      "[40,17,94,45]",
+      "[752,905]"
+    ],
+    [
+      "[37,6,62,97]",
+      "[1147,1438]"
+    ],
+    [
+      "[21,10,50,83]",
+      "[105,188]"
+    ],
+    [
+      "[15,24,48,16]",
+      "[15,23]"
+    ]
+  ]
+}

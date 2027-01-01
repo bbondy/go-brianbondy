@@ -1,0 +1,121 @@
+{
+  "unit": 5,
+  "title": "Resolve the nearest binding",
+  "goal": "Look up a name in nested scopes and distinguish an absent value from zero.",
+  "sections": [
+    {
+      "title": "Give a name a lifetime",
+      "body": "An environment maps names to values. A binding is one association made by a declaration or parameter. The scope of a declaration is the region of syntax where it is available. A nested declaration of the same name can temporarily hide an outer one. This is shadowing.\n\nTrace `let x = 8 in (let x = 3 in x) + x`. Inside the inner body the nearest x denotes three. The right operand of the addition lies outside that inner body, so it still sees eight. The whole expression produces eleven. The order of characters alone cannot tell you where an inner scope ends."
+    },
+    {
+      "title": "Walk outward",
+      "body": "Represent nested scopes as a list of bindings, oldest first. Search it from the newest entry back toward the oldest. When the nearest declaration supplies zero or false, lookup has succeeded. A missing binding requires a distinct outcome.",
+      "code": "layers = [[\"ink\", \"black\"], [\"paper\", \"white\"], [\"ink\", \"blue\"]]\nfor item in reversed(layers):\n    print(item)",
+      "caption": "The blue ink is visible before the original black ink. A lookup for paper must pass the newer ink layer first."
+    },
+    {
+      "title": "Turn a name into a distance",
+      "body": "Because Sprig uses lexical scope, a resolver can find the binder of each name by examining the surrounding syntax. In an implementation with one frame per active binder, it can replace a repeated spelling search with the number of outward links to follow. Distance zero selects the nearest frame.\n\nTrace `let a = 8 in let b = a in let a = 3 in a + b`. Each initializer runs before its new frame exists. At the final sum, the nearest a has distance zero and b has distance one. The original a is still present two links away, but the name a alone will never select it there.",
+      "caption": "What changes if the last binder is renamed c and the sum is left unchanged? The final a now lies two frames out and the result changes from eleven to sixteen. Renaming a declaration alone can change meaning.",
+      "table": [
+        [
+          "Point of use",
+          "Frames, nearest first",
+          "Selected binding"
+        ],
+        [
+          "Initializer of b",
+          "a = 8",
+          "a at distance 0"
+        ],
+        [
+          "Final a",
+          "a = 3, b = 8, a = 8",
+          "a at distance 0"
+        ],
+        [
+          "Final b",
+          "a = 3, b = 8, a = 8",
+          "b at distance 1"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `lookup`. Find the newest binding for the requested name, even if its value is false or zero. A later pair shadows an earlier pair with the same name.",
+  "input": "One JSON array `[env,name]`. Bindings are [name,value] pairs. Names are lowercase ASCII words of length 1–10. Values are integers from −1000 to 1000 or booleans. Up to 30 bindings, repeated names allowed.",
+  "output": "Print the bound value or \"unbound\" if the name never occurs. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[[\"y\",2],[\"z\",9],[\"y\",17]],\"y\"]",
+    "output": "17",
+    "explanation": "The final binding for y hides the earlier 2. The intervening z has no effect."
+  },
+  "starter": "def lookup(env, name):\n    raise NotImplementedError(\"Install lookup from lesson 21.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = lookup(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Walk toward the outside and stop on the first matching key.",
+  "why": "When examining a candidate, all newer entries have already failed the name test. The first match is therefore visible. Exhausting the list proves absence.",
+  "solutions": [
+    {
+      "title": "Search in reverse",
+      "code": "def lookup(env, name):\n    for key, value in reversed(env):\n        if key == name:\n            return value\n    return \"unbound\"\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = lookup(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "A reverse iterator avoids allocating a reversed list. Lookup can stop immediately when it finds a recent binding."
+    }
+  ],
+  "build": "Install `lookup` in `rules.py`. Trace a nested declaration where the outer name holds 3 and the inner one holds false. Check which binding survives after the inner expression ends.",
+  "cases": [
+    [
+      "[[[\"m\",9],[\"q\",4],[\"m\",16]],\"q\"]",
+      "4"
+    ],
+    [
+      "[[[\"a\",12],[\"z\",27],[\"a\",6]],\"y\"]",
+      "\"unbound\""
+    ],
+    [
+      "[[[\"p\",5],[\"q\",12],[\"p\",30]],\"p\"]",
+      "30"
+    ],
+    [
+      "[[[\"p\",24],[\"m\",13],[\"p\",16]],\"m\"]",
+      "13"
+    ],
+    [
+      "[[[\"q\",26],[\"x\",23],[\"q\",27]],\"m\"]",
+      "\"unbound\""
+    ],
+    [
+      "[[[\"b\",2],[\"p\",1],[\"b\",5]],\"b\"]",
+      "5"
+    ],
+    [
+      "[[[\"x\",21],[\"b\",2],[\"x\",3]],\"b\"]",
+      "2"
+    ],
+    [
+      "[[[\"p\",5],[\"m\",7],[\"p\",23]],\"z\"]",
+      "\"unbound\""
+    ],
+    [
+      "[[[\"z\",9],[\"q\",5],[\"z\",6]],\"z\"]",
+      "6"
+    ],
+    [
+      "[[[\"a\",19],[\"p\",1],[\"a\",7]],\"p\"]",
+      "1"
+    ],
+    [
+      "[[[\"z\",28],[\"y\",30],[\"z\",25]],\"q\"]",
+      "\"unbound\""
+    ],
+    [
+      "[[],\"x\"]",
+      "\"unbound\""
+    ],
+    [
+      "[[[\"x\",false]],\"x\"]",
+      "false"
+    ],
+    [
+      "[[[\"x\",0]],\"x\"]",
+      "0"
+    ]
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  2, 2, 60,
+  [
+    [["RECV",0],["OPEN",0],["WRITE",0],["ADD",-1],["JNZ",2],["SEND",0],["EXIT",0]],
+    [["SET",3],["SEND",0],["EXIT",0]],
+    [["SLEEP",8],["SLEEP",6],["OPEN",0],["READ",0],["OUT",0],["READ",0],["OUT",0],["READ",0],["OUT",0],["EXIT",0]]
+  ]
+]

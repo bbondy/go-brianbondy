@@ -1,0 +1,42 @@
+<figure class="concept-figure" data-lesson="8">
+  <h3>One sentence with two trees</h3>
+  <svg viewBox="0 0 440 231" role="img" aria-label="The same leaves 14, 8 and 3 occur in order. Grouping the first subtraction gives 3. Grouping the second gives 9.">
+    <path d="M220 8 L220 225" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>
+    <text x="110" y="21" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">(14 − 8) − 3</text>
+    <path d="M110 58 L75 112" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M110 58 L180 164" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M75 112 L40 164" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M75 112 L110 164" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="110" cy="58" r="19" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="110" y="65.26" font-size="22" font-weight="600" text-anchor="middle" fill="currentColor">−</text>
+    <circle cx="75" cy="112" r="18" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="75" y="118.93" font-size="21" font-weight="600" text-anchor="middle" fill="currentColor">−</text>
+    <circle cx="40" cy="164" r="19" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="40" y="169.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">14</text>
+    <circle cx="110" cy="164" r="19" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="110" y="169.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">8</text>
+    <circle cx="180" cy="164" r="19" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="180" y="169.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+    <text x="110" y="217" font-size="19" font-weight="600" text-anchor="middle" fill="var(--fig-c)">Result 3</text>
+    <text x="330" y="21" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">14 − (8 − 3)</text>
+    <path d="M330 58 L365 112" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M330 58 L260 164" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M365 112 L330 164" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M365 112 L400 164" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="330" cy="58" r="19" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="330" y="65.26" font-size="22" font-weight="600" text-anchor="middle" fill="currentColor">−</text>
+    <circle cx="365" cy="112" r="18" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="365" y="118.93" font-size="21" font-weight="600" text-anchor="middle" fill="currentColor">−</text>
+    <circle cx="260" cy="164" r="19" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="260" y="169.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">14</text>
+    <circle cx="330" cy="164" r="19" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="330" y="169.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">8</text>
+    <circle cx="400" cy="164" r="19" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="400" y="169.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+    <text x="330" y="217" font-size="19" font-weight="600" text-anchor="middle" fill="var(--fig-c)">Result 9</text>
+  </svg>
+  <figcaption>The upper minus uses the entire lower subtraction as one operand. These are different parse trees even though reading their leaves gives the same numbers.</figcaption>
+  <details><summary>Would changing both minus signs to plus make the grammar unambiguous?</summary>
+    <p>The two trees would both produce 25. A shared answer can hide the two distinct groupings. A grammar allowing both is still ambiguous.</p>
+  </details>
+</figure>

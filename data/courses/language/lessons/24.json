@@ -1,0 +1,117 @@
+{
+  "unit": 5,
+  "title": "Choose which expression runs",
+  "goal": "Make the control-flow decision before evaluating either branch.",
+  "sections": [
+    {
+      "title": "A conditional is special",
+      "body": "A strict operation evaluates all its operands before it runs. Applying that rule to an if expression would run code the author explicitly chose to skip. In `if true then 8 else missing` the unbound name is syntactically valid and never requested. A parser still has to recognize the whole input, including the skipped arm.\n\nOne way to write operational semantics is to describe the next computation. Evaluate the test first. A true result continues with the first subtree in the same environment. A false result continues with the second. Any other value produces a type error before either subtree is entered."
+    },
+    {
+      "title": "Pass delayed work",
+      "body": "Python can pass function objects as values without running their bodies. The parentheses after the chosen function initiate the work. Passing two syntax trees to a selector has the same advantage. Evaluation can wait until the choice is known.",
+      "code": "def loud():\n    print(\"bell\")\n\ndef quiet():\n    print(\"hush\")\n\nchosen = quiet if 3 < 5 else loud\nchosen()",
+      "caption": "Only hush appears. Calling both functions while constructing a list of options would already have printed both messages."
+    },
+    {
+      "title": "Translate a guarded boolean operation",
+      "body": "Suppose a language adds an operation that checks a second condition only when the first is true. One possible translation is `if first then second else false`. It has the desired evaluation order. But if second produces an integer, that translation returns the integer instead of enforcing a boolean result.\n\nA second conditional can use the second expression as its test. When first succeeds, evaluate `if second then true else false`. This enforces the missing type rule. The translation is an example of desugaring, implementing a convenient new form using existing operations. The kit’s optional workshop asks you to make exactly this change.",
+      "caption": "What happens to the second check on the first row? The outer false branch immediately returns false, so missing is never requested. On the final row the inner test runs and catches the invalid integer.",
+      "table": [
+        [
+          "First",
+          "Second",
+          "Simple translation",
+          "Checked translation"
+        ],
+        [
+          "false",
+          "missing",
+          "false",
+          "false"
+        ],
+        [
+          "true",
+          "false",
+          "false",
+          "false"
+        ],
+        [
+          "true",
+          "7",
+          "7",
+          "type"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `select`. Select the next tree without evaluating it. An actual boolean true selects yes and false selects no. An integer, including 0 or 1, is a type error.",
+  "input": "One JSON array `[condition,yes,no]`. An operand leaf is [\"num\",n], [\"bool\",b] or [\"name\",s] for integers 0–999, booleans and lowercase names of length 1–10. Condition is a boolean or an integer from −100 to 100. Yes and no are leaves.",
+  "output": "Print the selected tree unchanged or \"type\". Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[0,[\"name\",\"a\"],[\"num\",12]]",
+    "output": "\"type\"",
+    "explanation": "Zero might behave like false in the host language, but Sprig accepts only an actual boolean test."
+  },
+  "starter": "def select(condition, yes, no):\n    raise NotImplementedError(\"Install select from lesson 24.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = select(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Check the exact runtime type before using a conditional expression.",
+  "why": "Returning a subtree cannot trigger any effect of evaluating it. The evaluator later visits only the selected tree. Keeping type errors distinct prevents an invalid test from turning into a valid branch choice.",
+  "solutions": [
+    {
+      "title": "Select a tree by reference",
+      "code": "def select(condition, yes, no):\n    if type(condition) is not bool:\n        return \"type\"\n    return yes if condition else no\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = select(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "No subtree traversal is needed. Even a very large unchosen branch has constant selection cost."
+    }
+  ],
+  "build": "Install `select` in `rules.py`. Try an unbound name in the dead branch. Then replace the name with a syntactically incomplete expression. Explain why the second program still fails.",
+  "cases": [
+    [
+      "[false,[\"name\",\"y\"],[\"num\",2]]",
+      "[\"num\",2]"
+    ],
+    [
+      "[true,[\"name\",\"m\"],[\"num\",9]]",
+      "[\"name\",\"m\"]"
+    ],
+    [
+      "[1,[\"name\",\"p\"],[\"num\",5]]",
+      "\"type\""
+    ],
+    [
+      "[24,[\"name\",\"p\"],[\"num\",24]]",
+      "\"type\""
+    ],
+    [
+      "[-23,[\"name\",\"q\"],[\"num\",26]]",
+      "\"type\""
+    ],
+    [
+      "[false,[\"name\",\"b\"],[\"num\",2]]",
+      "[\"num\",2]"
+    ],
+    [
+      "[true,[\"name\",\"x\"],[\"num\",21]]",
+      "[\"name\",\"x\"]"
+    ],
+    [
+      "[0,[\"name\",\"p\"],[\"num\",5]]",
+      "\"type\""
+    ],
+    [
+      "[1,[\"name\",\"z\"],[\"num\",9]]",
+      "\"type\""
+    ],
+    [
+      "[19,[\"name\",\"a\"],[\"num\",19]]",
+      "\"type\""
+    ],
+    [
+      "[-30,[\"name\",\"z\"],[\"num\",28]]",
+      "\"type\""
+    ],
+    [
+      "[true,[\"num\",0],[\"num\",1]]",
+      "[\"num\",0]"
+    ]
+  ]
+}

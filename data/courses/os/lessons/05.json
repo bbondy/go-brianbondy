@@ -1,0 +1,132 @@
+{
+  "unit": 1,
+  "title": "Run one guest to a stop",
+  "goal": "Join fetch, CPU and console under a strict time budget.",
+  "sections": [
+    {
+      "title": "An instruction cycle",
+      "body": "Boot starts a single guest at PC 0 with accumulator 0. Fetch the pair at the saved PC, call the CPU, then deal with any trap. Only then is the tick finished. The next cycle reads the saved registers. The CPU can visit an instruction many times. The listing length therefore tells us little about the number of ticks a program needs."
+    },
+    {
+      "title": "Budget the attempt",
+      "body": "A budget is a bound on attempted instructions. An exit during the last permitted tick succeeds. Falling off the end costs another tick to discover, so a missing exit may look like a limit with a short budget and a fault with a longer one. Records produced before a failure survive.",
+      "code": "for minute in range(3):\n    if minute == 2:\n        print(\"arrived\", minute + 1)\n        break\nelse:\n    print(\"timeout\")",
+      "caption": "The loop else runs only after normal exhaustion. Reaching the destination on the final attempt still counts."
+    },
+    {
+      "title": "Hand-run a branch across the time limit",
+      "body": "Boot SET 1 followed by JNZ 7. There is no slot 7. At boundary 2 the machine has executed both instructions without a trap. Only a third attempt can discover the missing target. This distinction is useful when debugging apparently successful programs with no exit.",
+      "table": [
+        [
+          "Tick",
+          "PC before",
+          "Action",
+          "PC after"
+        ],
+        [
+          "0",
+          "0",
+          "Set byte to 1",
+          "1"
+        ],
+        [
+          "1",
+          "1",
+          "Jump to 7",
+          "7"
+        ],
+        [
+          "2",
+          "7",
+          "Bad fetch",
+          "8"
+        ]
+      ]
+    }
+  ],
+  "task": "Reuse your earlier functions `fetch`, `arithmetic`, `cpu`, `console`. The kit calls them from the same module. For a standalone file include their definitions above this one.\n\nImplement `solo`. Start PID 0 at PC 0 with a zero byte. Run up to limit ticks. `SET n` replaces a, `ADD n` adds n to a and both wrap modulo 256. `JNZ n` chooses PC n if a is nonzero. All other instructions advance by one. `OUT` logs `[tick,pid,a]`. EXIT stops that process. A bad fetch or BAD becomes FAULT. Stop on EXIT or FAULT. Report LIMIT if the budget runs out first.",
+  "input": "One JSON array `[limit,code]`. Programs are lists of 0–32 pairs `[op,n]`. PCs and PIDs start at 0. Use SET, ADD, JNZ, OUT, EXIT or BAD. Operands are integers −300 to 300. Unused operands are ignored. BAD is an unknown instruction. The tick limit is 1–80.",
+  "output": "Print compact JSON. Return `[reason,ticksUsed,finalA,events]`. Tick numbering starts at zero.",
+  "sample": {
+    "input": "[5,[[\"SET\",2],[\"OUT\",0],[\"ADD\",-1],[\"JNZ\",1],[\"EXIT\",0]]]",
+    "output": "[\"LIMIT\",5,1,[[1,0,2],[4,0,1]]]",
+    "explanation": "The first visit to OUT logs 2 at tick 1. The jump at tick 3 returns to slot 1. The fifth attempt prints 1 but leaves no time for another instruction."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef solo(limit, code):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(solo(*args), separators=(\",\", \":\")))",
+  "hint": "Keep the attempted tick index separate from the count of completed attempts.",
+  "why": "The saved context at each boundary describes exactly the prefix already run. Fetching at that PC continues the computation. The bounded loop also handles an endless backward jump.",
+  "solutions": [
+    {
+      "title": "Run one guest to a stop",
+      "note": "The reusable part begins at `def solo`. The supporting functions above it are from earlier lessons.",
+      "code": "def fetch(code, pc):\n    if 0 <= pc < len(code):\n        return code[pc]\n    return [\"FAULT\", 0]\n\n\ndef arithmetic(a, op, n):\n    value = n if op == \"SET\" else a + n\n    return value % 256\n\n\ndef cpu(pc, a, instruction):\n    op, n = instruction\n    if op in (\"SET\", \"ADD\"):\n        return [pc + 1, arithmetic(a, op, n), \"RUN\", 0]\n    if op == \"JNZ\":\n        target = n if a else pc + 1\n        return [target, a, \"RUN\", 0]\n    return [pc + 1, a, op, n]\n\n\ndef console(t, pid, a, op):\n    if op == \"OUT\":\n        return [\"RUN\", [[t, pid, a]]]\n    if op == \"EXIT\":\n        return [\"EXIT\", []]\n    return [\"FAULT\", []]\n\n\ndef solo(limit, code):\n    pc = a = 0\n    events = []\n    for t in range(limit):\n        pc, a, op, n = cpu(pc, a, fetch(code, pc))\n        if op != \"RUN\":\n            reason, new = console(t, 0, a, op)\n            events.extend(new)\n            if reason != \"RUN\":\n                return [reason, t + 1, a, events]\n    return [\"LIMIT\", limit, a, events]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(solo(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Boot a countdown. Try one tick less than the number needed for EXIT and then the exact budget. Save both as tests.",
+  "cases": [
+    [
+      "[1,[]]",
+      "[\"FAULT\",1,0,[]]"
+    ],
+    [
+      "[1,[[\"EXIT\",0]]]",
+      "[\"EXIT\",1,0,[]]"
+    ],
+    [
+      "[1,[[\"OUT\",0]]]",
+      "[\"LIMIT\",1,0,[[0,0,0]]]"
+    ],
+    [
+      "[2,[[\"OUT\",0]]]",
+      "[\"FAULT\",2,0,[[0,0,0]]]"
+    ],
+    [
+      "[3,[[\"SET\",1],[\"JNZ\",-1]]]",
+      "[\"FAULT\",3,1,[]]"
+    ],
+    [
+      "[80,[[\"SET\",1],[\"JNZ\",1]]]",
+      "[\"LIMIT\",80,1,[]]"
+    ],
+    [
+      "[4,[[\"JNZ\",2],[\"ADD\",-1],[\"OUT\",0],[\"EXIT\",0]]]",
+      "[\"EXIT\",4,255,[[2,0,255]]]"
+    ],
+    [
+      "[3,[[\"OUT\",0],[\"BAD\",0]]]",
+      "[\"FAULT\",2,0,[[0,0,0]]]"
+    ],
+    [
+      "[26,[[\"SET\",-101],[\"BAD\",0],[\"SET\",-281],[\"BAD\",0],[\"OUT\",0],[\"EXIT\",0]]]",
+      "[\"FAULT\",2,155,[]]"
+    ],
+    [
+      "[35,[[\"SET\",134],[\"JNZ\",4],[\"OUT\",0],[\"EXIT\",0]]]",
+      "[\"FAULT\",3,134,[]]"
+    ],
+    [
+      "[20,[[\"SET\",42],[\"ADD\",-86],[\"OUT\",0],[\"SET\",55],[\"JNZ\",-1],[\"SET\",-60],[\"SET\",-21],[\"SET\",-211],[\"ADD\",-123],[\"EXIT\",0]]]",
+      "[\"FAULT\",6,55,[[2,0,212]]]"
+    ],
+    [
+      "[13,[[\"SET\",-13],[\"JNZ\",4],[\"EXIT\",0]]]",
+      "[\"FAULT\",3,243,[]]"
+    ],
+    [
+      "[14,[[\"SET\",145],[\"JNZ\",3],[\"SET\",-24],[\"ADD\",-184],[\"BAD\",0],[\"EXIT\",0]]]",
+      "[\"FAULT\",4,217,[]]"
+    ],
+    [
+      "[6,[[\"SET\",-182],[\"SET\",297],[\"JNZ\",2],[\"ADD\",-189],[\"EXIT\",0]]]",
+      "[\"LIMIT\",6,41,[]]"
+    ],
+    [
+      "[1,[[\"SET\",50],[\"SET\",-39],[\"JNZ\",5],[\"SET\",127],[\"EXIT\",0]]]",
+      "[\"LIMIT\",1,50,[]]"
+    ],
+    [
+      "[24,[[\"SET\",-117],[\"JNZ\",7],[\"BAD\",0],[\"JNZ\",0],[\"EXIT\",0]]]",
+      "[\"FAULT\",3,139,[]]"
+    ]
+  ]
+}

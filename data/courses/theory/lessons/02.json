@@ -1,0 +1,88 @@
+{
+  "unit": 1,
+  "title": "Mark every best reply",
+  "goal": "Return all actions that maximize one player’s payoff.",
+  "sections": [
+    {
+      "title": "Freeze one decision",
+      "body": "A best reply is an action with the highest payoff given what the other player does. Suppose a delivery company expects the other company to take the north road. Compare only payoffs against north. A spectacular prize against south is irrelevant to this question.\n\nA best reply can be a set. If two deliveries both score 7, neither improves on the other. Throwing one away can hide an equilibrium later."
+    },
+    {
+      "title": "Scan in the direction you control",
+      "body": "In `[[3,1],[3,6]]` the replies of Row to column 0 are both rows. Against column 1 only row 1 survives. For a Column player, fix a row and read horizontally instead."
+    },
+    {
+      "title": "Test a claim by covering a column",
+      "body": "A sandwich shop chooses soup or salad. If the rival brings drinks, both lunches earn 5. If the rival brings fruit, soup earns 7 and salad earns 3. Cover the fruit column. You should mark both lunches as best against drinks. A player can be satisfied with an action even when switching would give exactly the same score."
+    }
+  ],
+  "task": "Find every best reply for Row to a specified column.",
+  "input": "One JSON array. `A` is a 2 by 2 payoff table, written as two rows of two integers each. Read `[A,c]` with c equal to 0 or 1. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print the sorted list of maximizing row indices. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[[2,5],[2,1]],0]",
+    "output": "[0,1]",
+    "explanation": "Both available payoffs are 2. The 5 belongs to the other column."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Return all actions that maximize one player’s payoff.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Find the best score before collecting positions.",
+  "why": "Every candidate faces exactly the same opponent action. Equality with the maximum includes ties.",
+  "build": "Color the best replies for both players on a sheet of paper. Look for overlapping marks.",
+  "solutions": [
+    {
+      "title": "Freeze one decision",
+      "note": "A call to index(max(scores)) would silently lose a tie. Keep every position whose score matches the maximum.",
+      "code": "import json\n\n\ndef solve(data):\n    a, c = data\n    scores = [row[c] for row in a]\n    return [i for i, s in enumerate(scores) if s == max(scores)]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[[0,9],[0,-1]],0]",
+      "[0,1]"
+    ],
+    [
+      "[[[-5,1],[-7,0]],0]",
+      "[0]"
+    ],
+    [
+      "[[[6,7],[-5,2]],1]",
+      "[0]"
+    ],
+    [
+      "[[[-2,-4],[2,-3]],1]",
+      "[1]"
+    ],
+    [
+      "[[[-5,-4],[-4,5]],0]",
+      "[1]"
+    ],
+    [
+      "[[[1,-2],[5,9]],0]",
+      "[1]"
+    ],
+    [
+      "[[[1,3],[-3,6]],1]",
+      "[1]"
+    ],
+    [
+      "[[[2,5],[-6,8]],0]",
+      "[0]"
+    ],
+    [
+      "[[[-4,9],[2,-5]],0]",
+      "[1]"
+    ],
+    [
+      "[[[4,-2],[6,-5]],0]",
+      "[1]"
+    ],
+    [
+      "[[[1,5],[6,-2]],0]",
+      "[1]"
+    ],
+    [
+      "[[[8,5],[2,-2]],0]",
+      "[0]"
+    ]
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "title": "Turn a score into a probability",
+  "goal": "Interpret log odds and compute a sigmoid probability.",
+  "unit": 3,
+  "sections": [
+    {
+      "title": "Ask a yes or no question",
+      "body": "Tomorrow the depot either needs an extra rack or it doesn’t. Mark the event 1 and the alternative 0. A classifier can start with a linear score z that grows with evidence. A probability must stay between zero and one, but a line can run in either direction forever.\n\nOdds compare event to non-event probability, `p / (1 − p)`. A probability of 0.75 has odds three to one. Logistic regression models the natural logarithm of the odds as a linear score. A logarithm asks which power of a base yields a given number. The natural base e is about 2.718."
+    },
+    {
+      "title": "Unpack the sigmoid",
+      "body": "Exponentiation undoes a logarithm. If odds equal `exp(z)`, solve for p to get `1 / (1 + exp(−z))`. This S-shaped function is the sigmoid. At score zero both outcomes are equally likely. Opposite scores have complementary probabilities. The curve flattens near both extremes.\n\nA number in the probability range is only a forecast. To check calibration, group many forecasts near 0.7 and ask whether the event happens about seven times in ten on later data.",
+      "code": "import math\nfor odds in [0.25, 1, 4]:\n    score = math.log(odds)\n    print(round(score, 3), odds / (1 + odds))",
+      "caption": "Scores around −1.386, 0 and +1.386 correspond to 20%, 50% and 80%. In a linear logistic model, a one-unit rise in score multiplies the odds by e."
+    },
+    {
+      "title": "Separate ranking from calibration",
+      "body": "Two alert systems forecast the same ten mornings. On five mornings they both assign a lower risk. On the other five they both assign a higher risk. The first group contains one actual event and the second contains four. System A reports 0.2 and 0.8. System B reports 0.01 and 0.99. Either system gives the same yes or no decisions at 0.5.\n\nA reliability table compares predicted probability with the observed fraction. On these ten mornings A happens to match both fractions. B sounds very certain on days where exceptions still occur. With only five cases in a bin, a single outcome moves its observed fraction by 0.2. Look for the pattern to persist across more days before declaring a calibration defect.",
+      "table": [
+        [
+          "Risk bin",
+          "Observed fraction",
+          "A",
+          "B"
+        ],
+        [
+          "Low",
+          "1 of 5",
+          "0.20",
+          "0.01"
+        ],
+        [
+          "High",
+          "4 of 5",
+          "0.80",
+          "0.99"
+        ]
+      ],
+      "caption": "A dispatcher who sends backup at a probability of 0.1 would treat those low-risk mornings differently under the two systems. Matching ranks alone does not establish matching decisions."
+    }
+  ],
+  "task": "Decode scores supplied in tenths. For each integer s, apply the sigmoid to `s / 10`. Report probabilities in thousandths.",
+  "input": "One JSON array `[scores]`. `scores` holds 1–30 integers in −100…100.",
+  "output": "Print a list of probabilities multiplied by 1000 then rounded to nearest integer, ties higher. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[-10,0,10]]",
+    "output": "[269,500,731]",
+    "explanation": "The decoded scores are −1, 0 and 1. The probabilities are about 0.269, 0.5 and 0.731."
+  },
+  "hint": "Check the units before using the exponential function.",
+  "why": "At zero the denominator is two. Positive scores shrink the exponential in the denominator. These bounded inputs keep the exponential finite.",
+  "starter": "import math\n\n\ndef sigmoid(scores):\n    # Interpret log odds and compute a sigmoid probability.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = sigmoid(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Bounded logits",
+      "note": "The raw score is also called a logit. The given range lets us use the direct formula safely.",
+      "code": "import math\n\n\ndef sigmoid(scores):\n    result = []\n    for s in scores:\n        p = 1 / (1 + math.exp(-s / 10))\n        result.append(math.floor(1000 * p + 0.5))\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = sigmoid(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `sigmoid` in `rules.py`. Compare scores −20 and +20. Sum their reported probabilities. Then double both scores and inspect how much each probability changed.",
+  "cases": [
+    [
+      "[[100,-100]]",
+      "[1000,0]"
+    ],
+    [
+      "[[0]]",
+      "[500]"
+    ],
+    [
+      "[[1,-1,9,-9]]",
+      "[525,475,711,289]"
+    ],
+    [
+      "[[-77,18,-78,42,5]]",
+      "[0,858,0,985,622]"
+    ],
+    [
+      "[[84,-56,-87,-30,53,-65,65,44,-67,45,-57,36]]",
+      "[1000,4,0,47,995,2,998,988,1,989,3,973]"
+    ],
+    [
+      "[[-74,19,-22,46,34]]",
+      "[1,870,100,990,968]"
+    ],
+    [
+      "[[-16,-85]]",
+      "[168,0]"
+    ],
+    [
+      "[[-48,24,91]]",
+      "[8,917,1000]"
+    ],
+    [
+      "[[8,78,-85]]",
+      "[690,1000,0]"
+    ]
+  ]
+}

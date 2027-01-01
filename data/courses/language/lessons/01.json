@@ -1,0 +1,96 @@
+{
+  "unit": 1,
+  "title": "Point at the broken character",
+  "goal": "Translate a cursor offset into a human-readable source location.",
+  "sections": [
+    {
+      "title": "Keep the original page",
+      "body": "A language designer chooses where an error points. For an unexpected character use the start of that character. For a missing final parenthesis the best available position is just past the text. A scanner can keep a single count of characters consumed. A reader usually wants a line and a column, both counted from one.\n\nImagine the text `sky` followed by a line break and `sea`. There are seven characters but eight positions for a cursor. The break occupies one character. The position after it is already on line two, even before the reader types another word."
+    },
+    {
+      "title": "Inspect a prefix",
+      "body": "Python slices include their left endpoint and exclude their right endpoint. When the cursor is at index three, the three characters to its left have already been consumed. Tabs are single characters here. A terminal may draw several blank cells for one tab.",
+      "code": "text = \"ivy\\nelm\"\nfor i in [0, 3, 4, 7]:\n    print(i, repr(text[:i]))",
+      "caption": "At index three the prefix ends with y. At four it includes the line break. `repr` makes invisible characters visible."
+    },
+    {
+      "title": "Which character did the checker receive?",
+      "body": "Two kinds of position show up in this project. First the Python adapter reads JSON. Then your function examines the source string inside it. In a JSON file the escape `\\n` occupies two printed characters. Decoding replaces those two characters with one line feed. A location in the editor always refers to the decoded source.\n\nTry a line ending immediately after an opening parenthesis. A parser requesting an argument at end of input has no next character to point at. It can still place the caret at the next legal insertion point. Keeping that extra position makes missing-token errors as easy to locate as unexpected tokens.",
+      "caption": "Why are there only two characters in the result? JSON decoding converts the escape into one character. An editor should point to line two, column one for the missing argument, even though there is no printed character there.",
+      "code": "import json\n\nwire = r'[\"(\\n\"]'\nprogram = json.loads(wire)[0]\nprint(repr(program), len(program))\nprint([ord(c) for c in program])"
+    }
+  ],
+  "task": "Write `position`. Compute the cursor location after consuming exactly offset characters.",
+  "input": "One JSON array `[source,offset]`. Source has up to 200 printable ASCII characters, tabs or line feeds. Offset ranges from zero through its length.",
+  "output": "Print [line,column] with both coordinates starting at 1. Line feed advances to the next line and resets the column. Any other character advances one column. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"sprig\\n\\tx\",7]",
+    "output": "[2,2]",
+    "explanation": "The first six characters end with a line feed. The seventh is a tab, which uses one column here."
+  },
+  "starter": "def position(source, offset):\n    raise NotImplementedError(\"Install position from lesson 1.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = position(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Which side of the cursor can affect the answer?",
+  "why": "After processing a prefix, the line number is one plus its break count. Only the suffix after the last break contributes to the column. This invariant also describes the empty prefix and the cursor at end of input.",
+  "solutions": [
+    {
+      "title": "Track line and column",
+      "code": "def position(source, offset):\n    line, column = 1, 1\n    for ch in source[:offset]:\n        if ch == \"\\n\":\n            line, column = line + 1, 1\n        else:\n            column += 1\n    return [line, column]\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = position(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "The loop needs only a counter pair. This concise version copies the prefix. Iterating over indices instead would avoid that temporary string."
+    }
+  ],
+  "build": "Install `position` in `rules.py`. Inspect the reported position after a final newline in a broken program. Use `position` to explain the column on that empty line.",
+  "cases": [
+    [
+      "[\" \\nb  \\t b\\n\\nb\\t\\t\\t\\t\",0]",
+      "[1,1]"
+    ],
+    [
+      "[\" bb \\tb\\n\\n\\nb\\t ab\",14]",
+      "[4,6]"
+    ],
+    [
+      "[\"\\t\\tbba\\n\\t\\n\\t\\t b\\t \\t\\tb\\t\\t \\taa\",7]",
+      "[2,2]"
+    ],
+    [
+      "[\"  \\n\\t  a\\n  b\\tba\\tba\\na\",1]",
+      "[1,2]"
+    ],
+    [
+      "[\"aa b\",0]",
+      "[1,1]"
+    ],
+    [
+      "[\"\\n \\t\\nbaab\\tbab\\n a\\tb\\na\\n a\\t\",23]",
+      "[6,4]"
+    ],
+    [
+      "[\" \\t\\nba a\\t\\t a \\n\\n\\n\\na \\tb \",8]",
+      "[2,6]"
+    ],
+    [
+      "[\"a \\tba b a \\t\\n a ab\",4]",
+      "[1,5]"
+    ],
+    [
+      "[\"a\",0]",
+      "[1,1]"
+    ],
+    [
+      "[\"a \\ta \\nab\\n \\naba \\t \\nb\\na\",21]",
+      "[6,2]"
+    ],
+    [
+      "[\"\\t\\t\\na bb\\t\\ta\\t\\nbb\",10]",
+      "[2,8]"
+    ],
+    [
+      "[\"\",0]",
+      "[1,1]"
+    ],
+    [
+      "[\"hi\\n\",3]",
+      "[2,1]"
+    ]
+  ]
+}

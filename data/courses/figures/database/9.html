@@ -1,0 +1,36 @@
+<figure class="concept-figure" data-lesson="9">
+  <h3>Two ends of one page</h3>
+  <svg viewBox="0 0 440 257" role="img" aria-label="On a 64-byte page, the header and two slot entries use bytes 0 through 7. A seven-byte record for slot 1 starts at 49. The first slot’s eight-byte record starts at 56. Bytes 8 through 48 are free.">
+    <text x="220" y="25.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Byte ranges · shown out of scale</text>
+    <text x="42" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">0–3</text>
+    <rect x="9" y="72" width="66" height="38" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="42" y="96.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Head</text>
+    <text x="112" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-a)">4–5</text>
+    <rect x="79" y="72" width="66" height="38" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="112" y="96.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Slot 0</text>
+    <text x="182" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-b)">6–7</text>
+    <rect x="149" y="72" width="66" height="38" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="182" y="96.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Slot 1</text>
+    <text x="251" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">8–48</text>
+    <rect x="220.5" y="72" width="61" height="38" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="251" y="96.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Free</text>
+    <text x="322" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-b)">49–55</text>
+    <rect x="287" y="72" width="70" height="38" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="322" y="96.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Row 1</text>
+    <text x="396" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-a)">56–63</text>
+    <rect x="362" y="72" width="68" height="38" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="396" y="96.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Row 0</text>
+    <path d="M182 112 V143 H322" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M322 143 L322 114" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M322 114 L318.38 121.13 325.62 121.13 Z" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <path d="M112 112 V176 H396" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M396 176 L396 114" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M396 114 L392.38 121.13 399.62 121.13 Z" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="218" y="211.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-a)">Slot 0 points to 56 · length 8</text>
+    <text x="218" y="240.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-b)">Slot 1 points to 49 · length 7</text>
+  </svg>
+  <figcaption>Records grow backward from offset 64. The two entries keep their original slot order. The directory ends just before offset 8 and the first stored body begins at 49, leaving 41 free bytes.</figcaption>
+  <details><summary>What if slot 0 becomes a hole and you repack the page?</summary>
+    <p>Its entry remains in place with two zero bytes. The remaining seven-byte body moves to offset 57. The gap grows to 49 bytes.</p>
+  </details>
+</figure>

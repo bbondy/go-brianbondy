@@ -1,0 +1,28 @@
+<figure class="concept-figure" data-lesson="4">
+  <h3>One input feeds two branches</h3>
+  <svg viewBox="0 0 440 191" role="img" aria-label="Input four is doubled to eight on one branch and squared to sixteen on another. The two results sum to twenty-four.">
+    <rect x="11" y="73" width="83" height="42" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="52" y="100" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">x = 4</text>
+    <rect x="169" y="17" width="106" height="43" rx="5" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="222" y="44" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">2x = 8</text>
+    <rect x="169" y="131" width="106" height="43" rx="5" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="222" y="158" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">x² = 16</text>
+    <rect x="337" y="73" width="93" height="42" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="383" y="100" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Sum 24</text>
+    <path d="M94 84 L167 39" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M162.5 46.8 L167 39 L158.0 39.5" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M94 104 L167 150" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M158.0 149.4 L167 150 L162.6 142.1" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M277 38 L334 84" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <path d="M325.1 82.4 L334 84 L330.6 75.7" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <path d="M277 150 L334 105" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <path d="M330.5 113.3 L334 105 L325.1 106.5" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <text x="127" y="38" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-a)">× 2</text>
+    <text x="124" y="165" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-a)">Square</text>
+    <text x="222" y="101" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Shared x</text>
+  </svg>
+  <figcaption>A small change in x travels down both branches. Doubling contributes sensitivity 2. Squaring contributes 2x, which equals 8 here. The final addition preserves both effects.</figcaption>
+  <details><summary>What derivative should a backward pass accumulate at x?</summary>
+    <p>Add both paths to get 2 + 8 = 10. Overwriting the first contribution when the second arrives loses part of the derivative.</p>
+  </details>
+</figure>

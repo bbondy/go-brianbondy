@@ -1,0 +1,41 @@
+<figure class="concept-figure" data-lesson="34">
+  <h3>The return trip multiplies local slopes</h3>
+  <svg viewBox="0 0 440 221" role="img" aria-label="Input 2 is multiplied by 3, passed through a positive ReLU and multiplied by 2 to predict 12. A prediction gradient of 3 travels backward as 6, 6 and 18.">
+    <text x="220" y="23" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-a)">Forward values</text>
+    <rect x="5" y="62" width="92" height="42" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="51" y="89" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">x = 2</text>
+    <path d="M98 83 L115 83" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M107.1 87.3 L115 83 L107.1 78.7" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <text x="107" y="50" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">× 3</text>
+    <rect x="117" y="62" width="92" height="42" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="163" y="89" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">z = 6</text>
+    <path d="M210 83 L227 83" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M219.1 87.3 L227 83 L219.1 78.7" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <text x="219" y="50" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">ReLU</text>
+    <rect x="229" y="62" width="92" height="42" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="275" y="89" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">h = 6</text>
+    <path d="M322 83 L339 83" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M331.1 87.3 L339 83 L331.1 78.7" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <text x="331" y="50" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">× 2</text>
+    <rect x="341" y="62" width="92" height="42" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="387" y="89" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">p = 12</text>
+    <path d="M382 145 L290 145" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <path d="M297.9 140.7 L290 145 L297.9 149.3" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <text x="336" y="134" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">× 2</text>
+    <path d="M270 145 L178 145" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <path d="M185.9 140.7 L178 145 L185.9 149.3" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <text x="224" y="134" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">× 1</text>
+    <path d="M158 145 L66 145" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <path d="M73.9 140.7 L66 145 L73.9 149.3" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <text x="112" y="134" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">× 3</text>
+    <text x="51" y="172" font-size="19" font-weight="700" text-anchor="middle" fill="var(--fig-b)">18</text>
+    <text x="163" y="172" font-size="19" font-weight="700" text-anchor="middle" fill="var(--fig-b)">6</text>
+    <text x="275" y="172" font-size="19" font-weight="700" text-anchor="middle" fill="var(--fig-b)">6</text>
+    <text x="387" y="172" font-size="19" font-weight="700" text-anchor="middle" fill="var(--fig-b)">3</text>
+    <text x="220" y="205" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">Backward sensitivities</text>
+  </svg>
+  <figcaption>Read the top row left to right. The target is 9, so the derivative of half squared loss at prediction 12 is 3. Read the bottom row right to left for sensitivities to each intermediate value.</figcaption>
+  <details><summary>What gradient reaches the first weight, 3?</summary>
+    <p>The sensitivity at z is 6. For the weight derivative multiply by the input 2 to get 12. The 18 shown at the far left is the sensitivity to the input itself.</p>
+  </details>
+</figure>

@@ -1,0 +1,93 @@
+{
+  "unit": 4,
+  "title": "A tournament with memory",
+  "goal": "Simulate simultaneous finite-state strategies without leaking a move.",
+  "sections": [
+    {
+      "title": "What can a strategy remember?",
+      "body": "Use 0 for cooperation and 1 for defection. A copycat cooperates initially and then copies the opponent’s previous action. A grim player cooperates until the opponent first defects and never forgives. These plans can play differently after a single error even if their unperturbed paths look identical."
+    },
+    {
+      "title": "Two buffers for one round",
+      "body": "Suppose both copycats cooperate, then the first accidentally defects. On the next move the second copies that defection while the first copies cooperation. The mistake alternates between them. Updating one history before deciding the other player’s action would erase the delay and simulate a different game."
+    },
+    {
+      "title": "One error can be remembered twice",
+      "body": "Two copycats plan to cooperate. Force the first player to defect on turn 1. On turn 2 the first copies cooperation and the second copies defection. On turn 3 they exchange actions again. Each is reacting to the previous round. If both read and write a single shared “last action” variable in sequence, the second player may accidentally learn the current move."
+    }
+  ],
+  "task": "Score a match. C always cooperates, D always defects, T copies and G plays grim. On one specified round flip the first player’s intended action. Both observe actual actions.",
+  "input": "One JSON array. Read `[first,second,n,error]`. Strategy names are strings C, D, T or G. n is 1–100 rounds. error is a one-based round or 0 for none. Mutual C pays 3 each, mutual D pays 1 each and lone D earns 5 against 0. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print the two total scores as an array. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[\"T\",\"T\",4,2]",
+    "output": "[13,8]",
+    "explanation": "The action pairs are CC, DC, CD, DC. The first scores 3+5+0+5, the second 3+0+5+0."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Simulate simultaneous finite-state strategies without leaking a move.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Read the two histories before appending either action.",
+  "why": "At round i both histories contain exactly i−1 actual moves. The transpose gives the second player’s reward by symmetry.",
+  "build": "Create a round-robin tournament. Explain how its ranking changes when more forgiving opponents enter.",
+  "solutions": [
+    {
+      "title": "What can a strategy remember?",
+      "note": "Keep separate histories for the actions actually taken. Compute both decisions before appending either to the record. The second player uses the transpose of the first player’s score table.",
+      "code": "import json\n\n\ndef solve(data):\n    a, b, n, error = data\n\n    def choose(k, h):\n        if k == \"T\":\n            return h[-1] if h else 0\n        if k == \"G\":\n            return int(1 in h)\n        return int(k == \"D\")\n\n    x, y = [], []\n    points = [[3, 0], [5, 1]]\n    s, t = 0, 0\n    for i in range(1, n + 1):\n        p, q = choose(a, y) ^ (i == error), choose(b, x)\n        s += points[p][q]\n        t += points[q][p]\n        x.append(p)\n        y.append(q)\n    return [s, t]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Use a finite state for each player",
+      "note": "Remember one bit per player. A copycat stores the last opposing move, while a grim player latches any defection forever. This keeps time linear even in a long match.",
+      "code": "import json\n\n\ndef solve(data):\n    a, b, rounds, error = data\n\n    def update(strategy, bit, observed):\n        if strategy == \"T\":\n            return observed\n        if strategy == \"G\":\n            return bit or observed\n        return bit\n\n    points = [[3, 0], [5, 1]]\n    x, y = int(a == \"D\"), int(b == \"D\")\n    sx = sy = 0\n    for t in range(1, rounds + 1):\n        actual = x ^ (t == error)\n        sx += points[actual][y]\n        sy += points[y][actual]\n        x, y = update(a, x, y), update(b, y, actual)\n    return [sx, sy]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[\"G\",\"G\",5,1]",
+      "[8,8]"
+    ],
+    [
+      "[\"T\",\"G\",6,2]",
+      "[11,11]"
+    ],
+    [
+      "[\"D\",\"T\",1,1]",
+      "[3,3]"
+    ],
+    [
+      "[\"C\",\"C\",6,0]",
+      "[18,18]"
+    ],
+    [
+      "[\"G\",\"G\",10,0]",
+      "[30,30]"
+    ],
+    [
+      "[\"D\",\"C\",10,4]",
+      "[48,3]"
+    ],
+    [
+      "[\"C\",\"C\",10,1]",
+      "[32,27]"
+    ],
+    [
+      "[\"D\",\"D\",10,5]",
+      "[9,14]"
+    ],
+    [
+      "[\"D\",\"T\",10,1]",
+      "[16,11]"
+    ],
+    [
+      "[\"T\",\"T\",10,10]",
+      "[32,27]"
+    ],
+    [
+      "[\"C\",\"G\",10,4]",
+      "[14,39]"
+    ],
+    [
+      "[\"T\",\"D\",10,6]",
+      "[8,18]"
+    ]
+  ]
+}

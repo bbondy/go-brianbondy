@@ -1,0 +1,48 @@
+<figure class="concept-figure" data-lesson="31">
+  <h3>Keep the question and mask its loss</h3>
+  <svg viewBox="0 0 440 188" role="img" aria-label="The input sequence is Start, User, Ask, Role, Yes. The shifted targets are User, Ask, Role, Yes, End. Apply loss only to Yes and End.">
+    <rect x="88" y="35" width="64" height="37" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="120" y="59" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Start</text>
+    <path d="M120 75 L120 97" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M115.7 89.1 L120 97 L124.3 89.1" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <rect x="88" y="101" width="64" height="37" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="120" y="125" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">User</text>
+    <text x="120" y="171" font-size="16" font-weight="550" text-anchor="middle" fill="var(--fig-line)">Skip</text>
+    <rect x="157" y="35" width="64" height="37" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="189" y="59" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">User</text>
+    <path d="M189 75 L189 97" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M184.7 89.1 L189 97 L193.3 89.1" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <rect x="157" y="101" width="64" height="37" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="189" y="125" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Ask</text>
+    <text x="189" y="171" font-size="16" font-weight="550" text-anchor="middle" fill="var(--fig-line)">Skip</text>
+    <rect x="226" y="35" width="64" height="37" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="258" y="59" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Ask</text>
+    <path d="M258 75 L258 97" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M253.7 89.1 L258 97 L262.3 89.1" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <rect x="226" y="101" width="64" height="37" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="258" y="125" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Role</text>
+    <text x="258" y="171" font-size="16" font-weight="550" text-anchor="middle" fill="var(--fig-line)">Skip</text>
+    <rect x="295" y="35" width="64" height="37" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="327" y="59" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Role</text>
+    <path d="M327 75 L327 97" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M322.7 89.1 L327 97 L331.3 89.1" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <rect x="295" y="101" width="64" height="37" rx="5" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="327" y="125" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Yes</text>
+    <text x="327" y="171" font-size="16" font-weight="550" text-anchor="middle" fill="var(--fig-c)">Train</text>
+    <rect x="364" y="35" width="64" height="37" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="396" y="59" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Yes</text>
+    <path d="M396 75 L396 97" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M391.7 89.1 L396 97 L400.3 89.1" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <rect x="364" y="101" width="64" height="37" rx="5" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="396" y="125" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">End</text>
+    <text x="396" y="171" font-size="16" font-weight="550" text-anchor="middle" fill="var(--fig-c)">Train</text>
+    <text x="42" y="60" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Input</text>
+    <text x="42" y="126" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Target</text>
+    <text x="42" y="171" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Loss</text>
+    <text x="260" y="20" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">All inputs supply context</text>
+  </svg>
+  <figcaption>Ask represents the user’s one-token question. Role marks the assistant turn. The input at Role predicts the first answer token. Skipping the earlier target losses still lets the answer attend to the question.</figcaption>
+  <details><summary>What is lost if training starts one column farther right?</summary>
+    <p>The only supervised target left would be End. The model would miss the direct training signal for the answer Yes.</p>
+  </details>
+</figure>

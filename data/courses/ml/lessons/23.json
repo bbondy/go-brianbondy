@@ -1,0 +1,106 @@
+{
+  "title": "Grow a second layer of questions",
+  "goal": "Train a greedy depth-two binary classification tree.",
+  "unit": 5,
+  "sections": [
+    {
+      "title": "Let different regions ask different questions",
+      "body": "Consider three temperature bands. At either extreme rental activity falls, while mild days are busy. A single threshold cannot isolate a middle interval. A second question in the warmer branch can carve out an upper bound. Each child receives its own training subset and can choose a different next cut.\n\nTraining greedily means choosing the best immediate split, then solving each smaller problem. It need not find the best combination of two levels. Depth limits control flexibility. Unrestricted growth on a small table can turn quirks of individual days into brittle rules."
+    },
+    {
+      "title": "Represent a tree recursively",
+      "body": "A leaf can be a single class integer. A branch can be a tuple holding the cut and two smaller trees. A recursive builder calls itself with less depth until it reaches zero, pure data or a group that cannot be divided. A prediction follows just one branch per level.\n\nAt depth two there are at most four leaves. The root uses one question, leaving each child a budget of one. An early leaf can save work on only one side.",
+      "code": "tree = (10, 0, (20, 1, 0))\nfor temperature in [10, 14, 21]:\n    node = tree\n    while isinstance(node, tuple):\n        cut, low, high = node\n        node = low if temperature <= cut else high\n    print(node)",
+      "caption": "The decisions are 0, 1, 0. Only the last two queries inspect 20. A tree can represent an interval without adding a squared feature."
+    },
+    {
+      "title": "When a useless first question unlocks a perfect tree",
+      "body": "An automated gate reports an alarm only when two switches disagree. List the four equally common switch settings. Splitting on either switch alone leaves one alarm and one quiet observation on each side. Parent and child impurity are both 0.5. A builder that refuses any zero-gain question would never begin.\n\nAfter asking about the first switch, asking about the second inside each branch produces four pure leaves. This pattern is called exclusive OR. The usefulness of one feature depends on another. A tree can represent it if allowed to ask both questions. Real training rules balance this possibility against the risk of growing unsupported branches.",
+      "table": [
+        [
+          "First switch",
+          "Second switch",
+          "Alarm"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "1",
+          "0"
+        ]
+      ],
+      "caption": "This example extends the single-feature exercise to two columns. Sketch the two possible trees. Both require two questions per example and classify all four switch settings correctly."
+    }
+  ],
+  "task": "Train a greedy tree with up to two questions along any path. At each nonterminal node use only that node’s rows. Try every distinct observed x except the maximum as a cut. Send x ≤ cut left. Minimize row-weighted child Gini impurity, ties to the smaller cut. Leaves predict majority, ties to 0. Stop early on pure labels or only one distinct x.",
+  "input": "One JSON array `[rows, queries]`. 1–30 `[x,label]` rows with integer x in −5…5 and binary labels. There are 1–30 integer queries in −6…6.",
+  "output": "Print the predicted labels in query order as a list. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[-2,0],[0,1],[2,0]],[-3,-1,0,1,2]]",
+    "output": "[0,1,1,0,0]",
+    "explanation": "The two possible root cuts tie. Choose −2. Its right branch next splits at 0, isolating the positive interval above −2 through 0."
+  },
+  "hint": "Let a helper accept a subset and the remaining question budget.",
+  "why": "Each nonterminal call reduces depth and uses nonempty children. The score comparison is local to one parent, so child sizes determine its weights afresh.",
+  "starter": "from fractions import Fraction\n\n\ndef two_levels(rows, queries):\n    # Train a greedy depth-two binary classification tree.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = two_levels(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Grow and traverse",
+      "note": "Build once with recursive calls. Traversal thereafter takes at most two threshold comparisons per query.",
+      "code": "from fractions import Fraction\n\n\ndef two_levels(rows, queries):\n    def cost(group):\n        positives = sum(y for x, y in group)\n        negatives = len(group) - positives\n        return Fraction(2 * positives * negatives, len(group))\n\n    def split(group, cut):\n        return ([r for r in group if r[0] <= cut],\n                [r for r in group if r[0] > cut])\n\n    def grow(group, depth):\n        cuts = sorted({x for x, y in group})[:-1]\n        if depth == 0 or not cuts or cost(group) == 0:\n            return int(2 * sum(y for x, y in group) > len(group))\n\n        def score(cut):\n            left, right = split(group, cut)\n            return cost(left) + cost(right)\n\n        chosen = min(cuts, key=score)\n        left, right = split(group, chosen)\n        return chosen, grow(left, depth - 1), grow(right, depth - 1)\n\n    def predict(node, x):\n        while isinstance(node, tuple):\n            cut, left, right = node\n            node = left if x <= cut else right\n        return node\n\n    model = grow(rows, 2)\n    return [predict(model, x) for x in queries]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = two_levels(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `two_levels` in `rules.py`. Compare your stump and deeper tree on a middle interval. Then flip one label and see how many other decisions change.",
+  "cases": [
+    [
+      "[[[1,1],[1,0]],[1,2]]",
+      "[0,0]"
+    ],
+    [
+      "[[[0,1]],[-5,4]]",
+      "[1,1]"
+    ],
+    [
+      "[[[-2,1],[0,0],[2,1]],[-1,0,1,2]]",
+      "[0,0,1,1]"
+    ],
+    [
+      "[[[0,0],[1,1],[2,0],[3,1]],[-1,0,1,2,3,5]]",
+      "[0,0,1,0,0,0]"
+    ],
+    [
+      "[[[-3,1],[0,0],[5,1],[0,0],[-5,0],[5,1],[3,0],[-2,0]],[-5,-4]]",
+      "[0,0]"
+    ],
+    [
+      "[[[-2,0],[2,0],[1,1],[1,0]],[0,3]]",
+      "[0,0]"
+    ],
+    [
+      "[[[-4,0],[5,0]],[-6,-2,-4,5,6]]",
+      "[0,0,0,0,0]"
+    ],
+    [
+      "[[[-3,0],[3,1],[-1,1],[-1,0]],[1,-1,-3]]",
+      "[1,0,0]"
+    ],
+    [
+      "[[[-2,1],[-2,0]],[-5,-4,5,1,-1]]",
+      "[0,0,0,0,0]"
+    ]
+  ]
+}

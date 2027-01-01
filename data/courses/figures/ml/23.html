@@ -1,0 +1,27 @@
+<figure class="concept-figure" data-lesson="23">
+  <h3>Two questions isolate a middle interval</h3>
+  <svg viewBox="0 0 440 230" role="img" aria-label="First ask whether x is at most four. If yes predict quiet. Otherwise ask whether x is at most twelve. Only that yes branch predicts busy.">
+    <rect x="139" y="7" width="162" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="220" y="32" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">x ≤ 4 ?</text>
+    <path d="M220 45 L89 94" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M220 45 L314 94" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <text x="104" y="65" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-a)">Yes</text>
+    <text x="311" y="65" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">No</text>
+    <rect x="25" y="94" width="128" height="37" rx="5" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="89" y="118" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Quiet</text>
+    <rect x="240" y="94" width="148" height="37" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="314" y="118" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">x ≤ 12 ?</text>
+    <path d="M314 131 L226 182" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M314 131 L376 182" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <text x="216" y="158" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-a)">Yes</text>
+    <text x="390" y="158" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">No</text>
+    <rect x="165" y="182" width="122" height="36" rx="5" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="226" y="206" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Busy</text>
+    <rect x="318" y="182" width="112" height="36" rx="5" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="374" y="206" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Quiet</text>
+  </svg>
+  <figcaption>Both tails share the quiet label even though their paths differ. The busy region starts just above four and includes twelve.</figcaption>
+  <details><summary>Which path handles x = 12?</summary>
+    <p>The first test fails and the second succeeds. The tree predicts busy. An input just above 12 would reach the other leaf.</p>
+  </details>
+</figure>

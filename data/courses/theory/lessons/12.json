@@ -1,0 +1,93 @@
+{
+  "unit": 3,
+  "title": "Fictitious play",
+  "goal": "Play a best reply to empirical frequencies.",
+  "sections": [
+    {
+      "title": "Learn a rival from counts",
+      "body": "A player who does not know the opponent’s strategy can pretend that past frequencies predict the next move. Fictitious play chooses a best response to that empirical distribution and then adds the latest observation. Here we begin with positive prior counts. They act like imaginary observations and become less influential as the history grows."
+    },
+    {
+      "title": "Compare totals before you normalize",
+      "body": "With counts [2,1] and payoffs [3,0] or [1,5], the totals are 6 and 7. Their common denominator is 3. Choose bottom. If the next observation is left, counts become [3,1]. Now top wins 9 to 8. Using the next observation before choosing would leak the future."
+    },
+    {
+      "title": "An experiment with two clocks",
+      "body": "Suppose a prediction earns 1 for a match and zero otherwise. Start with one imaginary visit to each column. Show the model three Right observations followed by one Left. Its first prediction is Left under the tie rule. At the fourth prediction the counts are 1 and 4. A method that records the current visit before deciding can score a perfect first round using information that was unavailable."
+    }
+  ],
+  "task": "Predict Row’s choice before each observed column. On ties choose 0.",
+  "input": "One JSON array. `A` is a 2 by 2 payoff table, written as two rows of two integers each. Read `[A,h]`. Start with counts [1,1]. h is 1–50 column indices in {0,1}. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print the list of predicted row indices. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[[1,0],[0,1]],[1,0,0]]",
+    "output": "[0,1,0]",
+    "explanation": "Start tied, then favor right, then tie again. The final left observation affects only the following round."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Play a best reply to empirical frequencies.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Predict first, observe second.",
+  "why": "Each score is the empirical payoff multiplied by the same positive sample size. A strict comparison implements the tie rule.",
+  "build": "Let two learning players respond simultaneously. Compare frequencies with the last few actions.",
+  "solutions": [
+    {
+      "title": "Learn a rival from counts",
+      "note": "The count array is persistent state. Append each prediction before recording the column that produced the new evidence.",
+      "code": "import json\n\n\ndef solve(data):\n    a, h = data\n    counts = [1, 1]\n    choices = []\n    for c in h:\n        x, y = [sum(v * w for v, w in zip(row, counts)) for row in a]\n        choices.append(int(y > x))\n        counts[c] += 1\n    return choices\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Update a single payoff gap",
+      "note": "Linearity lets us add one difference per observation. A positive gap favors Top. The imaginary visits contribute the initial sum of differences.",
+      "code": "import json\n\n\ndef solve(data):\n    a, history = data\n    change = [top - bottom for top, bottom in zip(*a)]\n    gap = sum(change)\n    choices = []\n    for c in history:\n        choices.append(int(gap < 0))\n        gap += change[c]\n    return choices\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[[6,7],[-5,2]],[1,1,1,1]]",
+      "[0,0,0,0]"
+    ],
+    [
+      "[[[-2,-4],[2,-3]],[1,1,1,1]]",
+      "[1,1,1,1]"
+    ],
+    [
+      "[[[-5,-4],[-4,5]],[0,1,1,0]]",
+      "[1,1,1,1]"
+    ],
+    [
+      "[[[1,-2],[5,9]],[0,0,1,1]]",
+      "[1,1,1,1]"
+    ],
+    [
+      "[[[1,3],[-3,6]],[1,0,0,0]]",
+      "[0,1,0,0]"
+    ],
+    [
+      "[[[2,5],[-6,8]],[0,0,0,0]]",
+      "[0,0,0,0]"
+    ],
+    [
+      "[[[-4,9],[2,-5]],[0,0,1,1]]",
+      "[0,0,1,0]"
+    ],
+    [
+      "[[[4,-2],[6,-5]],[0,0,1,0]]",
+      "[0,1,1,0]"
+    ],
+    [
+      "[[[1,5],[6,-2]],[0,0,0,0]]",
+      "[0,1,1,1]"
+    ],
+    [
+      "[[[8,5],[2,-2]],[0,0,1,1]]",
+      "[0,0,0,0]"
+    ],
+    [
+      "[[[-5,7],[9,-6]],[0,1,1,1]]",
+      "[1,1,1,0]"
+    ],
+    [
+      "[[[8,8],[8,0]],[0,1,0,0]]",
+      "[0,0,0,0]"
+    ]
+  ]
+}

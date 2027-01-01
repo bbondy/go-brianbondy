@@ -15,6 +15,34 @@
     "cpp": true
   },
   {
+    "id": "ml",
+    "title": "Machine Learning",
+    "icon": "chart-line",
+    "description": "Forecast bike demand from scratch. Fit and test linear models, trees, clusters and neural networks, then measure what happens on unseen days.",
+    "lessons": 40
+  },
+  {
+    "id": "os",
+    "title": "Build an Operating System",
+    "icon": "server",
+    "description": "Write a kernel for a simulated computer. Schedule processes, map memory, share files and send messages through pipes.",
+    "lessons": 30
+  },
+  {
+    "id": "language",
+    "title": "Build a Programming Language",
+    "icon": "sitemap",
+    "description": "Design Sprig. Write a context-free grammar, resolve ambiguity, build a parser and implement functions, closures and recursion.",
+    "lessons": 30
+  },
+  {
+    "id": "theory",
+    "title": "Game Theory",
+    "icon": "chess-knight",
+    "description": "Build a strategy lab. Find equilibria, reason about hidden information, run auctions and compare the rules of a shared network.",
+    "lessons": 40
+  },
+  {
     "id": "assembly",
     "title": "Learn Assembly",
     "icon": "microchip",

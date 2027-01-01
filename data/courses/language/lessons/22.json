@@ -1,0 +1,101 @@
+{
+  "unit": 5,
+  "title": "Enter a scope without losing the caller",
+  "goal": "Create a fresh environment and preserve the old snapshot.",
+  "sections": [
+    {
+      "title": "Why mutation leaks",
+      "body": "If evaluation changes a shared mapping for an inner declaration, a sibling expression may see that change after the scope ends. Saving and restoring the old value can work, provided restoration happens on every exit, including errors. An immutable interface makes the boundary simpler. The caller keeps its environment and gives the body an extended version.\n\nWith immutable bindings, one snapshot may omit older hidden entries. They can never become visible in that snapshot. The caller already has the original. Sprig’s kit stores one visible value per name in the current snapshot and records the newest entry last."
+    },
+    {
+      "title": "Copy the outer container",
+      "body": "Python assignment creates a second reference to the same list. Building a new outer list permits independent appends. Sharing the contained values is safe here because a Sprig binding never mutates an existing value.",
+      "code": "base = [\"day\"]\nalias = base\ncopy = base[:]\nalias.append(\"night\")\nprint(base, copy)",
+      "caption": "The alias changes base. The slice still contains just day. A shallow copy would require more care with mutable children."
+    },
+    {
+      "title": "Share a tail instead of copying a table",
+      "body": "A chain of immutable frames is another way to implement nested scope. A new binding consists of a name, a value and a link to the surrounding frame. Two sibling scopes can safely share the same outer chain. Leaving a scope means continuing with the old link, without scanning for entries to undo.\n\nThis representation makes extending the environment a constant-sized allocation. Looking up an outer name can require walking the entire chain. A copied dictionary shifts work from lookup to extension. The best representation depends on how deep the scopes get and how often programs read surrounding variables.",
+      "caption": "The lists of visible declarations differ at the front. The identity test prints True because both scopes point at the same outer tuple. Keeping the tuple immutable is what makes this sharing simple.",
+      "code": "outer = (\"scale\", 2, None)\nleft = (\"x\", 4, outer)\nright = (\"x\", 9, outer)\nprint(left[:2], right[:2])\nprint(left[2] is right[2])"
+    }
+  ],
+  "task": "Write `extend`. Extend a snapshot with new bindings in order. For each update, remove any old entry for that name and append its new pair. Preserve the relative order of all unaffected entries. Build a new list without modifying the input.",
+  "input": "One JSON array `[env,bindings]`. Bindings are [name,value] pairs. Names are lowercase ASCII words of length 1–10. Values are integers from −1000 to 1000 or booleans. Both lists have at most 30 pairs. Initial names are unique. Updates may repeat names.",
+  "output": "Print the resulting ordered list of [name,value] pairs. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[[\"m\",9],[\"q\",4]],[[\"m\",16]]]",
+    "output": "[[\"q\",4],[\"m\",16]]",
+    "explanation": "Updating m moves it behind q. The original snapshot remains available to the caller."
+  },
+  "starter": "def extend(env, bindings):\n    raise NotImplementedError(\"Install extend from lesson 22.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = extend(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "An ordinary dictionary overwrite may leave a key in its old position.",
+  "why": "Filtering removes only entries made invisible by the next binding. Appending puts that binding last and maintains uniqueness. A fresh list avoids accidental mutation. The printed checker sees only the result, so separately test the old snapshot.",
+  "solutions": [
+    {
+      "title": "Filter and append",
+      "code": "def extend(env, bindings):\n    result = env.copy()\n    for name, value in bindings:\n        result = [pair for pair in result if pair[0] != name]\n        result.append([name, value])\n    return result\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = extend(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Rebuilding a short list makes the required order explicit. For many updates a dictionary supporting removal and reinsertion would reduce copying."
+    },
+    {
+      "title": "Reinsert keys in an ordered dictionary",
+      "note": "Python 3.9 preserves insertion order. Deleting an old entry before setting its new value moves it to the end. With ordinary dictionary costs this takes expected linear time in the number of starting bindings and changes.",
+      "code": "def extend(env, bindings):\n    visible = dict(env)\n    for name, value in bindings:\n        visible.pop(name, None)\n        visible[name] = value\n    return [[name, value] for name, value in visible.items()]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = extend(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `extend` in `rules.py`. Keep a reference to the original list and call `extend` twice with different changes. Verify the two resulting lists and the starting list independently.",
+  "cases": [
+    [
+      "[[[\"y\",2],[\"z\",9]],[]]",
+      "[[\"y\",2],[\"z\",9]]"
+    ],
+    [
+      "[[[\"a\",12],[\"z\",27]],[[\"y\",6]]]",
+      "[[\"a\",12],[\"z\",27],[\"y\",6]]"
+    ],
+    [
+      "[[[\"p\",5],[\"q\",12]],[[\"p\",30],[\"p\",true]]]",
+      "[[\"q\",12],[\"p\",true]]"
+    ],
+    [
+      "[[[\"p\",24],[\"m\",13]],[[\"m\",0],[\"p\",13]]]",
+      "[[\"m\",0],[\"p\",13]]"
+    ],
+    [
+      "[[[\"q\",26],[\"x\",23]],[]]",
+      "[[\"q\",26],[\"x\",23]]"
+    ],
+    [
+      "[[[\"b\",2],[\"p\",1]],[[\"b\",5]]]",
+      "[[\"p\",1],[\"b\",5]]"
+    ],
+    [
+      "[[[\"x\",21],[\"b\",2]],[[\"p\",3]]]",
+      "[[\"x\",21],[\"b\",2],[\"p\",3]]"
+    ],
+    [
+      "[[[\"p\",5],[\"m\",7]],[[\"p\",23],[\"p\",true]]]",
+      "[[\"m\",7],[\"p\",true]]"
+    ],
+    [
+      "[[[\"z\",9],[\"q\",5]],[[\"q\",0],[\"z\",5]]]",
+      "[[\"q\",0],[\"z\",5]]"
+    ],
+    [
+      "[[[\"a\",19],[\"p\",1]],[]]",
+      "[[\"a\",19],[\"p\",1]]"
+    ],
+    [
+      "[[[\"z\",28],[\"y\",30]],[[\"z\",25]]]",
+      "[[\"y\",30],[\"z\",25]]"
+    ],
+    [
+      "[[],[]]",
+      "[]"
+    ],
+    [
+      "[[],[[\"x\",2],[\"x\",0]]]",
+      "[[\"x\",0]]"
+    ]
+  ]
+}

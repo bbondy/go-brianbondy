@@ -1,0 +1,35 @@
+<figure class="concept-figure" data-lesson="14">
+  <h3>Which events change the table?</h3>
+  <svg viewBox="0 0 440 218" role="img" aria-label="DEF ink adds a name, READ ink leaves the name set unchanged, DEF page adds another, and WRITE ink still leaves two known names.">
+    <text x="104" y="23" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">Event</text>
+    <text x="321" y="23" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">Names afterward</text>
+    <rect x="22" y="39" width="166" height="34" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="105" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">DEF ink</text>
+    <path d="M195 56 L229 56" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M222 59.71 L229 56 L222 52.29 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="240.5" y="39" width="161" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="321" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">ink</text>
+    <rect x="22" y="85" width="166" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="105" y="107.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">READ ink</text>
+    <path d="M195 102 L229 102" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M222 105.71 L229 102 L222 98.29 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="240.5" y="85" width="161" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="321" y="107.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">ink</text>
+    <rect x="22" y="131" width="166" height="34" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="105" y="153.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">DEF page</text>
+    <path d="M195 148 L229 148" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M222 151.71 L229 148 L222 144.29 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="240.5" y="131" width="161" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="321" y="153.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">ink, page</text>
+    <rect x="22" y="177" width="166" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="105" y="199.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">WRITE ink</text>
+    <path d="M195 194 L229 194" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M222 197.71 L229 194 L222 190.29 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="240.5" y="177" width="161" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="321" y="199.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">ink, page</text>
+  </svg>
+  <figcaption>Keep track of declared names separately from the values they hold. An update may change a value without adding a declaration.</figcaption>
+  <details><summary>Move DEF page after WRITE ink. Is the write still legal?</summary>
+    <p>Yes. The earlier DEF ink is sufficient. Writing page at that point instead would fail because its declaration has moved later.</p>
+  </details>
+</figure>

@@ -1,0 +1,88 @@
+{
+  "unit": 4,
+  "title": "Solve the last decision first",
+  "goal": "Compute a complete contingent plan in a small tree.",
+  "sections": [
+    {
+      "title": "What would happen next?",
+      "body": "An extensive-form game describes moves as a tree. Each internal node names the person who acts. Each leaf carries a payoff for everyone. With perfect information each decision maker knows exactly which node has been reached. A strategy specifies what to do at every node that player might control, even off the eventual path."
+    },
+    {
+      "title": "Entry and a threat",
+      "body": "A newcomer can stay out for [0,4]. Entry lets a resident choose a fight [−2,−1] or accommodation [2,2]. After entry the resident prefers 2 over −1. Anticipating this, the newcomer enters. A threat to fight might discourage entry, but after entry it would hurt the resident. Subgame perfection requires optimal play there too."
+    },
+    {
+      "title": "The unreached branch still belongs to the plan",
+      "body": "Suppose declining a deal pays [5,0]. Accepting lets the seller choose a cheap parcel [2,4] or a premium parcel [8,1]. The seller prefers cheap. The buyer anticipates that and declines. A record of play says only “declined.” A complete strategy also tells us what the seller would have done, which explains the refusal."
+    }
+  ],
+  "task": "The first player chooses stop or continue. After continue the second chooses left or right. Choose stop and left respectively on ties.",
+  "input": "One JSON array. Read `[stop,left,right]`. Each leaf is a pair of integer payoffs in player order. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print `[continueFlag,rightFlag]` using 0 or 1. Give the reply even if the game stops. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[3,0],[9,1],[2,5]]",
+    "output": "[0,1]",
+    "explanation": "Second would choose right because 5 beats 1. First therefore compares 3 to 2 and stops."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Compute a complete contingent plan in a small tree.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Decide the second move using the second component.",
+  "why": "Replacing a subtree with its optimal continuation makes the previous decision a comparison of terminal payoffs.",
+  "build": "Write out the strategic form and mark which Nash profiles rely on a threat that would never be carried out.",
+  "solutions": [
+    {
+      "title": "What would happen next?",
+      "note": "The second player compares component 1. The first compares component 0 of the chosen leaf against stopping. Strict comparisons preserve the specified tie choices.",
+      "code": "import json\n\n\ndef solve(data):\n    stop, left, right = data\n    r = int(right[1] > left[1])\n    leaf = [left, right][r]\n    return [int(leaf[0] > stop[0]), r]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[1,0],[1,2],[2,2]]",
+      "[0,0]"
+    ],
+    [
+      "[[6,7],[-5,2],[9,6]]",
+      "[1,1]"
+    ],
+    [
+      "[[-2,-4],[2,-3],[9,8]]",
+      "[1,1]"
+    ],
+    [
+      "[[-5,-4],[-4,5],[-1,3]]",
+      "[1,0]"
+    ],
+    [
+      "[[1,-2],[5,9],[-4,-6]]",
+      "[1,0]"
+    ],
+    [
+      "[[1,3],[-3,6],[9,-2]]",
+      "[0,0]"
+    ],
+    [
+      "[[2,5],[-6,8],[1,-5]]",
+      "[0,0]"
+    ],
+    [
+      "[[-4,9],[2,-5],[-6,-2]]",
+      "[0,1]"
+    ],
+    [
+      "[[4,-2],[6,-5],[-4,-3]]",
+      "[0,1]"
+    ],
+    [
+      "[[1,5],[6,-2],[0,-5]]",
+      "[1,0]"
+    ],
+    [
+      "[[8,5],[2,-2],[-1,-6]]",
+      "[0,0]"
+    ],
+    [
+      "[[-5,7],[9,-6],[0,8]]",
+      "[1,1]"
+    ]
+  ]
+}

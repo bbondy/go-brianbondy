@@ -1,0 +1,24 @@
+<figure class="concept-figure" data-lesson="1">
+  <h3>Follow the three operands of addi</h3>
+  <svg viewBox="0 0 440 227" role="img" aria-label="The instruction addi a0, t0, 6 reads 11 from t0, adds the literal 6 and writes 17 into a0. The source t0 stays 11.">
+    <rect x="98" y="6" width="244" height="40" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="220" y="32.8" text-anchor="middle" font-size="20" font-weight="600" fill="currentColor">addi   a0, t0, 6</text>
+    <text x="95" y="77.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-a)">Source t0</text>
+    <rect x="34.5" y="92" width="121" height="38" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="95" y="117.8" text-anchor="middle" font-size="20" font-weight="600" fill="currentColor">11</text>
+    <path d="M95 132 V148 H220" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="345" y="77.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-b)">Immediate</text>
+    <rect x="284.5" y="92" width="121" height="38" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="345" y="117.8" text-anchor="middle" font-size="20" font-weight="600" fill="currentColor">6</text>
+    <path d="M345 132 V148 H220" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="220" y="119.16" text-anchor="middle" font-size="24" font-weight="600" fill="currentColor">+</text>
+    <path d="M220 148 L220 169" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M220 169 L223.62 161.87 216.38 161.87 Z" fill="var(--fig-c)" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <rect x="117.5" y="174" width="205" height="40" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="220" y="199.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Destination a0 = 17</text>
+  </svg>
+  <figcaption>The destination comes first in the written instruction. The two later operands supply the values used for addition. A separate print service would make a0 visible.</figcaption>
+  <details><summary>What happens if t0 replaces a0 as the destination?</summary>
+    <p>The CPU reads the old 11 before writing the new value. Now t0 holds 17 and a0 keeps whatever it held before.</p>
+  </details>
+</figure>

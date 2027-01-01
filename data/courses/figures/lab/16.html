@@ -1,0 +1,50 @@
+<figure class="concept-figure" data-lesson="16">
+  <h3>Read a causal mask one row at a time</h3>
+  <svg viewBox="0 0 440 221" role="img" aria-label="A triangular four by four mask allows query zero to read key zero, query one to read keys zero and one, and similarly through query three. Crosses block future keys.">
+    <text x="260" y="19" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Key position</text>
+    <text x="157" y="44" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">0</text>
+    <text x="223" y="44" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">1</text>
+    <text x="289" y="44" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">2</text>
+    <text x="355" y="44" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">3</text>
+    <text x="63" y="78" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Query 0</text>
+    <rect x="128" y="57" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="157" y="78" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+    <rect x="194" y="57" width="58" height="31" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="223" y="78" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">×</text>
+    <rect x="260" y="57" width="58" height="31" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="289" y="78" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">×</text>
+    <rect x="326" y="57" width="58" height="31" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="355" y="78" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">×</text>
+    <text x="63" y="117" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Query 1</text>
+    <rect x="128" y="96" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="157" y="117" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+    <rect x="194" y="96" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="223" y="117" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+    <rect x="260" y="96" width="58" height="31" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="289" y="117" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">×</text>
+    <rect x="326" y="96" width="58" height="31" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="355" y="117" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">×</text>
+    <text x="63" y="156" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Query 2</text>
+    <rect x="128" y="135" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="157" y="156" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+    <rect x="194" y="135" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="223" y="156" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+    <rect x="260" y="135" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="289" y="156" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+    <rect x="326" y="135" width="58" height="31" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="355" y="156" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">×</text>
+    <text x="63" y="195" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Query 3</text>
+    <rect x="128" y="174" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="157" y="195" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+    <rect x="194" y="174" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="223" y="195" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+    <rect x="260" y="174" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="289" y="195" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+    <rect x="326" y="174" width="58" height="31" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="355" y="195" font-size="16" font-weight="550" text-anchor="middle" fill="currentColor">Read</text>
+  </svg>
+  <figcaption>Every diagonal entry is visible. The current input is known. Its next-token label is one position ahead, so that future key must receive zero probability.</figcaption>
+  <details><summary>If all allowed scores for query 2 are equal, what are its attention weights?</summary>
+    <p>Keys 0, 1 and 2 each get one third. Key 3 gets zero because the mask excludes it before normalization.</p>
+  </details>
+</figure>

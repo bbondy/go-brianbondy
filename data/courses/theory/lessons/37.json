@@ -1,0 +1,88 @@
+{
+  "unit": 8,
+  "title": "Deferred acceptance",
+  "goal": "Build a stable assignment by holding proposals provisionally.",
+  "sections": [
+    {
+      "title": "A promise that can improve",
+      "body": "An unassigned student proposes to their favorite project that has not yet rejected them. The project keeps its favorite proposal so far and rejects the rest. A held student may become free again. Once rejected, a student never reapplies to that project. There are at most nine distinct proposals in this three-by-three market."
+    },
+    {
+      "title": "Why the final match is stable",
+      "body": "If a student prefers some project to the one they get, they must have applied there earlier. The project rejected them then or later. Its held applicant only improved from its own point of view. The project therefore prefers its final match to that student. No such pair can block."
+    },
+    {
+      "title": "Follow the rejection chain",
+      "body": "Ada and Ben want the studio. Cy wants the garden. The studio first holds Ada and then trades up to Ben. Ada tries the garden and displaces Cy, who then tries the workshop. A tentative hold is a promise only until someone more preferred arrives. Notice that no student applied twice to the same place. Use the number of possible applications as a termination bound."
+    }
+  ],
+  "task": "Use student-proposing deferred acceptance. Select the lowest-numbered free student each time.",
+  "input": "One JSON array. `P` and `Q` each list three preference orders, one per member of that side. Every order is a permutation of 0,1,2 with favorite first. Read `[P,Q]` with students first.",
+  "output": "Print the project assignment in student order. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[[0,1,2],[0,2,1],[1,2,0]],[[1,0,2],[0,2,1],[2,1,0]]]",
+    "output": "[1,0,2]",
+    "explanation": "Student 1 displaces 0 at project 0. Student 0 takes 1, which then rejects 2. Student 2 takes 2."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Build a stable assignment by holding proposals provisionally.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Record the next untried project separately for each student.",
+  "why": "A rejection advances a finite list. A free student cannot exhaust every project while one project is empty. The rejection argument rules out blocking pairs.",
+  "build": "Pass the result to lesson 36. Then swap the two sides and invert the outcome. Compare who benefits.",
+  "solutions": [
+    {
+      "title": "A promise that can improve",
+      "note": "Keep each student’s next untried position even while they are being held. Advance it whenever they apply. The final list of holders is inverted to give each student’s school.",
+      "code": "import json\n\n\ndef solve(data):\n    p, q = data\n    held = [None] * 3\n    next_rank = [0] * 3\n    while None in held:\n        s = next(i for i in range(3) if i not in held)\n        t = p[s][next_rank[s]]\n        next_rank[s] += 1\n        if held[t] is None or q[t].index(s) < q[t].index(held[t]):\n            held[t] = s\n    return [held.index(i) for i in range(3)]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[[1,2,0],[1,2,0],[1,2,0]],[[2,0,1],[1,0,2],[2,1,0]]]",
+      "[0,1,2]"
+    ],
+    [
+      "[[[0,2,1],[0,1,2],[1,2,0]],[[0,1,2],[1,2,0],[2,1,0]]]",
+      "[0,1,2]"
+    ],
+    [
+      "[[[0,2,1],[1,0,2],[1,0,2]],[[2,0,1],[2,1,0],[2,1,0]]]",
+      "[0,2,1]"
+    ],
+    [
+      "[[[0,2,1],[2,1,0],[2,0,1]],[[1,0,2],[2,1,0],[1,0,2]]]",
+      "[0,2,1]"
+    ],
+    [
+      "[[[0,1,2],[2,1,0],[0,2,1]],[[0,1,2],[0,2,1],[1,0,2]]]",
+      "[0,2,1]"
+    ],
+    [
+      "[[[2,1,0],[2,0,1],[0,2,1]],[[0,1,2],[0,1,2],[2,0,1]]]",
+      "[1,0,2]"
+    ],
+    [
+      "[[[2,0,1],[1,0,2],[0,1,2]],[[1,0,2],[1,0,2],[2,0,1]]]",
+      "[2,1,0]"
+    ],
+    [
+      "[[[1,0,2],[2,0,1],[2,0,1]],[[2,0,1],[0,2,1],[1,0,2]]]",
+      "[1,2,0]"
+    ],
+    [
+      "[[[0,1,2],[0,2,1],[0,2,1]],[[2,0,1],[2,0,1],[1,2,0]]]",
+      "[1,2,0]"
+    ],
+    [
+      "[[[1,2,0],[0,2,1],[1,2,0]],[[1,0,2],[0,1,2],[0,2,1]]]",
+      "[1,0,2]"
+    ],
+    [
+      "[[[2,0,1],[1,0,2],[1,2,0]],[[2,0,1],[2,1,0],[0,2,1]]]",
+      "[2,0,1]"
+    ],
+    [
+      "[[[1,2,0],[2,0,1],[2,1,0]],[[0,1,2],[0,2,1],[2,1,0]]]",
+      "[1,0,2]"
+    ]
+  ]
+}

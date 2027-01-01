@@ -1,0 +1,130 @@
+{
+  "unit": 4,
+  "title": "Overwrite or append one byte",
+  "goal": "Implement a bounded file write that respects the cursor and capacity.",
+  "sections": [
+    {
+      "title": "Length and capacity",
+      "body": "A file may currently contain three bytes and have room for five more. Replacing the middle byte leaves its length at three. Writing at the end grows it to four. Harbor has no holes because SEEK never allows an offset beyond the current length."
+    },
+    {
+      "title": "A full file can still change",
+      "body": "Capacity limits growth. An eight-byte file still permits writes at positions zero through seven. Position eight would require a ninth byte. On this error leave the file and cursor alone so a caller can see which write failed. In the full kernel the dispatcher will close the faulting guest’s cursor afterward.",
+      "code": "board = [\"A\", \"B\", \"C\"]\nboard[1:2] = [\"X\"]\nboard[3:4] = [\"D\"]\nprint(board)",
+      "caption": "Slice assignment replaces B. The empty slice at the end receives D without pushing an existing item aside."
+    },
+    {
+      "title": "Can a test detect insertion?",
+      "body": "A write into the middle of a file has three obvious failure modes. Insertion shifts all later bytes. Truncation silently drops them. Always appending leaves the addressed position unchanged. Test with different neighboring bytes so that all three mistakes produce different evidence.",
+      "table": [
+        [
+          "Starting bytes",
+          "Write 5 at 1",
+          "Result"
+        ],
+        [
+          "2 4 6",
+          "Replace",
+          "2 5 6"
+        ],
+        [
+          "2 4 6",
+          "Insert",
+          "2 5 4 6"
+        ],
+        [
+          "2 4 6",
+          "Truncate",
+          "2 5"
+        ],
+        [
+          "2 4 6",
+          "Append",
+          "2 4 6 5"
+        ]
+      ]
+    }
+  ],
+  "task": "Implement `write_byte`. Write a at offset, replacing the existing byte or appending at the end. Advance by one on success. Return IO with data and offset unchanged if a ninth byte would be needed.",
+  "input": "One JSON array `[data,offset,a]`. Data contains 0–8 bytes. Offset is 0 through its length. All byte values, including a, are 0–255.",
+  "output": "Print compact JSON. Return `[status,data,offset]` with RUN on success.",
+  "sample": {
+    "input": "[[1,2,3,4,5,6,7,8],7,0]",
+    "output": "[\"RUN\",[1,2,3,4,5,6,7,0],8]",
+    "explanation": "The eighth byte already exists. Replace it with zero and move to position 8."
+  },
+  "starter": "def write_byte(data, offset, a):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(write_byte(*args), separators=(\",\", \":\")))",
+  "hint": "Which single legal offset asks for storage outside the capacity?",
+  "why": "Writing before length changes exactly one existing byte. Writing at length consumes one free position unless already at capacity. Both successes end just beyond the written byte.",
+  "solutions": [
+    {
+      "title": "Edit the list in place",
+      "note": "The reusable part begins at `def write_byte`. Keep the JSON adapter outside the kit module.",
+      "code": "def write_byte(data, offset, a):\n    if offset == 8:\n        return [\"IO\", data, offset]\n    data[offset:offset+1] = [a]\n    return [\"RUN\", data, offset + 1]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(write_byte(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Build a new sequence from three pieces",
+      "note": "Allocate a new list so other code holding the original can keep an unchanged snapshot. Slicing after the chosen byte excludes the replaced value. At the end the suffix is empty. Copying costs work proportional to the file length.",
+      "code": "def write_byte(data, offset, a):\n    if offset >= 8:\n        return [\"IO\", data, offset]\n    prefix = data[:offset]\n    suffix = data[offset + 1:]\n    return [\"RUN\", prefix + [a] + suffix, offset + 1]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(write_byte(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Write into a full file at offsets 0, 7 and 8. Check length after every attempt and verify the failure leaves earlier edits visible.",
+  "cases": [
+    [
+      "[[],0,255]",
+      "[\"RUN\",[255],1]"
+    ],
+    [
+      "[[1,2],0,3]",
+      "[\"RUN\",[3,2],1]"
+    ],
+    [
+      "[[2],1,4]",
+      "[\"RUN\",[2,4],2]"
+    ],
+    [
+      "[[1,1,1,1,1,1,1,1],8,17]",
+      "[\"IO\",[1,1,1,1,1,1,1,1],8]"
+    ],
+    [
+      "[[0,0,0,0,0,0,0],7,1]",
+      "[\"RUN\",[0,0,0,0,0,0,0,1],8]"
+    ],
+    [
+      "[[],0,0]",
+      "[\"RUN\",[0],1]"
+    ],
+    [
+      "[[244,140,54,87,150],1,0]",
+      "[\"RUN\",[244,0,54,87,150],2]"
+    ],
+    [
+      "[[147,207,16,248],4,66]",
+      "[\"RUN\",[147,207,16,248,66],5]"
+    ],
+    [
+      "[[27,109,248,88,229,166,231],5,207]",
+      "[\"RUN\",[27,109,248,88,229,207,231],6]"
+    ],
+    [
+      "[[16,147,137,236,178,37,27,58],0,0]",
+      "[\"RUN\",[0,147,137,236,178,37,27,58],1]"
+    ],
+    [
+      "[[229,43],0,0]",
+      "[\"RUN\",[0,43],1]"
+    ],
+    [
+      "[[9,9,9,9,9,9,9,9],0,8]",
+      "[\"RUN\",[8,9,9,9,9,9,9,9],1]"
+    ],
+    [
+      "[[9,9,9,9,9,9,9,9],7,0]",
+      "[\"RUN\",[9,9,9,9,9,9,9,0],8]"
+    ],
+    [
+      "[[0],0,255]",
+      "[\"RUN\",[255],1]"
+    ]
+  ]
+}

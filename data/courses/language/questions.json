@@ -1,0 +1,542 @@
+[
+  {
+    "prompt": "Where is the cursor after consuming both characters of `a` followed by a line feed?",
+    "choices": [
+      [
+        "Line 2, column 2",
+        "The newline resets the column without adding a visible character."
+      ],
+      [
+        "Line 1, column 2",
+        "This is the position of the newline itself."
+      ],
+      [
+        "Line 2, column 1",
+        "The newline starts a fresh line immediately."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Which spelling stays in the accepting state?",
+    "choices": [
+      [
+        "_p3",
+        "The first character must be a letter."
+      ],
+      [
+        "p_3",
+        "Both the underscore and digit can follow p."
+      ],
+      [
+        "pQ3",
+        "An uppercase letter fails even inside a name."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "For marks `!`, `!=` and `==`, which starts `!==` under longest match?",
+    "choices": [
+      [
+        "==",
+        "That spelling starts one position too late."
+      ],
+      [
+        "!",
+        "This prefix fits but leaves an extra equals sign."
+      ],
+      [
+        "!=",
+        "The two-character prefix fits and there is no longer candidate."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "What must survive classification of `desk7` for name resolution?",
+    "choices": [
+      [
+        "The spelling desk7",
+        "Several different names have the same token kind."
+      ],
+      [
+        "Only the kind id",
+        "That would blur desk7 and desk8 together."
+      ],
+      [
+        "Only the digit 7",
+        "Many unrelated names can end with 7."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "How many tokens does `8ab7=>c` contain?",
+    "choices": [
+      [
+        "3",
+        "The initial digit run cannot absorb letters."
+      ],
+      [
+        "5",
+        "The arrow forms one token and the 7 stays with ab."
+      ],
+      [
+        "4",
+        "They are 8, ab7, the arrow and c."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "From `a B C`, which production can be the next leftmost step?",
+    "choices": [
+      [
+        "B → ε",
+        "B is first among the nonterminals and can disappear."
+      ],
+      [
+        "C → c",
+        "C waits until the unresolved B has gone."
+      ],
+      [
+        "a → b",
+        "A terminal cannot occur alone on the left side."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "What is the yield of `[\"R\",[\"A\"],\"go\",[\"B\",\"go\"]]`?",
+    "choices": [
+      [
+        "go go",
+        "A contributes nothing and both go leaves survive."
+      ],
+      [
+        "A go go",
+        "The childless A is a nonterminal label."
+      ],
+      [
+        "go",
+        "Repeated terminal occurrences must both survive."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "How many root splits can five ordered operands have?",
+    "choices": [
+      [
+        "14",
+        "That counts complete binary trees after the children are grouped too."
+      ],
+      [
+        "5",
+        "A root needs operands on both sides."
+      ],
+      [
+        "4",
+        "Each gap between adjacent operands is one possible root."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "With Q → W and W → Q as the only rules, which names are nullable?",
+    "choices": [
+      [
+        "Both",
+        "A cycle provides no empty production."
+      ],
+      [
+        "Only W",
+        "The rules are symmetric and neither has a starting proof."
+      ],
+      [
+        "Neither",
+        "No finite derivation eliminates the last nonterminal."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "If U can vanish and begins with a, V must begin with b, what starts `U V c`?",
+    "choices": [
+      [
+        "a, b or c",
+        "V cannot vanish to expose c."
+      ],
+      [
+        "a or b",
+        "U may contribute a or expose the compulsory V."
+      ],
+      [
+        "a alone",
+        "Skipping U exposes another first token."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "In `S → D D` and `D → x`, which tokens belong to FOLLOW(D)?",
+    "choices": [
+      [
+        "x alone",
+        "The second D inherits the boundary of S."
+      ],
+      [
+        "x and $",
+        "The first D sees x and the second D reaches the end."
+      ],
+      [
+        "$ alone",
+        "That only considers the final occurrence."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "An empty production has enclosing FOLLOW `[\")\",\"end\"]`. What selects it?",
+    "choices": [
+      [
+        "Only end",
+        "A surrounding close token can also justify finishing."
+      ],
+      [
+        "No token",
+        "An empty production still needs a decision."
+      ],
+      [
+        "Both listed tokens",
+        "The whole right side vanishes, exposing the boundary."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Do `A → id` and `B → id` alone collide in a prediction table?",
+    "choices": [
+      [
+        "No",
+        "Rows A and B occupy different cells for the same token."
+      ],
+      [
+        "Only if id appears twice in the input",
+        "Table construction happens before reading a sentence."
+      ],
+      [
+        "Yes, both begin with id",
+        "The lookahead is only half the key."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A stack ends in H and H expands to ε. What happens to the lookahead?",
+    "choices": [
+      [
+        "It becomes the end marker",
+        "There could be many tokens left to read."
+      ],
+      [
+        "It advances one token",
+        "There is no terminal match to consume anything."
+      ],
+      [
+        "It stays in place",
+        "An empty replacement discharges H without reading."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A parser for one number finishes its stack after reading 7 from `7 8`. Which index fails?",
+    "choices": [
+      [
+        "0",
+        "The first number was valid."
+      ],
+      [
+        "2",
+        "The parser can already see a problem before reaching end."
+      ],
+      [
+        "1",
+        "The second token is the first leftover token."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Which node sits at the root of `f(u)(v)`?",
+    "choices": [
+      [
+        "The name f",
+        "A name supplies the initial function, before either call."
+      ],
+      [
+        "The call with argument v",
+        "The whole first application becomes its callee."
+      ],
+      [
+        "The call with argument u",
+        "That call sits inside the second call."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "How many outer operands remain after grouping `a*b-c*d+e`?",
+    "choices": [
+      [
+        "3",
+        "There are two products and one lone operand."
+      ],
+      [
+        "2",
+        "The lone e also takes an operand slot."
+      ],
+      [
+        "5",
+        "Two multiplications each reduce the outer count by one."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "What is the left-grouped result of `12 - 4 + 1`?",
+    "choices": [
+      [
+        "7",
+        "This subtracts the entire sum of four and one."
+      ],
+      [
+        "15",
+        "The first operator subtracts four from twelve."
+      ],
+      [
+        "9",
+        "Subtract four and then add one."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "How many expression children belong to an if node?",
+    "choices": [
+      [
+        "2",
+        "The test also has to be evaluated."
+      ],
+      [
+        "3",
+        "The test and both alternative expressions remain in the syntax."
+      ],
+      [
+        "1",
+        "Choosing one arm is a runtime decision."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "What is the type of the successful expression `4 < 4`?",
+    "choices": [
+      [
+        "An error",
+        "Equality is permitted and makes the strict relation false."
+      ],
+      [
+        "Bool",
+        "A false comparison still produces a boolean."
+      ],
+      [
+        "Int",
+        "The operands have integer type but the result is a proposition."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "What does the final x denote in `let x = 6 in (let x = 2 in x) * x`?",
+    "choices": [
+      [
+        "2",
+        "The inner x is confined to its own body."
+      ],
+      [
+        "6",
+        "The final multiplication operand is outside the inner binding."
+      ],
+      [
+        "12",
+        "That is the value of the whole multiplication."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Starting with a then b, which order follows updates to a and then b?",
+    "choices": [
+      [
+        "b then a",
+        "That is the intermediate order after updating only a."
+      ],
+      [
+        "a then b then a then b",
+        "A snapshot keeps only one visible entry per name."
+      ],
+      [
+        "a then b",
+        "Each updated name moves last in turn."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Which name is free in `fn a => let b = c in a + b`?",
+    "choices": [
+      [
+        "b",
+        "The body sees its let binding."
+      ],
+      [
+        "c",
+        "The initializer needs c from outside."
+      ],
+      [
+        "a",
+        "The outer parameter covers the entire nested let."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "What happens in `if false then unknown else 12`?",
+    "choices": [
+      [
+        "A syntax error",
+        "A name is a legal expression regardless of its binding."
+      ],
+      [
+        "An unbound error",
+        "The lookup would happen only in the true branch."
+      ],
+      [
+        "It returns 12",
+        "The false branch is selected before any lookup of unknown."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Which operation runs first inside `let t = unknown in 8` with an empty environment?",
+    "choices": [
+      [
+        "Return 8",
+        "The constant body waits until the initializer produces a value."
+      ],
+      [
+        "Install t with value zero",
+        "The declaration specifies no default value."
+      ],
+      [
+        "Look up unknown",
+        "Let evaluates the initializer in the original environment. That lookup fails even though the body never uses t."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "What must `fn p => p * rate` retain from a surrounding scope containing rate and fee?",
+    "choices": [
+      [
+        "Both rate and fee are necessary",
+        "Keeping both works but fee is unused."
+      ],
+      [
+        "Only p",
+        "The caller will supply p at application time."
+      ],
+      [
+        "Only rate",
+        "The parameter supplies p and the body never mentions fee."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Under call by value, what happens when `(fn n => 4)(lost)` runs without a binding for lost?",
+    "choices": [
+      [
+        "It returns 4",
+        "Ignoring unused arguments would require a different evaluation policy."
+      ],
+      [
+        "An unbound error",
+        "The argument runs before the constant body."
+      ],
+      [
+        "It returns a closure",
+        "The function value is immediately being applied."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which binding is available in both body and use of `rec go n => body in use`?",
+    "choices": [
+      [
+        "n",
+        "The parameter exists only inside a call."
+      ],
+      [
+        "Neither",
+        "Without a binding in use the new function could never be invoked there."
+      ],
+      [
+        "go",
+        "The function can call itself and use can call it too."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "How much Sprig fuel does `if true then 8 else 9 + 1` consume?",
+    "choices": [
+      [
+        "2",
+        "The conditional node itself also takes one unit."
+      ],
+      [
+        "5",
+        "The addition and its children are skipped entirely."
+      ],
+      [
+        "3",
+        "Enter if, test and selected literal."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A call has one unit of fuel left just before entering its body, a single name bound to zero. What happens?",
+    "choices": [
+      [
+        "It returns zero",
+        "The final unit pays for lookup and zero is a valid result."
+      ],
+      [
+        "It fails with fuel",
+        "Running out after the last paid node is allowed."
+      ],
+      [
+        "It fails with unbound",
+        "A binding to zero is still present."
+      ]
+    ],
+    "answer": 0
+  }
+]

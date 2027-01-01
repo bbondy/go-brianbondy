@@ -69,6 +69,7 @@ function home() {
       <li><strong>Check your solution.</strong> Paste the output for a new test case into the lesson, or <a class="link" href="/courses/ccc.py" download>download the checker</a> once to run all tests locally. Each problem includes the command to use. Your source code stays on your computer.</li>
     </ol>
   </section>
+  ${CourseCheck.guide()}
   <div class="row break"><h2>Problem sets</h2><a class="link" href="#guide">Study guide</a></div>
   <div class="tiles">${C.units.map((u, i) => `<a class="tile" href="#${i === 7 ? 'exam' : i * 5 + 1}"><div class="eyebrow">Problems ${pad(i * 5 + 1)}–${pad(i * 5 + 5)}</div><h3>${u.title}</h3><p>${u.goal}</p><small>${i === 7 ? 'Open contest' : 'Open set'}</small></a>`).join('')}</div>`;
 }
@@ -136,6 +137,12 @@ function guide() {
   return (
     '<div class="eyebrow">Field guide</div><h1>How to practise</h1>' +
     '<a href="#setup" class="link">Set up your folders and run the checker</a>' +
+    `<section class="sheet"><h2>Make one example do more work</h2>
+      <p>Try the train in <a class="link" href="#2">problem 2</a>. Keep the departure fixed. Increase the duration by just one minute at a time. Cover the arrival column and predict the three answers.</p>
+      ${table(['Start', 'Minutes later', 'Arrival'], [['23 58', '1', '23 59'], ['23 58', '2', '0 0'], ['23 58', '3', '0 1']])}
+      <p>If only the middle row fails, inspect the comparison at exactly 60 minutes. If the last two print hour 24, check what happens to the hour after you carry a minute. Save all three inputs and run them again after your fix.</p>
+      <p>Use this technique with any boundary. Try values just below it, right on it and just above it. Stay inside the problem’s input limits.</p>
+    </section>` +
     C.guide
       .map(
         ([h, p], i) =>
@@ -286,6 +293,7 @@ ${coursePager(lessons, n, 'Problem')}
 <p class="small">Work in <code>ccc/${n}/</code> · <a class="link" href="#setup">Recommended folder setup</a></p>
 ${d.tutorial ? '' : '<a href="#exam"><u>View all five contest problems</u></a>'}
 ${task(d)}
+${CourseCheck.figure(n)}
 ${cppExample(d)}
 <div id="checker"></div>
 ${lessonHelp(d)}

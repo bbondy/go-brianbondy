@@ -1,0 +1,109 @@
+{
+  "title": "Trade fit for stability with ridge",
+  "goal": "Use a slope penalty to limit sensitivity to small training changes.",
+  "unit": 2,
+  "sections": [
+    {
+      "title": "When a line chases noise",
+      "body": "Imagine two thermometer readings only a tenth of a degree apart. A one-bike change between them implies ten bikes per degree. Extending that line through a seasonal temperature swing could produce wild orders. A fitted relation can depend too strongly on chance variation in one sample.\n\nRegularization adds a preference to the training objective. Ridge charges for large squared weights. Shrinking a slope may systematically understate a real effect, called bias. It can also make the fitted prediction vary less across training samples, reducing variance. Compare the trade on validation days."
+    },
+    {
+      "title": "Add curvature to the objective",
+      "body": "Add `λ m²` to the sum of squared errors from lesson 7. Leave the intercept free. After centring, the coefficient of m² grows from the horizontal spread to spread + λ. The cross term stays the same. Dividing by a larger positive quantity shrinks the tilt toward zero while the line still passes through both sample means.\n\nFeature units matter. Changing degrees to tenths changes the numerical slope and therefore its penalty. Treat scaling as part of the training procedure.",
+      "code": "cross, spread = -12, 4\nfor penalty in [0, 2, 8]:\n    print(cross / (spread + penalty))",
+      "caption": "The slope moves from −3 to −2 to −1. Shrinking a negative slope makes the number larger and its magnitude smaller."
+    },
+    {
+      "title": "Why a penalty changes when the dataset doubles",
+      "body": "Suppose you have already calculated a cross sum of 18 and a spread of 6. With a penalty of 3, ridge gives slope 2. Now accidentally import the entire file twice. Both data sums double. The fixed penalty stays 3, so the fitted slope moves to 36/15 = 2.4. Repeating a record can silently change the balance between data and regularization.\n\nSome software uses mean squared error plus a penalty. Other software uses the sum of squares. To match `sum(error²) + λm²` with a mean-based objective, divide the whole expression by the number of examples, including λ. Compare objective definitions before comparing parameters.",
+      "table": [
+        [
+          "Data copies",
+          "Cross sum",
+          "Spread",
+          "Penalty",
+          "Slope"
+        ],
+        [
+          "1",
+          "18",
+          "6",
+          "3",
+          "2"
+        ],
+        [
+          "2",
+          "36",
+          "12",
+          "3",
+          "2.4"
+        ],
+        [
+          "2",
+          "36",
+          "12",
+          "6",
+          "2"
+        ]
+      ],
+      "caption": "If x is expressed in tenths instead, all x values multiply by ten and the required slope divides by ten. A hundredfold penalty increase preserves the original penalty cost at that rescaled slope."
+    }
+  ],
+  "task": "Fit a ridge line minimizing the sum of squared errors plus `penalty × slope²`. Predict at q with an unpenalized intercept.",
+  "input": "One JSON array `[points, q, penalty]`. 1–30 integer `[x,y]` pairs in −5…5, integer q in −10…10 and integer penalty in 1–20.",
+  "output": "Print the prediction rounded to the nearest integer, ties higher. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[-1,-3],[1,3]],2,4]",
+    "output": "2",
+    "explanation": "Both means are zero. The cross sum is 6 and the spread 2. With four penalty units the slope becomes 1, giving 2."
+  },
+  "hint": "Use a centred line so the penalty touches only one unknown.",
+  "why": "The positive penalty makes the denominator strictly positive. With no spread the cross sum vanishes and the fitted prediction is the target mean.",
+  "starter": "import math\nfrom fractions import Fraction\n\n\ndef ridge(points, q, penalty):\n    # Use a slope penalty to limit sensitivity to small training changes.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = ridge(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Integer sufficient statistics",
+      "note": "Multiply numerator and denominator by the row count so centring needs no early division.",
+      "code": "import math\nfrom fractions import Fraction\n\n\ndef ridge(points, q, penalty):\n    n = len(points)\n    sx = sum(x for x, y in points)\n    sy = sum(y for x, y in points)\n    cross = n * sum(x * y for x, y in points) - sx * sy\n    spread = n * sum(x * x for x, y in points) - sx * sx\n    m = Fraction(cross, spread + n * penalty)\n    value = (sy + m * (n * q - sx)) / n\n    return math.floor(value + Fraction(1, 2))\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = ridge(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `ridge` in `rules.py`. Try penalties 1, 5 and 20. Record the fitted value at mean x and at a distant x. Explain which one moves. Run `python3 milestone.py 2`.",
+  "cases": [
+    [
+      "[[[0,2],[0,3]],9,1]",
+      "3"
+    ],
+    [
+      "[[[0,-1],[2,1]],1,4]",
+      "0"
+    ],
+    [
+      "[[[1,3]],10,20]",
+      "3"
+    ],
+    [
+      "[[[2,-1],[-3,4],[5,-3],[1,-2],[5,-3],[3,5],[4,0],[0,3]],3,1]",
+      "0"
+    ],
+    [
+      "[[[0,-5],[-4,5],[4,4],[-5,4],[5,-3],[4,-5],[-1,2],[-3,-4],[5,1],[-4,0]],-5,14]",
+      "1"
+    ],
+    [
+      "[[[3,0],[5,4],[-4,-1],[-1,4],[-5,-4],[-1,3],[-1,-4],[-5,0],[0,0],[-5,2],[-5,-3],[4,1]],1,20]",
+      "1"
+    ],
+    [
+      "[[[-2,-1],[-1,5]],2,4]",
+      "4"
+    ],
+    [
+      "[[[4,-2],[0,-4],[5,4],[3,4],[-3,2],[-3,-3],[3,-5],[1,3],[5,0]],3,6]",
+      "0"
+    ],
+    [
+      "[[[-4,2],[-2,2],[5,1],[-4,-2],[2,0],[1,-4],[-1,-4],[-5,4]],-2,6]",
+      "0"
+    ]
+  ]
+}

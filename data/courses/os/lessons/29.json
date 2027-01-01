@@ -1,0 +1,108 @@
+{
+  "unit": 6,
+  "title": "Explain the schedule with numbers",
+  "goal": "Count direct context switches and separate CPU work from idle time.",
+  "sections": [
+    {
+      "title": "Choose a metric precisely",
+      "body": "Switching guests means saving one register pair and restoring another. A count of such changes can help compare quanta. Harbor counts only adjacent trace entries with distinct real PIDs. A jump from one guest to idle and then to another guest adds zero direct switches. An expired turn given back to the same guest adds zero too."
+    },
+    {
+      "title": "Combine activity and outcome",
+      "body": "A run might spend several attempts on a guest that eventually faults. Do not discard its work when assigning a final state. Pair each row from lesson 9 with the state of the same PID. A guest that has yet to receive service can still be runnable. The summary reports what actually happened before the budget ended.",
+      "code": "route = [\"A\", \"A\", \"B\", \"C\"]\nfor origin, dest in zip(route, route[1:]):\n    print(origin, dest)",
+      "caption": "The shifted lists pair each position with its immediate neighbor. Four stops give three pairs."
+    },
+    {
+      "title": "Compare a fast first response with total work",
+      "body": "Consider two guests needing exactly two ticks each. Under either schedule below the total work is four attempts and neither guest waits on a device. The second guest gets an earlier first turn in the first schedule. The machine changes owners more frequently too.\n\nDirect switch count is useful for comparing schedules under one convention. It does not measure real elapsed overhead because Harbor charges no time for the switch itself.",
+      "table": [
+        [
+          "Trace",
+          "P1 first tick",
+          "Direct switches"
+        ],
+        [
+          "0 1 0 1",
+          "1",
+          "3"
+        ],
+        [
+          "0 0 1 1",
+          "2",
+          "1"
+        ]
+      ]
+    }
+  ],
+  "task": "Reuse your earlier functions `account`. The kit calls them from the same module. For a standalone file include their definitions above this one.\n\nImplement `summary`. Count idle ticks and adjacent different non-idle PIDs. Prefix each accounting record from lesson 9 with its final state. Use the supplied state labels directly.",
+  "input": "One JSON array `[states,trace]`. There are 1–4 PID slots. States are RUN, SLEEP, SEND, RECV, EXIT, FAULT, ADDR, FULL or IO. Trace has 0–80 entries, each −1 or a valid PID. These measurements may be synthetic.",
+  "output": "Print compact JSON. Return `[idle,switches,rows]` with each row `[state,attempts,first,last]` in PID order.",
+  "sample": {
+    "input": "[[\"EXIT\",\"SLEEP\",\"RUN\"],[0,1,-1,0,0]]",
+    "output": "[1,1,[[\"EXIT\",3,0,4],[\"SLEEP\",1,1,1],[\"RUN\",0,-1,-1]]]",
+    "explanation": "Only 0 followed directly by 1 counts as a switch. The idle tick interrupts the next pair. PID 2 has no dispatches."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef summary(states, trace):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(summary(*args), separators=(\",\", \":\")))",
+  "hint": "Compare neighbors in the original trace before filtering anything.",
+  "why": "Each direct change has exactly one boundary between consecutive entries. Removing idle markers first would create false neighbors.",
+  "solutions": [
+    {
+      "title": "Combine accounting with adjacent pairs",
+      "note": "The reusable part begins at `def summary`. The supporting functions above it are from earlier lessons.",
+      "code": "def account(count, trace):\n    records = [[0, -1, -1] for _ in range(count)]\n    for now, pid in enumerate(trace):\n        if pid >= 0:\n            row = records[pid]\n            row[0] += 1\n            if row[1] == -1:\n                row[1] = now\n            row[2] = now\n    return records\n\n\ndef summary(states, trace):\n    rows = account(len(states), trace)\n    switches = 0\n    for x, y in zip(trace, trace[1:]):\n        if x >= 0 and y >= 0 and x != y:\n            switches += 1\n    return [trace.count(-1), switches, [[s] + r for s, r in zip(states, rows)]]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(summary(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Account while reading the trace once",
+      "note": "A streaming monitor can update all three measurements at each tick. This version takes one pass and keeps only the prior owner and records. The version reusing account keeps the accounting logic in one place.",
+      "code": "def summary(states, trace):\n    rows = [[state, 0, -1, -1] for state in states]\n    idle = switches = 0\n    previous = -1\n    for t, p in enumerate(trace):\n        if p == -1:\n            idle += 1\n        else:\n            if previous >= 0 and p != previous:\n                switches += 1\n            record = rows[p]\n            if record[1] == 0:\n                record[2] = t\n            record[1] += 1\n            record[3] = t\n        previous = p\n    return [idle, switches, rows]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(summary(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Inspect the same workload at different quanta. Compare idle time and direct switches separately. Does reducing one always reduce the other?",
+  "cases": [
+    [
+      "[[\"RUN\"],[]]",
+      "[0,0,[[\"RUN\",0,-1,-1]]]"
+    ],
+    [
+      "[[\"EXIT\",\"EXIT\"],[0,-1,1]]",
+      "[1,0,[[\"EXIT\",1,0,0],[\"EXIT\",1,2,2]]]"
+    ],
+    [
+      "[[\"SLEEP\"],[-1,-1]]",
+      "[2,0,[[\"SLEEP\",0,-1,-1]]]"
+    ],
+    [
+      "[[\"FAULT\",\"IO\"],[1,0,1,0]]",
+      "[0,3,[[\"FAULT\",2,1,3],[\"IO\",2,0,2]]]"
+    ],
+    [
+      "[[\"RUN\"],[0,0,0]]",
+      "[0,0,[[\"RUN\",3,0,2]]]"
+    ],
+    [
+      "[[\"SLEEP\",\"FULL\",\"SLEEP\",\"FULL\"],[-1,2,0,1,2,1,0,1,2,0,3,2]]",
+      "[1,10,[[\"SLEEP\",3,2,9],[\"FULL\",3,3,7],[\"SLEEP\",4,1,11],[\"FULL\",1,10,10]]]"
+    ],
+    [
+      "[[\"IO\",\"RUN\",\"IO\",\"RUN\"],[1,2,2,3,-1,1]]",
+      "[1,2,[[\"IO\",0,-1,-1],[\"RUN\",2,0,5],[\"IO\",2,1,2],[\"RUN\",1,3,3]]]"
+    ],
+    [
+      "[[\"SEND\",\"FULL\",\"IO\"],[-1,2,2,1,-1,2,1,0,2,-1,1,-1,-1,2,2,2,2]]",
+      "[5,4,[[\"SEND\",1,7,7],[\"FULL\",3,3,10],[\"IO\",8,1,16]]]"
+    ],
+    [
+      "[[\"RUN\"],[-1,-1,0,0,0,-1]]",
+      "[3,0,[[\"RUN\",3,2,4]]]"
+    ],
+    [
+      "[[\"FAULT\"],[0,0,-1,-1,0,0,-1,0,0,-1,-1,0,-1,0,-1,-1,-1,0,0,0,-1,-1,0,0]]",
+      "[11,0,[[\"FAULT\",13,0,23]]]"
+    ],
+    [
+      "[[\"FAULT\"],[-1,-1,0,-1,-1,-1,-1,0,0,0,0,-1,0,-1,0,-1,0,0,-1,0,0,-1]]",
+      "[11,0,[[\"FAULT\",11,2,20]]]"
+    ]
+  ]
+}

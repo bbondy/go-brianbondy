@@ -42,6 +42,32 @@
   ],
   "guide": [
     {
+      "title": "Locate a precedence bug",
+      "body": "Run each line below as a separate program. The first two should produce the same arithmetic tree. The third changes the root from addition to multiplication. Even when parentheses do not survive as nodes, they leave evidence in the shape of the tree.\n\nIf all three print 20, inspect the first tree. A multiplication at its root points toward the parser. If its root is addition, compare the order of arithmetic instructions and the values they take from the stack. One tiny pair of tests narrows the search to a stage.",
+      "table": [
+        [
+          "Program",
+          "Last operation",
+          "Printed value"
+        ],
+        [
+          "print 2 + 3 * 4;",
+          "add",
+          "14"
+        ],
+        [
+          "print 2 + (3 * 4);",
+          "add",
+          "14"
+        ],
+        [
+          "print (2 + 3) * 4;",
+          "multiply",
+          "20"
+        ]
+      ]
+    },
+    {
       "title": "Start with a visible result",
       "body": "Try this program in the playground. Press Compile, then inspect the three tabs. Tokens preserve the original pieces of text. The tree tells you which operations own which arguments. The bytecode lists a precise order of work. Press Step to execute one instruction. The underlined source location follows it.\n\nThe loop reads n once to choose four iterations. Inside it, n changes from 4 to 3, 2, 1 and finally 0. The accumulated total is 10 and the condition chooses the first branch. Replace the initial 4 with 5 to see the other branch. The comparison is still against 10.",
       "code": "let n = 4;\nlet sum = 0;\nrepeat n {\n  set sum = sum + n;\n  set n = n - 1;\n}\nif sum == 10 {\n  print sum;\n} else {\n  print -1;\n}"

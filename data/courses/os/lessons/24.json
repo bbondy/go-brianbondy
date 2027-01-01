@@ -1,0 +1,91 @@
+{
+  "unit": 5,
+  "title": "Tell a pause from deadlock",
+  "goal": "Classify the machine at a tick boundary and apply stop priorities.",
+  "sections": [
+    {
+      "title": "Nothing ready right now",
+      "body": "If only a sleeper is left, a future timer will make progress possible. A blocked pipe caller needs a successful opposite operation. Harbor has no external source of bytes and no newly arriving programs. If every remaining guest is blocked, nobody can start that operation. This is a deadlock in our closed machine."
+    },
+    {
+      "title": "Decide what ended the run",
+      "body": "EXIT, FAULT, IO, ADDR and FULL are terminal. A run with only terminal processes is DONE even when every guest failed. A run may also reach the time budget. Report a definite conclusion first. An endless runnable loop at the limit differs from a deadlock because the CPU could still execute instructions.",
+      "code": "doors = [\"closed\", \"closed\", \"timed\"]\nprint(all(d == \"closed\" for d in doors))\nprint(any(d == \"timed\" for d in doors))",
+      "caption": "One timed door keeps the first test false and the second true."
+    },
+    {
+      "title": "A busy loop can also be stuck",
+      "body": "Give P0 the two instructions SET 1 and JNZ 1. It uses every available turn and changes nothing after the first tick. Give P1 an empty-pipe receive. The workload never finishes, but one process remains runnable. Harbor reports LIMIT because it checks current states without predicting the future behavior of a program.\n\nA developer investigating the stall could compare two longer traces and find that the same instruction keeps running. That diagnosis requires more information than an empty-ready test supplies."
+    }
+  ],
+  "task": "Implement `stop`. Return DONE if all states are terminal. Otherwise return DEADLOCK if neither RUN nor SLEEP is present. Otherwise return LIMIT at the time budget or GO before it. Respect that order.",
+  "input": "One JSON array `[states,ticks,limit]`. Use 1–4 entries. States are RUN, SLEEP, SEND, RECV, EXIT, FAULT, ADDR, FULL or IO. Limit is 1–80 and ticks is 0 through limit.",
+  "output": "Print compact JSON. Return one JSON string.",
+  "sample": {
+    "input": "[[\"EXIT\",\"RECV\",\"FAULT\"],6,6]",
+    "output": "\"DEADLOCK\"",
+    "explanation": "The sole live guest needs a sender. It cannot make progress even with more time, so DEADLOCK wins over LIMIT."
+  },
+  "starter": "def stop(states, ticks, limit):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(stop(*args), separators=(\",\", \":\")))",
+  "hint": "Think of three sets of guests, terminal, waiting on time or runnable, and waiting on the pipe.",
+  "why": "Only runnable guests or future alarms can generate a transfer. Testing terminal completion first avoids calling an empty live set deadlocked.",
+  "solutions": [
+    {
+      "title": "Check the stop conditions in priority order",
+      "note": "The reusable part begins at `def stop`. Keep the JSON adapter outside the kit module.",
+      "code": "def stop(states, ticks, limit):\n    if all(s in (\"EXIT\", \"FAULT\", \"IO\", \"ADDR\", \"FULL\") for s in states):\n        return \"DONE\"\n    if \"RUN\" not in states and \"SLEEP\" not in states:\n        return \"DEADLOCK\"\n    if ticks >= limit:\n        return \"LIMIT\"\n    return \"GO\"\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(stop(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Classify the set of live states",
+      "note": "Discard terminal states with a set intersection. Test emptiness before the subset check because the empty set is a subset of every set. This representation ignores counts, which never affect the decision.",
+      "code": "def stop(states, ticks, limit):\n    active = set(states) & {\"RUN\", \"SLEEP\", \"RECV\", \"SEND\"}\n    if not active:\n        return \"DONE\"\n    if active.issubset({\"SEND\", \"RECV\"}):\n        return \"DEADLOCK\"\n    return \"LIMIT\" if ticks == limit else \"GO\"\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(stop(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "At the same tick limit switch one guest from RECV to SLEEP, then EXIT. Predict all three classifications.",
+  "cases": [
+    [
+      "[[\"EXIT\"],1,1]",
+      "\"DONE\""
+    ],
+    [
+      "[[\"FULL\",\"IO\",\"ADDR\",\"FAULT\"],2,2]",
+      "\"DONE\""
+    ],
+    [
+      "[[\"SLEEP\"],1,2]",
+      "\"GO\""
+    ],
+    [
+      "[[\"RUN\",\"SEND\"],3,3]",
+      "\"LIMIT\""
+    ],
+    [
+      "[[\"SEND\"],1,8]",
+      "\"DEADLOCK\""
+    ],
+    [
+      "[[\"FAULT\",\"FAULT\",\"IO\",\"RECV\"],2,14]",
+      "\"DEADLOCK\""
+    ],
+    [
+      "[[\"RECV\",\"FULL\"],1,19]",
+      "\"DEADLOCK\""
+    ],
+    [
+      "[[\"SEND\"],14,22]",
+      "\"DEADLOCK\""
+    ],
+    [
+      "[[\"RUN\",\"ADDR\"],29,33]",
+      "\"GO\""
+    ],
+    [
+      "[[\"SEND\",\"FAULT\"],15,26]",
+      "\"DEADLOCK\""
+    ],
+    [
+      "[[\"RUN\",\"EXIT\",\"SEND\"],2,18]",
+      "\"GO\""
+    ]
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "unit": 1,
+  "title": "A stable outcome can waste value",
+  "goal": "Identify Pareto improvements without adding utilities.",
+  "sections": [
+    {
+      "title": "Ask for consent",
+      "body": "A Pareto improvement makes at least one person strictly better off and nobody worse off. An outcome is Pareto efficient if no such alternative exists in the feasible set. Here only the four pure outcomes are feasible. Permitting lotteries can change the answer.\n\nIn the price game, two vendors can each gain by matching a higher price even though either alone would regret switching. Nash asks about individual departures. Pareto asks about jointly feasible changes. The tests use different sets of alternatives."
+    },
+    {
+      "title": "Totals can conceal a loss",
+      "body": "From (4,4), moving to (9,1) increases the sum from 8 to 10 but hurts the second player. Moving to (4,5) is an improvement even though one person gets nothing extra. You can run this test on preferences without comparing the sizes of different people’s gains."
+    },
+    {
+      "title": "Whose welfare is on the scale?",
+      "body": "One plan pays [5,5]. A second pays [3,12]. The second adds five points to the total but leaves the first participant worse off. It fails a Pareto test. With a transferable currency the second participant might give three points to the first, creating a third option [6,9]. A side payment changes the set of feasible outcomes. Decide whether your model actually permits it."
+    }
+  ],
+  "task": "Count the pure outcomes that Pareto improve on a given cell.",
+  "input": "One JSON array. `A` and `B` are 2 by 2 tables with the row player’s and column player’s payoffs respectively. In both, index the row first. Read `[A,B,r,c]` with indices 0 or 1. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print one integer. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[[4,0],[6,2]],[[4,6],[0,2]],1,1]",
+    "output": "1",
+    "explanation": "At (2,2) only the (4,4) payoff pair improves both without hurting either. The off-diagonal outcomes leave a player with zero."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Identify Pareto improvements without adding utilities.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Require two nonnegative changes and at least one positive change.",
+  "why": "Enumerating cells counts each possible action pair once, including distinct cells with identical payoffs.",
+  "build": "Use lesson 4 to filter cells before testing efficiency. Can every equilibrium be inefficient?",
+  "solutions": [
+    {
+      "title": "Ask for consent",
+      "note": "Subtracting the original outcome makes the criterion easy to read. Both differences must be nonnegative and at least one must be positive.",
+      "code": "import json\n\n\ndef solve(data):\n    a, b, r, c = data\n    count = 0\n    for i in range(2):\n        for k in range(2):\n            x = a[i][k] - a[r][c]\n            y = b[i][k] - b[r][c]\n            if min(x, y) >= 0 and max(x, y) > 0:\n                count += 1\n    return count\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[[1,1],[1,1]],[[1,1],[1,2]],0,0]",
+      "1"
+    ],
+    [
+      "[[[6,7],[-5,2]],[[9,6],[3,9]],1,0]",
+      "3"
+    ],
+    [
+      "[[[-2,-4],[2,-3]],[[9,8],[9,6]],0,0]",
+      "1"
+    ],
+    [
+      "[[[-5,-4],[-4,5]],[[-1,3],[2,0]],0,0]",
+      "3"
+    ],
+    [
+      "[[[1,-2],[5,9]],[[-4,-6],[9,2]],0,0]",
+      "2"
+    ],
+    [
+      "[[[1,3],[-3,6]],[[9,-2],[-4,-4]],0,1]",
+      "0"
+    ],
+    [
+      "[[[2,5],[-6,8]],[[1,-5],[-1,-3]],1,1]",
+      "0"
+    ],
+    [
+      "[[[-4,9],[2,-5]],[[-6,-2],[9,5]],1,0]",
+      "0"
+    ],
+    [
+      "[[[4,-2],[6,-5]],[[-4,-3],[5,-5]],0,0]",
+      "1"
+    ],
+    [
+      "[[[1,5],[6,-2]],[[0,-5],[-4,-2]],0,0]",
+      "0"
+    ],
+    [
+      "[[[8,5],[2,-2]],[[-1,-6],[4,8]],0,1]",
+      "1"
+    ],
+    [
+      "[[[-5,7],[9,-6]],[[0,8],[9,2]],0,0]",
+      "2"
+    ]
+  ]
+}

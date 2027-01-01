@@ -1,0 +1,106 @@
+{
+  "title": "Train the simplest useful model",
+  "goal": "Learn the best whole-number constant under squared loss.",
+  "unit": 1,
+  "sections": [
+    {
+      "title": "Set a hurdle for complexity",
+      "body": "The first model ignores all features and sends the same number of bikes every day. Its one parameter is fitted from training counts. This baseline can expose a broken pipeline. A fancy model that misses by more than the baseline on later days may be chasing accidental variation in the past.\n\nThe arithmetic mean is the total divided by the count. Imagine sliding a balance point along a ruler until the signed offsets sum to zero. That balance point is the mean."
+    },
+    {
+      "title": "Why the mean wins",
+      "body": "Write each error relative to a proposed constant c as `(y − mean) + (mean − c)`. Expanding its square produces two squares and a cross term. The cross terms sum to zero because the offsets from the mean do. Moving c away adds `n × (mean − c)²`. Thus either nearest integer minimizes the loss when the mean lies halfway between them.\n\nPython’s `round` uses ties to even. For a consistent higher-integer tie rule, think of shifting a number half a unit before rounding down.",
+      "code": "import math\nfor value in [1.49, 2.5, -1.5]:\n    print(round(value), math.floor(value + 0.5))",
+      "caption": "For 2.5 the two results differ. For −1.5 the higher integer is −1. This convention will also matter when fitting negative slopes."
+    },
+    {
+      "title": "Compare a mean with a median",
+      "body": "An office receives 2, 3, 3, 4 and 18 parcels on five successive days. Four ordinary days sit together. A bulk delivery pulls the average to 6. The middle observation is still 3. Both summaries are defensible forecasts, depending on the penalty attached to a miss.\n\nRead the table across before picking the best forecast. Moving from 3 to 6 increases the absolute cost of ordinary days, but it reduces the squared penalty on the bulk day from 225 to 144. If bulk orders are announced in advance, a separate forecast for those days may be more useful than asking one constant to explain both regimes.",
+      "table": [
+        [
+          "Forecast",
+          "Absolute total",
+          "Squared total"
+        ],
+        [
+          "3",
+          "17",
+          "227"
+        ],
+        [
+          "6",
+          "24",
+          "182"
+        ],
+        [
+          "18",
+          "60",
+          "902"
+        ]
+      ],
+      "caption": "Hold the last day out. Fitting a mean on only the first four gives 3. A model fitted and scored on all five therefore answers a different question from a forecast issued before the bulk shipment."
+    }
+  ],
+  "task": "Choose a constant integer forecast minimizing the sum of squared training errors. Resolve any tie in favour of the higher integer.",
+  "input": "One JSON array `[counts]`. `counts` holds 1–30 training counts from 0 to 100.",
+  "output": "Print the chosen integer. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[0,2,4,4]]",
+    "output": "3",
+    "explanation": "The sum is 10 across four days. The mean 2.5 lies equally far from 2 and 3. Choose 3."
+  },
+  "hint": "Can you shift the numerator by half the denominator without using decimal arithmetic?",
+  "why": "The only candidates are the adjacent integers bracketing the mean. Doubling both numerator and denominator lets a half-unit shift remain integral.",
+  "starter": "def constant(counts):\n    # Learn the best whole-number constant under squared loss.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = constant(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Integer rounding",
+      "note": "No binary rounding error can affect an exact half. Only the sum and length are needed.",
+      "code": "def constant(counts):\n    n = len(counts)\n    return (2 * sum(counts) + n) // (2 * n)\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = constant(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Search a convex loss",
+      "note": "Check whether moving one unit right helps. For a single observation y the change is 2(c−y)+1. Each step raises the total change by 2n. Binary search the first strictly uphill move, crossing a flat step to select the higher minimizer. This needs O(n log R) work for an integer range of width R. It also works as a starting point for other convex costs.",
+      "code": "def constant(counts):\n    low, high = min(counts), max(counts)\n    while low < high:\n        middle = (low + high) // 2\n        change = sum(2 * (middle - y) + 1 for y in counts)\n        if change <= 0:\n            low = middle + 1\n        else:\n            high = middle\n    return low\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = constant(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `constant` in `rules.py`. Fit a constant on the early block from lesson 2. Score it on validation with lesson 4. Compare with yesterday’s count for the same dates. Run `python3 milestone.py 1`.",
+  "cases": [
+    [
+      "[[0]]",
+      "0"
+    ],
+    [
+      "[[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]]",
+      "100"
+    ],
+    [
+      "[[0,1]]",
+      "1"
+    ],
+    [
+      "[[1,1,99]]",
+      "34"
+    ],
+    [
+      "[[53,43,11,41,47]]",
+      "39"
+    ],
+    [
+      "[[54,21,7,78,94,36,40,88,84,33,100]]",
+      "58"
+    ],
+    [
+      "[[76,61,33]]",
+      "57"
+    ],
+    [
+      "[[21,75,14,61,93,45,74,90]]",
+      "59"
+    ],
+    [
+      "[[96,76,18,71,79,83,58]]",
+      "69"
+    ]
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "unit": 8,
+  "title": "Price the delay you cause",
+  "goal": "Compute route charges from the cost imposed on others.",
+  "sections": [
+    {
+      "title": "Private and social increments",
+      "body": "If x users are on a road with latency ax+b, each other user would save a minutes if one traveler left. That traveler imposes a(x−1) extra person-minutes on the rest. A load-dependent toll equal to this delay makes private generalized cost equal to the increment in social travel time.\n\nIn this model tolls are transfers expressed in minute equivalents. Count them in the traveler’s decision but exclude them when measuring physical delay. Changing that convention changes the objective."
+    },
+    {
+      "title": "Check the discrete difference",
+      "body": "At load three a road taking 2x+1 minutes has total cost 21. At load two the total is 10. The increment 11 is the new driver’s 7 plus 4 minutes imposed on the two existing users. This also gives a potential game whose potential equals total travel time."
+    },
+    {
+      "title": "Add the delays, one neighbor at a time",
+      "body": "A lane with time 2x+5 has four drivers. Remove one. Each of the three remaining trips drops from 13 to 11, a saving of six minutes in all. The departing driver’s own 13 minutes were already accounted for in that driver’s decision. A charge equal to six minutes makes the extra cost visible. A charge for the next arrival would use four neighbors instead."
+    }
+  ],
+  "task": "Compute the two per-user external-delay tolls at the supplied split. Set an unused road’s toll to zero.",
+  "input": "One JSON array. The first five integers `n,a,b,c,d` describe 1–30 drivers and times `A(x)=a*x+b` and `B(y)=c*y+d` at loads x and y. Coefficients are 0–20. Read `[n,a,b,c,d,x]` with integer 0 ≤ x ≤ n.",
+  "output": "Print `[tollA,tollB]`. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[7,2,1,3,2,3]",
+    "output": "[4,9]",
+    "explanation": "The three users on A each delay two others by 2. A B driver delays three others by 3."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Compute route charges from the cost imposed on others.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Count only the other travelers on the same route.",
+  "why": "The intercept cancels when subtracting adjacent travel times. The extra delay is constant per other driver.",
+  "build": "Replace latency with latency plus this toll for both routes. Verify the potential identity from lesson 35 at each split.",
+  "solutions": [
+    {
+      "title": "Private and social increments",
+      "note": "For each occupied road multiply the slope by the number of other users. The intercept disappears when subtracting consecutive travel times.",
+      "code": "import json\n\n\ndef solve(data):\n    n, a, b, c, d, x = data\n    return [a * max(x - 1, 0), c * max(n - x - 1, 0)]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[4,3,2,1,1,0]",
+      "[0,3]"
+    ],
+    [
+      "[1,2,2,4,4,1]",
+      "[0,0]"
+    ],
+    [
+      "[8,6,0,4,7,6]",
+      "[30,4]"
+    ],
+    [
+      "[8,1,4,1,7,7]",
+      "[6,0]"
+    ],
+    [
+      "[8,1,1,5,2,4]",
+      "[3,15]"
+    ],
+    [
+      "[8,2,5,7,1,0]",
+      "[0,49]"
+    ],
+    [
+      "[8,4,1,6,7,2]",
+      "[4,30]"
+    ],
+    [
+      "[8,4,5,0,7,3]",
+      "[8,0]"
+    ],
+    [
+      "[8,1,7,4,0,0]",
+      "[0,28]"
+    ],
+    [
+      "[8,2,6,0,1,8]",
+      "[14,0]"
+    ],
+    [
+      "[8,5,6,2,3,0]",
+      "[0,14]"
+    ],
+    [
+      "[8,5,4,2,2,0]",
+      "[0,14]"
+    ]
+  ]
+}

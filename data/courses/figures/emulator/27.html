@@ -1,0 +1,26 @@
+<figure class="concept-figure" data-lesson="27">
+  <h3>Keep the unspent part of a frame</h3>
+  <svg viewBox="0 0 440 239" role="img" aria-label="At 50 frames per second, 12 milliseconds give 600 units. Eight more give another 400 and pay for one frame. A final 25 milliseconds pay for another and leave 250 units.">
+    <text x="220" y="23.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">50 frames per second · 50 units per ms</text>
+    <text x="44" y="70.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">12 ms</text>
+    <rect x="97" y="52.5" width="190" height="25" rx="3" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <rect x="97" y="53" width="114.0" height="24" rx="2" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-a)"/>
+    <text x="382" y="70.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">600 left</text>
+    <text x="44" y="130.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">8 ms</text>
+    <rect x="97" y="112.5" width="190" height="25" rx="3" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <rect x="97" y="113" width="114.0" height="24" rx="2" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-a)"/>
+    <rect x="211" y="113" width="76.0" height="24" rx="2" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-b)"/>
+    <text x="382" y="130.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">0 left</text>
+    <text x="44" y="190.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">25 ms</text>
+    <rect x="97" y="172.5" width="190" height="25" rx="3" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <rect x="97" y="173" width="190.0" height="24" rx="2" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-a)"/>
+    <rect x="287" y="173" width="47.5" height="24" rx="2" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-b)"/>
+    <text x="382" y="190.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">250 left</text>
+    <path d="M287 39 V210" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="4 5"/>
+    <text x="221" y="227.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">1,000 units buy one frame</text>
+  </svg>
+  <figcaption>Read the rows in order. Twelve milliseconds earn 600 units. The next eight finish one frame exactly. Another 25 milliseconds earn 1,250 units, paying for one more frame and leaving 250.</figcaption>
+  <details><summary>What does a single update lasting all 45 milliseconds produce?</summary>
+    <p>The total is 2,250 units, enough for two frames with 250 units left. Splitting the updates changes when frames appear while preserving the total.</p>
+  </details>
+</figure>

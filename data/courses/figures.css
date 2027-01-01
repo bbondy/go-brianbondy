@@ -1,0 +1,64 @@
+.concept-figure {
+  --fig-a: #086497;
+  --fig-b: #a64104;
+  --fig-c: #007257;
+  --fig-line: #657890;
+  --fig-bg: var(--panel-bg, var(--paper));
+  --fig-tint: #e1f1fd;
+  margin: 1.4rem 0;
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid var(--panel-border, var(--line));
+  background: var(--fig-bg);
+  border-radius: 14px;
+  break-inside: avoid;
+}
+@media screen {
+  [data-theme="dark"] .concept-figure {
+    --fig-a: #69ccff;
+    --fig-b: #ffb171;
+    --fig-c: #66e1bc;
+    --fig-line: #99abc1;
+    --fig-tint: #1b354d;
+  }
+}
+@media screen and (prefers-color-scheme:dark) {
+  html:not([data-theme]) .concept-figure {
+    --fig-a: #69ccff;
+    --fig-b: #ffb171;
+    --fig-c: #66e1bc;
+    --fig-line: #99abc1;
+    --fig-tint: #1b354d;
+  }
+}
+figure.concept-figure h3 { margin: 0; }
+figure.concept-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 34rem;
+  margin: 1rem auto;
+  color: inherit;
+  fill: currentColor;
+  font: 17px system-ui, sans-serif;
+  letter-spacing: normal;
+}
+figure.concept-figure details {
+  margin: 1rem 0 0;
+  padding: .8rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--panel-border, var(--line));
+  border-radius: 0;
+}
+figure.concept-figure summary { color: var(--accent-color, var(--accent)); }
+figure.concept-figure details p { margin: .5rem 0 0; }
+.workbook .illustrated-guide { margin-top: 1.5rem; }
+.illustrated-guide .concept-figure { padding: 0; border: 0; }
+.illustrated-guide .concept-figure h3 { display: none; }
+.workbook .illustrated-guide > details {
+  padding-top: .8rem;
+  border-top: 1px solid var(--panel-border);
+}
+.workbook .illustrated-guide > details[open] { padding-bottom: 1rem; }
+@media print {
+  .concept-figure { print-color-adjust: exact; }
+}

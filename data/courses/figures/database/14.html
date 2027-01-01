@@ -1,0 +1,32 @@
+<figure class="concept-figure" data-lesson="14">
+  <h3>An upper bound is a promise about one leaf</h3>
+  <svg viewBox="0 0 440 234" role="img" aria-label="Three leaves contain keys 2, 6, 11 then 17, 28 then 32, 40. The upper bounds are 11, 28 and 40. A search for 16 selects the middle leaf but finds no exact match.">
+    <text x="220" y="26.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">Search for key 16</text>
+    <rect x="20" y="47" width="114" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="77" y="71.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">11</text>
+    <text x="77" y="110.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Too small</text>
+    <path d="M77 124 L77 152" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M77 152 L80.62 144.87 73.38 144.87 Z" fill="var(--fig-line)" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <rect x="16" y="162" width="122" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="77" y="185.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">2   6   11</text>
+    <rect x="163" y="47" width="114" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="220" y="71.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">28</text>
+    <text x="220" y="110.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-a)">Candidate</text>
+    <path d="M220 124 L220 152" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M220 152 L223.62 144.87 216.38 144.87 Z" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <rect x="159" y="162" width="122" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="220" y="185.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">17   28</text>
+    <rect x="306" y="47" width="114" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="363" y="71.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">40</text>
+    <text x="363" y="110.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Later</text>
+    <path d="M363 124 L363 152" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M363 152 L366.62 144.87 359.38 144.87 Z" fill="var(--fig-line)" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <rect x="302" y="162" width="122" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="363" y="185.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">32   40</text>
+    <text x="220" y="224.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-b)">17 is already greater than 16</text>
+  </svg>
+  <figcaption>Each box at the top holds its leaf’s largest key. The first bound large enough for 16 is 28. A boundary entry narrows the search, and a separate equality test determines whether the key is present.</figcaption>
+  <details><summary>Which leaf would you inspect for key 11?</summary>
+    <p>The first bound equals the target. That leaf includes 11 as its last key. A strict comparison would skip it.</p>
+  </details>
+</figure>

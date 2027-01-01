@@ -1,0 +1,102 @@
+{
+  "title": "Read the four outcomes of an alert",
+  "goal": "Construct a confusion matrix at a specified operating threshold.",
+  "unit": 3,
+  "sections": [
+    {
+      "title": "Separate action from evidence",
+      "body": "A truck is dispatched when the probability of overflow reaches a cutoff. The predicted action can be right in two ways. A true positive dispatches when needed. A true negative saves a trip when no help is needed. A false positive wastes a trip. A false negative misses a call.\n\nThe word positive describes what the model announces. True and false describe whether the announcement matches reality. Keep the meaning of the positive label written down when comparing reports."
+    },
+    {
+      "title": "Count with explicit axes",
+      "body": "Make a table whose rows are actual outcomes and whose columns are decisions. An off-diagonal entry counts a mistake. The sum of every cell is the number of examples, and the diagonal sum divided by that total is accuracy.\n\nSuppose help is needed only twice in 100 days. A model that never dispatches achieves 98% accuracy while missing every call. Read all four cells before celebrating a high percentage.",
+      "code": "table = [[0, 0], [0, 0]]\nfor actual, decision in [(1, 0), (0, 0), (1, 1), (1, 0)]:\n    table[actual][decision] += 1\nprint(table)",
+      "caption": "The bottom left cell is 2. Two real events received decision zero. The row totals tell you the event mix without knowing the model."
+    },
+    {
+      "title": "Move the same detector to a quieter site",
+      "body": "An alert system catches nine of every ten true events and makes one false alarm per ten quiet mornings. Compare two sites with exactly those conditional rates. At the central site, half the mornings have events. At the smaller site, only one in ten does. This change in underlying frequency is called a change in prevalence.\n\nThe detector behaves identically within each true class in this example. Yet a dispatcher at the quieter station sees just as many false alarms as useful calls. This is one reason to test on a sample whose event mix resembles the intended deployment.",
+      "table": [
+        [
+          "100 mornings",
+          "TP",
+          "FP",
+          "FN",
+          "TN"
+        ],
+        [
+          "Central",
+          "45",
+          "5",
+          "5",
+          "45"
+        ],
+        [
+          "Smaller",
+          "9",
+          "9",
+          "1",
+          "81"
+        ]
+      ],
+      "caption": "Each site gets 90 decisions correct. Of the 50 central alerts, 45 are useful. Of the 18 smaller-site alerts, only nine are useful. Pooling the sites can conceal that difference."
+    }
+  ],
+  "task": "Classify scores at or above the threshold as 1. Count true positives, false positives, false negatives and true negatives.",
+  "input": "One JSON array `[rows, threshold]`. 1–30 `[score,label]` rows. Scores and threshold are integers in 0–100. Labels are 0 or 1.",
+  "output": "Print `[TP,FP,FN,TN]` in that exact order. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[60,1],[70,0],[10,1],[59,0],[90,1]],60]",
+    "output": "[2,1,1,1]",
+    "explanation": "60 and 90 correctly trigger alerts. 70 is a false alarm, 10 misses an event and 59 stays quiet correctly."
+  },
+  "hint": "Write an example for each combination of predicted and actual label.",
+  "why": "The four outcomes are disjoint and exhaustive. Including equality at the decision boundary is part of the classifier.",
+  "starter": "def confusion(rows, threshold):\n    # Construct a confusion matrix at a specified operating threshold.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = confusion(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Index by reality and action",
+      "note": "The small table avoids four overlapping conditions. Reorder its cells for the required report.",
+      "code": "def confusion(rows, threshold):\n    table = [[0, 0], [0, 0]]\n    for score, label in rows:\n        alert = int(score >= threshold)\n        table[label][alert] += 1\n    tn, fp = table[0]\n    fn, tp = table[1]\n    return [tp, fp, fn, tn]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = confusion(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `confusion` in `rules.py`. Run a single fixed score list at cutoffs 0, 50 and 100. Both true and false positive counts must stay level or decrease.",
+  "cases": [
+    [
+      "[[[0,1]],0]",
+      "[1,0,0,0]"
+    ],
+    [
+      "[[[100,0],[99,1]],100]",
+      "[0,1,1,0]"
+    ],
+    [
+      "[[[50,1],[50,0]],50]",
+      "[1,1,0,0]"
+    ],
+    [
+      "[[[38,1],[9,0],[18,0],[24,0],[87,1],[69,0],[36,1],[40,1]],9]",
+      "[4,4,0,0]"
+    ],
+    [
+      "[[[57,0],[25,1],[89,0],[5,1],[29,0]],5]",
+      "[2,3,0,0]"
+    ],
+    [
+      "[[[41,1],[85,1]],41]",
+      "[2,0,0,0]"
+    ],
+    [
+      "[[[35,0],[51,1]],35]",
+      "[1,1,0,0]"
+    ],
+    [
+      "[[[58,1],[7,0],[96,0],[53,0],[40,1],[59,0],[90,0],[23,0],[100,1]],59]",
+      "[1,3,2,3]"
+    ],
+    [
+      "[[[82,1],[56,0],[11,0]],11]",
+      "[1,2,0,0]"
+    ]
+  ]
+}

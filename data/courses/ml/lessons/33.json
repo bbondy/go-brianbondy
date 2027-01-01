@@ -1,0 +1,80 @@
+{
+  "title": "Normalize competing class scores",
+  "goal": "Evaluate softmax without overflowing on large inputs.",
+  "unit": 7,
+  "sections": [
+    {
+      "title": "Choose exactly one outcome",
+      "body": "A station may be classified as quiet, ordinary or busy for an hour. These outcomes exclude one another. A network can emit one unrestricted score or logit per class. Softmax converts them into positive weights by exponentiation, then divides by their sum to form a probability distribution.\n\nOnly relative scores matter. Equal scores yield equal probabilities. Raising one score lowers every other class’s share. For several independent yes or no tags, such as rain and a local concert, that competition can be inappropriate. Separate sigmoid outputs allow multiple tags to be likely."
+    },
+    {
+      "title": "Cancel a dangerous factor",
+      "body": "Directly computing `exp(1000)` can overflow a floating-point number. Subtract the largest score M before taking exponentials. This divides every original weight by the same positive factor `exp(M)`, so it cancels in the normalized ratio. The largest shifted exponent is zero and at least one weight is exactly one.\n\nTraining often uses the negative logarithm of the probability assigned to the actual class. A stable version computes `log(sum(exp(z−M))) + M − z_true`.",
+      "code": "import math\nscores = [1500, 1499]\npeak = max(scores)\nweights = [math.exp(s - peak) for s in scores]\nprint(weights)\nprint(math.log(sum(weights)) + peak - scores[0])",
+      "caption": "Only the small exponents 0 and −1 are evaluated. The loss for the first class is about 0.313. Shifting both scores down by 1500 leaves it unchanged."
+    },
+    {
+      "title": "Track the cost of one confident mistake",
+      "body": "Suppose the correct class is the third one. The model predicts the first class with the highest score. Add two units to that winning score without changing the others. The predicted class remains first, yet the loss rises. Cross-entropy can distinguish a hesitant mistake from a much more confident one.\n\nFor a single correct class, the loss is the negative log probability of that class. In exact arithmetic `−log(exp(z_y) / sum(exp(z)))` becomes `log(sum(exp(z))) − z_y`. Applying the maximum shift before evaluating that expression protects both large positive scores and very small target probabilities.",
+      "code": "import math\nfor scores in [[2, 0, 0], [4, 0, 0]]:\n    peak = max(scores)\n    mass = sum(math.exp(z - peak) for z in scores)\n    loss = (peak - scores[2]) + math.log(mass)\n    print(round(loss, 3))",
+      "caption": "The loss rises from about 2.240 to 4.036. Rounding the target probability to zero before taking its logarithm would make this calculation impossible. Keep the raw logits for training."
+    }
+  ],
+  "task": "Normalize one list of logits by softmax. Scale each probability to thousandths and round independently to nearest integer, ties higher.",
+  "input": "One JSON array `[scores]`. 1–5 integer logits in −10005…10005. Largest minus smallest is at most 10.",
+  "output": "Print the resulting integer list. Do not adjust rounded entries to force a total of 1000. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[1000,1000,999]]",
+    "output": "[422,422,155]",
+    "explanation": "The shifted weights are 1, 1 and about 0.368. Dividing each by about 2.368 yields 422, 422 and 155 after rounding."
+  },
+  "hint": "Find an equivalent set of scores with maximum zero.",
+  "why": "The common exponential factor cancels. Each shifted weight lies in (0,1] for these inputs, and their sum is at least one.",
+  "starter": "import math\n\n\ndef softmax(scores):\n    # Evaluate softmax without overflowing on large inputs.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = softmax(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Shift and normalize",
+      "note": "Only one exponential per class is needed. Retain floating-point weights until final reporting.",
+      "code": "import math\n\n\ndef softmax(scores):\n    peak = max(scores)\n    weights = [math.exp(z - peak) for z in scores]\n    total = sum(weights)\n    return [math.floor(1000 * w / total + 0.5) for w in weights]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = softmax(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `softmax` in `rules.py`. Add 500 to every score and confirm identical results. Try three equal scores and explain the reported total.",
+  "cases": [
+    [
+      "[[0]]",
+      "[1000]"
+    ],
+    [
+      "[[0,0,0]]",
+      "[333,333,333]"
+    ],
+    [
+      "[[10005,9995]]",
+      "[1000,0]"
+    ],
+    [
+      "[[-10001,-10002,-10003,-10004]]",
+      "[644,237,87,32]"
+    ],
+    [
+      "[[-8319,-8322,-8315,-8315]]",
+      "[9,0,495,495]"
+    ],
+    [
+      "[[-8644,-8647,-8646]]",
+      "[844,42,114]"
+    ],
+    [
+      "[[-8925,-8920,-8926,-8925]]",
+      "[7,984,2,7]"
+    ],
+    [
+      "[[-5174]]",
+      "[1000]"
+    ],
+    [
+      "[[8389,8396,8393,8391]]",
+      "[1,946,47,6]"
+    ]
+  ]
+}

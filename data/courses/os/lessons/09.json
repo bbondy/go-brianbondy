@@ -1,0 +1,93 @@
+{
+  "unit": 2,
+  "title": "Measure who received service",
+  "goal": "Recover first tick, last tick and CPU usage from a dispatch trace.",
+  "sections": [
+    {
+      "title": "Clock time and processor time",
+      "body": "A trace names the PID attempted at each tick. An idle tick has no owner and appears as −1. A process can spend a long time in the machine yet receive little service. If it runs only at ticks 2 and 9 it used two CPU ticks, even though eight ticks lie between its first dispatch and the end of its last attempt, inclusive."
+    },
+    {
+      "title": "Remember the first observation",
+      "body": "Each record starts with a zero count and two missing times. Use −1 for missing because a first attempt at tick zero is common. Fill first once, update last every time, and leave unseen PIDs alone. A trap or a failed request still used the CPU.",
+      "code": "first = {}\nfor minute, boat in enumerate([\"Q\", \"R\", \"Q\"]):\n    first.setdefault(boat, minute)\nprint(first)",
+      "caption": "setdefault preserves the earlier value for Q even when Q returns at minute 2."
+    },
+    {
+      "title": "Two ways to organize a trace",
+      "body": "For a short trace you can collect the matching times separately for each guest. The length and the two ends of that list describe service. This is a useful way to check a faster one-pass implementation. For a long trace, repeatedly scanning every tick for every PID costs extra work. Keeping a fixed-size record per PID lets you consume one event at a time.",
+      "code": "arrivals = [\"S\", \"N\", \"S\", \"W\", \"N\"]\nfor gate in [\"N\", \"E\"]:\n    times = [i for i, name in enumerate(arrivals) if name == gate]\n    print(gate, times)",
+      "caption": "North has two entries at positions 1 and 4. East has no observations. Check for an empty list before reading either end."
+    }
+  ],
+  "task": "Implement `account`. Count non-idle attempts per PID. Record its first and last zero-based tick. Use −1 for both times when unseen.",
+  "input": "One JSON array `[count,trace]`. Count is 1–4. A trace holds 0–80 entries, each −1 or a PID from 0 through count−1.",
+  "output": "Print compact JSON. Return one `[attempts,first,last]` per PID in a single array in PID order.",
+  "sample": {
+    "input": "[3,[1,-1,0,1,1]]",
+    "output": "[[1,2,2],[3,0,4],[0,-1,-1]]",
+    "explanation": "PID 1 runs at 0, 3 and 4. PID 0 runs once at 2. PID 2 never runs."
+  },
+  "starter": "def account(count, trace):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(account(*args), separators=(\",\", \":\")))",
+  "hint": "Do not index records with the idle marker.",
+  "why": "Each real trace entry contributes one attempt to exactly one record. The first and last updates work because iteration follows time.",
+  "solutions": [
+    {
+      "title": "Update a fixed record per PID",
+      "note": "The reusable part begins at `def account`. Keep the JSON adapter outside the kit module.",
+      "code": "def account(count, trace):\n    records = [[0, -1, -1] for _ in range(count)]\n    for now, pid in enumerate(trace):\n        if pid >= 0:\n            row = records[pid]\n            row[0] += 1\n            if row[1] == -1:\n                row[1] = now\n            row[2] = now\n    return records\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(account(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Collect matching ticks per guest",
+      "note": "This form is convenient for a small trace when you also want to inspect every service interval. It scans the entire trace once per PID and stores the matches. The one-pass version avoids that extra work.",
+      "code": "def account(count, trace):\n    result = []\n    for p in range(count):\n        times = [t for t, owner in enumerate(trace) if owner == p]\n        if times:\n            result.append([len(times), times[0], times[-1]])\n        else:\n            result.append([0, -1, -1])\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(account(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Check that the sum of attempts plus idle ticks equals the length of the trace, even for an empty trace.",
+  "cases": [
+    [
+      "[1,[]]",
+      "[[0,-1,-1]]"
+    ],
+    [
+      "[4,[-1,-1,-1,-1,-1,-1,-1,-1]]",
+      "[[0,-1,-1],[0,-1,-1],[0,-1,-1],[0,-1,-1]]"
+    ],
+    [
+      "[1,[0,0]]",
+      "[[2,0,1]]"
+    ],
+    [
+      "[2,[0,-1,0,-1,1]]",
+      "[[2,0,2],[1,4,4]]"
+    ],
+    [
+      "[4,[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]]",
+      "[[0,-1,-1],[0,-1,-1],[0,-1,-1],[80,0,79]]"
+    ],
+    [
+      "[3,[0,-1,-1,2,2,0,1,-1,2,0,0,1,1,-1,1,0,2,-1,2,0,2,2,-1,0,1,-1,1,1,0]]",
+      "[[8,0,28],[7,6,27],[7,3,21]]"
+    ],
+    [
+      "[1,[0,0,-1,0,0,-1,0,-1,-1,-1,0,0,-1,0,0,-1,-1,0,0,0,0,-1,0,0,-1,0,0,0,-1,-1,0,-1,-1,-1,-1,0,0,0,-1,0]]",
+      "[[23,0,39]]"
+    ],
+    [
+      "[3,[]]",
+      "[[0,-1,-1],[0,-1,-1],[0,-1,-1]]"
+    ],
+    [
+      "[1,[-1,-1,0,0]]",
+      "[[2,2,3]]"
+    ],
+    [
+      "[4,[3,3,2,3,2,-1,-1,3,3,2,2,3,1,1,1,1,1,3,3,3,3,3,0,0,0,1,0,3,1,3,2,0,-1,1,-1,3,1,2,1]]",
+      "[[5,22,31],[10,12,38],[6,2,37],[14,0,35]]"
+    ],
+    [
+      "[3,[2,1,1,1,0,1,0,0,2,-1,2,0,0,2]]",
+      "[[5,4,12],[4,1,5],[4,0,13]]"
+    ]
+  ]
+}

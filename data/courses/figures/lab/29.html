@@ -1,0 +1,41 @@
+<figure class="concept-figure" data-lesson="29">
+  <h3>Append one position to a cache</h3>
+  <svg viewBox="0 0 440 229" role="img" aria-label="Four old key and value pairs are retained. At absolute position four append the new key and value. Query four can read all five pairs in this head.">
+    <text x="50" y="63" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Keys</text>
+    <rect x="94" y="39" width="57" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="122" y="64" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">K0</text>
+    <rect x="160" y="39" width="57" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="188" y="64" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">K1</text>
+    <rect x="226" y="39" width="57" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="254" y="64" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">K2</text>
+    <rect x="292" y="39" width="57" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="320" y="64" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">K3</text>
+    <rect x="358" y="39" width="57" height="38" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="386" y="64" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">K4</text>
+    <text x="50" y="119" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Values</text>
+    <rect x="94" y="95" width="57" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="122" y="120" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">V0</text>
+    <rect x="160" y="95" width="57" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="188" y="120" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">V1</text>
+    <rect x="226" y="95" width="57" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="254" y="120" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">V2</text>
+    <rect x="292" y="95" width="57" height="38" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="320" y="120" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">V3</text>
+    <rect x="358" y="95" width="57" height="38" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="386" y="120" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">V4</text>
+    <text x="218" y="23" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-a)">Already cached</text>
+    <text x="385" y="23" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">New</text>
+    <path d="M123 142 V153 H386 V142" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M189 142 L189 153" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M255 142 L255 153" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M321 142 L321 153" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M254 175 L254 155" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M258.3 162.9 L254 155 L249.7 162.9" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <rect x="165" y="178" width="178" height="37" rx="5" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="254" y="202" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Query at 4</text>
+  </svg>
+  <figcaption>Position numbers survive across calls. Computing a single new row still requires the rotation for position 4. Earlier keys and values are reusable because later tokens cannot change their inputs.</figcaption>
+  <details><summary>What absolute position does the following token use?</summary>
+    <p>Position 5. Five entries are already present, even though the next call may receive just one token.</p>
+  </details>
+</figure>

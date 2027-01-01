@@ -1,0 +1,722 @@
+[
+  {
+    "prompt": "At closing on Monday, which feature can forecast Tuesday without looking ahead?",
+    "choices": [
+      [
+        "Monday rentals",
+        "The Monday count is complete at closing."
+      ],
+      [
+        "Tuesday returns",
+        "These have yet to happen."
+      ],
+      [
+        "Tuesday’s actual rainfall",
+        "A forecast of rain could work. Actual rain arrives later."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "You try six models and choose the best on the final month. What role did that month play?",
+    "choices": [
+      [
+        "Untouched test",
+        "The score influenced a choice."
+      ],
+      [
+        "Training features",
+        "No month values were fed in as predictor columns."
+      ],
+      [
+        "Validation",
+        "It helped choose the winning model."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Only training readings 0, 6 and 90 survive. Which median fills the next gap?",
+    "choices": [
+      [
+        "48",
+        "Removing the zero would erase a valid observation."
+      ],
+      [
+        "32",
+        "That is the arithmetic mean."
+      ],
+      [
+        "6",
+        "The middle value is 6."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "An error doubles from 3 to 6. What happens to its squared cost?",
+    "choices": [
+      [
+        "Multiplies by 4",
+        "36 divided by 9 is four."
+      ],
+      [
+        "Doubles",
+        "That describes absolute cost."
+      ],
+      [
+        "Increases by 3",
+        "That is the change in the raw error."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A weekday baseline predicts 12. Saturday’s observation is 40. Should you update before scoring Saturday?",
+    "choices": [
+      [
+        "Update first",
+        "That would count Saturday among its own teachers."
+      ],
+      [
+        "Score first",
+        "The forecast was made before Saturday’s outcome."
+      ],
+      [
+        "Drop Saturday",
+        "Hard days still matter if they are in scope."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Temperature is measured in tenths of a degree instead of degrees. How should its weight change to preserve predictions?",
+    "choices": [
+      [
+        "Multiply by 10",
+        "Both factors would grow together."
+      ],
+      [
+        "Leave it fixed",
+        "The units of the contribution would change."
+      ],
+      [
+        "Divide by 10",
+        "The feature becomes ten times larger."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "All readings have x = 4. Targets are 6 and 10. What can the data uniquely determine?",
+    "choices": [
+      [
+        "A unique slope",
+        "Many slopes can pass through (4, 8)."
+      ],
+      [
+        "The fitted value at 4",
+        "Both errors balance at 8."
+      ],
+      [
+        "A value of 6 at x = 0",
+        "The intercept depends on a slope choice."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A row has x = −3 and prediction error +2. What is its slope contribution?",
+    "choices": [
+      [
+        "−6",
+        "Increasing the slope lowers this prediction."
+      ],
+      [
+        "6",
+        "The negative x reverses the direction."
+      ],
+      [
+        "2",
+        "That is the intercept contribution."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "The average gradient is −6. A parameter starts at 2 and the learning rate is 0.1. Where does it go?",
+    "choices": [
+      [
+        "1.4",
+        "This follows the gradient uphill."
+      ],
+      [
+        "2.6",
+        "Subtracting a negative adds 0.6."
+      ],
+      [
+        "8",
+        "The learning rate scales the step."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "An unpenalized line has slope 4 and horizontal spread 9. Adding penalty 9 gives what slope?",
+    "choices": [
+      [
+        "0",
+        "A finite penalty only shrinks this nonzero tilt."
+      ],
+      [
+        "8",
+        "The penalty increases the denominator."
+      ],
+      [
+        "2",
+        "The denominator doubles."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A forecast has odds 1 to 4. What probability is that?",
+    "choices": [
+      [
+        "0.2",
+        "One event among five outcomes."
+      ],
+      [
+        "0.25",
+        "That is the ratio of event to non-event."
+      ],
+      [
+        "0.8",
+        "That is the probability of the alternative."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A positive event gets probability 0.25. What is the log-loss derivative with respect to its score?",
+    "choices": [
+      [
+        "0.75",
+        "That would push the score downward in descent."
+      ],
+      [
+        "−4",
+        "That is the derivative with respect to probability before the sigmoid factor."
+      ],
+      [
+        "−0.75",
+        "Use p minus the observed 1."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "The truck stayed home during an overflow. Which cell changes?",
+    "choices": [
+      [
+        "FP",
+        "That would be an unnecessary trip."
+      ],
+      [
+        "FN",
+        "The model predicted no event and missed a positive."
+      ],
+      [
+        "TN",
+        "There really was an event."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Four actual emergencies all get help. There are also four unnecessary trips. What is recall?",
+    "choices": [
+      [
+        "1",
+        "All four real emergencies were served."
+      ],
+      [
+        "0.5",
+        "That is precision, four useful trips out of eight."
+      ],
+      [
+        "0",
+        "False alarms do not erase successful dispatches."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "False alarms cost 1 and missed calls cost 9. At a calibrated probability of 20%, which action has lower expected cost?",
+    "choices": [
+      [
+        "Stay",
+        "That risks a nine-unit miss with probability 0.2."
+      ],
+      [
+        "Equal",
+        "The costs balance at probability 0.1."
+      ],
+      [
+        "Send",
+        "Expected cost 0.8 beats 1.8."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "You need performance on brand-new town districts. Which split directly tests the claim?",
+    "choices": [
+      [
+        "Hold random hours out",
+        "Other hours in those districts can leak local patterns."
+      ],
+      [
+        "Hold the last day out",
+        "This tests a future day at potentially familiar sites."
+      ],
+      [
+        "Hold whole districts out",
+        "Every tested district is unknown at fit time."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Training extrema are 20 and 60. What does the same scaler report for 80, before rounding?",
+    "choices": [
+      [
+        "1.5",
+        "60 units above the minimum spans one and a half ranges."
+      ],
+      [
+        "1",
+        "That would clip or refit the scaler."
+      ],
+      [
+        "2",
+        "Subtract the offset before dividing."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A point differs by three horizontally and four vertically. What squared distance ranks it?",
+    "choices": [
+      [
+        "5",
+        "That is the square root of the ranking value."
+      ],
+      [
+        "25",
+        "Nine plus sixteen gives 25."
+      ],
+      [
+        "7",
+        "That adds absolute gaps along the axes."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Six rows include two matching observations. Holding out one by index leaves how many voters available?",
+    "choices": [
+      [
+        "4",
+        "This removes both matching observations."
+      ],
+      [
+        "6",
+        "This leaves the query in its own training set."
+      ],
+      [
+        "5",
+        "Only one position is excluded."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "You forecast day 9 using a three-day trailing window. Which days enter?",
+    "choices": [
+      [
+        "7, 8, 9",
+        "Day 9 is the target."
+      ],
+      [
+        "6, 7, 8",
+        "All are complete by the end of day 8."
+      ],
+      [
+        "5, 6, 7",
+        "This omits the most recent available day."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Five labels are all positive. What is the chance two independent draws disagree?",
+    "choices": [
+      [
+        "0",
+        "Every draw is positive."
+      ],
+      [
+        "1",
+        "That is the chance both labels are positive."
+      ],
+      [
+        "0.5",
+        "That requires a balanced binary class mix."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "The only observed values are −4, −4, 2 and 5. Which observed thresholds make two nonempty children?",
+    "choices": [
+      [
+        "2 and 5",
+        "The maximum leaves no right child."
+      ],
+      [
+        "−4 and 2",
+        "Each leaves a larger value for the right child."
+      ],
+      [
+        "Only −4",
+        "Cut 2 still leaves 5 to its right."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "An unknown input turns right at the root, then reaches a leaf. Should the left subtree vote?",
+    "choices": [
+      [
+        "Yes, equally",
+        "That would combine incompatible conditions."
+      ],
+      [
+        "Only when the leaf says zero",
+        "A zero is already a complete classification."
+      ],
+      [
+        "No",
+        "One input follows a single path."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Five identical trees miss the same three days. How many of those days does majority voting recover?",
+    "choices": [
+      [
+        "0",
+        "Every vote repeats the error."
+      ],
+      [
+        "2",
+        "A vote only helps if some members disagree."
+      ],
+      [
+        "3",
+        "More copies cannot add information."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A forecast is 15 and the observed target is 11. What should a perfect corrective learner add?",
+    "choices": [
+      [
+        "4",
+        "That grows the overprediction."
+      ],
+      [
+        "11",
+        "The next learner predicts a correction."
+      ],
+      [
+        "−4",
+        "Adding −4 brings 15 down to 11."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A single coordinate gap of 4 is rescaled to 12. Its squared contribution becomes how many times as large?",
+    "choices": [
+      [
+        "3",
+        "The raw distance increased threefold."
+      ],
+      [
+        "9",
+        "Squaring the factor 3 gives 9."
+      ],
+      [
+        "8",
+        "Eight is the increase in the raw gap."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which integer represents the equally weighted coordinates −4 and −3 under the stated rule?",
+    "choices": [
+      [
+        "−3",
+        "−3 is the higher integer beside −3.5."
+      ],
+      [
+        "−4",
+        "This resolves the tie downward."
+      ],
+      [
+        "0",
+        "Both values are below zero."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Two centres coincide. They are the only centres, with IDs 0 and 1. Which one gets an observation far away?",
+    "choices": [
+      [
+        "1",
+        "Order breaks a tie toward the smaller index."
+      ],
+      [
+        "Neither",
+        "Every observation is assigned."
+      ],
+      [
+        "0",
+        "All distances tie, even far from the shared location."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Halfway through assigning a round, a centre already has six members. When may its position change?",
+    "choices": [
+      [
+        "After six members",
+        "That changes the ruler for later rows."
+      ],
+      [
+        "Only at the very end of training",
+        "Each complete round updates the representatives."
+      ],
+      [
+        "After all assignments",
+        "The current round uses a fixed set of centres."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Keep all centres fixed and add another possible centre. What can happen to the total nearest cost?",
+    "choices": [
+      [
+        "Stay level or decrease",
+        "Every old choice remains available."
+      ],
+      [
+        "Always decrease",
+        "A new centre may attract no points."
+      ],
+      [
+        "Increase",
+        "Adding an option cannot worsen a minimum."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "At input 12 what is the slope of a ReLU?",
+    "choices": [
+      [
+        "12",
+        "That is the activation value."
+      ],
+      [
+        "1",
+        "An extra unit of input adds one to the output."
+      ],
+      [
+        "0",
+        "The zero slope applies below the hinge."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A layer takes four inputs and produces three units, one bias each. How many trainable numbers?",
+    "choices": [
+      [
+        "12",
+        "This counts only the weights."
+      ],
+      [
+        "7",
+        "Every input connects to every output."
+      ],
+      [
+        "15",
+        "Twelve connections and three biases."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Logits [3, 4] become [103, 104]. Which class gains probability?",
+    "choices": [
+      [
+        "First",
+        "Its deficit is still one unit."
+      ],
+      [
+        "Neither",
+        "The added constant cancels in the ratio."
+      ],
+      [
+        "Second",
+        "Its lead is unchanged."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Hidden output h is 4 and the prediction gradient is −2. What is the derivative for the output weight?",
+    "choices": [
+      [
+        "−8",
+        "A unit change of v moves the prediction by four."
+      ],
+      [
+        "−2",
+        "That is the incoming signal before the product."
+      ],
+      [
+        "8",
+        "The sign of the error must be preserved."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "At x = 2 with u = −1 and a nonzero target, why can training stall?",
+    "choices": [
+      [
+        "Loss must be zero",
+        "A nonzero target leaves a real miss."
+      ],
+      [
+        "The hidden unit is off",
+        "It supplies neither an activation nor a local gradient."
+      ],
+      [
+        "The output must equal v",
+        "The output is v multiplied by zero."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A reading describes 16:00, arrives at 18:30 and the decision is at 18:00. Is it eligible?",
+    "choices": [
+      [
+        "Yes, it describes 16:00",
+        "The event time does not guarantee availability."
+      ],
+      [
+        "Only if accurate",
+        "Accuracy cannot make a late report available earlier."
+      ],
+      [
+        "No",
+        "Publication comes after the deadline."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "All training days were dry and averaged 17 trips. What does model 2 send for a wet query with lag 9?",
+    "choices": [
+      [
+        "17",
+        "The unseen bucket falls back to the fitted mean."
+      ],
+      [
+        "9",
+        "That is persistence, model 1."
+      ],
+      [
+        "0",
+        "Missing examples do not establish zero demand."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "Validation costs are [6,6,8,6]. Which model wins?",
+    "choices": [
+      [
+        "3",
+        "This picks the last tied candidate."
+      ],
+      [
+        "2",
+        "An absolute cost of eight is worse than six."
+      ],
+      [
+        "0",
+        "The first tied minimum is at index zero."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Wet days have count 0 and error sum 0. What can be said about wet-day MAE?",
+    "choices": [
+      [
+        "Perfect zero",
+        "No wet-day prediction was tested."
+      ],
+      [
+        "Unavailable",
+        "There is no denominator to estimate this mean."
+      ],
+      [
+        "Equal to dry-day MAE",
+        "The two groups could behave differently."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "After opening test labels, the runner-up would have won on test. Which result belongs in this trial’s report?",
+    "choices": [
+      [
+        "The preselected winner’s test result",
+        "It measures the rule you froze."
+      ],
+      [
+        "The runner-up’s test result alone",
+        "That would turn test into another selection round."
+      ],
+      [
+        "The lowest validation cost as test error",
+        "Validation and test use different dates."
+      ]
+    ],
+    "answer": 0
+  }
+]

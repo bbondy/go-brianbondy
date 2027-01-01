@@ -1,0 +1,38 @@
+<figure class="concept-figure" data-lesson="16">
+  <h3>A single store fills four byte addresses</h3>
+  <svg viewBox="0 0 440 206" role="img" aria-label="The word 0xA12B03F0 places F0 at address 256, 03 at 257, 2B at 258 and A1 at 259 in little-endian memory.">
+    <text x="220" y="28.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">Register · 0xA12B03F0</text>
+    <rect x="20" y="43" width="88" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="64" y="67.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">A1</text>
+    <rect x="332" y="132" width="88" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="376" y="156.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">A1</text>
+    <path d="M64 85 L376 126" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M376 126 L369.40 121.48 368.46 128.66 Z" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="376" y="192.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">259</text>
+    <rect x="124" y="43" width="88" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="168" y="67.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">2B</text>
+    <rect x="228" y="132" width="88" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="272" y="156.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">2B</text>
+    <path d="M168 85 L272 126" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M272 126 L266.69 120.01 264.04 126.75 Z" fill="var(--fig-line)" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="272" y="192.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">258</text>
+    <rect x="228" y="43" width="88" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="272" y="67.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">03</text>
+    <rect x="124" y="132" width="88" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="168" y="156.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">03</text>
+    <path d="M272 85 L168 126" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M168 126 L175.96 126.75 173.31 120.01 Z" fill="var(--fig-line)" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="168" y="192.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">257</text>
+    <rect x="332" y="43" width="88" height="36" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="376" y="67.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">F0</text>
+    <rect x="20" y="132" width="88" height="36" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="64" y="156.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">F0</text>
+    <path d="M376 85 L64 126" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M64 126 L71.54 128.66 70.60 121.48 Z" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="64" y="192.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">256</text>
+  </svg>
+  <figcaption>Read the top row as a written hexadecimal number. Read the bottom row from the lowest to the highest address. Little-endian order puts the least significant byte first. The bits inside a byte keep their order.</figcaption>
+  <details><summary>What unsigned decimal value does lbu read at address 258?</summary>
+    <p>The byte is 2B in hexadecimal. Two groups of sixteen plus eleven give 43.</p>
+  </details>
+</figure>

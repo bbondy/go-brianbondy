@@ -1,0 +1,105 @@
+{
+  "unit": 1,
+  "title": "Scan a complete source file",
+  "goal": "Turn raw characters into ordered tokens or a precise first error.",
+  "sections": [
+    {
+      "title": "Advance without gaps",
+      "body": "A scanner alternates between skipping whitespace and taking one complete token. Retain the starting offset before moving forward. The range from that start up to the new cursor reconstructs the spelling. Repeating this process partitions the input into tokens and ignored whitespace.\n\nFor `32fox` the maximal digit run ends just before f. The scanner can report a number followed by a name. The grammar will decide whether such neighbors are legal. In `fox32`, digits extend the existing word. Token boundaries depend on how the current token began."
+    },
+    {
+      "title": "Guarantee progress",
+      "body": "When scanning a repeated character, check the end before indexing. A loop that accepts an empty match and starts again at the same cursor hangs. Here a tiny run-length encoder groups adjacent copies of each letter.",
+      "code": "s = \"mmnnnm\"\ni = 0\nwhile i < len(s):\n    start = i\n    i += 1\n    while i < len(s) and s[i] == s[start]:\n        i += 1\n    print(s[start], i - start)",
+      "caption": "The cursor moves before the inner loop. Even the final solitary m consumes one character."
+    },
+    {
+      "title": "A test that needs no answer file",
+      "body": "A metamorphic test predicts a relationship between two runs. Add exactly three spaces at the start of a valid program. Every token spelling must stay the same. Each start offset must increase by three. For an input with an illegal character, the same transformation must move the first error by three.\n\nChoose the edit carefully. Inserting spaces at arbitrary positions can split a number, break an arrow or turn a longer name into a keyword followed by another name. The leading gap is safe because it cannot split anything. A failure is easier to investigate when you can say precisely which part of the result changed unexpectedly.",
+      "caption": "The check below prints True. In the kit, replace the two recorded outputs with actual calls on `a+7` and `   a+7`. If only one offset fails to move, inspect where that token’s start is saved.",
+      "code": "before = [[\"a\", 0], [\"+\", 1], [\"7\", 2]]\nafter = [[\"a\", 3], [\"+\", 4], [\"7\", 5]]\nshifted = [[word, start + 3] for word, start in before]\nprint(shifted == after)"
+    }
+  ],
+  "task": "Write `scan`. Scan from left to right. Skip whitespace. Take maximal lowercase-led names continuing with lowercase letters, digits or underscores, maximal digit runs and the longest mark from `= => + - * < ( )`. Stop on any other character.",
+  "input": "One JSON array `[source]`. A string of 0–200 printable ASCII characters, tabs or line feeds.",
+  "output": "Print a list of [spelling,zero-based start] pairs. On failure discard the list and print [\"error\",offset] for the first bad character. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"fn y=>y*9\"]",
+    "output": "[[\"fn\",0],[\"y\",3],[\"=>\",4],[\"y\",6],[\"*\",7],[\"9\",8]]",
+    "explanation": "The space at index 2 disappears. The two-character arrow starts at 4 and the following name starts at 6."
+  },
+  "starter": "def scan(source):\n    raise NotImplementedError(\"Install scan from lesson 5.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = scan(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Consume one character before asking whether a name or number continues.",
+  "why": "Every successful iteration consumes an entire token or whitespace. No later token can change a completed maximal run. Unknown input stops at the earliest unchecked character. Total scanning time is linear in the source length.",
+  "solutions": [
+    {
+      "title": "Move a shared cursor",
+      "code": "def scan(source):\n    tokens = []\n    i = 0\n    while i < len(source):\n        start = i\n        c = source[i]\n        i += 1\n        if c.isspace():\n            continue\n        if c.islower():\n            while i < len(source) and (source[i].islower() or\n                                       source[i].isdigit() or source[i] == \"_\"):\n                i += 1\n        elif c.isdigit():\n            while i < len(source) and source[i].isdigit():\n                i += 1\n        elif source.startswith(\"=>\", start):\n            i += 1\n        elif c not in \"=+-*<()\":\n            return [\"error\", start]\n        tokens.append([source[start:i], start])\n    return tokens\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = scan(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Each innermost loop advances the same cursor. All emitted substrings together contain at most as many characters as the source."
+    },
+    {
+      "title": "Anchor a token pattern at every position",
+      "note": "Ordered alternatives let the arrow win before the single equals sign. This implementation uses a regular expression only at the current cursor. An unanchored search could silently jump over bad input. Every successful match consumes at least one character.",
+      "code": "def scan(source):\n    import re\n\n    token = re.compile(r\"\\s+|[a-z][a-z0-9_]*|[0-9]+|=>|[=+*()<-]\")\n    result = []\n    cursor = 0\n    while cursor < len(source):\n        found = token.match(source, cursor)\n        if found is None:\n            return [\"error\", cursor]\n        word = found.group()\n        if not word.isspace():\n            result.append([word, cursor])\n        cursor = found.end()\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = scan(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `scan` in `rules.py`. Use the kit to scan `fn a => a + 1`. Delete the space before the arrow, then insert a space inside it. Explain why only one edit causes an error.",
+  "cases": [
+    [
+      "[\"let m_9=16\\nin m_9\"]",
+      "[[\"let\",0],[\"m_9\",4],[\"=\",7],[\"16\",8],[\"in\",11],[\"m_9\",14]]"
+    ],
+    [
+      "[\"            \"]",
+      "[]"
+    ],
+    [
+      "[\"5p + 12\"]",
+      "[[\"5\",0],[\"p\",1],[\"+\",3],[\"12\",5]]"
+    ],
+    [
+      "[\"pppppppppppppppppppppppp_@\"]",
+      "[\"error\",25]"
+    ],
+    [
+      "[\"(q < 26)\"]",
+      "[[\"(\",0],[\"q\",1],[\"<\",3],[\"26\",5],[\")\",7]]"
+    ],
+    [
+      "[\"b==>1\"]",
+      "[[\"b\",0],[\"=\",1],[\"=>\",2],[\"1\",4]]"
+    ],
+    [
+      "[\"21 > x\"]",
+      "[\"error\",3]"
+    ],
+    [
+      "[\"if true then 5 else 7\"]",
+      "[[\"if\",0],[\"true\",3],[\"then\",8],[\"5\",13],[\"else\",15],[\"7\",20]]"
+    ],
+    [
+      "[\"\\tz(9)\"]",
+      "[[\"z\",1],[\"(\",2],[\"9\",3],[\")\",4]]"
+    ],
+    [
+      "[\"fn a=>a*1\"]",
+      "[[\"fn\",0],[\"a\",3],[\"=>\",4],[\"a\",6],[\"*\",7],[\"1\",8]]"
+    ],
+    [
+      "[\"let z_28=25\\nin z_28\"]",
+      "[[\"let\",0],[\"z_28\",4],[\"=\",8],[\"25\",9],[\"in\",12],[\"z_28\",15]]"
+    ],
+    [
+      "[\"\"]",
+      "[]"
+    ],
+    [
+      "[\"x_a<=3\"]",
+      "[[\"x_a\",0],[\"<\",3],[\"=\",4],[\"3\",5]]"
+    ],
+    [
+      "[\"_a\"]",
+      "[\"error\",0]"
+    ]
+  ]
+}

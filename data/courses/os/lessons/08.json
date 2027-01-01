@@ -1,0 +1,108 @@
+{
+  "unit": 2,
+  "title": "Charge a time slice",
+  "goal": "Decide when to preempt a process and when to let it continue.",
+  "sections": [
+    {
+      "title": "Preemption and cooperation",
+      "body": "A quantum q is the maximum number of consecutive ticks in one turn. A timer lets the scheduler interrupt even a guest that never volunteers to give up the CPU. This is preemption. A guest may also YIELD, surrendering its unused ticks. Both mechanisms make room for others."
+    },
+    {
+      "title": "One queue, two possible ends",
+      "body": "The running PID has already been removed. If it has more time, put it back at the front. If the slice ran out, send it to the back behind any newly awakened guests. A guest that blocked or finished has no place in the queue. The next turn always starts with q ticks. This rule still applies when the same guest wins again.",
+      "code": "line = [\"west\", \"east\"]\nprint([\"priority\"] + line)\nprint(line + [\"new\"])",
+      "caption": "Concatenation constructs a new list. Order determines which end receives the name."
+    },
+    {
+      "title": "Pay for responsiveness",
+      "body": "Consider three guests that never sleep or yield. Every turn ends only when its quantum runs out. The third guest waits two full turns for its first instruction. With a longer quantum, that first response takes longer. The scheduler may have to change owners less often. Harbor records the switching pattern without imposing a fixed penalty for a switch.",
+      "table": [
+        [
+          "Quantum",
+          "Owners of ticks 0–5",
+          "First tick for PID 2"
+        ],
+        [
+          "1",
+          "0 1 2 0 1 2",
+          "2"
+        ],
+        [
+          "2",
+          "0 0 1 1 2 2",
+          "4"
+        ],
+        [
+          "3",
+          "0 0 0 1 1 1",
+          "6"
+        ]
+      ]
+    }
+  ],
+  "task": "Implement `charge`. Charge one tick. RUN with left greater than one returns to the head with one less tick. Otherwise reset to q and append the PID only for RUN or YIELD.",
+  "input": "One JSON array `[q,left,ready,pid,action]`. q is 1–4 and left is 1 through q. PIDs are 0 through 3. Queues have distinct entries and are disjoint. Ready excludes pid. Action is YIELD or one of the process states. States are RUN, SLEEP, SEND, RECV, EXIT, FAULT, ADDR, FULL or IO.",
+  "output": "Print compact JSON. Return `[ready,nextLeft]`.",
+  "sample": {
+    "input": "[3,2,[0,3],1,\"YIELD\"]",
+    "output": "[[0,3,1],3]",
+    "explanation": "PID 1 gives up the remaining part of its turn. PID 0 starts with all three ticks."
+  },
+  "starter": "def charge(q, left, ready, pid, action):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(charge(*args), separators=(\",\", \":\")))",
+  "hint": "Decide whether this is the same turn before deciding where the PID goes.",
+  "why": "The only way to keep a partial slice is to continue at the head. Every displacement gives the next owner a complete turn.",
+  "solutions": [
+    {
+      "title": "Charge a time slice",
+      "note": "The reusable part begins at `def charge`. Keep the JSON adapter outside the kit module.",
+      "code": "def charge(q, left, ready, pid, action):\n    if action == \"RUN\" and left > 1:\n        return [[pid] + ready, left - 1]\n    if action in (\"RUN\", \"YIELD\"):\n        ready.append(pid)\n    return [ready, q]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(charge(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Try RUN at left 1 and left 2 with the same waiting PID. Explain which decision creates a switch.",
+  "cases": [
+    [
+      "[3,1,[0],2,\"RUN\"]",
+      "[[0,2],3]"
+    ],
+    [
+      "[3,2,[0],2,\"RUN\"]",
+      "[[2,0],1]"
+    ],
+    [
+      "[2,2,[],3,\"EXIT\"]",
+      "[[],2]"
+    ],
+    [
+      "[1,1,[],0,\"RUN\"]",
+      "[[0],1]"
+    ],
+    [
+      "[4,4,[2],3,\"RECV\"]",
+      "[[2],4]"
+    ],
+    [
+      "[2,1,[2,1],0,\"RUN\"]",
+      "[[2,1,0],2]"
+    ],
+    [
+      "[2,2,[1,2],0,\"EXIT\"]",
+      "[[1,2],2]"
+    ],
+    [
+      "[4,1,[0],1,\"YIELD\"]",
+      "[[0,1],4]"
+    ],
+    [
+      "[1,1,[0],1,\"YIELD\"]",
+      "[[0,1],1]"
+    ],
+    [
+      "[3,1,[2,3,0],1,\"RUN\"]",
+      "[[2,3,0,1],3]"
+    ],
+    [
+      "[2,2,[0],1,\"SLEEP\"]",
+      "[[0],2]"
+    ]
+  ]
+}

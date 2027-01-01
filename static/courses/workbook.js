@@ -344,6 +344,7 @@
         </div>
         <p class="small">The offline workbook includes the lessons, project kit, starter files and checker. Open <code>START-HERE.html</code> after unzipping.</p>
       </section>
+      ${CourseCheck.guide()}
       <div class="row break"><h2>Course outline</h2>
         <button type="button" class="link" data-search>Find a lesson</button>
       </div>
@@ -560,6 +561,7 @@ ${id === 'assembly' ? '├── runner.py\n' : ''}└── lessons/
       ${coursePager(lessons, n, 'Lesson')}
       <details class="fold"${n === 1 ? ' open' : ''}><summary>Setup and downloads</summary>${setup(n)}</details>
       ${d.sections.map(section).join('')}
+      ${CourseCheck.figure(n)}
       ${d.trace ? `<p class="actions"><a class="link" href="#trace-${d.trace}">Step through an example from this lesson</a></p>` : ''}
       ${d.cpp ? companion(d.cpp) : ''}
       ${d.warmup ? question(d) : ''}

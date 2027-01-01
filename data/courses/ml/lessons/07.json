@@ -1,0 +1,85 @@
+{
+  "title": "Fit a least-squares line",
+  "goal": "Estimate a slope and intercept, then predict at a new coordinate.",
+  "unit": 2,
+  "sections": [
+    {
+      "title": "Measure co-movement",
+      "body": "Plot one point for each day with temperature on the horizontal axis and rentals on the vertical. A straight forecast line `m x + b` has slope m and intercept b. Vertical gaps are prediction errors. Least squares chooses the line with smallest sum of squared vertical gaps.\n\nFor a fixed slope, apply the constant rule to `y − m x` without rounding. Its mean is the best intercept. Consequently the fitted line passes through the point (mean x, mean y). We can focus on finding the tilt about that point."
+    },
+    {
+      "title": "Centre the cloud",
+      "body": "Let `u = x − mean x` and `v = y − mean y`. Expanding the squared gaps gives `sum(v²) − 2m sum(uv) + m² sum(u²)`. Completing the square places its minimum at `sum(uv) / sum(u²)`. Offsets with like signs push the slope upward. If every x is identical, the data give no information about slope. Choose zero.\n\nThe standard library’s `Fraction` retains an exact rational value. Use integer inputs to avoid encoding a rounded decimal.",
+      "code": "from fractions import Fraction\nu = [-1, 0, 1]\nv = [-3, 2, 1]\ncross = sum(a * b for a, b in zip(u, v))\nprint(Fraction(cross, sum(x * x for x in u)))",
+      "caption": "The cross total is 4 and the spread is 2. The slope is 2. The middle point has zero horizontal offset, so it contributes nothing to the tilt."
+    },
+    {
+      "title": "Find the observation that controls the tilt",
+      "body": "A workshop records machine speed and output. The first three settings are tightly grouped at speeds 0, 1 and 2. A fourth observation at speed 10 lies far from the rest. A point at an unusual input has leverage, meaning its target can have a strong influence on a fitted line.\n\nRun the experiment below. Change the last output alone, then instead change the output at speed 1 by the same amount. The numerator of the fitted slope weights each target by its horizontal distance from the mean. The far point receives much more influence. Investigate the measurement and whether the same operating range will appear in service before deciding to remove it.",
+      "code": "speeds = [0, 1, 2, 10]\nmx = sum(speeds) / len(speeds)\nspread = sum((x - mx)**2 for x in speeds)\nfor outputs in [[0, 1, 2, 10], [0, 1, 2, 20], [0, 11, 2, 10]]:\n    tilt = sum((x - mx) * y for x, y in zip(speeds, outputs)) / spread\n    print(round(tilt, 3))",
+      "caption": "The slopes are about 1, 2.076 and 0.641. Omitting the target mean here is legitimate because all centred speed offsets add to zero."
+    }
+  ],
+  "task": "Fit ordinary least squares with an intercept. Use slope zero if x never varies. Predict at q and round only the final answer to the nearest integer, ties toward the higher integer.",
+  "input": "One JSON array `[points, q]`. 1–30 `[x,y]` pairs with integers in −5…5 and one integer query q in −10…10.",
+  "output": "Print the rounded prediction. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[0,1],[1,3],[2,5]],3]",
+    "output": "7",
+    "explanation": "The data follow y = 2x+1 exactly. Extending that line to 3 gives 7. A confident fit inside the sample cannot guarantee accuracy outside it."
+  },
+  "hint": "Express the query as a displacement from mean x.",
+  "why": "Removing the mean separates the intercept from the tilt. With zero spread the constant solution minimizes loss and avoids division by zero.",
+  "starter": "import math\nfrom fractions import Fraction\n\n\ndef fit_line(points, q):\n    # Estimate a slope and intercept, then predict at a new coordinate.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = fit_line(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Centred moments",
+      "note": "Rational means keep exact half ties intact. All sums require only linear work.",
+      "code": "import math\nfrom fractions import Fraction\n\n\ndef fit_line(points, q):\n    n = len(points)\n    mx = Fraction(sum(x for x, y in points), n)\n    my = Fraction(sum(y for x, y in points), n)\n    spread = sum((x - mx)**2 for x, y in points)\n    cross = sum((x - mx) * (y - my) for x, y in points)\n    slope = cross / spread if spread else 0\n    prediction = my + slope * (q - mx)\n    return math.floor(prediction + Fraction(1, 2))\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = fit_line(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Update the fitted moments as observations arrive",
+      "note": "A streaming fit can discard each row once processed. Maintain the two running means, the sum of squared horizontal deviations and the cross sum. When adding a row, multiply its deviation from the old x mean by its deviation from the new y mean. This accounts for the shift of all previous rows, whose old offsets summed to zero. The same update with x on both sides tracks spread.",
+      "code": "def fit_line(points, q):\n    import math\n    from fractions import Fraction\n\n    mean_x = mean_y = Fraction(0)\n    spread = cross = Fraction(0)\n    for n, (x, y) in enumerate(points, 1):\n        dx = x - mean_x\n        mean_x += dx / n\n        mean_y += (y - mean_y) / n\n        spread += dx * (x - mean_x)\n        cross += dx * (y - mean_y)\n    tilt = cross / spread if spread else 0\n    return math.floor(mean_y + tilt * (q - mean_x) + Fraction(1, 2))\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = fit_line(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `fit_line` in `rules.py`. Fit a horizontal line to three equal targets. Try an x far outside the training span and ask when extrapolation might fail.",
+  "cases": [
+    [
+      "[[[2,1],[2,2]],5]",
+      "2"
+    ],
+    [
+      "[[[0,-2],[2,-1]],1]",
+      "-1"
+    ],
+    [
+      "[[[3,4]],-2]",
+      "4"
+    ],
+    [
+      "[[[-1,4],[0,2],[1,1]],-2]",
+      "5"
+    ],
+    [
+      "[[[2,1],[5,-3],[-5,-3],[1,3],[1,5],[-3,0],[-3,2]],3]",
+      "1"
+    ],
+    [
+      "[[[2,2],[4,-4],[-2,-3],[-5,-2],[3,-3],[-1,4],[1,-3],[-5,5]],-5]",
+      "2"
+    ],
+    [
+      "[[[-1,-3],[-3,-5],[1,0],[-5,4],[4,-1],[0,-4],[0,1]],-1]",
+      "-1"
+    ],
+    [
+      "[[[1,-2],[-2,-5],[0,-2],[-1,-5],[-1,3],[-5,-1],[4,-3],[5,-5],[-5,0]],5]",
+      "-4"
+    ],
+    [
+      "[[[4,-4],[4,1],[-3,-3],[-2,-4],[3,4],[4,-1],[-4,-5],[4,2],[-4,-4]],10]",
+      "4"
+    ]
+  ]
+}

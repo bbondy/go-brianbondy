@@ -1,0 +1,88 @@
+{
+  "unit": 8,
+  "title": "Find a blocking pair",
+  "goal": "Audit a one-to-one assignment with preferences on both sides.",
+  "sections": [
+    {
+      "title": "Would two participants leave together?",
+      "body": "A matching assigns one project to each student and one student to each project. Both sides rank potential partners. A blocking pair consists of a student and project who strictly prefer one another to their assigned partners. Stability rules out such pairs. It does not guarantee that everyone receives a first choice."
+    },
+    {
+      "title": "Invert a matching",
+      "body": "The list [2,0,1] sends student 0 to project 2. Project 0 has student 1. Build the inverse list by writing each student index into the entry for its project. A candidate must beat both current partners in the respective preference lists. A lower position means a better rank."
+    },
+    {
+      "title": "One unhappy participant is insufficient",
+      "body": "Suppose Rowan prefers school B to their current school A. B currently admits Mia, whom B ranks above Rowan. There is no blocking pair involving Rowan and B. Reverse B’s ranking of those two students while keeping the assignments fixed. Now both sides prefer the switch. Stability in this model asks whether such a pair can form, even if that would hurt the displaced student."
+    }
+  ],
+  "task": "List every blocking pair.",
+  "input": "One JSON array. `P` and `Q` each list three preference orders, one per member of that side. Every order is a permutation of 0,1,2 with favorite first. Read `[P,Q,m]`. P is students, Q projects, and m is a permutation giving each student’s assigned project.",
+  "output": "Print `[student,project]` pairs ordered by student then project. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[[0,1,2],[0,2,1],[1,2,0]],[[1,0,2],[0,2,1],[2,1,0]],[0,1,2]]",
+    "output": "[[1,0],[2,1]]",
+    "explanation": "Student 1 prefers project 0, which prefers 1 over 0. Student 2 prefers project 1, which prefers 2 over 1. Project 2 would keep 2 over 1."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Audit a one-to-one assignment with preferences on both sides.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "A candidate must pass two strict tests.",
+  "why": "The inverse lookup locates the project’s current partner. The two rank comparisons exactly express a joint deviation.",
+  "build": "Count first choices on both sides. Can a matching with more first choices be less stable?",
+  "solutions": [
+    {
+      "title": "Would two participants leave together?",
+      "note": "The assignment maps students to schools. To ask whom school t currently holds, invert that lookup. Preference positions are smaller for better choices.",
+      "code": "import json\n\n\ndef solve(data):\n    p, q, m = data\n    return [\n        [s, t]\n        for s in range(3)\n        for t in range(3)\n        if p[s].index(t) < p[s].index(m[s])\n        and q[t].index(s) < q[t].index(m.index(t))\n    ]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[[0,1,2],[0,2,1],[1,2,0]],[[1,0,2],[0,2,1],[2,1,0]],[1,0,2]]",
+      "[]"
+    ],
+    [
+      "[[[1,2,0],[1,2,0],[1,2,0]],[[2,0,1],[1,0,2],[2,1,0]],[1,0,2]]",
+      "[[1,1]]"
+    ],
+    [
+      "[[[0,2,1],[0,1,2],[1,2,0]],[[0,1,2],[1,2,0],[2,1,0]],[2,0,1]]",
+      "[[0,0]]"
+    ],
+    [
+      "[[[0,2,1],[1,0,2],[1,0,2]],[[2,0,1],[2,1,0],[2,1,0]],[0,2,1]]",
+      "[]"
+    ],
+    [
+      "[[[0,2,1],[2,1,0],[2,0,1]],[[1,0,2],[2,1,0],[1,0,2]],[2,0,1]]",
+      "[[1,2]]"
+    ],
+    [
+      "[[[0,1,2],[2,1,0],[0,2,1]],[[0,1,2],[0,2,1],[1,0,2]],[1,0,2]]",
+      "[[0,0],[1,2]]"
+    ],
+    [
+      "[[[2,1,0],[2,0,1],[0,2,1]],[[0,1,2],[0,1,2],[2,0,1]],[2,0,1]]",
+      "[[2,2]]"
+    ],
+    [
+      "[[[2,0,1],[1,0,2],[0,1,2]],[[1,0,2],[1,0,2],[2,0,1]],[2,1,0]]",
+      "[]"
+    ],
+    [
+      "[[[1,0,2],[2,0,1],[2,0,1]],[[2,0,1],[0,2,1],[1,0,2]],[0,1,2]]",
+      "[[0,1],[1,2]]"
+    ],
+    [
+      "[[[0,1,2],[0,2,1],[0,2,1]],[[2,0,1],[2,0,1],[1,2,0]],[1,0,2]]",
+      "[[0,0],[2,0]]"
+    ],
+    [
+      "[[[1,2,0],[0,2,1],[1,2,0]],[[1,0,2],[0,1,2],[0,2,1]],[0,2,1]]",
+      "[[0,1],[0,2],[1,0]]"
+    ],
+    [
+      "[[[2,0,1],[1,0,2],[1,2,0]],[[2,0,1],[2,1,0],[0,2,1]],[0,1,2]]",
+      "[[0,2],[2,1]]"
+    ]
+  ]
+}

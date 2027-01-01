@@ -1,0 +1,43 @@
+<figure class="concept-figure" data-lesson="7">
+  <h3>Three values share one byte</h3>
+  <svg viewBox="0 0 440 201" role="img" aria-label="Byte 11010001 has mode bits 11, channel bits 010 and level bits 001. Those fields equal 3, 2 and 1.">
+    <text x="38" y="28.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">7</text>
+    <rect x="15.5" y="40.5" width="45" height="41" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="38" y="67.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">1</text>
+    <text x="90" y="28.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">6</text>
+    <rect x="67.5" y="40.5" width="45" height="41" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="90" y="67.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">1</text>
+    <text x="142" y="28.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">5</text>
+    <rect x="119.5" y="40.5" width="45" height="41" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="142" y="67.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">0</text>
+    <text x="194" y="28.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">4</text>
+    <rect x="171.5" y="40.5" width="45" height="41" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="194" y="67.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">1</text>
+    <text x="246" y="28.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">3</text>
+    <rect x="223.5" y="40.5" width="45" height="41" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="246" y="67.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">0</text>
+    <text x="298" y="28.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">2</text>
+    <rect x="275.5" y="40.5" width="45" height="41" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="298" y="67.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">0</text>
+    <text x="350" y="28.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">1</text>
+    <rect x="327.5" y="40.5" width="45" height="41" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="350" y="67.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">0</text>
+    <text x="402" y="28.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">0</text>
+    <rect x="379.5" y="40.5" width="45" height="41" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="402" y="67.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">1</text>
+    <path d="M15 90 v6 h98 v-6" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="64" y="119.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-a)">Mode</text>
+    <text x="64" y="158.82" text-anchor="middle" font-size="23" font-weight="600" fill="var(--fig-a)">3</text>
+    <path d="M119 90 v6 h150 v-6" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="194" y="119.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-b)">Channel</text>
+    <text x="194" y="158.82" text-anchor="middle" font-size="23" font-weight="600" fill="var(--fig-b)">2</text>
+    <path d="M275 90 v6 h150 v-6" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="350" y="119.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-c)">Level</text>
+    <text x="350" y="158.82" text-anchor="middle" font-size="23" font-weight="600" fill="var(--fig-c)">1</text>
+    <text x="220" y="190.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">128 + 64 + 16 + 1 = 209</text>
+  </svg>
+  <figcaption>Count positions from the right. The middle group has its own weights of four, two and one once you move it down three places. The high pair belongs to the mode.</figcaption>
+  <details><summary>What happens if the bit at position 3 flips on?</summary>
+    <p>The channel becomes 011, or 3. The byte rises by eight to 217. Mode and level stay unchanged.</p>
+  </details>
+</figure>

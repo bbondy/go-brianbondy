@@ -1,0 +1,80 @@
+{
+  "title": "Learn from a wrong probability",
+  "goal": "Take a first logistic step from a neutral classifier.",
+  "unit": 3,
+  "sections": [
+    {
+      "title": "Charge confidence carefully",
+      "body": "The depot predicts a 1% chance of overflow and runs out of space. A loss based only on a hard label would treat this just like a 49% forecast. Log loss charges `−log(p)` for a positive event and `−log(1−p)` for a negative one. It grows sharply when the observed outcome received almost no probability.\n\nOne way to justify the sum is to assume the outcomes are independent given their features. Multiply their assigned probabilities to get the likelihood. Taking the logarithm turns products into sums. Minimizing the negative log likelihood maximizes the product."
+    },
+    {
+      "title": "Differentiate through a sigmoid",
+      "body": "With z the linear score and p its sigmoid, the sigmoid’s derivative is `p(1−p)`. The derivative of `−log(p)` is `−1/p`. Multiplying gives p−1 for a positive event. A negative event gives p. Both cases fit `p − y`. Multiply that score derivative by each feature to get its weight derivative.\n\nAt zero weights and intercept the model predicts one half on every row. Positive labels pull the score upward and negative labels pull downward. Features can still point in opposite directions.",
+      "code": "import math\nfor p in [0.01, 0.49, 0.9]:\n    print(round(-math.log(p), 3), round(p - 1, 3))",
+      "caption": "For a positive event, increasing p from 0.01 to 0.9 reduces the loss from about 4.605 to 0.105. The push toward larger scores weakens."
+    },
+    {
+      "title": "What probability minimizes the expected bill?",
+      "body": "Imagine repeating a shipment under similar conditions. One quarter of shipments arrive late. You must quote one probability p for all of them. Your expected log loss per shipment is `−0.25 log(p) − 0.75 log(1−p)`. The coefficients are the long-run fractions of late and on-time shipments. A weighted average of losses is an expectation.\n\nDifferentiating gives `−0.25/p + 0.75/(1−p)`. Its numerator over the positive common denominator is p−0.25. A forecast below one quarter has a negative derivative and can improve by rising. Above one quarter, lowering the probability helps. The incentive to quote the true rate is called proper scoring.",
+      "code": "import math\nfor p in [0.1, 0.25, 0.5, 0.75]:\n    expected = -0.25 * math.log(p) - 0.75 * math.log(1 - p)\n    print(p, round(expected, 3))",
+      "caption": "The bills are approximately 0.655, 0.562, 0.693 and 1.112. A policy that always chooses the more likely class would hide the difference between the first two probability forecasts."
+    }
+  ],
+  "task": "Train a logistic model with score `w x + b`. Start both parameters at zero. Take one simultaneous descent step of size 2 on the sum of binary log losses.",
+  "input": "One JSON array `[rows]`. `rows` contains 1–30 integer `[x,label]` pairs. x is in −5…5 and labels are 0 or 1.",
+  "output": "Print the new integer pair `[w,b]`. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[3,1],[1,0],[-2,0]]]",
+    "output": "[4,-1]",
+    "explanation": "The weight changes by +3, −1 and +2. The bias changes by +1, −1 and −1. Add them before updating."
+  },
+  "hint": "At the initial score the probability is exactly one half. The factor of two removes that denominator.",
+  "why": "Subtracting twice the initial gradient contributes (2y−1) times the feature. This simplification only holds for the first update from zero. A large step is a teaching device here and can overshoot.",
+  "starter": "def logistic_step(rows):\n    # Take a first logistic step from a neutral classifier.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = logistic_step(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Combine signed examples",
+      "note": "An integer computation avoids evaluating the sigmoid at a known starting point.",
+      "code": "def logistic_step(rows):\n    weight = bias = 0\n    for x, y in rows:\n        change = 2 * y - 1\n        weight += change * x\n        bias += change\n    return [weight, bias]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = logistic_step(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `logistic_step` in `rules.py`. Feed the learned scores through the sigmoid. Add an opposite label at an identical x. Check which contributions cancel.",
+  "cases": [
+    [
+      "[[[0,1]]]",
+      "[0,1]"
+    ],
+    [
+      "[[[2,0],[2,1]]]",
+      "[0,0]"
+    ],
+    [
+      "[[[-5,0],[5,1]]]",
+      "[10,0]"
+    ],
+    [
+      "[[[1,1],[-2,0],[-4,1],[1,0],[-1,0],[-3,1]]]",
+      "[-4,0]"
+    ],
+    [
+      "[[[-3,0],[1,0],[-4,1]]]",
+      "[-2,-1]"
+    ],
+    [
+      "[[[3,0]]]",
+      "[-3,-1]"
+    ],
+    [
+      "[[[-1,1],[-5,0],[3,0],[-4,1],[4,0],[3,1],[-4,1],[0,1],[4,0]]]",
+      "[-12,1]"
+    ],
+    [
+      "[[[-1,0]]]",
+      "[1,-1]"
+    ],
+    [
+      "[[[3,1],[-3,1],[-2,1],[-4,1],[1,1],[-5,0],[-4,1],[-2,1],[3,0],[4,1]]]",
+      "[-5,6]"
+    ]
+  ]
+}

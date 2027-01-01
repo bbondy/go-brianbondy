@@ -1,0 +1,109 @@
+{
+  "unit": 4,
+  "title": "Give multiplication tighter binding",
+  "goal": "Group products without crossing addition or subtraction boundaries.",
+  "sections": [
+    {
+      "title": "Precedence is a design choice",
+      "body": "When someone writes `2 + 3 * 4`, they may expect 14 because multiplication binds tighter. A language must specify that choice. If all operators group left at one level, the same symbols produce 20. Sprig groups calls first, multiplication next, then addition and subtraction, then one optional comparison.\n\nIn a layered grammar a sum consumes products as operands. A product consumes call expressions. A multiplication can therefore grow inside one operand of a sum without ever swallowing the neighboring plus. Parentheses let a complete expression become one new base."
+    },
+    {
+      "title": "Find maximal groups",
+      "body": "Consider marks on a strip of paper. Cut only where you see a separator of lower precedence. Each uninterrupted section becomes a single unit. You can keep the lower-precedence operators in place for a later pass.",
+      "code": "text = \"oak/pine+fir+ash/elm\"\nfor group in text.split(\"+\"):\n    print(group.split(\"/\"))",
+      "caption": "There are three groups. A group with a single item still occupies one position in the outer sequence."
+    },
+    {
+      "title": "Should comparison be repeatable?",
+      "body": "A grammar can express that a level permits zero or one operator rather than an arbitrary chain. In Sprig, R chooses `< S` or ε. After the first comparison the right operand is a sum. A second ungrouped less-than sign has no slot. This is a syntax decision.\n\nChanging R to allow repetition would immediately raise a semantic question. A left fold on `2 < 3 < 4` would feed a boolean into the second comparison. A mathematical chain would compare adjacent numbers and require both comparisons to succeed. With an expensive middle expression, evaluating it twice would also spend additional fuel. A grammar edit can create several language design decisions at once.",
+      "caption": "The last two rows are accepted because parentheses reintroduce a complete expression. Why do they still fail? Comparison requires integer operands, and the inner comparison produces a boolean.",
+      "table": [
+        [
+          "Expression",
+          "First problem"
+        ],
+        [
+          "2 < 3 < 4",
+          "Unexpected second comparison"
+        ],
+        [
+          "(2 < 3) < 4",
+          "Boolean left operand"
+        ],
+        [
+          "2 < (3 < 4)",
+          "Boolean right operand"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `products`. Collapse each maximal multiplication run into left-nested [\"bin\",\"*\",left,right] trees. Preserve all plus and minus tokens and the order of the other operands in the outer list.",
+  "input": "One JSON array `[items]`. An operand leaf is [\"num\",n], [\"bool\",b] or [\"name\",s] for integers 0–999, booleans and lowercase names of length 1–10. Items alternates leaves and operators +, - or *, starting and ending with leaves. There are 1–15 operands.",
+  "output": "Print a flat alternating list with only + and - as outer operators. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[[\"num\",24],\"+\",[\"num\",13],\"*\",[\"num\",16]]]",
+    "output": "[[\"num\",24],\"+\",[\"bin\",\"*\",[\"num\",13],[\"num\",16]]]",
+    "explanation": "Only 13 and 16 belong to the product. The first operand and plus remain outside that tree."
+  },
+  "starter": "def products(items):\n    raise NotImplementedError(\"Install products from lesson 17.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = products(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "The last operand in the output can still grow if the next mark is a star.",
+  "why": "A plus or minus seals the current product. A star extends only the current product by one factor. Each step preserves completed groups, giving a single linear pass.",
+  "solutions": [
+    {
+      "title": "Collapse the current run",
+      "code": "def products(items):\n    result = [items[0]]\n    for i in range(1, len(items), 2):\n        op, right = items[i:i + 2]\n        if op == \"*\":\n            result[-1] = [\"bin\", op, result[-1], right]\n        else:\n            result.extend([op, right])\n    return result\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = products(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Keeping the latest product at the end of an output list avoids a separate search for the beginning of each run."
+    }
+  ],
+  "build": "Install `products` in `rules.py`. Compare `2 + 3 * 4` with `(2 + 3) * 4` using `--tree`. Identify the root operator before reading the value.",
+  "cases": [
+    [
+      "[[[\"num\",2]]]",
+      "[[\"num\",2]]"
+    ],
+    [
+      "[[[\"num\",9],\"-\",[\"num\",4]]]",
+      "[[\"num\",9],\"-\",[\"num\",4]]"
+    ],
+    [
+      "[[[\"num\",12],\"*\",[\"num\",27]]]",
+      "[[\"bin\",\"*\",[\"num\",12],[\"num\",27]]]"
+    ],
+    [
+      "[[[\"num\",5],\"*\",[\"num\",12],\"*\",[\"num\",30]]]",
+      "[[\"bin\",\"*\",[\"bin\",\"*\",[\"num\",5],[\"num\",12]],[\"num\",30]]]"
+    ],
+    [
+      "[[[\"num\",26],\"*\",[\"num\",23],\"+\",[\"num\",27]]]",
+      "[[\"bin\",\"*\",[\"num\",26],[\"num\",23]],\"+\",[\"num\",27]]"
+    ],
+    [
+      "[[[\"num\",2],\"-\",[\"num\",1],\"-\",[\"num\",5]]]",
+      "[[\"num\",2],\"-\",[\"num\",1],\"-\",[\"num\",5]]"
+    ],
+    [
+      "[[[\"num\",21]]]",
+      "[[\"num\",21]]"
+    ],
+    [
+      "[[[\"num\",5],\"+\",[\"num\",7]]]",
+      "[[\"num\",5],\"+\",[\"num\",7]]"
+    ],
+    [
+      "[[[\"num\",9],\"*\",[\"num\",5]]]",
+      "[[\"bin\",\"*\",[\"num\",9],[\"num\",5]]]"
+    ],
+    [
+      "[[[\"num\",19],\"*\",[\"num\",1],\"*\",[\"num\",7]]]",
+      "[[\"bin\",\"*\",[\"bin\",\"*\",[\"num\",19],[\"num\",1]],[\"num\",7]]]"
+    ],
+    [
+      "[[[\"num\",28],\"-\",[\"num\",30],\"*\",[\"num\",25]]]",
+      "[[\"num\",28],\"-\",[\"bin\",\"*\",[\"num\",30],[\"num\",25]]]"
+    ],
+    [
+      "[[[\"name\",\"x\"],\"*\",[\"num\",1],\"+\",[\"num\",0],\"*\",[\"name\",\"y\"]]]",
+      "[[\"bin\",\"*\",[\"name\",\"x\"],[\"num\",1]],\"+\",[\"bin\",\"*\",[\"num\",0],[\"name\",\"y\"]]]"
+    ]
+  ]
+}

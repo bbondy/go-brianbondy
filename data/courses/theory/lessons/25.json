@@ -1,0 +1,93 @@
+{
+  "unit": 5,
+  "title": "Audit truth telling",
+  "goal": "Search for a profitable misreport under each auction rule.",
+  "sections": [
+    {
+      "title": "Fix the competing bid",
+      "body": "Imagine the highest rival bid is m and your private value is v. In a second-price auction a win yields v−m. If that is positive you want to win. If negative you prefer losing. Bidding v achieves both aims. At equality winning or losing is equally good. This argument uses private values, no bid cost and utility equal to value minus payment.\n\nTruthful bidding is weakly dominant under these assumptions. It may tie with other bids. A finite search can expose a counterexample to a claim, while the threshold argument explains all possible rival bids."
+    },
+    {
+      "title": "Shading a bid",
+      "body": "Your value is 10, a rival bids 4 and you win ties. First price gives zero utility for bidding 10 but gives 6 for bidding 4. If you lose ties, bid 5 instead. Shading can save money when you know the threshold. Uncertain competition changes the optimization."
+    },
+    {
+      "title": "Know the difference between weak and strict incentives",
+      "body": "Suppose you value an item at 8 and the best rival bid is 5. In a second-price auction any winning bid earns 3. Truthful bidding is optimal and many other bids tie it. Raise the rival bid to 9. Reporting 10 now costs you 1, while reporting 8 loses the auction with utility zero. Truthfulness can be best for every rival bid without being uniquely best for each."
+    }
+  ],
+  "task": "For each rule find the greatest utility gain from replacing bidder 0’s truthful report with an integer from 0 through 100.",
+  "input": "One JSON array. Read `[v,rivals]` with value v and 1–9 rival bids, all integers 0–100. Bidder 0 wins ties. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print `[firstGain,secondGain]`. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[7,[2,4,3]]",
+    "output": "[3,0]",
+    "explanation": "Bid 4 earns 3 under first price. Under second price the truthful bidder already earns 3."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Search for a profitable misreport under each auction rule.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Compute the payoff for a bid, including the losing case.",
+  "why": "Every permitted bid is tested against exactly the same rival bids. The truthful value belongs to the search range, so neither gain can be negative.",
+  "build": "Replace the search with a constant-time rule after finding the maximum rival bid. Test ties and zero.",
+  "solutions": [
+    {
+      "title": "Fix the competing bid",
+      "note": "Enumerating all 101 reports provides a direct audit. The benchmark is the utility of reporting v with the very same rivals. A losing bid can have higher utility than an overpriced win.",
+      "code": "import json\n\n\ndef solve(data):\n    v, rivals = data\n    m = max(rivals)\n\n    def utility(b, first):\n        return v - (b if first else m) if b >= m else 0\n\n    return [\n        max(utility(b, f) for b in range(101)) - utility(v, f)\n        for f in (True, False)\n    ]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Reason from the threshold",
+      "note": "The cheapest winning bid equals the strongest rival because ties go to bidder 0. If winning is profitable, that price gives the largest first-price gain. Otherwise truthful play already maximizes utility. A second-price winner pays the threshold regardless of their bid.",
+      "code": "import json\n\n\ndef solve(data):\n    value, rivals = data\n    threshold = max(rivals)\n    return [max(0, value - threshold), 0]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[0,[0]]",
+      "[0,0]"
+    ],
+    [
+      "[5,[5]]",
+      "[0,0]"
+    ],
+    [
+      "[10,[0]]",
+      "[10,0]"
+    ],
+    [
+      "[2,[9]]",
+      "[0,0]"
+    ],
+    [
+      "[12,[7,0,4,8]]",
+      "[4,0]"
+    ],
+    [
+      "[4,[2,4,1,7]]",
+      "[0,0]"
+    ],
+    [
+      "[1,[2,1,5,2]]",
+      "[0,0]"
+    ],
+    [
+      "[7,[3,5,7,1]]",
+      "[0,0]"
+    ],
+    [
+      "[7,[5,1,6,7]]",
+      "[0,0]"
+    ],
+    [
+      "[19,[5,5,8,0]]",
+      "[11,0]"
+    ],
+    [
+      "[18,[2,7,4,0]]",
+      "[11,0]"
+    ],
+    [
+      "[10,[3,6,0,1]]",
+      "[4,0]"
+    ]
+  ]
+}

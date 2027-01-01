@@ -42,6 +42,27 @@
   ],
   "guide": [
     {
+      "title": "A depth test with two pieces of paper",
+      "body": "Lay a red triangle in front of a blue one. Pick a sample covered by both. For this test the camera-space depths are 2 and 5, both beyond the near plane. Predict the visible color twice, reversing the drawing order on the second pass.\n\nRed must win both times. Blue winning both times suggests a reversed comparison. A result that changes when you reverse the order suggests a missing update. Record both the winning color and the stored depth after each draw. If you store reciprocal depth, the nearer sample has the larger value.",
+      "table": [
+        [
+          "Draw order",
+          "After first draw",
+          "After second draw"
+        ],
+        [
+          "Blue, red",
+          "Blue at 5",
+          "Red at 2"
+        ],
+        [
+          "Red, blue",
+          "Red at 2",
+          "Red at 2"
+        ]
+      ]
+    },
+    {
       "title": "Explore a single sample",
       "body": "The Raster lab runs the same scene at 480 × 300 with one sample per pixel. Click the dome, a window and a floor tile. Focus the canvas and press the arrow keys to move by a pixel, or hold Shift for ten. The inspector lists the source face, number of covering fragments, camera depth, reciprocal depth and barycentric weights. For a floor sample it also gives texture coordinates.\n\nChoose Barycentric weights to see the influence of the projected corners as red, green and blue. Face IDs color each source triangle. The near-plane slider cuts geometry before projection, so a clipped quadrilateral can produce two triangles with the same face ID. Depth rejections count failed comparisons during drawing. A passing fragment can still be replaced later."
     },

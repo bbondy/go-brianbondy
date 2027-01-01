@@ -1,0 +1,118 @@
+{
+  "unit": 3,
+  "title": "Translate through a page table",
+  "goal": "Map a virtual byte to its physical location or explain why it has none.",
+  "sections": [
+    {
+      "title": "Map pages to frames",
+      "body": "A frame is a page-sized group of physical bytes. A page table has one entry per virtual page. The entry is either a frame number or −1 for unmapped. For example, if page 0 maps to frame 3, virtual addresses 0 through 3 use physical addresses 12 through 15. Only the group number changes."
+    },
+    {
+      "title": "Distinguish an absence from an error",
+      "body": "An address outside the process’s range triggers ADDR. A valid address without a frame gives MISS, which the next handler may repair. Frame 0 is ordinary storage. A truth test would reject it. Physical address zero is also a perfectly good result.",
+      "code": "bins = [2, -1, 0]\nfor shelf in bins:\n    if shelf != -1:\n        print(\"first slot\", shelf * 5)",
+      "caption": "With five slots per shelf the starts are 10 and 0. The empty entry has no start."
+    },
+    {
+      "title": "Neighboring addresses can separate",
+      "body": "Take the table `[3,0,−1,1]`. The first virtual page occupies the fourth physical frame. Advancing from virtual 3 to 4 crosses a page boundary, so the physical address can decrease. A loop over virtual memory cannot generally translate the first byte once and then add one to the physical position forever.",
+      "table": [
+        [
+          "Virtual",
+          "Page",
+          "Offset",
+          "Result"
+        ],
+        [
+          "3",
+          "0",
+          "3",
+          "Physical 15"
+        ],
+        [
+          "4",
+          "1",
+          "0",
+          "Physical 0"
+        ],
+        [
+          "8",
+          "2",
+          "0",
+          "MISS"
+        ],
+        [
+          "16",
+          "Outside",
+          "—",
+          "ADDR"
+        ]
+      ]
+    }
+  ],
+  "task": "Reuse your earlier functions `split_address`. The kit calls them from the same module. For a standalone file include their definitions above this one.\n\nImplement `translate`. Check the address, look up its page in table and return the physical byte index. Distinguish ADDR from MISS.",
+  "input": "One JSON array `[table,address]`. Table contains four entries, each −1 or a distinct frame in 0–5. Address is −512 through 511.",
+  "output": "Print compact JSON. Return an integer, `\"ADDR\"` for invalid or `\"MISS\"` for unmapped.",
+  "sample": {
+    "input": "[[4,-1,0,1],10]",
+    "output": "2",
+    "explanation": "Page 2 maps to frame 0. Offset 2 is preserved, so physical byte 2 is selected."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef translate(table, address):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(translate(*args), separators=(\",\", \":\")))",
+  "hint": "Look up the quotient and carry the remainder through unchanged.",
+  "why": "Replacing the group leaves the relative byte in place. Distinct assigned frames keep two mapped pages from overlapping.",
+  "solutions": [
+    {
+      "title": "Translate through a page table",
+      "note": "The reusable part begins at `def translate`. The supporting functions above it are from earlier lessons.",
+      "code": "def split_address(address):\n    if 0 <= address < 16:\n        return [address // 4, address % 4]\n    return None\n\n\ndef translate(table, address):\n    pair = split_address(address)\n    if pair is None:\n        return \"ADDR\"\n    page, offset = pair\n    frame = table[page]\n    if frame == -1:\n        return \"MISS\"\n    return frame * 4 + offset\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(translate(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Translate the same virtual address with two different tables. Compare the offsets and frame numbers.",
+  "cases": [
+    [
+      "[[0,3,-1,5],-1]",
+      "\"ADDR\""
+    ],
+    [
+      "[[0,3,-1,5],0]",
+      "0"
+    ],
+    [
+      "[[0,3,-1,5],7]",
+      "15"
+    ],
+    [
+      "[[0,3,-1,5],8]",
+      "\"MISS\""
+    ],
+    [
+      "[[0,3,-1,5],15]",
+      "23"
+    ],
+    [
+      "[[0,3,-1,5],16]",
+      "\"ADDR\""
+    ],
+    [
+      "[[-1,-1,-1,-1],16]",
+      "\"ADDR\""
+    ],
+    [
+      "[[-1,0,-1,-1],1]",
+      "\"MISS\""
+    ],
+    [
+      "[[-1,-1,-1,-1],1]",
+      "\"MISS\""
+    ],
+    [
+      "[[-1,-1,-1,5],0]",
+      "\"MISS\""
+    ],
+    [
+      "[[-1,-1,-1,0],-1]",
+      "\"ADDR\""
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+<figure class="concept-figure" data-lesson="18">
+  <h3>A prefix in three Fenwick blocks</h3>
+  <svg viewBox="0 0 440 229" role="img" aria-label="Prefix eleven uses block eleven for one stop, block ten for stops nine and ten, and block eight for the first eight stops.">
+    <text x="220" y="22" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">Read a prefix ending at stop 11</text>
+    <rect x="12" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="29" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="50" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="67" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">2</text>
+    <rect x="88" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="105" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+    <rect x="126" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="143" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+    <rect x="164" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="181" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+    <rect x="202" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="219" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+    <rect x="240" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="257" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">7</text>
+    <rect x="278" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="295" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">8</text>
+    <rect x="316" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="333" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">9</text>
+    <rect x="354" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="371" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">10</text>
+    <rect x="392" y="42" width="34" height="32" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="409" y="63.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">11</text>
+    <path d="M295 75 L295 146" stroke="var(--fig-a)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <rect x="12" y="147.5" width="300" height="29" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="162" y="167.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">Block 8 covers 1–8</text>
+    <path d="M371 75 L371 104" stroke="var(--fig-b)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <rect x="316" y="105.5" width="72" height="29" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="352" y="125.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">9–10</text>
+    <rect x="392" y="76.5" width="34" height="29" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="409" y="96.28" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor">11</text>
+    <text x="220" y="212" font-size="20" font-weight="600" text-anchor="middle" fill="var(--fig-a)">11 → 10 → 8 → 0</text>
+  </svg>
+  <figcaption>The blocks do not overlap. Subtracting the lowest set bit removes one block at a time. The widths are one, two and eight.</figcaption>
+  <details><summary>If only stop nine gains six passengers, which of the three blocks changes?</summary>
+    <p>Only block ten covers stop nine. Its subtotal grows by six. The prefix total increases by six as well.</p>
+  </details>
+</figure>

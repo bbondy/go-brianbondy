@@ -1,0 +1,97 @@
+{
+  "unit": 2,
+  "title": "Measure ambiguity by counting trees",
+  "goal": "Count distinct groupings and explain why an ambiguous grammar can change a result.",
+  "sections": [
+    {
+      "title": "One sentence, several meanings",
+      "body": "For the grammar E → E minus E or E → n, the sentence `n minus n minus n` has two trees. A root with a compound left child gives `(9 − 4) − 2 = 3`. A root with a compound right child gives `9 − (4 − 2) = 7`. This is ambiguity. There are distinct trees even if we demand leftmost derivations for both.\n\nA grammar is ambiguous if even one terminal sentence admits two trees. An ambiguous grammar need not describe an inherently ambiguous language. A different grammar or an explicit folding rule can choose one grouping. Counting trees for one example cannot prove that every sentence of an arbitrary grammar is unambiguous."
+    },
+    {
+      "title": "Choose the root first",
+      "body": "Every binary root splits an ordered row into a nonempty prefix and suffix. For one fixed split, any left shape can be paired with any right shape. The multiplication principle counts all pairs. Different root positions describe disjoint cases, so their counts add.",
+      "code": "colors = [\"blue\", \"gold\"]\nsizes = [1, 2, 3]\nprint([(c, n) for c in colors for n in sizes])",
+      "caption": "Two choices times three choices give six pairs. Store smaller counts in a list so repeated subproblems cost a lookup."
+    },
+    {
+      "title": "Count the outlines with balanced paths",
+      "body": "There is a second way to count the trees. For a leaf write nothing. For an internal node write an opening parenthesis, encode the left subtree, write the matching closing parenthesis, then encode the right subtree. You can reverse this encoding by finding the closing parenthesis that matches the first opening one. With n leaves there are n − 1 internal nodes, so the encoding has m = n − 1 pairs.\n\nAmong all arrangements of m opens and m closes, some prefixes close too soon. For every bad arrangement, flip each parenthesis through the first point where closes outnumber opens. This makes m + 1 opens and m − 1 closes. To invert, flip through the first point with one extra open. Thus the number of bad arrangements is the number of ways to place m + 1 opens in 2m slots. Subtracting this from the unrestricted count leaves the Catalan number.",
+      "caption": "For three pairs there are twenty unrestricted arrangements and fifteen bad ones. The five legal outlines agree with the split-by-root calculation. The empty outline represents a lone leaf.",
+      "code": "from math import comb\n\npairs = 3\nall_orders = comb(2 * pairs, pairs)\nbad_orders = comb(2 * pairs, pairs + 1)\nprint(all_orders, bad_orders)"
+    }
+  ],
+  "task": "Write `shapes`. For E → E minus E or E → n, count parse trees of the sentence with n operand tokens separated by minus signs. Count ordered binary shapes, ignoring numeric values and rewrite schedules.",
+  "input": "One JSON array `[n]`. One integer from 1 to 20.",
+  "output": "Print the exact integer count. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[4]",
+    "output": "5",
+    "explanation": "The three root splits contribute 1×2, 1×1 and 2×1, for five shapes."
+  },
+  "starter": "def shapes(n):\n    raise NotImplementedError(\"Install shapes from lesson 8.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = shapes(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "There is precisely one tree for a lone operand. Build counts in increasing order.",
+  "why": "The root split and its two ordered subtrees uniquely determine each tree. Summing products over splits counts each once. A table takes quadratic time and linear storage. Never use a floating-point approximation for the result.",
+  "solutions": [
+    {
+      "title": "Tabulate smaller groups",
+      "code": "def shapes(n):\n    counts = [0, 1]\n    for size in range(2, n + 1):\n        counts.append(sum(counts[k] * counts[size - k] for k in range(1, size)))\n    return counts[n]\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = shapes(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Each entry uses already solved sizes. Integer arithmetic keeps even the largest requested count exact."
+    },
+    {
+      "title": "Count balanced outlines by reflection",
+      "note": "The balanced-path encoding in this lesson gives a direct formula. For a single operand, choosing one opening position from zero available slots gives zero invalid outlines. Python’s integer combination function handles that endpoint exactly.",
+      "code": "def shapes(n):\n    from math import comb\n\n    pairs = n - 1\n    return comb(2 * pairs, pairs) - comb(2 * pairs, pairs + 1)\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = shapes(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `shapes` in `rules.py`. Use `sprig.py --grammar` to see the count for four operands. Draw each possible tree and keep only the fully left-nested one for subtraction.",
+  "cases": [
+    [
+      "[1]",
+      "1"
+    ],
+    [
+      "[2]",
+      "1"
+    ],
+    [
+      "[3]",
+      "2"
+    ],
+    [
+      "[5]",
+      "14"
+    ],
+    [
+      "[6]",
+      "42"
+    ],
+    [
+      "[7]",
+      "132"
+    ],
+    [
+      "[8]",
+      "429"
+    ],
+    [
+      "[9]",
+      "1430"
+    ],
+    [
+      "[10]",
+      "4862"
+    ],
+    [
+      "[11]",
+      "16796"
+    ],
+    [
+      "[12]",
+      "58786"
+    ],
+    [
+      "[20]",
+      "1767263190"
+    ]
+  ]
+}

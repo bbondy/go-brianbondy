@@ -1,0 +1,25 @@
+<figure class="concept-figure" data-lesson="4">
+  <h3>Two bytes make one instruction</h3>
+  <svg viewBox="0 0 440 198" role="img" aria-label="LDI 75 encodes to opcode 01 then operand 4B. At byte address 8 the opcode appears first, followed by the operand at address 9.">
+    <rect x="140" y="8" width="160" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="220" y="32.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">LDI 75</text>
+    <path d="M220 45 V58 H111" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M111 58 L111 76" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M111 76 L114.62 68.87 107.38 68.87 Z" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="111" y="98.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-a)">Opcode</text>
+    <rect x="28" y="114.5" width="166" height="37" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="111" y="140.14" text-anchor="middle" font-size="21" font-weight="600" fill="currentColor">01</text>
+    <text x="111" y="178.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Byte 8</text>
+    <path d="M220 45 V58 H329" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M329 58 L329 76" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M329 76 L332.62 68.87 325.38 68.87 Z" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="329" y="98.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-b)">Operand</text>
+    <rect x="246" y="114.5" width="166" height="37" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="329" y="140.14" text-anchor="middle" font-size="21" font-weight="600" fill="currentColor">4B</text>
+    <text x="329" y="178.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Byte 9</text>
+  </svg>
+  <figcaption>Each field takes two hex digits. Decimal 75 is four groups of sixteen plus eleven, written 4B. The word 014B occupies addresses 8 and 9 in that order.</figcaption>
+  <details><summary>If the literal changes to decimal 5, which bytes change?</summary>
+    <p>Only address 9 changes, to 05. The opcode remains 01 and the next word still begins at address 10.</p>
+  </details>
+</figure>

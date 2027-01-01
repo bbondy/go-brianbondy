@@ -1,0 +1,45 @@
+<figure class="concept-figure" data-lesson="8">
+  <h3>A queue wraps around the array</h3>
+  <svg viewBox="0 0 440 267" role="img" aria-label="In six physical slots the head is four. Vehicles 5, 6, 8 and 13 occupy slots four, five, zero and one in that service order.">
+    <path d="M152.72 55.43 L180.42 72.05" stroke="var(--fig-line)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M172.51 71.63 L180.42 72.05 L176.32 65.27 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M207 118 L207 149" stroke="var(--fig-line)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M203.29 142 L207 149 L210.71 142 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M181.28 195.43 L153.58 212.05" stroke="var(--fig-line)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M157.68 205.27 L153.58 212.05 L161.49 211.63 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M101.28 212.57 L73.58 195.95" stroke="var(--fig-line)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M81.49 196.37 L73.58 195.95 L77.68 202.73 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M47 150 L47 119" stroke="var(--fig-line)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M50.71 126 L47 119 L43.29 126 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M72.72 72.57 L100.42 55.95" stroke="var(--fig-line)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M96.32 62.73 L100.42 55.95 L92.51 56.37 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="127" cy="40" r="26" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="127" y="46.27" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">8</text>
+    <text x="127" y="96" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">0</text>
+    <circle cx="207" cy="88" r="26" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="207" y="94.27" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">13</text>
+    <text x="159" y="108" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">1</text>
+    <circle cx="207" cy="180" r="26" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="207" y="186.27" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">–</text>
+    <text x="159" y="170" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">2</text>
+    <circle cx="127" cy="228" r="26" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="127" y="234.27" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">–</text>
+    <text x="127" y="184" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">3</text>
+    <circle cx="47" cy="180" r="26" fill="var(--fig-tint)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="47" y="186.27" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+    <text x="88" y="170" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">4</text>
+    <circle cx="47" cy="88" r="26" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="47" y="94.27" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+    <text x="88" y="108" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">5</text>
+    <text x="127" y="141" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">slot</text>
+    <text x="337" y="61" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-b)">Head at 4</text>
+    <text x="337" y="90" font-size="17" font-weight="600" text-anchor="middle" fill="currentColor">Size = 4</text>
+    <text x="337" y="136" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">Service order</text>
+    <text x="337" y="165" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-a)">5 → 6 → 8 → 13</text>
+    <text x="337" y="214" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-c)">Next slot = 2</text>
+  </svg>
+  <figcaption>The small numbers are physical indices. The large numbers identify vehicles. Advancing four places from slot four wraps past slot five and reaches free slot two.</figcaption>
+  <details><summary>If one vehicle departs and another joins, where does the new arrival go?</summary>
+    <p>Dispatching vehicle 5 moves the head to slot five and leaves three vehicles. Five plus three still wraps to slot two. The arrival joins behind 13.</p>
+  </details>
+</figure>

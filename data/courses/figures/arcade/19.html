@@ -1,0 +1,37 @@
+<figure class="concept-figure" data-lesson="19">
+  <h3>A patrol folds back on itself</h3>
+  <svg viewBox="0 0 440 248" role="img" aria-label="A rail runs from coordinate 3 to 7. After 4 travel units the drone is at 7, after 6 at 5, after 8 at 3, and after 12 at 7.">
+    <path d="M59 42 L59 183" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M59 183 L416 183" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <text x="59" y="207" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">0</text>
+    <path d="M59 183 L59 166" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+    <text x="115" y="207" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">2</text>
+    <path d="M115 183 L115 102" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+    <text x="171" y="207" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">4</text>
+    <path d="M171 183 L171 38" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+    <text x="227" y="207" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">6</text>
+    <path d="M227 183 L227 102" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+    <text x="283" y="207" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">8</text>
+    <path d="M283 183 L283 166" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+    <text x="339" y="207" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">10</text>
+    <path d="M339 183 L339 102" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+    <text x="395" y="207" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">12</text>
+    <path d="M395 183 L395 38" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+    <text x="36" y="172" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">3</text>
+    <text x="36" y="108" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">5</text>
+    <text x="36" y="44" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">7</text>
+    <path d="M59 166 L171 38 L283 166 L395 38" stroke="var(--fig-a)" stroke-width="3" fill="none"/>
+    <circle cx="59" cy="166" r="5" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <circle cx="171" cy="38" r="5" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <circle cx="283" cy="166" r="5" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <circle cx="395" cy="38" r="5" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <circle cx="227" cy="102" r="6" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="270" y="91" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">(6, 5)</text>
+    <text x="54" y="17" font-size="17" font-weight="550" text-anchor="start" fill="currentColor">Position</text>
+    <text x="220" y="233" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Distance travelled</text>
+  </svg>
+  <figcaption>The horizontal axis measures distance already travelled, which always grows. Height measures the position on the rail, which reverses at each endpoint. One complete cycle takes eight travel units.</figcaption>
+  <details><summary>Where is the patrol after travelling 18 units?</summary>
+    <p>Two complete cycles consume 16. Two more units move the drone from 3 to 5, heading toward 7.</p>
+  </details>
+</figure>

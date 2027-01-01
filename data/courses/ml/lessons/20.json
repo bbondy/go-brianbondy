@@ -1,0 +1,106 @@
+{
+  "title": "Replay the forecast one morning at a time",
+  "goal": "Evaluate rolling forecasts using only available history.",
+  "unit": 4,
+  "sections": [
+    {
+      "title": "Move the forecast origin",
+      "body": "For daily rentals, holding out Tuesday while training on Wednesday leaks the future into Tuesday’s forecast. Instead freeze the clock at Monday night. Train on completed days, issue Tuesday’s prediction and reveal Tuesday’s outcome only when you advance the clock. This is a walk-forward evaluation.\n\nA fixed rolling window drops old observations, which can help if patterns drift. An expanding window retains the whole past and can reduce noise when conditions are stable. Choose the horizon and retraining frequency to match the actual depot routine."
+    },
+    {
+      "title": "Maintain a running total",
+      "body": "Suppose the dispatch team wants a trailing average of the last three completed days. A one-day advance drops exactly one old count and adds one newly observed count. Update the sum instead of rescanning the whole window. The prediction must use the old sum.\n\nA holiday might cause a large miss, followed by several more because its high count remains in the moving window. Inspect the sequence of errors before reducing it to one score.",
+      "code": "counts = [4, 7, 1, 10, 2]\ns = sum(counts[:3])\nprint(s)\ns += counts[3] - counts[0]\nprint(s)",
+      "caption": "Before day four, the total is 12. After day four closes, the last three counts sum to 18. The high count of 10 first influences day five."
+    },
+    {
+      "title": "Replay a delay in the reporting system",
+      "body": "A weather station publishes its finalized count two mornings later. At the start of day 6 you know measurements only through day 4. A three-observation average must use days 2, 3 and 4. A backtest that reads days 3, 4 and 5 has access to an unpublished result.\n\nWrite one column for the prediction date and another for the newest usable observation. Their difference is the latency measured here in daily index steps. This makes a delayed forecast look like a standard rolling operation on a shifted array. Track the issue time as well as the target time if forecasts are revised during a day.",
+      "table": [
+        [
+          "Forecast date",
+          "Latest usable day",
+          "Three-day window"
+        ],
+        [
+          "6",
+          "4",
+          "2, 3, 4"
+        ],
+        [
+          "7",
+          "5",
+          "3, 4, 5"
+        ],
+        [
+          "8",
+          "6",
+          "4, 5, 6"
+        ]
+      ],
+      "caption": "A backfill that changes day 5’s observation should affect the forecasts issued on days 7, 8 and 9 only if that corrected value had already been published when each decision was made."
+    }
+  ],
+  "task": "Forecast each day after the first w using the nearest integer mean of exactly its preceding w counts, ties higher. Return the absolute error of each forecast.",
+  "input": "One JSON array `[counts, w]`. 2–30 chronological integer counts from 0 to 100. Window width w is a positive integer smaller than the list length.",
+  "output": "Print the list of errors in date order. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[1,4,6,2,8],2]",
+    "output": "[3,3,4]",
+    "explanation": "The forecasts are 3, 5 and 4 for actual counts 6, 2 and 8. The misses have sizes 3, 3 and 4."
+  },
+  "hint": "Write the interval of indices used the instant before predicting day i.",
+  "why": "Before each step the running sum contains positions i−w through i−1. Removing the oldest and adding the just-scored value restores this invariant for tomorrow.",
+  "starter": "def walk_forward(counts, w):\n    # Evaluate rolling forecasts using only available history.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = walk_forward(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Rolling sum",
+      "note": "Initialization costs w additions. Each new forecast then needs constant work.",
+      "code": "def walk_forward(counts, w):\n    total = sum(counts[:w])\n    errors = []\n    for i in range(w, len(counts)):\n        forecast = (2 * total + w) // (2 * w)\n        errors.append(abs(counts[i] - forecast))\n        total += counts[i] - counts[i - w]\n    return errors\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = walk_forward(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Build a prefix-sum index",
+      "note": "Entry i contains the total strictly before day i. Subtracting entries at the two window boundaries removes the earlier history. The index takes linear space but supports many widths on the same stream and arbitrary interval checks in constant time each.",
+      "code": "def walk_forward(counts, w):\n    prefix = [0]\n    for value in counts:\n        prefix.append(prefix[-1] + value)\n\n    misses = []\n    for end in range(w, len(counts)):\n        observed = prefix[end] - prefix[end - w]\n        forecast = (2 * observed + w) // (2 * w)\n        misses.append(abs(counts[end] - forecast))\n    return misses\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = walk_forward(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `walk_forward` in `rules.py`. Compare widths two and four on a sudden jump in rentals. Score both over identical dates by dropping the extra early errors of the shorter window. Run `python3 milestone.py 4`.",
+  "cases": [
+    [
+      "[[0,100],1]",
+      "[100]"
+    ],
+    [
+      "[[1,2,3,4,5],4]",
+      "[2]"
+    ],
+    [
+      "[[0,1,2],2]",
+      "[1]"
+    ],
+    [
+      "[[39,10,35,91,82,39,18,77,86,92,56,38],4]",
+      "[38,16,44,19,32,37,12,40]"
+    ],
+    [
+      "[[18,45,31,36,45,86],3]",
+      "[5,8,49]"
+    ],
+    [
+      "[[0,7,95,49,94],4]",
+      "[56]"
+    ],
+    [
+      "[[93,31,85,34,72,7,96,93,6,44],6]",
+      "[42,39,59,7]"
+    ],
+    [
+      "[[26,89,10,93,84,3,91,9,4],6]",
+      "[40,53,44]"
+    ],
+    [
+      "[[50,42,63,27,9,26,93,3,90,68,44,54,6],12]",
+      "[41]"
+    ]
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "unit": 2,
+  "title": "Tickets and expected utility",
+  "goal": "Evaluate a weighted lottery exactly.",
+  "sections": [
+    {
+      "title": "Use the frequency of each outcome",
+      "body": "A mixed strategy assigns probabilities to actions. Against a fixed opponent, each possible action leads to a known payoff. Imagine a bag with one ticket per unit of weight. Every ticket is equally likely. Add the payoffs printed across all tickets and divide by their count.\n\nExpected utility assumes the scores already reflect attitudes toward risk. If a player cares about avoiding a bad outcome, the utility of a prize may be a nonlinear function of its size."
+    },
+    {
+      "title": "A break-even bag",
+      "body": "One ticket pays 6 and two pay −3. The total across tickets is zero. The average payoff is zero even though no draw pays zero. Changing the first prize to 7 makes the mean one third."
+    },
+    {
+      "title": "Money and utility can give different rankings",
+      "body": "Compare a certain four coins with a fair chance of zero or ten coins. The lottery averages five coins. Suppose the player scores a prize by its square root. The sure prize scores 2 while the average score of the lottery is about 1.58. You must apply the scoring rule before averaging. This is one reason to state exactly what the numbers in a payoff table represent."
+    }
+  ],
+  "task": "Return the expected utility of a two-prize lottery.",
+  "input": "One JSON array. `[x,y,a,b]` gives prizes x and y, with a and b tickets respectively. Counts are 0–100 with positive sum. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print `[numerator,denominator]` in lowest terms with positive denominator. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[5,-1,2,3]",
+    "output": "[7,5]",
+    "explanation": "The five tickets pay 5,5,−1,−1,−1 for a total of 7."
+  },
+  "starter": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    # Evaluate a weighted lottery exactly.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Use the total ticket count as the denominator.",
+  "why": "Each copy contributes one prize. Fraction reduces their average without a floating-point comparison.",
+  "build": "Compare a certain 1 with a fair coin paying 0 or 2. Invent a risk-sensitive utility for which the two differ.",
+  "solutions": [
+    {
+      "title": "Use the frequency of each outcome",
+      "note": "Python’s Fraction reduces the ratio and normalizes its sign. Both counts contribute to the denominator, even for a prize of zero.",
+      "code": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    x, y, a, b = data\n    p = Fraction(x * a + y * b, a + b)\n    return [p.numerator, p.denominator]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[4,8,0,3]",
+      "[8,1]"
+    ],
+    [
+      "[-3,2,2,3]",
+      "[0,1]"
+    ],
+    [
+      "[6,7,1,4]",
+      "[34,5]"
+    ],
+    [
+      "[-2,-4,5,1]",
+      "[-7,3]"
+    ],
+    [
+      "[-5,-4,2,5]",
+      "[-30,7]"
+    ],
+    [
+      "[1,-2,6,7]",
+      "[-8,13]"
+    ],
+    [
+      "[1,3,2,6]",
+      "[5,2]"
+    ],
+    [
+      "[2,5,1,7]",
+      "[37,8]"
+    ],
+    [
+      "[-4,9,5,0]",
+      "[-4,1]"
+    ],
+    [
+      "[4,-2,7,0]",
+      "[4,1]"
+    ],
+    [
+      "[1,5,7,2]",
+      "[17,9]"
+    ],
+    [
+      "[8,5,5,2]",
+      "[50,7]"
+    ]
+  ]
+}

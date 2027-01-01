@@ -1,0 +1,27 @@
+<figure class="concept-figure" data-lesson="26">
+  <h3>Why zero cannot erase this tree</h3>
+  <svg viewBox="0 0 440 252" role="img" aria-label="The multiplication has a zero child and a sum child. The sum of eight hundred thousand and three hundred thousand exceeds Chalk’s maximum integer.">
+    <text x="220" y="21" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">0 × (800000 + 300000)</text>
+    <path d="M211 61 L101 120" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M211 61 L302 120" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M302 120 L233 184" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M302 120 L370 184" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="211" cy="61" r="20" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="211" y="67.93" font-size="21" font-weight="600" text-anchor="middle" fill="currentColor">×</text>
+    <circle cx="101" cy="120" r="18" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="101" y="125.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">0</text>
+    <circle cx="302" cy="120" r="20" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="302" y="126.93" font-size="21" font-weight="600" text-anchor="middle" fill="currentColor">+</text>
+    <rect x="178" y="167" width="110" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="233" y="189.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">800000</text>
+    <rect x="315" y="167" width="110" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="370" y="189.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">300000</text>
+    <text x="92" y="171" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-b)">Keep both</text>
+    <text x="92" y="195" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-b)">operations</text>
+    <text x="220" y="237" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">The child sum exceeds 1,000,000</text>
+  </svg>
+  <figcaption>Reducing the whole expression to zero would hide an overflow. A safe fold keeps the failing addition visible and leaves the multiplication in place.</figcaption>
+  <details><summary>If the second addend becomes 200000, which operations can fold?</summary>
+    <p>The sum now equals the inclusive limit of 1,000,000. The sum folds, leaving two integer operands. Their product folds to zero.</p>
+  </details>
+</figure>

@@ -1,0 +1,93 @@
+{
+  "unit": 4,
+  "title": "Fold a game tree",
+  "goal": "Compute the backward-induction outcome for several rounds.",
+  "sections": [
+    {
+      "title": "Carry both payoffs up the tree",
+      "body": "In a zero-sum search you might carry a single score and alternate maxima and minima. In a general-sum game that shortcut fails. A player choosing between children compares their own component and passes the entire winning pair to the parent.\n\nA full binary tree of depth d has 2 to the power d leaves. Adjacent leaves share a parent. After replacing each pair by one winner, you have another tree of half the width. Keep the original index to report the path."
+    },
+    {
+      "title": "Watch the turn order",
+      "body": "With leaves [8,0], [2,5], [4,3], [1,2], the second player first selects [2,5] and [4,3]. The first player selects [4,3]. The winning index is 2. Maximizing the first payoff at every node would have returned 0."
+    },
+    {
+      "title": "Use a depth label, even as the tree shrinks",
+      "body": "A three-decision tree has eight leaves. At depth 2, the first player controls each adjacent pair. At depth 1 the second player chooses between surviving pairs. At depth 0 the first player decides again. If you start with four leaves instead, the first comparison belongs to the second player. Keep the original leaf identifier when two leaves happen to pay the same amount."
+    }
+  ],
+  "task": "Find the selected leaf in a perfect-information tree. The first player moves at the root, then players alternate. Break ties to the left.",
+  "input": "One JSON array. Read a list of 2, 4, 8, 16 or 32 payoff pairs in left-to-right order. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print the original zero-based leaf index. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[5,3],[1,7],[4,0],[9,-1]]",
+    "output": "2",
+    "explanation": "The second player keeps indices 1 and 2. Their first components are 1 and 4."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Compute the backward-induction outcome for several rounds.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "With two leaves left, the root player acts. Count layers from there.",
+  "why": "At width 2^d the next parents have depth d−1. Python max keeps the first tied element. Every comparison discards one leaf.",
+  "build": "Store the winning child at every parent to reconstruct off-path actions as well.",
+  "solutions": [
+    {
+      "title": "Carry both payoffs up the tree",
+      "note": "For a live list of length 2^k, the deepest pending decisions are at depth k−1. Python max takes the first item on a tie, preserving the left branch.",
+      "code": "import json\n\n\ndef solve(data):\n    live = list(range(len(data)))\n    while len(live) > 1:\n        turn = (len(live).bit_length() - 2) % 2\n        live = [\n            max(live[i : i + 2], key=lambda k: data[k][turn])\n            for i in range(0, len(live), 2)\n        ]\n    return live[0]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Descend from the root",
+      "note": "Recursion carries the player index with the interval of leaves. Splitting a half-open interval keeps left and right subtrees disjoint. The stack uses space proportional to the depth.",
+      "code": "import json\n\n\ndef solve(data):\n    def visit(lo, hi, player):\n        if hi - lo == 1:\n            return lo\n        mid = (lo + hi) // 2\n        left = visit(lo, mid, 1 - player)\n        right = visit(mid, hi, 1 - player)\n        if data[left][player] >= data[right][player]:\n            return left\n        return right\n\n    return visit(0, len(data), 0)\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[2,1],[2,4]]",
+      "0"
+    ],
+    [
+      "[[5,2],[2,3],[5,2],[2,3],[5,2],[2,3],[5,2],[2,3]]",
+      "0"
+    ],
+    [
+      "[[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9],[1,9]]",
+      "0"
+    ],
+    [
+      "[[1,0],[2,0],[3,0],[4,0],[4,8],[8,4],[8,0],[9,4]]",
+      "5"
+    ],
+    [
+      "[[6,7],[-5,2],[9,6],[3,9]]",
+      "0"
+    ],
+    [
+      "[[-2,-4],[2,-3],[9,8],[9,6]]",
+      "2"
+    ],
+    [
+      "[[-5,-4],[-4,5],[-1,3],[2,0]]",
+      "2"
+    ],
+    [
+      "[[1,-2],[5,9],[-4,-6],[9,2]]",
+      "3"
+    ],
+    [
+      "[[1,3],[-3,6],[9,-2],[-4,-4]]",
+      "2"
+    ],
+    [
+      "[[2,5],[-6,8],[1,-5],[-1,-3]]",
+      "3"
+    ],
+    [
+      "[[-4,9],[2,-5],[-6,-2],[9,5]]",
+      "3"
+    ],
+    [
+      "[[4,-2],[6,-5],[-4,-3],[5,-5]]",
+      "0"
+    ]
+  ]
+}

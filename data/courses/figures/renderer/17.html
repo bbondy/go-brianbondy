@@ -1,0 +1,27 @@
+<figure class="concept-figure" data-lesson="17">
+  <h3>Give a shared sample one owner</h3>
+  <svg viewBox="0 0 440 232" role="img" aria-label="The sample ring is on a descending diagonal. The upper triangle A traverses it upward. The lower triangle B traverses it downward.">
+    <path d="M38 32 H218 V212 Z" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M38 32 V212 H218 Z" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M38 32 L218 212" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="169" y="71" font-size="21" font-weight="600" text-anchor="middle" fill="var(--fig-a)">A</text>
+    <text x="80" y="179" font-size="21" font-weight="600" text-anchor="middle" fill="var(--fig-b)">B</text>
+    <path d="M197 173 L149 125" stroke="var(--fig-a)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M159.82 128.32 L149 125 L152.32 135.82 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M56 76 L102 122" stroke="var(--fig-b)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M91.18 118.68 L102 122 L98.68 111.18 Z" stroke="var(--fig-b)" stroke-width="1" fill="var(--fig-b)" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="128" cy="122" r="8" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="3"/>
+    <text x="272" y="42" font-size="17" font-weight="600" text-anchor="start" fill="var(--fig-line)">y increases</text>
+    <text x="272" y="64" font-size="17" font-weight="600" text-anchor="start" fill="var(--fig-line)">downward</text>
+    <path d="M251 26 L251 70" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M247.29 63 L251 70 L254.71 63 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="260" y="114" font-size="19" font-weight="650" text-anchor="start" fill="var(--fig-a)">A rises</text>
+    <text x="260" y="141" font-size="17" font-weight="550" text-anchor="start" fill="currentColor">accepts the tie</text>
+    <text x="260" y="181" font-size="19" font-weight="650" text-anchor="start" fill="var(--fig-b)">B descends</text>
+    <text x="260" y="208" font-size="17" font-weight="550" text-anchor="start" fill="currentColor">rejects the tie</text>
+  </svg>
+  <figcaption>With positive-area triangles on a y-down screen, A owns this boundary. Both edge values are zero. Only the traversal from bottom right to top left qualifies as rising.</figcaption>
+  <details><summary>What happens on a horizontal seam with opposite traversal directions?</summary>
+    <p>Only the rightward edge accepts a tie. A horizontal edge cannot rise, so its x direction decides ownership.</p>
+  </details>
+</figure>

@@ -1,0 +1,101 @@
+{
+  "title": "Run the k-means loop",
+  "goal": "Alternate assignment and centre updates for several complete rounds.",
+  "unit": 6,
+  "sections": [
+    {
+      "title": "Two easy subproblems",
+      "body": "Choosing assignments and centres jointly is hard. Lloyd’s algorithm alternates two simpler jobs. First freeze the centres and assign every point to its nearest one. Then freeze those memberships and replace each representative with the mean of its members. Here each new centre is rounded to the nearest integer coordinate.\n\nA full round finishes only after every centre has been updated. If you shift the first centre while other assignments are still being calculated, later points see a different problem. That would be an online update rule with order-dependent behavior."
+    },
+    {
+      "title": "Handle empty groups",
+      "body": "A representative near no observations receives nothing. Its mean is undefined. Keeping the old centre is deterministic and does not change the cost of the current assignment. Other implementations restart it near a poorly represented observation. This choice can change later groups.\n\nEach phase minimizes the current objective over one set of variables, so total squared distance cannot increase. It can settle on a poor local answer. Try several initializations and examine both cost and membership stability.",
+      "code": "groups = [[], [3, 5], [9]]\nold = [1, 2, 7]\nnew = []\nfor current, members in zip(old, groups):\n    new.append(sum(members) / len(members) if members else current)\nprint(new)",
+      "caption": "The first centre stays at 1, while the others move to 4 and 9. Centre IDs are stable even for an empty group."
+    },
+    {
+      "title": "Two stable solutions on four points",
+      "body": "A group of stations lies at the corners of a rectangle. With two centres, split the rectangle into left and right pairs. The means sit halfway up the two sides. Each point is still closest to its own side’s representative, so another Lloyd round changes nothing. Now try grouping the upper and lower pairs instead.\n\nThe second assignment is stable too. Yet the two costs differ. This is a concrete reason to run several initializations. Record which starting centres gave each result. When solutions tie in cost, inspect whether they support the same interpretation before giving the clusters names.",
+      "table": [
+        [
+          "Points at (0,0), (0,2), (4,0), (4,2)",
+          "Centres",
+          "Total squared cost"
+        ],
+        [
+          "Left and right",
+          "(0,1), (4,1)",
+          "4"
+        ],
+        [
+          "Bottom and top",
+          "(2,0), (2,2)",
+          "16"
+        ]
+      ],
+      "caption": "Each side-pair cost is 1 per point. Each row-pair cost is 4 per point. Both sets of centres have integer coordinates, so rounding does not explain the difference."
+    }
+  ],
+  "task": "Perform exactly the given number of full Lloyd rounds. Use squared distance and the lower centre index on ties. Update each nonempty group to its coordinate means rounded to nearest integers, ties higher. Leave empty centres unchanged.",
+  "input": "One JSON array `[points, centres, rounds]`. 1–30 points and 1–5 centres. Every entry is a two-integer vector with coordinates in −5…5. Integer rounds is 1–10.",
+  "output": "Print the final list of centre vectors in original centre order. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[-5,0],[-3,0],[4,0]],[[-5,0],[-2,0]],2]",
+    "output": "[[-4,0],[4,0]]",
+    "explanation": "On the x axis, −5 starts alone. The other two values, −3 and 4, average to 0.5 and round up to 1. Now −3 is closer to −5 than to 1. The updated centres are −4 and 4."
+  },
+  "hint": "Build a fresh bucket for each centre. Fill every bucket before computing any new mean.",
+  "why": "The previous round’s centres remain a coherent snapshot during assignment. Updating in centre order preserves the priority of duplicate representatives.",
+  "starter": "def lloyd(points, centres, rounds):\n    # Alternate assignment and centre updates for several complete rounds.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = lloyd(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Two sweeps per round",
+      "note": "With k centres and n rows, assignment costs O(nk) per round. The update touches each observation once.",
+      "code": "def lloyd(points, centres, rounds):\n    for _ in range(rounds):\n        buckets = [[] for centre in centres]\n        for x, y in points:\n            costs = [(x - a)**2 + (y - b)**2 for a, b in centres]\n            buckets[costs.index(min(costs))].append([x, y])\n        updated = []\n        for i, group in enumerate(buckets):\n            n = len(group)\n            if n:\n                updated.append([(2 * sum(axis) + n) // (2 * n) for axis in zip(*group)])\n            else:\n                updated.append(centres[i])\n        centres = updated\n    return centres\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = lloyd(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Compress repeated stations into weighted points",
+      "note": "All copies of an identical point select the same centre, including on distance ties. Store one coordinate pair and a multiplicity instead. A weighted sum preserves every copy’s influence on the new mean. With u distinct observations and k centres, each round needs O(uk) work even when the original table is much longer.",
+      "code": "def lloyd(points, centres, rounds):\n    from collections import Counter\n\n    counts = Counter(tuple(point) for point in points)\n    for _ in range(rounds):\n        totals = [[0, 0, 0] for centre in centres]\n        for (x, y), copies in counts.items():\n            def distance(j):\n                cx, cy = centres[j]\n                return (x - cx)**2 + (y - cy)**2\n\n            nearest = min(range(len(centres)), key=distance)\n            totals[nearest][0] += copies * x\n            totals[nearest][1] += copies * y\n            totals[nearest][2] += copies\n        updated = []\n        for j, (sx, sy, count) in enumerate(totals):\n            if count:\n                updated.append([(2 * s + count) // (2 * count) for s in (sx, sy)])\n            else:\n                updated.append(centres[j])\n        centres = updated\n    return centres\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = lloyd(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `lloyd` in `rules.py`. Start two representatives at the same point. Track empty groups. Then spread the initial centres out and compare results.",
+  "cases": [
+    [
+      "[[[1,1]],[[0,0],[0,0]],1]",
+      "[[1,1],[0,0]]"
+    ],
+    [
+      "[[[-5,0],[-4,0]],[[1,1]],2]",
+      "[[-4,0]]"
+    ],
+    [
+      "[[[-4,0],[-3,0],[0,0],[5,0]],[[-4,0],[-3,0]],3]",
+      "[[-2,0],[5,0]]"
+    ],
+    [
+      "[[[-3,-4],[2,3]],[[-2,-1],[2,5],[2,-3]],5]",
+      "[[-3,-4],[2,3],[2,-3]]"
+    ],
+    [
+      "[[[0,-5],[3,5],[0,2],[-5,-3]],[[5,1],[4,-2],[-3,1],[-4,-5]],4]",
+      "[[3,5],[4,-2],[0,2],[-2,-4]]"
+    ],
+    [
+      "[[[-1,-1],[-5,-5],[3,-2],[1,1],[0,-3],[5,1],[5,3],[-4,4]],[[-5,-3],[5,3],[-4,4],[3,2]],1]",
+      "[[-2,-3],[5,2],[-4,4],[2,0]]"
+    ],
+    [
+      "[[[-1,4],[2,-1],[-5,-5],[4,1],[2,3],[0,-4],[0,-1],[-1,-2],[2,-2],[4,-5],[2,-5],[-5,-1]],[[2,2],[-2,-5],[-2,0],[2,-2],[-2,-3]],5]",
+      "[[2,3],[-2,-4],[-5,-1],[3,-4],[0,-1]]"
+    ],
+    [
+      "[[[-3,-1],[1,5],[4,-2],[-1,4],[-1,-5],[0,-2],[1,-2],[-3,4],[-5,0]],[[2,4],[1,-1],[-2,1],[-1,0]],1]",
+      "[[0,5],[1,-3],[-4,1],[-1,0]]"
+    ],
+    [
+      "[[[5,4],[1,0],[1,1],[4,4],[3,5],[1,2]],[[2,-1],[5,-2],[3,-3]],5]",
+      "[[3,3],[5,-2],[3,-3]]"
+    ]
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "title": "Audit the cost of a clustering",
+  "goal": "Score a set of representatives and compare alternative starting conditions.",
+  "unit": 6,
+  "sections": [
+    {
+      "title": "What does a low cost buy?",
+      "body": "Inertia is the total squared distance from each point to its nearest centre. It measures how faithfully those centres represent the sample under the chosen units. A high individual cost can identify a station worth inspecting. A low total can still hide a very poorly served small group.\n\nIf each distinct point gets its own centre, inertia becomes zero. A dispatch manager cannot necessarily afford that many service plans. Choose a useful level of detail by considering operational limits, stability across samples and whether the groups support different actions."
+    },
+    {
+      "title": "Compare like with like",
+      "body": "Adding another candidate centre without moving existing ones can only preserve or lower each nearest distance. Two separately trained runs can behave differently because optimization may settle in different local solutions. Repeat several starts per k and compare their best scores on the same features.\n\nTo examine generalization, freeze training centres and assign later stations. Divide by the number of rows before comparing batches of different sizes. Features must use the training scaler.",
+      "code": "costs = [0, 1, 4, 25]\nprint(sum(costs) / len(costs))\nprint(max(costs) / sum(costs))",
+      "caption": "One station contributes five sixths of all the cost. A single average of 7.5 hides this concentration."
+    },
+    {
+      "title": "Spend an extra service plan wisely",
+      "body": "A company can support one, two or three operating plans. On the same ten stations, the best training inertias after several starts are 100, 42 and 36. The second plan saves 58 units, while the third saves only six. This bend in a plot of cost versus number of groups is often called an elbow. The bend may be gradual or absent.\n\nSuppose each active plan adds a maintenance burden valued at ten units of the same objective. Explicitly adding that cost turns a visual impression into a decision rule. The units must be defensible. A squared geographic distance and a dollar cost cannot simply be added without a conversion.",
+      "table": [
+        [
+          "Plans",
+          "Training inertia",
+          "Maintenance",
+          "Total"
+        ],
+        [
+          "1",
+          "100",
+          "10",
+          "110"
+        ],
+        [
+          "2",
+          "42",
+          "20",
+          "62"
+        ],
+        [
+          "3",
+          "36",
+          "30",
+          "66"
+        ]
+      ],
+      "caption": "Two plans minimize the stated bill. At four units per plan the totals become 104, 50 and 48. Now three win. A recommendation depends on the service constraint as well as the geometry."
+    }
+  ],
+  "task": "Compute inertia for the supplied points and fixed centres. Count every observation once, including duplicates. Do not update centres.",
+  "input": "One JSON array `[points, centres]`. 1–30 points and 1–5 centres. Every entry is a two-integer vector with coordinates in −5…5.",
+  "output": "Print total nearest squared distance as an integer. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[0,0],[1,2],[4,0]],[[0,1],[5,0]]]",
+    "output": "4",
+    "explanation": "The nearest squared distances are 1, 2 and 1. Their total is 4."
+  },
+  "hint": "Minimize within each row before summing over rows.",
+  "why": "A point contributes the cost of its own closest representative. Ties change identifiers but leave this value unchanged.",
+  "starter": "def inertia(points, centres):\n    # Score a set of representatives and compare alternative starting conditions.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = inertia(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Minimum per point",
+      "note": "Scan the centres once per row. No membership arrays need to be saved.",
+      "code": "def inertia(points, centres):\n    total = 0\n    for x, y in points:\n        total += min((x - a)**2 + (y - b)**2 for a, b in centres)\n    return total\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = inertia(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `inertia` in `rules.py`. Measure cost before and after each Lloyd round using lesson 29. Try a second initialization. Keep the best run and describe any unstable assignments. Run `python3 milestone.py 6`.",
+  "cases": [
+    [
+      "[[[0,0]],[[0,0]]]",
+      "0"
+    ],
+    [
+      "[[[-5,-5]],[[5,5]]]",
+      "200"
+    ],
+    [
+      "[[[1,1],[1,1]],[[1,0],[0,1]]]",
+      "2"
+    ],
+    [
+      "[[[2,-2],[3,5],[2,0],[1,5],[-4,0],[0,0],[-5,0]],[[-4,-4],[1,4],[5,3],[0,-3]]]",
+      "66"
+    ],
+    [
+      "[[[1,-2],[2,2],[2,5],[4,-2],[0,3],[2,1],[5,0]],[[-3,-4],[-4,2]]]",
+      "288"
+    ],
+    [
+      "[[[2,-4],[-5,-2],[4,-5],[-4,-1],[4,2],[-5,3],[-1,-3],[-1,-5],[2,5],[1,3],[5,-4]],[[-1,-5],[-4,2],[-2,5],[2,4]]]",
+      "115"
+    ],
+    [
+      "[[[-2,-3],[-5,-4],[5,3],[4,5],[-1,1],[-4,-3],[0,-4],[-1,-4],[3,2],[-2,-3],[-1,0]],[[-5,4],[-1,-5]]]",
+      "340"
+    ],
+    [
+      "[[[2,3],[-5,1],[-5,2],[-5,1],[5,4],[-2,-2],[1,-2],[4,0]],[[-2,-5],[-4,5],[3,-2]]]",
+      "128"
+    ],
+    [
+      "[[[4,4],[-4,-3],[-1,-5],[4,4],[-4,-3],[0,-3],[-1,-5],[0,3],[-5,-1],[1,3],[5,0],[4,5]],[[4,-1],[-4,-5]]]",
+      "208"
+    ]
+  ]
+}

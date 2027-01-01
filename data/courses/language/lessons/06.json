@@ -1,0 +1,128 @@
+{
+  "unit": 2,
+  "title": "Derive a sentence from rules",
+  "goal": "Apply productions at the leftmost unresolved symbol and recognize a bad step.",
+  "sections": [
+    {
+      "title": "Name the pieces of a grammar",
+      "body": "A context-free grammar has terminal symbols, nonterminal symbols, productions and a start nonterminal. Terminals are tokens of the sentence. A nonterminal names a phrase still to be built. Each production replaces one nonterminal by a sequence of symbols. Context-free means that the same choices are available wherever that symbol appears.\n\nLet S produce `a S b` or nothing. Beginning at S, expand twice and then choose the empty right side, called epsilon or ε. The forms are S, aSb, aaSbb and aabb. Each recursive step adds a matched pair. The empty rule stops the recursion. This grammar generates equal runs of a and b in that order, including the empty sentence."
+    },
+    {
+      "title": "Choose an expansion order",
+      "body": "A sentential form may mix terminals and nonterminals. A leftmost derivation always rewrites the first nonterminal, even when a different one has an obvious production. Replacing one list slot by a whole list supports both expansion and erasure.",
+      "code": "line = [\"north\", \"stop\", \"south\"]\nline[1:2] = [\"oak\", \"pine\"]\nprint(line)\nline[2:3] = []\nprint(line)",
+      "caption": "Both edits preserve the surrounding elements. An empty replacement deletes exactly the selected slot."
+    },
+    {
+      "title": "A grammar for balanced pairs",
+      "body": "Let P choose either `( P ) P` or ε. The first recursive slot permits another pair inside the current one. The second permits another pair after it. Removing either slot loses useful sentences. Without the first, a pair can never contain another. Without the second, two complete pairs cannot sit side by side.\n\nThe table follows one leftmost derivation of `()()`. When a step deletes a P, a terminal can become visible without being newly produced. Nothing in this grammar ever erases a parenthesis. Watch how the matching pair inserted by the first step stays in the same order throughout.",
+      "caption": "Can this grammar generate `)(`? A nonempty derivation starts by inserting an opening parenthesis as the first symbol. No later replacement can put anything before it, so this sentence is impossible.",
+      "table": [
+        [
+          "Step",
+          "Sentential form",
+          "Leftmost choice just made"
+        ],
+        [
+          "0",
+          "P",
+          "Start"
+        ],
+        [
+          "1",
+          "(P)P",
+          "Insert pair"
+        ],
+        [
+          "2",
+          "()P",
+          "Empty interior"
+        ],
+        [
+          "3",
+          "()(P)P",
+          "Insert sibling"
+        ],
+        [
+          "4",
+          "()()P",
+          "Empty interior"
+        ],
+        [
+          "5",
+          "()()",
+          "Finish sequence"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `derive`. Replay the proposed leftmost steps from a single start symbol. Each step supplies its own allowed production. Stop if its left side differs from the leftmost nonterminal or there is no nonterminal.",
+  "input": "One JSON array `[start,steps]`. At most 40 steps [left,right]. Start and left are single uppercase ASCII letters. Each right is a list of up to 8 symbols, each an uppercase nonterminal or a nonempty lowercase word. An empty list means ε.",
+  "output": "Print the final symbol list, even if unfinished, or null for an illegal step. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"S\",[[\"S\",[\"p\",\"A\",\"B\"]],[\"A\",[\"m\"]],[\"B\",[]]]]",
+    "output": "[\"p\",\"m\"]",
+    "explanation": "After S expands, A precedes B. A contributes m and B disappears. The initial p stays in place."
+  },
+  "starter": "def derive(start, steps):\n    raise NotImplementedError(\"Install derive from lesson 6.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = derive(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Find one uppercase slot before replacing anything.",
+  "why": "Only the prefix up to the first unresolved slot matters for legality. Replacing that occurrence preserves the order of all other symbols. Checking every step also rejects a derivation that tries to continue after completion.",
+  "solutions": [
+    {
+      "title": "Rewrite one list slot",
+      "code": "def derive(start, steps):\n    form = [start]\n    for left, right in steps:\n        for i, symbol in enumerate(form):\n            if symbol.isupper():\n                if symbol != left:\n                    return None\n                form[i:i + 1] = right\n                break\n        else:\n            return None\n    return form\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = derive(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "List splicing handles insertions and erasure uniformly. Each step may shift the rest of the form, which is acceptable on these short derivations."
+    }
+  ],
+  "build": "Install `derive` in `rules.py`. Run the kit trace for a single number. Reconstruct its leftmost derivation from the stack by recording each expansion.",
+  "cases": [
+    [
+      "[\"S\",[]]",
+      "[\"S\"]"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"m\",\"A\",\"B\"]]]]",
+      "[\"m\",\"A\",\"B\"]"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"a\",\"A\",\"B\"]],[\"B\",[]]]]",
+      "null"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"p\",\"A\",\"B\"]],[\"A\",[\"q\"]]]]",
+      "[\"p\",\"q\",\"B\"]"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"q\",\"A\",\"B\"]],[\"A\",[\"x\"]],[\"B\",[]],[\"B\",[]]]]",
+      "null"
+    ],
+    [
+      "[\"S\",[[\"S\",[]]]]",
+      "[]"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"x\",\"A\",\"B\"]],[\"A\",[\"A\",\"b\"]]]]",
+      "[\"x\",\"A\",\"b\",\"B\"]"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"z\",\"A\",\"B\"]]]]",
+      "[\"z\",\"A\",\"B\"]"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"z\",\"A\",\"B\"]],[\"A\",[\"y\"]]]]",
+      "[\"z\",\"y\",\"B\"]"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"z\",\"A\",\"B\"]],[\"A\",[\"m\"]],[\"B\",[]]]]",
+      "[\"z\",\"m\"]"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"q\",\"A\",\"B\"]],[\"A\",[\"m\"]],[\"B\",[]],[\"B\",[]]]]",
+      "null"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"A\",\"A\"]],[\"A\",[]],[\"A\",[\"z\"]]]]",
+      "[\"z\"]"
+    ]
+  ]
+}

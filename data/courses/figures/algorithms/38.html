@@ -1,0 +1,40 @@
+<figure class="concept-figure" data-lesson="38">
+  <h3>Follow the last usable connection backward</h3>
+  <svg viewBox="0 0 440 241" role="img" aria-label="Trip B to C departs at seventeen and arrives at twenty-four. From A the trip leaving at eleven arrives at seventeen. The trip leaving at fourteen arrives at nineteen.">
+    <text x="20" y="57" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">A</text>
+    <path d="M44 51 L419 51" stroke="var(--fig-line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="20" y="121" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">B</text>
+    <path d="M44 115 L419 115" stroke="var(--fig-line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="20" y="185" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">C</text>
+    <path d="M44 179 L419 179" stroke="var(--fig-line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="54" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">10</text>
+    <path d="M54 31 L54 42" stroke="var(--fig-line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="142" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">14</text>
+    <path d="M142 31 L142 42" stroke="var(--fig-line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="230" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">18</text>
+    <path d="M230 31 L230 42" stroke="var(--fig-line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="318" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">22</text>
+    <path d="M318 31 L318 42" stroke="var(--fig-line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="406" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">26</text>
+    <path d="M406 31 L406 42" stroke="var(--fig-line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="76" cy="51" r="5" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <path d="M76 51 L208 115" stroke="var(--fig-a)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M200.08 115.28 L208 115 L203.32 108.61 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="142" cy="51" r="5" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-width="2"/>
+    <path d="M142 51 L252 115" stroke="var(--fig-b)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M244.08 114.69 L252 115 L247.82 108.27 Z" stroke="var(--fig-b)" stroke-width="1" fill="var(--fig-b)" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="208" cy="115" r="5" fill="var(--fig-c)" stroke="var(--fig-c)" stroke-width="2"/>
+    <path d="M208 115 L362 179" stroke="var(--fig-c)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M354.11 179.74 L362 179 L356.96 172.89 Z" stroke="var(--fig-c)" stroke-width="1" fill="var(--fig-c)" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="76" y="78" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-a)">11</text>
+    <text x="208" y="142" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-a)">17</text>
+    <text x="252" y="96" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-b)">19</text>
+    <text x="362" y="165" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-c)">24</text>
+    <circle cx="406" cy="179" r="6" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="220" y="224" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">Deadline at C = 26</text>
+  </svg>
+  <figcaption>The deadline at C allows the B departure at seventeen. Only the first A trip reaches B by then. Its arrival exactly matches the departure and leaves no waiting time.</figcaption>
+  <details><summary>What if the deadline at C moves to minute 23?</summary>
+    <p>The only arriving trip misses the deadline. Neither A nor B can reach C in time. A rider already at C can still start at minute 23.</p>
+  </details>
+</figure>

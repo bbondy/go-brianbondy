@@ -1,0 +1,117 @@
+{
+  "unit": 4,
+  "title": "Specify the primitive operations",
+  "goal": "Keep integer arithmetic and boolean comparison distinct from Python coercions.",
+  "sections": [
+    {
+      "title": "A language has its own rules",
+      "body": "Syntax determines whether an expression has a permitted shape. Semantics determines what happens when the expression runs. Sprig’s binary operators all require two integers. Addition, subtraction and multiplication produce integers. Less-than produces a boolean. A syntactically valid expression can still fail this dynamic type check.\n\nA compact typing rule says that if left and right are integers, `left < right` has type Bool. Nesting it inside multiplication would require a second rule accepting Bool as an integer. Sprig has no such rule. An implementation should report a type error even if its host can perform the operation."
+    },
+    {
+      "title": "Test the exact runtime kind",
+      "body": "In Python, boolean values share some behavior with integers. Equality and ordinary instance tests can hide the distinction. Check the exact type when the interpreted language requires disjoint categories.",
+      "code": "for value in [False, 0, 1, True]:\n    print(value, isinstance(value, int), type(value) is int)",
+      "caption": "All four values pass the middle test. Only the two actual integers pass the last one."
+    },
+    {
+      "title": "When to check a type",
+      "body": "A simple static checker can inspect both operands of a primitive before execution, assign types to their subtrees and reject a type mismatch without evaluating numeric values. A dynamic check waits for actual values. In a pure arithmetic expression these two checks often agree. The difference becomes visible with control flow.\n\nImagine `if true then 3 else false * 7`. A checker that requires valid primitive operands throughout the syntax tree rejects the multiplication. Sprig instead checks operand types when a primitive is executed. The false arm is never entered. Both policies are coherent. They make different promises to the person writing a program.",
+      "caption": "Can the same trick hide an unmatched parenthesis? No. Parsing precedes both kinds of type check. Every expression must first have a valid syntactic structure.",
+      "table": [
+        [
+          "Candidate",
+          "Static check of both arms",
+          "Sprig run"
+        ],
+        [
+          "if true then 3 else 4",
+          "Valid",
+          "3"
+        ],
+        [
+          "if true then 3 else false * 7",
+          "Type error",
+          "3"
+        ],
+        [
+          "if false then 3 else false * 7",
+          "Type error",
+          "type"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `primitive`. Implement +, -, * and < on integers. Reject either operand if it is a boolean. Use exact integer arithmetic. The comparison is strict.",
+  "input": "One JSON array `[op,a,b]`. Op is one of the four strings above. Each operand is an integer between −10000 and 10000 or a JSON boolean.",
+  "output": "Print the integer or boolean result, or \"type\" for a bad operand. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"+\",true,23]",
+    "output": "\"type\"",
+    "explanation": "The first operand is a boolean. Even though Python can add it to 23, Sprig rejects the operation."
+  },
+  "starter": "def primitive(op, a, b):\n    raise NotImplementedError(\"Install primitive from lesson 20.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = primitive(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Check kinds before selecting the arithmetic operation.",
+  "why": "Exact type guards exclude the host’s implicit boolean conversions. Each legal operator then has a single defined result. Equality under the comparison yields false.",
+  "solutions": [
+    {
+      "title": "Check types before dispatch",
+      "code": "def primitive(op, a, b):\n    if type(a) is not int or type(b) is not int:\n        return \"type\"\n    if op == \"+\":\n        return a + b\n    if op == \"-\":\n        return a - b\n    if op == \"*\":\n        return a * b\n    return a < b\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = primitive(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Type checks are shared across all four operations. Exactly one primitive runs after validation."
+    }
+  ],
+  "build": "Install `primitive` in `rules.py`. Run `true + 1`, `1 < 2` and `(1 < 2) * 5`. Explain which stage can first distinguish these outcomes.",
+  "cases": [
+    [
+      "[\"+\",2,9]",
+      "11"
+    ],
+    [
+      "[\"-\",4,16]",
+      "-12"
+    ],
+    [
+      "[\"*\",-12,27]",
+      "-324"
+    ],
+    [
+      "[\"<\",12,5]",
+      "false"
+    ],
+    [
+      "[\"<\",24,24]",
+      "false"
+    ],
+    [
+      "[\"*\",2,false]",
+      "\"type\""
+    ],
+    [
+      "[\"-\",21,2]",
+      "19"
+    ],
+    [
+      "[\"+\",5,7]",
+      "12"
+    ],
+    [
+      "[\"-\",5,6]",
+      "-1"
+    ],
+    [
+      "[\"*\",-19,1]",
+      "-19"
+    ],
+    [
+      "[\"<\",30,28]",
+      "false"
+    ],
+    [
+      "[\"<\",true,1]",
+      "\"type\""
+    ],
+    [
+      "[\"*\",-10000,10000]",
+      "-100000000"
+    ]
+  ]
+}

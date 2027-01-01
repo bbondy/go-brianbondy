@@ -1,0 +1,105 @@
+{
+  "title": "Choose what it means for depots to be similar",
+  "goal": "Compute squared distances between feature vectors of any supported dimension.",
+  "unit": 6,
+  "sections": [
+    {
+      "title": "Explore without labels",
+      "body": "A planner has morning checkouts and evening returns for each station. There is no correct group name attached. The goal is to discover recurring usage patterns. This is an unsupervised problem. A cluster is a group of observations close under some chosen rule. That rule encodes what the planner values.\n\nA pair of large hubs can have matching daily rhythms yet very different volumes. Using counts emphasizes size. Dividing each row by its total would emphasize proportions and needs a policy for zero-volume stations. Each choice changes the question."
+    },
+    {
+      "title": "Make geometry explicit",
+      "body": "Squared Euclidean distance adds a nonnegative cost for each feature gap. The value is zero exactly when every coordinate matches. Exchanging the two arguments flips each difference but preserves its square. Summing across features assumes rows use the same columns in the same order.\n\nMultiplying one column by ten multiplies its squared contribution by a hundred. Duplicating that column quietly doubles its influence. Test your distance with toy cases before you interpret a picture of clusters.",
+      "code": "centre = [3, 4, 5]\nfor point in ([1, 4, 5], [2, 3, 4]):\n    gaps = [abs(a - b) for a, b in zip(point, centre)]\n    print(sum(gaps), sum(x * x for x in gaps))",
+      "caption": "The first point wins by total absolute gap, 2 versus 3. The second wins by squared distance, 3 versus 4. Even the nearest point depends on your definition."
+    },
+    {
+      "title": "Choose whether to compare shape or size",
+      "body": "Three kiosks have two checkout counts each, morning and evening. A and B have the same morning-to-evening ratio. A and C are nearly the same size, but they peak at opposite times. A storage supplier may care most about volume. A dispatcher deciding which shift should handle returns may prefer a comparison of proportions.\n\nDivide by each row’s total to put all rows on a common unit-sum scale. This changes the feature definition. A tiny station with only one trip can now appear extremely specialized. Keep the total as supporting evidence, and handle an all-zero day explicitly before division.",
+      "table": [
+        [
+          "Station",
+          "Morning",
+          "Evening",
+          "Morning share"
+        ],
+        [
+          "A",
+          "3",
+          "1",
+          "0.75"
+        ],
+        [
+          "B",
+          "30",
+          "10",
+          "0.75"
+        ],
+        [
+          "C",
+          "1",
+          "3",
+          "0.25"
+        ]
+      ],
+      "caption": "Raw squared distance from A to B is 810, while A to C is 8. On normalized shares A and B coincide. The normalized squared distance from A to C is 0.5."
+    }
+  ],
+  "task": "Measure squared Euclidean distance to a supplied reference vector. Return one value per station.",
+  "input": "One JSON array `[rows, centre]`. 1–30 integer feature rows of equal length 1–5 and a centre of matching length. Every coordinate is in −5…5.",
+  "output": "Print a list of squared distances in input order. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[1,0],[0,2],[-1,1]],[1,1]]",
+    "output": "[1,2,4]",
+    "explanation": "The squared gaps sum to 0+1, 1+1 and 4+0. No square root is required."
+  },
+  "hint": "Compute the difference in each coordinate separately.",
+  "why": "Squaring separately prevents a positive gap in one feature cancelling a negative gap in another. This is the quantity optimized by squared-distance clustering.",
+  "starter": "def distances(rows, centre):\n    # Compute squared distances between feature vectors of any supported dimension.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = distances(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Coordinate scan",
+      "note": "Work is proportional to the number of feature entries.",
+      "code": "def distances(rows, centre):\n    result = []\n    for row in rows:\n        total = 0\n        for x, c in zip(row, centre):\n            total += (x - c)**2\n        result.append(total)\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = distances(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `distances` in `rules.py`. Compare distances after repeating one coordinate as a new column. Find a pair whose order reverses.",
+  "cases": [
+    [
+      "[[[1]],[1]]",
+      "[0]"
+    ],
+    [
+      "[[[-5,5],[5,-5]],[5,-5]]",
+      "[200,0]"
+    ],
+    [
+      "[[[0,0,0,0,0]],[1,2,3,4,5]]",
+      "[55]"
+    ],
+    [
+      "[[[3,-2,-2,-5,-1],[-4,-3,-5,4,-3],[-3,-2,2,-5,2],[-4,-4,-2,0,-3]],[-1,2,-1,2,-4]]",
+      "[91,55,114,51]"
+    ],
+    [
+      "[[[5,-4,-5,-1,-2],[4,-2,3,4,2]],[-3,-5,-3,-2,5]]",
+      "[119,139]"
+    ],
+    [
+      "[[[-3,2,-5,3],[3,3,1,4],[2,-1,-3,-5],[4,2,3,-3]],[0,-4,-4,4]]",
+      "[47,83,95,150]"
+    ],
+    [
+      "[[[-1,5],[-5,-2],[-1,-5]],[2,1]]",
+      "[25,58,45]"
+    ],
+    [
+      "[[[-4,-4,3,-3],[-1,-3,-4,-5],[-4,5,-1,-4],[-3,2,3,0],[-4,3,3,1],[2,-2,4,-5],[-5,-2,3,-4],[-2,-5,-5,0],[2,-2,3,-2]],[-3,-2,0,0]]",
+      "[23,46,67,25,36,66,29,35,38]"
+    ],
+    [
+      "[[[5,-1,5],[5,0,-4],[-2,-1,-3],[4,2,5]],[-4,4,3]]",
+      "[110,146,65,72]"
+    ]
+  ]
+}

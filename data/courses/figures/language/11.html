@@ -1,0 +1,31 @@
+<figure class="concept-figure" data-lesson="11">
+  <h3>Look through an optional phrase</h3>
+  <svg viewBox="0 0 440 203" role="img" aria-label="Opt can produce a comma or nothing. The token following D in the box can therefore be comma or close.">
+    <text x="220" y="22" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">Box → open D Opt close</text>
+    <rect x="14.5" y="82" width="79" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="54" y="104.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">open</text>
+    <rect x="123" y="82" width="54" height="34" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="150" y="104.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">D</text>
+    <rect x="222" y="51" width="98" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="271" y="73.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">comma</text>
+    <rect x="222" y="117" width="98" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="271" y="139.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">ε</text>
+    <rect x="350" y="82" width="80" height="34" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="390" y="104.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">close</text>
+    <path d="M95 99 L119 99" stroke="var(--fig-a)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M112 102.71 L119 99 L112 95.29 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M178 99 H192 L211 68 H219" stroke="var(--fig-b)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M213 71.71 L220 68 L213 64.29 Z" stroke="var(--fig-b)" stroke-width="1" fill="var(--fig-b)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M322 68 H332 L345 99" stroke="var(--fig-b)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M178 99 H192 L211 134 H219" stroke="var(--fig-c)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M213 137.71 L220 134 L213 130.29 Z" stroke="var(--fig-c)" stroke-width="1" fill="var(--fig-c)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M322 134 H332 L345 99" stroke="var(--fig-c)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M345 99 L349 99" stroke="var(--fig-a)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M344 101.65 L349 99 L344 96.35 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="220" y="186" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">FOLLOW(D) = { comma, close }</text>
+  </svg>
+  <figcaption>On the lower path ε consumes nothing. A parser looking past D sees the closing token immediately.</figcaption>
+  <details><summary>If Opt must always produce a comma, which token leaves FOLLOW(D) in this grammar?</summary>
+    <p>The close token leaves. Every path from D now has to read a comma before reaching close.</p>
+  </details>
+</figure>

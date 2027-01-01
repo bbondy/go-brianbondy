@@ -1,0 +1,105 @@
+{
+  "title": "Train both weights together",
+  "goal": "Run repeated forward, backward and simultaneous update steps.",
+  "unit": 7,
+  "sections": [
+    {
+      "title": "Close the training loop",
+      "body": "Training alternates prediction, loss evaluation, differentiation and an optimizer step. Start each new pass with the updated weights. A gradient tells you the local downhill direction at the point where it was measured. Reusing the same gradient after changing the weights amounts to trusting the old slope farther and farther.\n\nThis miniature network trains on one example so every update can be audited. That checks the mechanics. It gives no evidence of generalization. On a real dataset you would log training and validation loss, watch for divergence and reserve the final test."
+    },
+    {
+      "title": "Watch for stuck units",
+      "body": "If x is positive and u starts negative, the hidden activation is zero. Even with a large error the two gradients can both vanish. Starting every hidden unit identically can also leave them learning identical features. Small varied initial weights help break symmetry. They still require a suitable scale and learning rate.\n\nIn this short exercise exact rational arithmetic makes rounding reproducible. Longer neural training uses arrays of floating-point numbers. Keep a tiny hand-computed case to test any optimized implementation.",
+      "code": "from fractions import Fraction\nw = Fraction(1)\nfor _ in range(3):\n    gradient = w - 3\n    w -= Fraction(1, 4) * gradient\n    print(w)",
+      "caption": "The values 3/2, 15/8 and 69/32 approach 3. Each step uses the latest gradient. A premature whole-number rounding could mask this progress."
+    },
+    {
+      "title": "Verify a training loop before collecting more examples",
+      "body": "A straight active path through this tiny network gives prediction `u v x`. For positive x and positive u, many pairs of weights can produce the same output. With x = 1, both (1, 6) and (3, 2) predict six. The gradients need not agree. Before trusting your optimizer, train repeatedly on one example whose target you know the network can represent.\n\nMeasure the initial prediction, gradients and first updated weights. If training on one attainable example fails, more data may obscure the defect. Check the input scale, whether the unit is active, the learning-rate sign and the point where gradients are reset.",
+      "table": [
+        [
+          "Weights (u, v)",
+          "Target",
+          "Prediction",
+          "Gradient (du, dv)"
+        ],
+        [
+          "(1, 6)",
+          "5",
+          "6",
+          "(6, 1)"
+        ],
+        [
+          "(3, 2)",
+          "5",
+          "6",
+          "(2, 3)"
+        ],
+        [
+          "(−1, 6)",
+          "5",
+          "0",
+          "(0, 0)"
+        ]
+      ],
+      "caption": "The two active networks start with equal loss but will generally move differently. Once you can overfit a single attainable example, restore held-out data. Memorization checks the training loop. Later evaluation measures broader performance."
+    }
+  ],
+  "task": "Repeat full descent steps on one example. Use `h = max(0,u x)`, prediction `v h`, loss `(v h − y)² / 2` and derivative zero at the hinge. Update both weights simultaneously at learning rate `1/d`. Preserve exact values until reporting.",
+  "input": "One JSON array `[x, y, u, v, d, steps]`. Integer x, u, v lie in −2…2, y in −3…3, d in 32–64 and steps in 1–4.",
+  "output": "Print `[scaled_u,scaled_v]` after multiplying final weights by 1000 and rounding to nearest integers, ties higher. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[1,3,1,1,40,2]",
+    "output": "[1100,1100]",
+    "explanation": "Both weights reach 1.05 after one step. Now the error is 1.1025−3 = −1.8975. Subtracting the new gradient divided by 40 brings each to 1.099809375."
+  },
+  "hint": "Find both gradients before assigning either new weight.",
+  "why": "At each step the error and activation come from a single snapshot. The backward product for u includes the previous v. Updating v first would change it.",
+  "starter": "import math\nfrom fractions import Fraction\n\n\ndef train_unit(x, y, u, v, d, steps):\n    # Run repeated forward, backward and simultaneous update steps.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = train_unit(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Exact training loop",
+      "note": "The bounded step count keeps rational numerators manageable. Both updates share an immutable error.",
+      "code": "import math\nfrom fractions import Fraction\n\n\ndef train_unit(x, y, u, v, d, steps):\n    rate = Fraction(1, d)\n    for _ in range(steps):\n        h = max(0, x * u)\n        error = v * h - y\n        du = error * v * x if h > 0 else 0\n        dv = error * h\n        u, v = u - rate * du, v - rate * dv\n    return [math.floor(1000 * w + Fraction(1, 2)) for w in (u, v)]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = train_unit(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `train_unit` in `rules.py`. Compare a positive and negative initial u with x = 1. Report the loss before and after four updates. Identify a stuck network. Run `python3 milestone.py 7`.",
+  "cases": [
+    [
+      "[2,3,-1,1,32,4]",
+      "[-1000,1000]"
+    ],
+    [
+      "[0,1,1,1,60,2]",
+      "[1000,1000]"
+    ],
+    [
+      "[-2,3,-2,-2,64,4]",
+      "[-753,-753]"
+    ],
+    [
+      "[1,2,1,0,40,1]",
+      "[1000,50]"
+    ],
+    [
+      "[0,-2,-2,1,54,3]",
+      "[-2000,1000]"
+    ],
+    [
+      "[-1,2,-1,2,58,3]",
+      "[-1000,2000]"
+    ],
+    [
+      "[2,0,1,2,44,1]",
+      "[636,1818]"
+    ],
+    [
+      "[-2,-2,-2,-1,38,4]",
+      "[-1822,-604]"
+    ],
+    [
+      "[-2,2,-2,1,46,2]",
+      "[-1871,730]"
+    ]
+  ]
+}

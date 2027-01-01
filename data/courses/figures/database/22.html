@@ -1,0 +1,23 @@
+<figure class="concept-figure" data-lesson="22">
+  <h3>One frame holds two changes</h3>
+  <svg viewBox="0 0 440 225" role="img" aria-label="The journal starts with B 12, puts key 8, deletes key 15 and ends with C 12 2. Every line ends in a line feed. The commit repeats the sequence and counts two changes.">
+    <rect x="51" y="9.5" width="158" height="37" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="130" y="34.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">B 12  ↵</text>
+    <text x="321" y="33.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-a)">Start sequence 12</text>
+    <rect x="51" y="56.5" width="158" height="37" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="130" y="81.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">P 8 19 oat  ↵</text>
+    <text x="321" y="80.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Put key 8</text>
+    <rect x="51" y="103.5" width="158" height="37" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="130" y="128.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">D 15  ↵</text>
+    <text x="321" y="127.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Delete key 15</text>
+    <rect x="51" y="150.5" width="158" height="37" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="130" y="175.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">C 12 2  ↵</text>
+    <text x="321" y="174.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-c)">Commit two edits</text>
+    <path d="M46 28 H23 V169 H46" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="220" y="215.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">↵ represents one line feed</text>
+  </svg>
+  <figcaption>The frame opens and closes with the same sequence number. Its count covers the put and delete only. The last line needs its line feed just as the first three do.</figcaption>
+  <details><summary>Insert a delete for key 11 between the put and the last delete. What should the closing line say?</summary>
+    <p>C 12 3 followed by a line feed. The sequence stays 12 and the edit count rises to three.</p>
+  </details>
+</figure>

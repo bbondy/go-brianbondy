@@ -42,6 +42,32 @@
   ],
   "guide": [
     {
+      "title": "Draw the seam between two bytes",
+      "body": "Make a test screen with just two neighboring lights in the first row. Choose the two that straddle the byte boundary. The last bit of the first byte and the first bit of the next must both be set. Try the three snapshots below in order.\n\nIf adding column 8 erases column 7, trace the addresses of your writes. If a light appears at column 15 instead, check which end of each byte represents the left edge. These bugs look similar when testing only a solid rectangle.",
+      "table": [
+        [
+          "Lit columns",
+          "RAM F0",
+          "RAM F1"
+        ],
+        [
+          "7",
+          "00000001",
+          "00000000"
+        ],
+        [
+          "7 and 8",
+          "00000001",
+          "10000000"
+        ],
+        [
+          "8",
+          "00000000",
+          "10000000"
+        ]
+      ]
+    },
+    {
       "title": "An emulator has two clocks",
       "body": "The guest is the machine described here. The host is the computer running your code. Only calls to step change guest state. Your host may display a frame, take a screenshot, undo a step or wait for a human without secretly advancing the guest.\n\nThe lab shows hexadecimal in the cartridge list and memory. The large register values are hex, with decimal below. A tap on Frame runs through a WAIT, STOP or fault, pausing after 128 attempts if necessary. A breakpoint pauses before fetch. Use Step to cross it. RAM and the stack survive a WAIT."
     },

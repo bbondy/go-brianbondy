@@ -1,0 +1,122 @@
+{
+  "unit": 5,
+  "title": "Evaluate a scoped expression tree",
+  "goal": "Compose the semantic rules and make the first failure predictable.",
+  "sections": [
+    {
+      "title": "Read an evaluation judgment",
+      "body": "Write `env ⊢ tree ⇓ value` to mean that a tree evaluates to a value in an environment. A rule’s premises say what must already be known. For let, evaluate the initializer in the current environment. Extend that environment with the resulting value. Evaluate the body there. The body’s result becomes the result of the let.\n\nThis is big-step semantics. It relates whole expressions to results. An implementation still has to choose an order for premises when errors are observable. Sprig evaluates left, then right, then checks both operator types. In `true + missing` the right lookup fails before the addition checks its operands."
+    },
+    {
+      "title": "Propagate failure once",
+      "body": "A recursive evaluator can pass errors upward as tagged results or dedicated exceptions. An exception unwinds outstanding calls up to a handler. Handle only the expected class so a programming mistake such as an invalid list index remains visible. Use a fresh environment on entering a body.",
+      "code": "def check(n):\n    if n < 0:\n        raise ValueError(\"negative\")\n    return n\n\ntry:\n    print(check(-2) + check(8))\nexcept ValueError as problem:\n    print(str(problem))",
+      "caption": "The first check raises a problem. Python skips the addition and prints negative exactly once."
+    },
+    {
+      "title": "State the evaluation order in a test",
+      "body": "A truth table for successful values leaves a surprising gap. It says nothing about which problem to report when several parts of the same expression can fail. Choose examples that force your evaluator to reveal its order. In each row below, assume no variables have been defined.\n\nKeep two questions separate. Does evaluating the left subtree itself fail? If so, no right subtree is needed. If the left subtree returns an ordinary value, even a boolean inappropriate for addition, Sprig still evaluates the right subtree before the enclosing primitive checks its arguments. A different evaluation order would be observable without any printing or mutation.",
+      "caption": "In the second row the inner multiplication already has both operands and detects a type error before the outer addition looks up lost. Moving a bad operand down one level changes the first reported error.",
+      "table": [
+        [
+          "Expression",
+          "First outcome",
+          "Reason"
+        ],
+        [
+          "false + lost",
+          "unbound",
+          "The left operand returned normally"
+        ],
+        [
+          "(false * 2) + lost",
+          "type",
+          "The left operand failed"
+        ],
+        [
+          "let x = lost in 4",
+          "unbound",
+          "The initializer is eager"
+        ],
+        [
+          "if true then 4 else lost",
+          "4",
+          "The alternative is skipped"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `local`. Evaluate a tree without functions. Evaluate a let initializer before introducing its binding. An if evaluates its boolean test then just the chosen arm. Binary operations evaluate left then right before checking that both are integers. Implement +, -, *, and strict <. Stop at the first error.",
+  "input": "One JSON array `[tree,env]`. Tree nodes are [\"num\",n], [\"bool\",b], [\"name\",x], [\"bin\",op,left,right], [\"let\",x,value,body], [\"if\",test,yes,no], [\"fn\",x,body], [\"call\",callee,arg] or [\"rec\",f,x,body,use]. Here n is 0–999, b is a boolean, f and x are lowercase names of length 1–10 and op is +, -, * or <. Other fields are child trees. Up to 80 nodes, depth at most 20. Only num, bool, name, bin, if and let occur. Bindings are [name,value] pairs. Names are lowercase ASCII words of length 1–10. Values are integers from −1000 to 1000 or booleans. Up to 20 initial pairs, newest last. All intermediate integers have absolute value at most one billion.",
+  "output": "Print the integer or boolean result, \"unbound\" for missing names or \"type\" for invalid operand or test types. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[\"if\",[\"bool\",true],[\"name\",\"b\"],[\"name\",\"m\"]],[[\"b\",2],[\"p\",1],[\"b\",5]]]",
+    "output": "5",
+    "explanation": "The test selects b. Its newest value is 5. Missing m in the other arm causes no lookup."
+  },
+  "starter": "def local(tree, env):\n    raise NotImplementedError(\"Install local from lesson 25.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = local(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Write one recursive function taking both the node and its current scope. Keep the original scope when processing siblings.",
+  "why": "A recursive call on a child has fewer nodes. Induction gives each child’s result or earliest error. The order of calls determines which failure reaches the handler. Copying the environment only for a let body preserves lexical visibility.",
+  "solutions": [
+    {
+      "title": "Pass an immutable scope",
+      "code": "def local(tree, env):\n    def visit(node, scope):\n        tag, *args = node\n        if tag in (\"num\", \"bool\"):\n            return args[0]\n        if tag == \"name\":\n            if args[0] not in scope:\n                raise ValueError(\"unbound\")\n            return scope[args[0]]\n        if tag == \"let\":\n            name, value, body = args\n            result = visit(value, scope)\n            return visit(body, {**scope, name: result})\n        if tag == \"if\":\n            condition = visit(args[0], scope)\n            if type(condition) is not bool:\n                raise ValueError(\"type\")\n            return visit(args[1] if condition else args[2], scope)\n        op, left, right = args\n        a = visit(left, scope)\n        b = visit(right, scope)\n        if type(a) is not int or type(b) is not int:\n            raise ValueError(\"type\")\n        return {\"+\": a + b, \"-\": a - b, \"*\": a * b, \"<\": a < b}[op]\n\n    try:\n        return visit(tree, dict(env))\n    except ValueError as error:\n        return str(error)\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = local(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Fresh dictionaries isolate let bodies. The evaluator visits only the selected branches. Copying a large scope for every binding can dominate the work."
+    }
+  ],
+  "build": "Install `local` in `rules.py`. Compare `local` with the kit evaluator on a nested if where one branch shadows a name. Test the same name in a sibling operand.",
+  "cases": [
+    [
+      "[[\"bin\",\"+\",[\"name\",\"y\"],[\"name\",\"z\"]],[[\"y\",2],[\"z\",9],[\"y\",17]]]",
+      "26"
+    ],
+    [
+      "[[\"let\",\"m\",[\"bin\",\"+\",[\"name\",\"m\"],[\"name\",\"q\"]],[\"name\",\"m\"]],[[\"m\",9],[\"q\",4],[\"m\",16]]]",
+      "20"
+    ],
+    [
+      "[[\"name\",\"y\"],[[\"a\",12],[\"z\",27],[\"a\",6]]]",
+      "\"unbound\""
+    ],
+    [
+      "[[\"if\",[\"bin\",\"<\",[\"num\",5],[\"num\",12]],[\"num\",5],[\"num\",12]],[[\"p\",5],[\"q\",12],[\"p\",30]]]",
+      "5"
+    ],
+    [
+      "[[\"if\",[\"name\",\"p\"],[\"num\",13],[\"num\",16]],[[\"p\",24],[\"m\",13],[\"p\",16]]]",
+      "\"type\""
+    ],
+    [
+      "[[\"bin\",\"+\",[\"bin\",\"<\",[\"num\",26],[\"num\",23]],[\"num\",26]],[[\"q\",26],[\"x\",23],[\"q\",27]]]",
+      "\"type\""
+    ],
+    [
+      "[[\"let\",\"b\",[\"name\",\"p\"],[\"num\",21]],[[\"x\",21],[\"b\",2],[\"x\",3]]]",
+      "\"unbound\""
+    ],
+    [
+      "[[\"bin\",\"+\",[\"name\",\"p\"],[\"name\",\"m\"]],[[\"p\",5],[\"m\",7],[\"p\",23]]]",
+      "30"
+    ],
+    [
+      "[[\"let\",\"z\",[\"bin\",\"+\",[\"name\",\"z\"],[\"name\",\"q\"]],[\"name\",\"z\"]],[[\"z\",9],[\"q\",5],[\"z\",6]]]",
+      "11"
+    ],
+    [
+      "[[\"name\",\"y\"],[[\"a\",19],[\"p\",1],[\"a\",7]]]",
+      "\"unbound\""
+    ],
+    [
+      "[[\"if\",[\"bin\",\"<\",[\"num\",28],[\"num\",30]],[\"num\",28],[\"num\",30]],[[\"z\",28],[\"y\",30],[\"z\",25]]]",
+      "28"
+    ],
+    [
+      "[[\"bin\",\"+\",[\"bool\",false],[\"name\",\"x\"]],[]]",
+      "\"unbound\""
+    ],
+    [
+      "[[\"bin\",\"+\",[\"let\",\"x\",[\"num\",1],[\"name\",\"x\"]],[\"name\",\"x\"]],[[\"x\",8]]]",
+      "9"
+    ]
+  ]
+}

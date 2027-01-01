@@ -1,0 +1,120 @@
+{
+  "unit": 3,
+  "title": "Trace what can follow a phrase",
+  "goal": "Compute FOLLOW by examining every occurrence and propagating enclosing context.",
+  "sections": [
+    {
+      "title": "Where can a phrase finish?",
+      "body": "FOLLOW(A) records possible terminals immediately after an occurrence of A. Reserve `$` for end of input. It belongs to FOLLOW of the start symbol because a complete input may end when that phrase ends. In `Box → open Item close`, close follows Item directly. It belongs to FOLLOW(Item) even if Item can vanish.\n\nNow add `Item → Value Extra`. FIRST(Extra) contributes to FOLLOW(Value). If Extra can disappear, the closing token from the surrounding box can also follow Value. The context travels inward. FIRST flows from a child toward a parent’s beginning, while FOLLOW can carry the parent’s boundary into the child."
+    },
+    {
+      "title": "Sweep from the right",
+      "body": "Keep a temporary set representing possible tokens at the boundary just after the symbol being visited. A terminal replaces this set. A nullable nonterminal permits the existing boundary as well as its own starters. A nonnullable one hides everything to its right from the earlier symbols.",
+      "code": "trailer = {\"end\"}\nfor word in reversed([\"north\", \"east\"]):\n    print(word, sorted(trailer))\n    trailer = {word}",
+      "caption": "East sees end. North sees east. With a nullable word, this sweep would have to keep both possible boundaries."
+    },
+    {
+      "title": "Follow a recursive boundary inward",
+      "body": "Let P produce `( P ) P` or ε, with P the start. The first P inside the long right side has a closing parenthesis immediately after it. The last P has nothing after it, so it inherits the boundary of the enclosing P. This self-dependency is harmless. Copying a set into itself cannot create any new token.\n\nNow introduce an outer program `S → P end` and use S as the start. The new terminal end changes the boundary of P even though no production for P changed. A parser that cached FOLLOW sets solely by the text of a single rule would miss this effect.",
+      "caption": "After switching starts, why is $ absent from FOLLOW(P)? Every top-level P now has to be followed by end. A nested P can still see a closing parenthesis. Neither context can expose $ directly.",
+      "table": [
+        [
+          "Start",
+          "Nullable names",
+          "FIRST(P)",
+          "FOLLOW(P)"
+        ],
+        [
+          "P alone",
+          "P",
+          "(",
+          "$ and )"
+        ],
+        [
+          "S with outer rule",
+          "P",
+          "(",
+          "end and )"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `follow`. Compute FOLLOW by the standard propagation rules over all productions, including disconnected ones. Seed only start with $. For every occurrence A → prefix B suffix add FIRST(suffix) to FOLLOW(B). If suffix is nullable, also add FOLLOW(A). Repeat to stability.",
+  "input": "One JSON array `[start,rules,empty,starts]`. Rules is a list of 1–30 [left,right] productions with right sides of 0–8 symbols. Left sides are single uppercase ASCII letters. Every uppercase symbol has a definition. Other symbols are nonempty lowercase ASCII words or single characters from + - * < = ( ). Start is a nonterminal. Empty and starts are the correct nullable list and FIRST object, excluding ε.",
+  "output": "Print a JSON object with nonterminal keys and sorted FOLLOW lists, all in ASCII order. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"S\",[[\"C\",[\"x\"]],[\"A\",[\"b\"]],[\"E\",[]],[\"E\",[\"C\"]],[\"A\",[]],[\"S\",[\"E\",\"A\"]],[\"C\",[\"E\"]]],[\"A\",\"C\",\"E\",\"S\"],{\"A\":[\"b\"],\"C\":[\"x\"],\"E\":[\"x\"],\"S\":[\"b\",\"x\"]}]",
+    "output": "{\"A\":[\"$\"],\"C\":[\"$\",\"b\"],\"E\":[\"$\",\"b\"],\"S\":[\"$\"]}",
+    "explanation": "A ends S, so it inherits $. E can be followed by b or by the end when A vanishes. The C and E cycle propagates both tokens."
+  },
+  "starter": "def follow(start, rules, empty, starts):\n    raise NotImplementedError(\"Install follow from lesson 11.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = follow(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Make a copy of the surrounding boundary before scanning a production backward.",
+  "why": "At each position the temporary set summarizes the suffix plus the enclosing boundary when the suffix can vanish. Copying prevents accidental changes to the enclosing set. Every update adds a justified fact to a finite collection, so the process stabilizes.",
+  "solutions": [
+    {
+      "title": "Carry a boundary backward",
+      "code": "def follow(start, rules, empty, starts):\n    after = {name: set() for name in starts}\n    after[start].add(\"$\")\n    changed = True\n    while changed:\n        changed = False\n        for left, right in rules:\n            trailer = after[left].copy()\n            for symbol in reversed(right):\n                if symbol not in starts:\n                    trailer = {symbol}\n                    continue\n                before = len(after[symbol])\n                after[symbol].update(trailer)\n                if len(after[symbol]) > before:\n                    changed = True\n                if symbol not in empty:\n                    trailer.clear()\n                trailer.update(starts[symbol])\n    return {name: sorted(after[name]) for name in sorted(after)}\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = follow(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "One reverse scan processes every occurrence in a production. A fresh trailer for each rule keeps independent contexts separate."
+    },
+    {
+      "title": "Build a graph of inherited boundaries",
+      "note": "First look forward from every occurrence to collect suffix starters. When the entire suffix can vanish, add a link carrying the parent’s FOLLOW set to that child. Then send each newly discovered token along these links. This uses more storage than a reverse sweep but can explain where a particular boundary came from.",
+      "code": "def follow(start, rules, empty, starts):\n    from collections import deque\n\n    inherit = {symbol: set() for symbol in starts}\n    facts = deque([(start, \"$\")])\n    for parent, right in rules:\n        for i, child in enumerate(right):\n            if child not in starts:\n                continue\n            for symbol in right[i + 1:]:\n                for first_token in starts.get(symbol, [symbol]):\n                    facts.append((child, first_token))\n                if symbol not in empty:\n                    break\n            else:\n                inherit[parent].add(child)\n\n    result = {symbol: set() for symbol in starts}\n    while facts:\n        name, token = facts.popleft()\n        if token in result[name]:\n            continue\n        result[name].add(token)\n        for recipient in inherit[name]:\n            facts.append((recipient, token))\n    return {name: sorted(result[name]) for name in sorted(result)}\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = follow(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `follow` in `rules.py`. Compare FOLLOW(E) and FOLLOW(B) in the kit grammar. Find a production explaining why an opening parenthesis can immediately follow a base.",
+  "cases": [
+    [
+      "[\"S\",[[\"S\",[\"D\",\"G\"]],[\"G\",[\"z\"]],[\"D\",[\"y\"]]],[],{\"D\":[\"y\"],\"G\":[\"z\"],\"S\":[\"y\"]}]",
+      "{\"D\":[\"z\"],\"G\":[\"$\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"G\",[\"q\"]],[\"D\",[]],[\"S\",[\"D\",\"G\"]],[\"D\",[\"m\"]]],[\"D\"],{\"D\":[\"m\"],\"G\":[\"q\"],\"S\":[\"m\",\"q\"]}]",
+      "{\"D\":[\"q\"],\"G\":[\"$\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"C\",[]],[\"S\",[\"G\",\"C\"]],[\"C\",[\"z\"]],[\"G\",[\"a\"]]],[\"C\"],{\"C\":[\"z\"],\"G\":[\"a\"],\"S\":[\"a\"]}]",
+      "{\"C\":[\"$\"],\"G\":[\"$\",\"z\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"E\",[]],[\"D\",[\"q\"]],[\"E\",[\"p\"]],[\"S\",[\"E\",\"D\"]],[\"D\",[]]],[\"D\",\"E\",\"S\"],{\"D\":[\"q\"],\"E\":[\"p\"],\"S\":[\"p\",\"q\"]}]",
+      "{\"D\":[\"$\"],\"E\":[\"$\",\"q\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"E\",[\"B\"]],[\"B\",[\"E\"]],[\"A\",[\"m\"]],[\"E\",[\"p\"]],[\"S\",[\"B\",\"A\"]]],[],{\"A\":[\"m\"],\"B\":[\"p\"],\"E\":[\"p\"],\"S\":[\"p\"]}]",
+      "{\"A\":[\"$\"],\"B\":[\"m\"],\"E\":[\"m\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"A\",[\"G\"]],[\"E\",[\"x\"]],[\"G\",[]],[\"S\",[\"G\",\"E\"]],[\"G\",[\"A\"]],[\"A\",[\"q\"]]],[\"A\",\"G\"],{\"A\":[\"q\"],\"E\":[\"x\"],\"G\":[\"q\"],\"S\":[\"q\",\"x\"]}]",
+      "{\"A\":[\"x\"],\"E\":[\"$\"],\"G\":[\"x\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"D\",[\"b\"]],[\"G\",[\"D\"]],[\"S\",[\"G\",\"E\"]],[\"D\",[\"G\"]],[\"E\",[\"p\"]],[\"E\",[]]],[\"E\"],{\"D\":[\"b\"],\"E\":[\"p\"],\"G\":[\"b\"],\"S\":[\"b\"]}]",
+      "{\"D\":[\"$\",\"p\"],\"E\":[\"$\"],\"G\":[\"$\",\"p\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"G\",[\"z\",\"G\"]],[\"S\",[\"A\",\"G\"]],[\"G\",[\"m\"]],[\"A\",[\"p\"]]],[],{\"A\":[\"p\"],\"G\":[\"m\",\"z\"],\"S\":[\"p\"]}]",
+      "{\"A\":[\"m\",\"z\"],\"G\":[\"$\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"G\",[\"z\"]],[\"S\",[\"G\",\"A\"]],[\"A\",[\"q\"]],[\"G\",[]],[\"A\",[\"m\",\"A\"]]],[\"G\"],{\"A\":[\"m\",\"q\"],\"G\":[\"z\"],\"S\":[\"m\",\"q\",\"z\"]}]",
+      "{\"A\":[\"$\"],\"G\":[\"m\",\"q\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"G\",[]],[\"G\",[\"y\",\"G\"]],[\"G\",[\"p\"]],[\"S\",[\"D\",\"G\"]],[\"D\",[\"a\"]]],[\"G\"],{\"D\":[\"a\"],\"G\":[\"p\",\"y\"],\"S\":[\"a\"]}]",
+      "{\"D\":[\"$\",\"p\",\"y\"],\"G\":[\"$\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"S\",[[\"G\",[\"q\",\"G\"]],[\"S\",[\"D\",\"G\"]],[\"G\",[\"y\"]],[\"D\",[]],[\"G\",[]],[\"D\",[\"z\"]]],[\"D\",\"G\",\"S\"],{\"D\":[\"z\"],\"G\":[\"q\",\"y\"],\"S\":[\"q\",\"y\",\"z\"]}]",
+      "{\"D\":[\"$\",\"q\",\"y\"],\"G\":[\"$\"],\"S\":[\"$\"]}"
+    ],
+    [
+      "[\"A\",[[\"A\",[\"A\"]],[\"B\",[\"C\"]],[\"C\",[\"B\"]]],[],{\"A\":[],\"B\":[],\"C\":[]}]",
+      "{\"A\":[\"$\"],\"B\":[],\"C\":[]}"
+    ],
+    [
+      "[\"S\",[[\"S\",[\"A\",\"A\"]],[\"A\",[\"x\"]]],[],{\"A\":[\"x\"],\"S\":[\"x\"]}]",
+      "{\"A\":[\"$\",\"x\"],\"S\":[\"$\"]}"
+    ]
+  ]
+}

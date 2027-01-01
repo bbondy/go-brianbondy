@@ -1,0 +1,86 @@
+{
+  "unit": 5,
+  "title": "Resume at the right instruction",
+  "goal": "Save a retry point for a blocked call and advance only after success.",
+  "sections": [
+    {
+      "title": "A result can arrive later",
+      "body": "A guest issues RECV at slot 4. No byte exists. Saving slot 5 would skip the read and let a later OUT print the previous byte. Harbor parks the guest with PC 4. When awakened it competes for the CPU and tries slot 4 again. Every attempt costs a tick, even when blocked."
+    },
+    {
+      "title": "One atomic transition",
+      "body": "A service updates the buffer and wait lists together in one tick. No other process runs partway through. Either the transfer succeeds and at most one peer wakes, or the requesting PID joins its own wait queue. This avoids a gap between observing an empty buffer and becoming visible as a waiter.",
+      "code": "position = 3\nfor accepted in [False, False, True]:\n    if accepted:\n        position += 1\n    print(position)",
+      "caption": "Two unsuccessful scans leave the ticket in place. The third scan moves on exactly once."
+    },
+    {
+      "title": "How a wake could be lost",
+      "body": "Imagine splitting a receive into two interruptible actions. First it checks that the pipe is empty. Before it joins the wait queue, a sender appends one byte and sees no waiter. Now the receiver joins the queue. It can sleep indefinitely beside the very byte it needs.\n\nIn Harbor, the check and the queue insertion complete in one uninterrupted service. A real implementation with parallel execution would need synchronization around the shared state. Try drawing both orderings and identify the exact moment when a runnable guest disappears."
+    }
+  ],
+  "task": "Reuse your earlier functions `channel`, `notify`. The kit calls them from the same module. For a standalone file include their definitions above this one.\n\nImplement `exchange`. Attempt one transfer with the current instruction slot pc. Success advances pc and calls notify. Blocking keeps pc and a, appends pid to readers for RECV or writers for SEND and wakes nobody.",
+  "input": "One JSON array `[pipe,readers,writers,pid,pc,a,op]`. The pipe contains 0 to 2 bytes, oldest first. Use SEND or RECV and a byte a. PIDs are 0 through 3. Queues have distinct entries and are disjoint. The caller is absent from the queues. PC is 0–31. Independent helper tests may supply any queue contents meeting these bounds.",
+  "output": "Print compact JSON. Return `[status,pc,a,pipe,readers,writers,wokenPID]`. Use −1 for no wake.",
+  "sample": {
+    "input": "[[],[1],[],0,6,82,\"RECV\"]",
+    "output": "[\"RECV\",6,82,[],[1,0],[],-1]",
+    "explanation": "PID 0 waits after PID 1. It still holds 82 and still needs to execute slot 6."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef exchange(pipe, readers, writers, pid, pc, a, op):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(exchange(*args), separators=(\",\", \":\")))",
+  "hint": "Pass the original pc to this helper. The CPU’s provisional next PC is one greater.",
+  "why": "Advancing only after transfer ties one completed instruction to exactly one byte. A waiter cannot be lost because its PID is queued in the same transition that reports blocking.",
+  "solutions": [
+    {
+      "title": "Resume at the right instruction",
+      "note": "The reusable part begins at `def exchange`. The supporting functions above it are from earlier lessons.",
+      "code": "def channel(pipe, a, op):\n    if op == \"SEND\":\n        if len(pipe) == 2:\n            return [\"SEND\", pipe, a]\n        pipe.append(a)\n    else:\n        if not pipe:\n            return [\"RECV\", pipe, a]\n        a = pipe.pop(0)\n    return [\"RUN\", pipe, a]\n\n\ndef notify(readers, writers, op):\n    queue = readers if op == \"SEND\" else writers\n    woken = queue.pop(0) if queue else -1\n    return [woken, readers, writers]\n\n\ndef exchange(pipe, readers, writers, pid, pc, a, op):\n    status, pipe, a = channel(pipe, a, op)\n    woken = -1\n    if status == \"RUN\":\n        woken, readers, writers = notify(readers, writers, op)\n        pc += 1\n    elif op == \"SEND\":\n        writers.append(pid)\n    else:\n        readers.append(pid)\n    return [status, pc, a, pipe, readers, writers, woken]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(exchange(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Record a blocked receive. Send a byte from a peer, then replay the waiting receive at its saved PC. Verify exactly one PC increment.",
+  "cases": [
+    [
+      "[[7,9],[],[2],0,3,11,\"SEND\"]",
+      "[\"SEND\",3,11,[7,9],[],[2,0],-1]"
+    ],
+    [
+      "[[7,9],[],[3,1],0,3,11,\"RECV\"]",
+      "[\"RUN\",4,7,[9],[],[1],3]"
+    ],
+    [
+      "[[],[2,0],[],1,2,0,\"SEND\"]",
+      "[\"RUN\",3,0,[0],[0],[],2]"
+    ],
+    [
+      "[[0],[],[],1,31,9,\"RECV\"]",
+      "[\"RUN\",32,0,[],[],[],-1]"
+    ],
+    [
+      "[[28],[1],[],0,2,255,\"SEND\"]",
+      "[\"RUN\",3,255,[28,255],[],[],1]"
+    ],
+    [
+      "[[147],[1],[],0,12,0,\"SEND\"]",
+      "[\"RUN\",13,0,[147,0],[],[],1]"
+    ],
+    [
+      "[[],[0],[],1,14,1,\"RECV\"]",
+      "[\"RECV\",14,1,[],[0,1],[],-1]"
+    ],
+    [
+      "[[119],[],[1],0,18,255,\"RECV\"]",
+      "[\"RUN\",19,119,[],[],[],1]"
+    ],
+    [
+      "[[209,247],[],[0,3,1],2,17,255,\"RECV\"]",
+      "[\"RUN\",18,209,[247],[],[3,1],0]"
+    ],
+    [
+      "[[0,20],[3,0,2],[],1,4,0,\"SEND\"]",
+      "[\"SEND\",4,0,[0,20],[3,0,2],[1],-1]"
+    ],
+    [
+      "[[161,221],[],[1,0],2,20,255,\"SEND\"]",
+      "[\"SEND\",20,255,[161,221],[],[1,0,2],-1]"
+    ]
+  ]
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "title": "An unreasonably busy station",
+    "report": "A sensor uses −1 for a missing day. Report the mean of the observed counts as a decimal. There is at least one observation in each week.",
+    "broken": "weeks = [[2, 4, -1], [0, 6, -1]]\nfor week in weeks:\n    seen = [x for x in week if x and x != -1]\n    print(sum(seen) / len(seen))",
+    "actual": "3.0\n6.0",
+    "expected": "3.0\n3.0",
+    "investigate": "Print the retained readings for the second week. Which input values should change the denominator even though they do not change the sum?",
+    "diagnosis": "Python treats zero as false in a condition. The second week retained only 6. Testing the sentinel directly keeps the zero, giving two readings and a mean of 3.",
+    "fixed": "weeks = [[2, 4, -1], [0, 6, -1]]\nfor week in weeks:\n    seen = [x for x in week if x != -1]\n    print(sum(seen) / len(seen))",
+    "regression": "Set the weeks to `[[0,0,-1]]`. Two genuine zeros must produce `0.0`."
+  },
+  {
+    "title": "A moving gradient",
+    "report": "Two parameters p and q produce the sum p + q. Minimize half its square. Each update should subtract half the old sum from both parameters.",
+    "broken": "for p, q in [(2, -2), (4, 2)]:\n    p -= (p + q) / 2\n    q -= (p + q) / 2\n    print(p, q)",
+    "actual": "2.0 -2.0\n1.0 0.5",
+    "expected": "2.0 -2.0\n1.0 -1.0",
+    "investigate": "Print p + q immediately before each subtraction. In the second trial should both steps use the same sum? What should the new sum be?",
+    "diagnosis": "The second update sees p already reduced to 1, so q loses 1.5 instead of 3. Cache the step computed from the old pair. Subtracting it twice leaves the sum at zero.",
+    "fixed": "for p, q in [(2, -2), (4, 2)]:\n    step = (p + q) / 2\n    p -= step\n    q -= step\n    print(p, q)",
+    "regression": "Try `[(0,4)]`. Subtracting two from each gives `-2.0 2.0`."
+  },
+  {
+    "title": "A dispatcher’s report",
+    "report": "Each pair gives true positives and false positives. Print precision in percent rounded down to a whole number. Every trial made at least one dispatch.",
+    "broken": "for hits, false in [(5, 0), (3, 2)]:\n    rate = hits // (hits + false)\n    print(100 * rate)",
+    "actual": "100\n0",
+    "expected": "100\n60",
+    "investigate": "Inspect the intermediate rate for the second trial. What fraction of dispatched trucks were useful? Which operation first loses it?",
+    "diagnosis": "Integer division turns three fifths into zero. Scaling that zero cannot recover the missing fraction. Multiply the numerator by 100 before flooring the ratio.",
+    "fixed": "for hits, false in [(5, 0), (3, 2)]:\n    print((100 * hits) // (hits + false))",
+    "regression": "Try `[(1,3)]` and expect `25`."
+  },
+  {
+    "title": "A suspiciously neat split",
+    "report": "Two measurements belong to the same depot when their names match ignoring letter case. Report how many distinct validation depots have appeared in training.",
+    "broken": "train = [\"Pier\", \"Hill\", \"Hill\"]\nknown = {name.lower() for name in train}\nfor validation in [[\"pier\"], [\"Hill\", \"HILL\"]]:\n    print(len(known & set(validation)))",
+    "actual": "1\n0",
+    "expected": "1\n1",
+    "investigate": "Print the sets on both sides of the intersection. Would the result change if every spelling in validation used lower case?",
+    "diagnosis": "The training keys use one common spelling per depot. The validation keys still preserve case, so neither version matches `hill`. Normalize both sides before taking the intersection.",
+    "fixed": "train = [\"Pier\", \"Hill\", \"Hill\"]\nknown = {name.lower() for name in train}\nfor validation in [[\"pier\"], [\"Hill\", \"HILL\"]]:\n    print(len(known & {name.lower() for name in validation}))",
+    "regression": "Use `[[\"PIER\",\"pier\",\"HiLL\"]]`. This single trial must report 2 distinct depots."
+  },
+  {
+    "title": "A leaf full of bikes",
+    "report": "A two-branch rule routes counts below ten to the first list and other counts to the second. Report how many rows entered the second list.",
+    "broken": "for counts in [[10, 14], [4, 10, 12]]:\n    groups = [[]] * 2\n    for x in counts:\n        groups[int(x >= 10)].append(x)\n    print(len(groups[1]))",
+    "actual": "2\n3",
+    "expected": "2\n2",
+    "investigate": "Print both groups after inserting just 4. How many lists changed? Test `groups[0] is groups[1]`.",
+    "diagnosis": "Multiplication duplicated the reference to the same mutable list. One append appears through both names. Construct separate lists so each row goes to exactly one branch.",
+    "fixed": "for counts in [[10, 14], [4, 10, 12]]:\n    groups = [[], []]\n    for x in counts:\n        groups[int(x >= 10)].append(x)\n    print(len(groups[1]))",
+    "regression": "Use `[[0,9]]`. No reading reaches the second branch, so the report must be 0."
+  },
+  {
+    "title": "The western cluster vanishes",
+    "report": "Two fixed centres have coordinates −2 and 3. Assign a point to the closer centre on the number line. Choose the first on ties.",
+    "broken": "centres = [-2, 3]\nfor x in [4, -1]:\n    costs = [abs(x) - abs(c) for c in centres]\n    print(costs.index(min(costs)))",
+    "actual": "1\n1",
+    "expected": "1\n0",
+    "investigate": "Print both costs for the negative query. Can a distance be negative? Draw the query and both centres on a number line.",
+    "diagnosis": "The subtraction compares magnitudes measured from the origin. At −1 it gives −1 and −2, so the eastern centre wins. Take the magnitude of the whole signed gap to get 1 and 4.",
+    "fixed": "centres = [-2, 3]\nfor x in [4, -1]:\n    costs = [abs(x - c) for c in centres]\n    print(costs.index(min(costs)))",
+    "regression": "Change the queries to `[-2,3]`. Each point should select its own centre, printing 0 then 1."
+  },
+  {
+    "title": "An activation that never shuts off",
+    "report": "A unit adds its bias to its input, then clips negative results to zero. Its bias is three in both trials.",
+    "broken": "bias = 3\nfor x in [2, -5]:\n    print(max(0, x) + bias)",
+    "actual": "5\n3",
+    "expected": "5\n0",
+    "investigate": "Try x = −5. Write down the raw sum that should reach the hinge. What value is the program actually clipping?",
+    "diagnosis": "The bias moved outside the activation. Clipping −5 first erases the evidence needed to cancel the positive bias. Form the complete preactivation −2 and only then apply the hinge.",
+    "fixed": "bias = 3\nfor x in [2, -5]:\n    print(max(0, x + bias))",
+    "regression": "Try `[-3,-1]`. The first sits at the hinge and the next passes through. Expect 0 then 2."
+  },
+  {
+    "title": "A strange citywide error",
+    "report": "Each trial contains two pairs of day count and total absolute error. Print the citywide mean absolute error per day. All groups have observations.",
+    "broken": "trials = [[(2, 2), (2, 6)], [(3, 3), (1, 5)]]\nfor groups in trials:\n    print(sum(error / n for n, error in groups) / 2)",
+    "actual": "2.0\n3.0",
+    "expected": "2.0\n2.0",
+    "investigate": "Expand the second trial into four daily misses, using 1 for each day in the larger group. How often should the one-day group count?",
+    "diagnosis": "The program gives both groups half the influence. In the second trial one day should contribute only a quarter. Add the errors to get eight, then divide by all four days.",
+    "fixed": "trials = [[(2, 2), (2, 6)], [(3, 3), (1, 5)]]\nfor groups in trials:\n    print(sum(error for n, error in groups) / sum(n for n, error in groups))",
+    "regression": "Try `[[(1,0),(4,10)]]`. Ten total misses over five days give `2.0`."
+  }
+]

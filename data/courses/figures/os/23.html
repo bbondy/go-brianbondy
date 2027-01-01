@@ -1,0 +1,41 @@
+<figure class="concept-figure" data-lesson="23">
+  <h3>A wake gives the reader another try</h3>
+  <svg viewBox="0 0 440 225" role="img" aria-label="P2 attempts RECV at slot 4. With the pipe empty the attempt blocks. A send wakes P2 at slot 4. After a successful retry P2 holds 61 and resumes at slot 5.">
+    <text x="88" y="24.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Event</text>
+    <text x="228" y="24.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">P2 state</text>
+    <text x="318" y="24.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">PC</text>
+    <text x="392" y="24.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Byte</text>
+    <text x="88" y="64.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Before RECV</text>
+    <rect x="185.5" y="41" width="85" height="36" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="228" y="64.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">RUN</text>
+    <rect x="288.5" y="41" width="59" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="318" y="64.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">4</text>
+    <rect x="362.5" y="41" width="59" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="392" y="64.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">0</text>
+    <text x="88" y="109.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Pipe empty</text>
+    <rect x="185.5" y="86" width="85" height="36" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="228" y="109.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">RECV</text>
+    <rect x="288.5" y="86" width="59" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="318" y="109.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">4</text>
+    <rect x="362.5" y="86" width="59" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="392" y="109.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">0</text>
+    <text x="88" y="154.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Peer sends 61</text>
+    <rect x="185.5" y="131" width="85" height="36" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="228" y="154.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">RUN</text>
+    <rect x="288.5" y="131" width="59" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="318" y="154.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">4</text>
+    <rect x="362.5" y="131" width="59" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="392" y="154.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">0</text>
+    <text x="88" y="199.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">P2 retries</text>
+    <rect x="185.5" y="176" width="85" height="36" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="228" y="199.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">RUN</text>
+    <rect x="288.5" y="176" width="59" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="318" y="199.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">5</text>
+    <rect x="362.5" y="176" width="59" height="36" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="392" y="199.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">61</text>
+  </svg>
+  <figcaption>The reader stays at the receive slot while blocked and when awakened. Only a successful retry changes its register and advances PC.</figcaption>
+  <details><summary>What if a third guest takes the byte before P2 runs?</summary>
+    <p>P2 sees an empty pipe again and blocks at slot 4 with its old byte. A wake grants no exclusive claim.</p>
+  </details>
+</figure>

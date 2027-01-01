@@ -1,0 +1,34 @@
+<figure class="concept-figure" data-lesson="18">
+  <h3>Two calls leave two return addresses</h3>
+  <svg viewBox="0 0 440 230" role="img" aria-label="A call at PC 8 saves 10. A nested call at PC 32 saves 34. Two returns resume first at 34 and then at 10.">
+    <text x="62" y="27.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-a)">CALL</text>
+    <text x="62" y="53.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">PC 8</text>
+    <path d="M18 77 V169 H106 V77" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <rect x="24" y="127" width="76" height="34" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="62" y="150.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">10</text>
+    <text x="62" y="201.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Depth 1</text>
+    <text x="167" y="27.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-a)">CALL</text>
+    <text x="167" y="53.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">PC 32</text>
+    <path d="M123 77 V169 H211 V77" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <rect x="129" y="127" width="76" height="34" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="167" y="150.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">10</text>
+    <rect x="129" y="84" width="76" height="34" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="167" y="107.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">34</text>
+    <text x="167" y="201.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Depth 2</text>
+    <text x="272" y="27.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-c)">RET</text>
+    <text x="272" y="53.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">To 34</text>
+    <path d="M228 77 V169 H316 V77" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <rect x="234" y="127" width="76" height="34" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="272" y="150.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">10</text>
+    <text x="272" y="201.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Depth 1</text>
+    <text x="377" y="27.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-c)">RET</text>
+    <text x="377" y="53.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">To 10</text>
+    <path d="M333 77 V169 H421 V77" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="377" y="148.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">empty</text>
+    <text x="377" y="201.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Depth 0</text>
+  </svg>
+  <figcaption>Each column shows the stack after the named instruction. Addresses are decimal. A CALL saves the PC after its two-byte fetch. The newest saved address leaves first.</figcaption>
+  <details><summary>What does one more RET at PC 40 do?</summary>
+    <p>The stack is empty. The fetch advances PC to 42, then RET faults without changing the depth.</p>
+  </details>
+</figure>

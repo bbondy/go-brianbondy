@@ -1,0 +1,138 @@
+{
+  "unit": 1,
+  "title": "Give names a spelling rule",
+  "goal": "Recognize identifiers with different rules for their first and later characters.",
+  "sections": [
+    {
+      "title": "Design the boundary",
+      "body": "A variable name lets a program connect a use with its definition. Before assigning any meaning, agree on the strings that can be names. Allowing digits everywhere makes `17` both a possible integer and a possible identifier. Sprig reserves the first position for a lowercase letter. A following digit can distinguish `seat2` from `seat3`.\n\nA state machine makes the rule precise. Begin in a state that still needs a letter. Reading one moves to an accepting state where more permitted characters loop. Every forbidden transition enters a dead state. A later legal letter cannot rescue that spelling."
+    },
+    {
+      "title": "Test every character",
+      "body": "A predicate answers a yes or no question. Python’s `all` stops at the first false result. On an empty sequence it returns true, because it found no counterexample. Check the required length separately. In ASCII the ranges of letters and digits are contiguous.",
+      "code": "for tag in [\"\", \"AC\", \"A1\"]:\n    print(tag, all(\"A\" <= c <= \"Z\" for c in tag))",
+      "caption": "The first two tests pass. Requiring at least one capital would rule out the empty tag as well."
+    },
+    {
+      "title": "Do all the prefixes have to be names?",
+      "body": "Try a different design for labels on train tickets. Each label begins with two lowercase letters and must end with at least one digit. The prefix `ab` is still useful while reading `ab17`. Rejecting it too early would make the complete label impossible. A scanner needs to distinguish a valid stopping point from a prefix that could still succeed.\n\nThe table shows a machine with finitely many states. A cell tells you which state to enter after reading one character. The dead state cannot lead back to acceptance. The table is also a precise definition of the language, independent of Python.",
+      "caption": "Where does `k9r` fail? After k the machine requires another letter. The 9 enters the dead state and the r cannot repair the earlier failure. In contrast, `kr` could still be finished by adding a digit.",
+      "table": [
+        [
+          "State",
+          "Lowercase letter",
+          "Digit",
+          "Can stop?"
+        ],
+        [
+          "Start",
+          "One",
+          "Dead",
+          "No"
+        ],
+        [
+          "One",
+          "Two",
+          "Dead",
+          "No"
+        ],
+        [
+          "Two",
+          "Dead",
+          "Digits",
+          "No"
+        ],
+        [
+          "Digits",
+          "Dead",
+          "Digits",
+          "Yes"
+        ],
+        [
+          "Dead",
+          "Dead",
+          "Dead",
+          "No"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `identifier`. Check only the spelling of a Sprig name. The first character must be a lowercase ASCII letter. Every later character must be a lowercase letter, decimal digit or underscore. Reserved words pass this spelling test.",
+  "input": "One JSON array `[word]`. A printable ASCII string of length 0–80.",
+  "output": "Print true for a legal spelling and false otherwise. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"y_9\"]",
+    "output": "true",
+    "explanation": "The opening y is a letter. The underscore and digit both occur after the first position."
+  },
+  "starter": "def identifier(word):\n    raise NotImplementedError(\"Install identifier from lesson 2.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = identifier(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Which test protects access to the first character?",
+  "why": "The first guard establishes the required prefix. A scan then rejects exactly the strings with an illegal character. On ASCII input Python’s lowercase test on a single character recognizes lowercase letters.",
+  "solutions": [
+    {
+      "title": "Check an initial letter and a suffix",
+      "code": "def identifier(word):\n    return bool(word) and word[0].islower() and all(\n        ch.islower() or ch.isdigit() or ch == \"_\" for ch in word\n    )\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = identifier(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "The short-circuit guard handles empty input before indexing. The generator lets all stop at the first illegal character."
+    },
+    {
+      "title": "Describe the name with a regular expression",
+      "note": "A character class specifies one allowed character. The star permits any number of repetitions, including zero. `fullmatch` requires the entire input to match. A prefix-only match could accidentally accept a name followed by a forbidden punctuation mark.",
+      "code": "def identifier(word):\n    import re\n\n    return re.fullmatch(r\"[a-z][a-z0-9_]*\", word) is not None\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = identifier(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `identifier` in `rules.py`. Test `in`, `in2` and `2in`. Predict which need extra classification even after the spelling test.",
+  "cases": [
+    [
+      "[\"\"]",
+      "false"
+    ],
+    [
+      "[\"3a\"]",
+      "false"
+    ],
+    [
+      "[\"_p\"]",
+      "false"
+    ],
+    [
+      "[\"pmA\"]",
+      "false"
+    ],
+    [
+      "[\"q!\"]",
+      "false"
+    ],
+    [
+      "[\"in\"]",
+      "true"
+    ],
+    [
+      "[\"xxxxxxxxxxxxxxxxxxxxx\"]",
+      "true"
+    ],
+    [
+      "[\"p_7\"]",
+      "true"
+    ],
+    [
+      "[\"_z\"]",
+      "false"
+    ],
+    [
+      "[\"zmA\"]",
+      "false"
+    ],
+    [
+      "[\"pppppppppppppppppppppppp\"]",
+      "true"
+    ],
+    [
+      "[\"q_1_\"]",
+      "true"
+    ],
+    [
+      "[\"3\"]",
+      "false"
+    ]
+  ]
+}

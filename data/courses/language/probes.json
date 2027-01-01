@@ -1,0 +1,374 @@
+[
+  {
+    "title": "A name at the gate",
+    "contract": "Given one nonempty ASCII word made of letters, digits and underscores, print 1 when it begins with a lowercase letter and all later characters are lowercase letters, digits or underscores. Otherwise print 0.",
+    "faults": [
+      "Rejects digits anywhere.",
+      "Forbids underscores everywhere.",
+      "Allows an uppercase first letter."
+    ],
+    "tests": [
+      [
+        "key",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "k4",
+        "1",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "a_b",
+        "1",
+        "1",
+        "0",
+        "1"
+      ],
+      [
+        "k7_m",
+        "1",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "View",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "7u",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "_a",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "hint": "Combine two legal features and then break the opening rule.",
+    "explanation": "`k7_m` is legal and combines both features the strict scanners reject. `View` exposes the permissive opening test. That last fault needs an invalid name, while the first two need a valid one, so two tests are necessary."
+  },
+  {
+    "title": "The optional markers",
+    "contract": "A sentence is an optional a, then one b, then an optional c. Given a nonempty word over a, b and c, print 1 for a sentence and 0 otherwise.",
+    "faults": [
+      "Requires the opening a.",
+      "Requires the closing c.",
+      "Also accepts zero b tokens in the middle."
+    ],
+    "tests": [
+      [
+        "abc",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "b",
+        "1",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "bc",
+        "1",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "ab",
+        "1",
+        "1",
+        "0",
+        "1"
+      ],
+      [
+        "ac",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "a",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "bb",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "hint": "Can both optional markers be absent at once?",
+    "explanation": "`b` exposes both implementations that require an optional marker. `ac` requires a b and catches the third bug. The permissive version needs a negative case, and both other bugs reject only positive cases."
+  },
+  {
+    "title": "Pick a nullable tail",
+    "contract": "A table has rows A and B and columns x, y and $. Print 1 for an occupied cell. A has entries at x and $, B has one at y. Input concatenates the row and column.",
+    "faults": [
+      "Loses the end-marker entry.",
+      "Accidentally uses only x for A, and puts $ in B as well as y.",
+      "Copies the x entry of A into B too."
+    ],
+    "tests": [
+      [
+        "Ax",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "Ay",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "A$",
+        "1",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "Bx",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "By",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "B$",
+        "0",
+        "0",
+        "1",
+        "0"
+      ]
+    ],
+    "hint": "Look for a missing valid cell, then a spurious cell in the other row.",
+    "explanation": "`A$` is missing in both end-marker failures. `Bx` detects only the copied entry. No other test reveals the third failure, whose only wrong cell is Bx."
+  },
+  {
+    "title": "A mixed expression",
+    "contract": "Input is three decimal digits a, b, c without spaces. Print the integer a − b × c, with multiplication first.",
+    "faults": [
+      "Groups as (a − b) × c.",
+      "Adds the product to a.",
+      "Treats a final zero multiplier as one."
+    ],
+    "tests": [
+      [
+        "000",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "134",
+        "-11",
+        "-8",
+        "13",
+        "-11"
+      ],
+      [
+        "120",
+        "1",
+        "0",
+        "1",
+        "-1"
+      ],
+      [
+        "200",
+        "2",
+        "0",
+        "2",
+        "2"
+      ],
+      [
+        "011",
+        "-1",
+        "-1",
+        "1",
+        "-1"
+      ],
+      [
+        "321",
+        "1",
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "010",
+        "0",
+        "0",
+        "0",
+        "-1"
+      ]
+    ],
+    "hint": "With zero as the multiplier, what happens to the sign of the product?",
+    "explanation": "`134` gives −11 and catches both the grouping and sign mistakes. `010` catches replacing a zero multiplier with one. The sign bug needs a nonzero product, so it cannot share a single witness with the last bug."
+  },
+  {
+    "title": "Choose a branch",
+    "contract": "Input is three digits, each 0 or 1, in test, yes, no order. Print yes when test is 1 and no when test is 0. Both alternatives are ordinary numeric values.",
+    "faults": [
+      "Always takes yes.",
+      "Always takes no.",
+      "Swaps the two arms."
+    ],
+    "tests": [
+      [
+        "000",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "001",
+        "1",
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "010",
+        "0",
+        "1",
+        "0",
+        "1"
+      ],
+      [
+        "011",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "100",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "101",
+        "0",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "110",
+        "1",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "111",
+        "1",
+        "1",
+        "1",
+        "1"
+      ]
+    ],
+    "hint": "Keep the two arms different while changing the test.",
+    "explanation": "`001` selects one, exposing always-yes and swapped. `101` selects zero, exposing always-no and swapped. One constant chooser agrees with every individual run, so one test cannot be enough."
+  },
+  {
+    "title": "A shared step budget",
+    "contract": "Each two-digit input gives fuel followed by the number of single-unit visits requested. Print the number that actually run. Stop as soon as the budget is exhausted.",
+    "faults": [
+      "Interprets zero initial fuel as unlimited.",
+      "Runs all requested visits if initial fuel is positive.",
+      "Performs no visits when the request would exceed the budget."
+    ],
+    "tests": [
+      [
+        "00",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "05",
+        "0",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "31",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "33",
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "23",
+        "2",
+        "2",
+        "3",
+        "0"
+      ],
+      [
+        "47",
+        "4",
+        "4",
+        "7",
+        "0"
+      ],
+      [
+        "80",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "hint": "Try one empty budget and another that can cover only a prefix.",
+    "explanation": "`05` catches the unlimited interpretation. `23` allows exactly two visits. Doing all three or none exposes the remaining faults, which both require positive fuel to fail."
+  }
+]

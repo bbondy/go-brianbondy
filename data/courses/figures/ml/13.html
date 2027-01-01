@@ -1,0 +1,26 @@
+<figure class="concept-figure" data-lesson="13">
+  <h3>Read the matrix one direction at a time</h3>
+  <svg viewBox="0 0 440 220" role="img" aria-label="Of seven actual events the truck served five and missed two. On nine quiet days it made one unnecessary trip and stayed home eight times.">
+    <text x="260" y="21" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Decision</text>
+    <text x="190" y="50" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Send</text>
+    <text x="336" y="50" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Stay</text>
+    <text x="55" y="95" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Event</text>
+    <rect x="121" y="64" width="138" height="49" rx="5" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="190" y="94" font-size="19" font-weight="550" text-anchor="middle" fill="currentColor">TP   5</text>
+    <rect x="267" y="64" width="138" height="49" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="336" y="94" font-size="19" font-weight="550" text-anchor="middle" fill="currentColor">FN   2</text>
+    <text x="55" y="153" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Quiet</text>
+    <rect x="121" y="122" width="138" height="49" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="190" y="152" font-size="19" font-weight="550" text-anchor="middle" fill="currentColor">FP   1</text>
+    <rect x="267" y="122" width="138" height="49" rx="5" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="336" y="152" font-size="19" font-weight="550" text-anchor="middle" fill="currentColor">TN   8</text>
+    <text x="190" y="204" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-a)">6 trips</text>
+    <text x="43" y="204" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">16 days</text>
+    <path d="M190 175 L190 185" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <text x="336" y="204" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">10 stays</text>
+  </svg>
+  <figcaption>Read the first row to count actual calls. Read the first column to count dispatches. Their intersection contains the five useful trips, which appear in both totals.</figcaption>
+  <details><summary>Of the six dispatches, how many were unnecessary?</summary>
+    <p>One. The false-positive cell sits at the intersection of a quiet day and a decision to send.</p>
+  </details>
+</figure>

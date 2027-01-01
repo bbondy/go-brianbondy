@@ -1,0 +1,104 @@
+{
+  "title": "Measure how well a question separates classes",
+  "goal": "Score a proposed decision-tree split by weighted Gini impurity.",
+  "unit": 5,
+  "sections": [
+    {
+      "title": "Ask one simple question",
+      "body": "At a busy depot a planner might ask whether the forecast temperature is at most five degrees. A decision tree sends each example down one branch of a yes or no question. To choose a question, measure how mixed the labels remain inside each child. A pure child contains one class and can make a confident training decision.\n\nDraw two labels independently with replacement from a child. The probability they differ is called Gini impurity. If the positive fraction is p, the two orders of disagreement have probabilities `p(1−p)` and `(1−p)p`. Together they give `2p(1−p)`."
+    },
+    {
+      "title": "Give each row equal influence",
+      "body": "A child with three positive and one negative label has impurity 3/8. A balanced child has the maximum binary impurity, one half. To grade a split, weight each child’s impurity by the fraction of training rows reaching it. An empty child contributes zero.\n\nCompare this with the parent impurity. Parent minus weighted child impurity is called gain. A large gain indicates a useful training split, though its value on new days remains to be tested.",
+      "code": "from fractions import Fraction\nleft = Fraction(3, 8)\nright = Fraction(0)\nprint((4 * left + 2 * right) / 6)",
+      "caption": "Four mixed rows and two pure ones produce a weighted impurity of 1/4. An unweighted average would give the tiny pure child as much influence as the larger one."
+    },
+    {
+      "title": "Try to fool the split score with an ID",
+      "body": "A table has ten shipments, five delayed and five on time. The parent impurity is 0.5. The first candidate question separates a single delayed shipment by ID. That child is perfectly pure. The other nine shipments contain four late and five on-time examples. Their impurity is 40/81, and they must receive nine tenths of the weight.\n\nCompare a second split with two equal groups. One group contains four late shipments, the other one. Each has impurity 8/25. Their weighted impurity is also 8/25. Both children are mixed, yet this second split reduces uncertainty more.",
+      "table": [
+        [
+          "Question",
+          "Left late / size",
+          "Right late / size",
+          "Weighted Gini"
+        ],
+        [
+          "Isolate the ID",
+          "1 / 1",
+          "4 / 9",
+          "4/9 ≈ 0.444"
+        ],
+        [
+          "Split by shift",
+          "4 / 5",
+          "1 / 5",
+          "8/25 = 0.32"
+        ]
+      ],
+      "caption": "Ignoring child sizes gives the ID question an apparent score near 0.247, enough to select the wrong question. A minimum leaf-size constraint can also prevent extremely small groups."
+    }
+  ],
+  "task": "Send rows with x ≤ cut left and the rest right. Compute mean child Gini impurity weighted by row count. An empty child contributes zero.",
+  "input": "One JSON array `[rows, cut]`. 1–30 `[x,label]` rows. Integers x and cut are in −5…5, and labels are binary.",
+  "output": "Print the weighted impurity multiplied by 1000 rounded to the nearest integer, ties higher. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[0,0],[1,1],[2,1],[3,1]],1]",
+    "output": "250",
+    "explanation": "The left child is balanced, the right pure. Each holds half the rows. The weighted impurity is 0.25."
+  },
+  "hint": "Count zeros and ones in each child. Skip an empty group before division.",
+  "why": "For a group of size s with a positives and b negatives, the impurity times size is 2ab/s. Dividing the summed contributions by the parent size completes the weighting.",
+  "starter": "import math\nfrom fractions import Fraction\n\n\ndef impurity(rows, cut):\n    # Score a proposed decision-tree split by weighted Gini impurity.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = impurity(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Count unordered classes",
+      "note": "Rational contributions let a final rounding step handle all children together.",
+      "code": "import math\nfrom fractions import Fraction\n\n\ndef impurity(rows, cut):\n    total = Fraction(0)\n    for left in (True, False):\n        labels = [y for x, y in rows if (x <= cut) == left]\n        if labels:\n            ones = sum(labels)\n            total += Fraction(2 * ones * (len(labels) - ones), len(labels))\n    return math.floor(1000 * total / len(rows) + Fraction(1, 2))\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = impurity(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Simulate every ordered pair",
+      "note": "A direct reading of the probability experiment gives a useful slow check. Each label in a child can pair with every label in the same child, including itself. Divide disagreeing ordered pairs by all possible pairs in that child, then weight by the chance of entering the child. At most n² comparisons are needed.",
+      "code": "def impurity(rows, cut):\n    import math\n    from fractions import Fraction\n\n    value = Fraction(0)\n    for side in [False, True]:\n        child = [y for x, y in rows if (x > cut) == side]\n        size = len(child)\n        if size:\n            mismatches = sum(first != second for first in child for second in child)\n            chance = Fraction(mismatches, size * size)\n            value += Fraction(size, len(rows)) * chance\n    return math.floor(1000 * value + Fraction(1, 2))\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = impurity(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `impurity` in `rules.py`. Compare cuts on either side of a repeated coordinate. Verify that every copy follows the same branch.",
+  "cases": [
+    [
+      "[[[2,0],[2,1]],2]",
+      "500"
+    ],
+    [
+      "[[[-1,0],[2,1]],0]",
+      "0"
+    ],
+    [
+      "[[[0,1]],-5]",
+      "0"
+    ],
+    [
+      "[[[0,1],[1,0],[1,1]],0]",
+      "333"
+    ],
+    [
+      "[[[-3,1],[-3,1],[4,0],[3,1],[4,0],[2,1],[2,1],[1,0]],5]",
+      "469"
+    ],
+    [
+      "[[[3,1],[-3,1],[0,0],[4,0],[0,0],[-1,1],[3,1]],2]",
+      "476"
+    ],
+    [
+      "[[[0,0],[-5,0],[0,0],[-3,1],[-3,0],[-3,1],[3,1],[2,1]],2]",
+      "429"
+    ],
+    [
+      "[[[-5,0],[0,1],[2,1],[-1,0],[-4,1],[-4,1],[3,1]],1]",
+      "343"
+    ],
+    [
+      "[[[0,1],[-4,1]],4]",
+      "0"
+    ]
+  ]
+}

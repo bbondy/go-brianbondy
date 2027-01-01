@@ -1,0 +1,27 @@
+<figure class="concept-figure" data-lesson="24">
+  <h3>A place to keep the caller’s return address</h3>
+  <svg viewBox="0 0 440 252" role="img" aria-label="A sixteen-byte frame begins at 4080. Offset 12 stores the saved ra in bytes 4092 through 4095. Offset 8 holds the incoming s0.">
+    <text x="220" y="25.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-line)">Before allocation · sp = 4096</text>
+    <text x="73" y="64.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">4092–4095</text>
+    <rect x="147.5" y="41" width="153" height="36" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="224" y="64.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Saved ra</text>
+    <text x="368" y="64.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">12(sp)</text>
+    <text x="73" y="107.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">4088–4091</text>
+    <rect x="147.5" y="84" width="153" height="36" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="224" y="107.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Saved s0</text>
+    <text x="368" y="107.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">8(sp)</text>
+    <text x="73" y="150.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">4084–4087</text>
+    <rect x="147.5" y="127" width="153" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="224" y="150.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Spare word</text>
+    <text x="368" y="150.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">4(sp)</text>
+    <text x="73" y="193.44" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">4080–4083</text>
+    <rect x="147.5" y="170" width="153" height="36" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="224" y="193.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Spare word</text>
+    <text x="368" y="193.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">0(sp)</text>
+    <text x="220" y="236.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-a)">After allocation · sp = 4080</text>
+  </svg>
+  <figcaption>Reserve the entire frame before storing the old return address. A nested call may overwrite ra. Restore its incoming value from the saved word before releasing the frame.</figcaption>
+  <details><summary>Where would a second sixteen-byte frame start during a nested call?</summary>
+    <p>Subtract another sixteen from 4080. The inner frame begins at 4064 and ends at byte 4079, just below the outer frame.</p>
+  </details>
+</figure>

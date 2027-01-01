@@ -1,0 +1,122 @@
+{
+  "unit": 3,
+  "title": "Recognize a whole sentence",
+  "goal": "Accept exactly a complete parse and report the first unexpected token.",
+  "sections": [
+    {
+      "title": "Why a prefix is insufficient",
+      "body": "A recognizer answers whether an input belongs to the grammar. A parser may additionally build a representation. For a grammar of balanced wrappers with a required center, reading the center can finish the inner sentence. Pending closing tokens remain. Conversely a valid sentence followed by an extra token must fail at that token.\n\nUse a sentinel `$` just beyond the last token. At that position a missing closing token is an error at the input length. An empty production selected by $ can still complete a sentence. Always consult the table before rejecting a nonterminal at end of input."
+    },
+    {
+      "title": "Avoid endless expansion",
+      "body": "A top-down parser trying E → E plus n can call itself again at the same position before reading anything. This is left recursion. A common repair uses E → n T with T → plus n T or ε. The recursive alternative now consumes a plus before reaching T again. You will restore left grouping later.",
+      "code": "tokens = [\"ink\", \"ink\", \"end\"]\ni = 0\nwhile i < len(tokens) and tokens[i] == \"ink\":\n    i += 1\nprint(i, tokens[i:])",
+      "caption": "Two recognized tokens leave a third token unconsumed. A complete-input check must explain what may follow."
+    },
+    {
+      "title": "Recognition and diagnostics use the same evidence",
+      "body": "A first-error index is useful to a checker. A person editing source also needs to know what could legally appear there. When a terminal on top disagrees with lookahead, there is exactly one expected kind. When a nonterminal has no entry, inspect the populated columns of its row. Those columns form a local list of possibilities.\n\nImagine parsing `item , , item` with a grammar that demands an item after each comma. The second comma is the first point of failure, but it may be the preceding comma that the author added accidentally. A reliable diagnostic distinguishes what the parser observed from a guess about the intended repair.",
+      "caption": "Deleting either comma produces the same token sequence. Inserting an item between them is also legal. A precise error location alone cannot select among those repairs.",
+      "table": [
+        [
+          "Next obligation",
+          "Observed token",
+          "What the parser can report"
+        ],
+        [
+          "Terminal close",
+          "end of input",
+          "Expected close"
+        ],
+        [
+          "Phrase Item",
+          "comma",
+          "Expected name or number"
+        ],
+        [
+          "Finished start",
+          "name",
+          "Unexpected trailing input"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `recognize`. Recognize an entire token stream using a predictive table. Begin with one nonterminal. Match terminals, expand nonterminals, and reject a missing cell, mismatch or leftover input at the current zero-based token index. Look ahead with $ at end.",
+  "input": "One JSON array `[start,tokens,table]`. Nonterminals are single uppercase ASCII letters. Terminals are nonempty lowercase ASCII words or one of + - * < = ( ). The marker $ denotes end. Table has up to 40 [nonterminal,lookahead,right] rows with distinct keys. A lookahead is a terminal or $. Each right side has 0–8 symbols excluding $. Start is a nonterminal. There are up to 60 input terminals excluding $. The selected run terminates within 500 actions.",
+  "output": "Print −1 on acceptance or the first error index, using the input length at unexpected end. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"S\",[\"m\",\"m\",\"m\",\"m\",\"a\",\"q\",\"q\",\"q\"],[[\"S\",\"m\",[\"m\",\"S\",\"q\"]],[\"S\",\"a\",[\"a\"]],[\"A\",\"$\",[]]]]",
+    "output": "8",
+    "explanation": "Four opening m tokens require four closing q tokens around a. Only three are present. The cursor reaches index eight while waiting for the last q."
+  },
+  "starter": "def recognize(start, tokens, table):\n    raise NotImplementedError(\"Install recognize from lesson 15.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = recognize(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Index the table by a pair. Keep the cursor unchanged for every expansion.",
+  "why": "The scanned prefix plus the pending symbols in processing order remains a sentential form. A terminal mismatch or missing cell leaves no valid action. Acceptance requires both the pending work and remaining input to be empty.",
+  "solutions": [
+    {
+      "title": "Index the prediction table",
+      "code": "def recognize(start, tokens, table):\n    entries = {(a, t): rhs for a, t, rhs in table}\n    stack = [start]\n    index = 0\n    stream = tokens + [\"$\"]\n    while stack:\n        symbol = stack.pop()\n        if symbol.isupper():\n            rhs = entries.get((symbol, stream[index]))\n            if rhs is None:\n                return index\n            stack.extend(reversed(rhs))\n        elif symbol == stream[index]:\n            index += 1\n        else:\n            return index\n    return -1 if index == len(tokens) else index\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = recognize(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "A dictionary turns a pair into a direct lookup. With bounded rule length, running time after setup is proportional to the number of parser actions."
+    },
+    {
+      "title": "Descend through a table of productions",
+      "note": "Each call takes responsibility for one symbol and returns after its whole subtree has matched. The recursion depth follows nesting and is safe for the bounded exercises. The explicit stack version is preferable when the host language has a small recursion limit.",
+      "code": "def recognize(start, tokens, table):\n    choices = {(name, look): body for name, look, body in table}\n    cursor = 0\n\n    def match(symbol):\n        nonlocal cursor\n        look = tokens[cursor] if cursor < len(tokens) else \"$\"\n        if not symbol.isupper():\n            if look != symbol:\n                return False\n            cursor += 1\n            return True\n        body = choices.get((symbol, look))\n        if body is None:\n            return False\n        for child in body:\n            if not match(child):\n                return False\n        return True\n\n    if match(start) and cursor == len(tokens):\n        return -1\n    return cursor\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = recognize(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `recognize` in `rules.py`. Run `sprig.py` on `let x = 3 in` and then `3 4`. Compare the cursor at premature end with the cursor on the extra token.",
+  "cases": [
+    [
+      "[\"S\",[\"y\",\"y\",\"y\",\"y\",\"p\",\"z\",\"z\",\"z\",\"z\"],[[\"S\",\"y\",[\"y\",\"S\",\"z\"]],[\"S\",\"p\",[\"p\"]],[\"A\",\"$\",[]]]]",
+      "-1"
+    ],
+    [
+      "[\"S\",[\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"y\",\"z\",\"z\",\"z\",\"z\",\"z\",\"z\",\"a\"],[[\"S\",\"a\",[\"a\",\"S\",\"z\"]],[\"S\",\"y\",[\"y\"]],[\"A\",\"$\",[]]]]",
+      "13"
+    ],
+    [
+      "[\"S\",[],[[\"S\",\"p\",[\"p\",\"S\",\"q\"]],[\"S\",\"y\",[\"y\"]],[\"A\",\"$\",[]]]]",
+      "0"
+    ],
+    [
+      "[\"S\",[\"a\"],[[\"S\",\"p\",[\"p\",\"S\",\"m\"]],[\"S\",\"a\",[\"a\"]],[\"A\",\"$\",[]]]]",
+      "-1"
+    ],
+    [
+      "[\"S\",[\"q\",\"q\",\"q\",\"q\",\"q\",\"q\",\"x\"],[[\"S\",\"q\",[\"q\",\"S\",\"x\"]],[\"S\",\"m\",[\"m\"]],[\"A\",\"$\",[]]]]",
+      "6"
+    ],
+    [
+      "[\"S\",[\"p\"],[[\"S\",\"b\",[\"b\",\"S\",\"p\"]],[\"S\",\"m\",[\"m\"]],[\"A\",\"$\",[]]]]",
+      "0"
+    ],
+    [
+      "[\"S\",[\"x\",\"x\",\"x\",\"x\",\"x\",\"p\",\"b\",\"b\",\"b\",\"b\",\"p\"],[[\"S\",\"x\",[\"x\",\"S\",\"b\"]],[\"S\",\"p\",[\"p\"]],[\"A\",\"$\",[]]]]",
+      "10"
+    ],
+    [
+      "[\"S\",[\"p\",\"z\",\"m\"],[[\"S\",\"p\",[\"p\",\"S\",\"m\"]],[\"S\",\"z\",[\"z\"]],[\"A\",\"$\",[]]]]",
+      "-1"
+    ],
+    [
+      "[\"S\",[\"z\",\"z\",\"z\",\"z\",\"z\",\"z\",\"m\",\"q\",\"q\",\"q\",\"q\",\"q\"],[[\"S\",\"z\",[\"z\",\"S\",\"q\"]],[\"S\",\"m\",[\"m\"]],[\"A\",\"$\",[]]]]",
+      "12"
+    ],
+    [
+      "[\"S\",[\"a\",\"a\",\"a\",\"a\",\"y\",\"p\",\"p\",\"p\",\"p\",\"a\"],[[\"S\",\"a\",[\"a\",\"S\",\"p\"]],[\"S\",\"y\",[\"y\"]],[\"A\",\"$\",[]]]]",
+      "9"
+    ],
+    [
+      "[\"S\",[],[[\"S\",\"z\",[\"z\",\"S\",\"y\"]],[\"S\",\"q\",[\"q\"]],[\"A\",\"$\",[]]]]",
+      "0"
+    ],
+    [
+      "[\"E\",[],[[\"E\",\"$\",[]]]]",
+      "-1"
+    ],
+    [
+      "[\"E\",[],[]]",
+      "0"
+    ]
+  ]
+}

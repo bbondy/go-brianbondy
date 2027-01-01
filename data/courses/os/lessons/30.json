@@ -1,0 +1,158 @@
+{
+  "unit": 6,
+  "title": "Commission the ferry terminal",
+  "goal": "Deliver a kernel report and test the complete machine under competing workloads.",
+  "sections": [
+    {
+      "title": "Define a useful interface",
+      "body": "The full snapshot is valuable while debugging, yet a terminal operator cares about simpler questions. Did the programs finish? Which guest printed each number? What remains in the files and pipe? How much memory is still free? Compose the simulator, stop rule, accounting summary and ownership audit to produce a stable report. A DONE run can contain failed processes. Read their individual states before declaring success."
+    },
+    {
+      "title": "Change the schedule and observe the result",
+      "body": "Begin with the gate and printer. Let the reader block before a ticket exists and verify the exact wake-up tick. Try the file race with one-tick and four-tick slices. A safe program has to coordinate the writers if it requires a fixed final byte.\n\nTake a snapshot on LIMIT or DEADLOCK without artificially closing guests. They can still own frames. Your audit should report OK on every reachable snapshot. If it fails, shorten the budget to find the first broken transition. That is a bug in the kernel.",
+      "code": "def total(report):\n    free, occupied = report\n    assert free + occupied == 4\n    return occupied\n\nprint(total([3, 1]))",
+      "caption": "A small invariant check catches inconsistent internal data before another layer presents it as a valid answer."
+    },
+    {
+      "title": "What would change on a physical board?",
+      "body": "Pick one assumption of this machine and remove it. For instance, allow a file write to finish several ticks after the request. The caller might need a new waiting state. A future device completion would need to wake it even if there are no timer sleepers. The original deadlock rule would then declare failure too early.\n\nList the functions that would have to change before touching code. Leave the checked machine intact and use a separate copy for extensions. A useful first experiment is a two-tick write delay with one reader and one writer. Decide exactly when another guest can observe the new byte."
+    }
+  ],
+  "task": "Implement `harbor` using `simulate`, `stop`, `summary` and `audit` in the kit. A standalone file needs those functions and the helpers they call.\n\nBoot the lesson 28 machine with all commands from the guide. Apply the stop rule at the stopping boundary. Use the accounting summary from lesson 29 and count free frames using the ownership audit from lesson 26. Preserve pending bytes and live allocations. Report the public fields below.",
+  "input": "One JSON array `[q,frames,limit,programs]`. Use 1–6 frames and 1–4 programs. Programs are lists of 0–32 pairs `[op,n]`. Use all commands in the guide. Operands are integers −300 to 300. SLEEP requires n from 1 through 8. Unused operands are ignored. BAD is an unknown instruction. Quantum q is 1–4. The tick limit is 1–80.",
+  "output": "Print compact JSON. Return `[reason,events,[idle,switches,rows],files,pipe,freeFrames]`. Events are `[tick,pid,a]` in order. Rows are `[state,attempts,first,last]` per PID. Unseen times are −1.",
+  "sample": {
+    "input": "[1,2,20,[[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",9],[\"SEND\",0],[\"EXIT\",0]]]]",
+    "output": "[\"DONE\",[[5,0,9]],[0,4,[[\"EXIT\",4,0,6],[\"EXIT\",3,1,4]]],[[],[],[]],[],2]",
+    "explanation": "The trace is 0, 1, 1, 0, 1, 0, 0. PID 0 waits, retries successfully at tick 3 and prints 9 at tick 5. Four boundaries switch directly between guests. Both guests exit and both frames are free."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef harbor(q, frames, limit, programs):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(harbor(*args), separators=(\",\", \":\")))",
+  "hint": "Unpack the snapshot once. Choose the reason from the final states and the trace length, even if the budget was reached exactly.",
+  "why": "All components observe the same boundary. The events already have chronological order, the trace partitions CPU time by owner and the audit counts only currently held frames. Re-running any guest while formatting would change those observations.",
+  "solutions": [
+    {
+      "title": "Commission the ferry terminal",
+      "note": "The reusable part begins at `def harbor`. The supporting functions above it are from earlier lessons.",
+      "code": "def fetch(code, pc):\n    if 0 <= pc < len(code):\n        return code[pc]\n    return [\"FAULT\", 0]\n\n\ndef arithmetic(a, op, n):\n    value = n if op == \"SET\" else a + n\n    return value % 256\n\n\ndef cpu(pc, a, instruction):\n    op, n = instruction\n    if op in (\"SET\", \"ADD\"):\n        return [pc + 1, arithmetic(a, op, n), \"RUN\", 0]\n    if op == \"JNZ\":\n        target = n if a else pc + 1\n        return [target, a, \"RUN\", 0]\n    return [pc + 1, a, op, n]\n\n\ndef console(t, pid, a, op):\n    if op == \"OUT\":\n        return [\"RUN\", [[t, pid, a]]]\n    if op == \"EXIT\":\n        return [\"EXIT\", []]\n    return [\"FAULT\", []]\n\n\ndef launch(entries):\n    contexts, ready = [], []\n    for pid, entry in enumerate(entries):\n        contexts.append([entry, 0])\n        if entry >= 0:\n            ready.append(pid)\n    return [contexts, ready]\n\n\ndef wake(now, ready, alarms):\n    for pid, due in enumerate(alarms):\n        if 0 <= due <= now:\n            ready.append(pid)\n            alarms[pid] = -1\n    return [ready, alarms]\n\n\ndef charge(q, left, ready, pid, action):\n    if action == \"RUN\" and left > 1:\n        return [[pid] + ready, left - 1]\n    if action in (\"RUN\", \"YIELD\"):\n        ready.append(pid)\n    return [ready, q]\n\n\ndef account(count, trace):\n    records = [[0, -1, -1] for _ in range(count)]\n    for now, pid in enumerate(trace):\n        if pid >= 0:\n            row = records[pid]\n            row[0] += 1\n            if row[1] == -1:\n                row[1] = now\n            row[2] = now\n    return records\n\n\ndef split_address(address):\n    if 0 <= address < 16:\n        return [address // 4, address % 4]\n    return None\n\n\ndef translate(table, address):\n    pair = split_address(address)\n    if pair is None:\n        return \"ADDR\"\n    page, offset = pair\n    frame = table[page]\n    if frame == -1:\n        return \"MISS\"\n    return frame * 4 + offset\n\n\ndef reserve(frames, tables, pid, page):\n    if tables[pid][page] >= 0:\n        return tables[pid][page]\n    used = {f for table in tables for f in table}\n    for frame in range(frames):\n        if frame not in used:\n            tables[pid][page] = frame\n            return frame\n    return -1\n\n\ndef access(tables, ram, pid, a, op, address):\n    physical = translate(tables[pid], address)\n    if physical == \"ADDR\":\n        return [\"ADDR\", a, tables, ram]\n    if physical == \"MISS\":\n        page, offset = split_address(address)\n        f = reserve(len(ram) // 4, tables, pid, page)\n        if f == -1:\n            return [\"FULL\", a, tables, ram]\n        ram[4*f:4*f+4] = [0] * 4\n        physical = 4*f + offset\n    if op == \"LOAD\":\n        a = ram[physical]\n    else:\n        ram[physical] = a\n    return [\"RUN\", a, tables, ram]\n\n\ndef release(tables, ram, pid):\n    for frame in tables[pid]:\n        if frame >= 0:\n            ram[4*frame:4*frame+4] = [0] * 4\n    tables[pid] = [-1] * 4\n    return [tables, ram]\n\n\ndef move(files, fd, op, n):\n    if op == \"OPEN\":\n        if 0 <= n < len(files):\n            return [\"RUN\", [n, 0]]\n    elif fd is not None:\n        if op == \"CLOSE\":\n            return [\"RUN\", None]\n        if 0 <= n <= len(files[fd[0]]):\n            return [\"RUN\", [fd[0], n]]\n    return [\"IO\", fd]\n\n\ndef read_byte(data, offset):\n    if offset == len(data):\n        return [0, offset]\n    return [data[offset], offset + 1]\n\n\ndef write_byte(data, offset, a):\n    if offset == 8:\n        return [\"IO\", data, offset]\n    data[offset:offset+1] = [a]\n    return [\"RUN\", data, offset + 1]\n\n\ndef file_call(files, fd, a, op, n):\n    if op in (\"OPEN\", \"CLOSE\", \"SEEK\"):\n        status, fd = move(files, fd, op, n)\n    elif fd is None:\n        status = \"IO\"\n    else:\n        file, offset = fd\n        if op == \"READ\":\n            a, offset = read_byte(files[file], offset)\n            status = \"RUN\"\n        else:\n            status, files[file], offset = write_byte(files[file], offset, a)\n        fd = [file, offset]\n    return [status, files, fd, a]\n\n\ndef channel(pipe, a, op):\n    if op == \"SEND\":\n        if len(pipe) == 2:\n            return [\"SEND\", pipe, a]\n        pipe.append(a)\n    else:\n        if not pipe:\n            return [\"RECV\", pipe, a]\n        a = pipe.pop(0)\n    return [\"RUN\", pipe, a]\n\n\ndef notify(readers, writers, op):\n    queue = readers if op == \"SEND\" else writers\n    woken = queue.pop(0) if queue else -1\n    return [woken, readers, writers]\n\n\ndef exchange(pipe, readers, writers, pid, pc, a, op):\n    status, pipe, a = channel(pipe, a, op)\n    woken = -1\n    if status == \"RUN\":\n        woken, readers, writers = notify(readers, writers, op)\n        pc += 1\n    elif op == \"SEND\":\n        writers.append(pid)\n    else:\n        readers.append(pid)\n    return [status, pc, a, pipe, readers, writers, woken]\n\n\ndef stop(states, ticks, limit):\n    if all(s in (\"EXIT\", \"FAULT\", \"IO\", \"ADDR\", \"FULL\") for s in states):\n        return \"DONE\"\n    if \"RUN\" not in states and \"SLEEP\" not in states:\n        return \"DEADLOCK\"\n    if ticks >= limit:\n        return \"LIMIT\"\n    return \"GO\"\n\n\ndef audit(frames, tables, states):\n    seen = set()\n    for pid, table in enumerate(tables):\n        for page, frame in enumerate(table):\n            if frame == -1:\n                continue\n            if not 0 <= frame < frames:\n                return [\"RANGE\", pid, page]\n            if states[pid] not in (\"RUN\", \"SLEEP\", \"SEND\", \"RECV\"):\n                return [\"LEAK\", pid, page]\n            if frame in seen:\n                return [\"ALIAS\", pid, page]\n            seen.add(frame)\n    return [\"OK\", frames - len(seen)]\n\n\ndef simulate(q, frames, limit, programs):\n    count = len(programs)\n    regs, ready = launch([0] * count)\n    alarms = [-1] * count\n    states = [\"RUN\"] * count\n    left = q\n    files, cursors = [[], [], []], [None] * count\n    tables = [[-1] * 4 for _ in range(count)]\n    ram = [0] * (4 * frames)\n    pipe, readers, writers = [], [], []\n    trace, output = [], []\n    while stop(states, len(trace), limit) == \"GO\":\n        t = len(trace)\n        pid = ready.pop(0) if ready else -1\n        trace.append(pid)\n        if pid >= 0:\n            pc, a = regs[pid]\n            pc, a, op, n = cpu(pc, a, fetch(programs[pid], pc))\n            if op in (\"LOAD\", \"STORE\"):\n                action, a, tables, ram = access(tables, ram, pid, a, op, n)\n            elif op in (\"OPEN\", \"CLOSE\", \"SEEK\", \"READ\", \"WRITE\"):\n                action, files, cursors[pid], a = file_call(files, cursors[pid], a, op, n)\n            elif op in (\"SEND\", \"RECV\"):\n                action, pc, a, pipe, readers, writers, woken = exchange(\n                    pipe, readers, writers, pid, pc - 1, a, op)\n                if woken >= 0:\n                    states[woken] = \"RUN\"\n                    ready.append(woken)\n            elif op == \"SLEEP\":\n                alarms[pid] = t + 1 + n\n                action = \"SLEEP\"\n            elif op in (\"RUN\", \"YIELD\"):\n                action = op\n            else:\n                action, rows = console(t, pid, a, op)\n                output.extend(rows)\n            regs[pid] = [pc, a]\n            states[pid] = \"RUN\" if action == \"YIELD\" else action\n            if action not in (\"RUN\", \"YIELD\", \"SLEEP\", \"SEND\", \"RECV\"):\n                tables, ram = release(tables, ram, pid)\n                cursors[pid] = None\n        ready, alarms = wake(t + 1, ready, alarms)\n        for p in ready:\n            states[p] = \"RUN\"\n        if pid >= 0:\n            ready, left = charge(q, left, ready, pid, action)\n    return [states, regs, ready, alarms, left, trace, output, tables, ram, files, cursors, pipe]\n\n\ndef summary(states, trace):\n    rows = account(len(states), trace)\n    switches = 0\n    for x, y in zip(trace, trace[1:]):\n        if x >= 0 and y >= 0 and x != y:\n            switches += 1\n    return [trace.count(-1), switches, [[s] + r for s, r in zip(states, rows)]]\n\n\ndef harbor(q, frames, limit, programs):\n    state = simulate(q, frames, limit, programs)\n    states, regs, ready, alarms, left, trace, output, tables, ram, files, cursors, pipe = state\n    check = audit(frames, tables, states)\n    reason = stop(states, len(trace), limit)\n    return [reason, output, summary(states, trace), files, pipe, check[1]]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(harbor(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Run each program in the kit. Design a two-guest workload where moving one YIELD changes a printed byte. Then add a pipe handshake to enforce the desired order and test quanta 1 through 4.",
+  "cases": [
+    [
+      "[1,1,1,[[]]]",
+      "[\"DONE\",[],[0,0,[[\"FAULT\",1,0,0]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[1,1,1,[[[\"EXIT\",0]]]]",
+      "[\"DONE\",[],[0,0,[[\"EXIT\",1,0,0]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[1,1,1,[[[\"RECV\",0]]]]",
+      "[\"DEADLOCK\",[],[0,0,[[\"RECV\",1,0,0]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[1,1,1,[[[\"SET\",1],[\"OUT\",0]]]]",
+      "[\"LIMIT\",[],[0,0,[[\"RUN\",1,0,0]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[3,1,4,[[[\"SLEEP\",8],[\"EXIT\",0]]]]",
+      "[\"LIMIT\",[],[3,0,[[\"SLEEP\",1,0,0]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[4,1,10,[[[\"SET\",-1],[\"STORE\",15],[\"OPEN\",2],[\"SEND\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[],[0,0,[[\"EXIT\",5,0,4]]],[[],[],[]],[255],1]"
+    ],
+    [
+      "[2,1,9,[[[\"STORE\",1],[\"OPEN\",2],[\"LOAD\",4],[\"EXIT\",0]]]]",
+      "[\"DONE\",[],[0,0,[[\"FULL\",3,0,2]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[2,1,20,[[[\"STORE\",1],[\"OPEN\",0],[\"WRITE\",0],[\"STORE\",-1]],[[\"SLEEP\",4],[\"OPEN\",0],[\"READ\",0],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[9,1,0]],[2,2,[[\"ADDR\",4,0,4],[\"EXIT\",5,2,10]]],[[0],[],[]],[],1]"
+    ],
+    [
+      "[3,1,20,[[[\"SET\",-1],[\"STORE\",5],[\"READ\",0],[\"EXIT\",0]],[[\"SLEEP\",2],[\"LOAD\",5],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[7,1,0]],[2,1,[[\"IO\",3,0,2],[\"EXIT\",4,3,8]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[1,2,20,[[[\"SET\",8],[\"OPEN\",0],[\"ADD\",1],[\"WRITE\",0],[\"EXIT\",0]],[[\"OPEN\",0],[\"SET\",2],[\"WRITE\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[],[0,8,[[\"EXIT\",5,0,8],[\"EXIT\",4,1,7]]],[[9],[],[]],[],2]"
+    ],
+    [
+      "[2,1,20,[[[\"SET\",44],[\"STORE\",2],[\"SLEEP\",2],[\"OUT\",0],[\"EXIT\",0]],[[\"LOAD\",2],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[6,0,44]],[2,2,[[\"EXIT\",5,0,7],[\"FULL\",1,2,2]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[1,2,20,[[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SLEEP\",1],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",2],[\"SEND\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[3,1,0],[8,0,2]],[0,8,[[\"EXIT\",4,0,9],[\"EXIT\",3,1,5],[\"EXIT\",3,2,7]]],[[],[],[]],[],2]"
+    ],
+    [
+      "[4,2,12,[[[\"RECV\",0],[\"EXIT\",0]],[[\"SLEEP\",1],[\"OUT\",0],[\"EXIT\",0]],[[\"SEND\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[6,1,0]],[0,4,[[\"EXIT\",3,0,5],[\"EXIT\",3,1,7],[\"EXIT\",2,2,3]]],[[],[],[]],[],2]"
+    ],
+    [
+      "[2,2,20,[[[\"OPEN\",1],[\"SET\",5],[\"WRITE\",0],[\"SEEK\",0],[\"READ\",0],[\"OUT\",0],[\"CLOSE\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[5,0,5]],[0,0,[[\"EXIT\",8,0,7]]],[[],[5],[]],[],2]"
+    ],
+    [
+      "[1,1,80,[[[\"SET\",1],[\"JNZ\",1]],[[\"BAD\",0]],[[\"SET\",17],[\"OPEN\",2],[\"WRITE\",0],[\"EXIT\",0]],[[\"SLEEP\",8],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"LIMIT\",[[12,3,0]],[0,14,[[\"RUN\",72,0,79],[\"FAULT\",1,1,1],[\"EXIT\",4,2,9],[\"EXIT\",3,3,14]]],[[],[],[17]],[],1]"
+    ],
+    [
+      "[3,2,6,[[[\"SET\",1],[\"STORE\",3],[\"OPEN\",2]],[[\"YIELD\",0],[\"SEND\",0],[\"EXIT\",0]]]]",
+      "[\"LIMIT\",[],[0,3,[[\"FAULT\",4,0,4],[\"RUN\",2,3,5]]],[[],[],[]],[0],2]"
+    ],
+    [
+      "[4,5,20,[[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",5],[\"SEND\",0],[\"RECV\",0],[\"EXIT\",0]]]]",
+      "[\"DEADLOCK\",[],[0,2,[[\"RECV\",2,0,5],[\"EXIT\",4,1,4]]],[[],[],[]],[],5]"
+    ],
+    [
+      "[2,3,20,[[[\"OPEN\",0],[\"WRITE\",0],[\"WRITE\",0],[\"WRITE\",0],[\"WRITE\",0],[\"WRITE\",0],[\"WRITE\",0],[\"WRITE\",0],[\"WRITE\",0],[\"WRITE\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[],[0,0,[[\"IO\",10,0,9]]],[[0,0,0,0,0,0,0,0],[],[]],[],3]"
+    ],
+    [
+      "[4,1,9,[[[\"SET\",1],[\"JNZ\",-1]]]]",
+      "[\"DONE\",[],[0,0,[[\"FAULT\",3,0,2]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[2,1,5,[[[\"SET\",1],[\"STORE\",1],[\"SEND\",0],[\"SEND\",0],[\"SEND\",0]]]]",
+      "[\"DEADLOCK\",[],[0,0,[[\"SEND\",5,0,4]]],[[],[],[]],[1,1],0]"
+    ],
+    [
+      "[4,2,20,[[[\"SET\",8],[\"OPEN\",0],[\"ADD\",1],[\"WRITE\",0],[\"EXIT\",0]],[[\"OPEN\",0],[\"SET\",2],[\"WRITE\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[],[0,2,[[\"EXIT\",5,0,8],[\"EXIT\",4,4,7]]],[[2],[],[]],[],2]"
+    ],
+    [
+      "[2,2,20,[[[\"SET\",44],[\"STORE\",2],[\"SLEEP\",2],[\"OUT\",0],[\"EXIT\",0]],[[\"LOAD\",2],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[3,1,0],[7,0,44]],[1,3,[[\"EXIT\",5,0,8],[\"EXIT\",3,2,5]]],[[],[],[]],[],2]"
+    ],
+    [
+      "[4,2,18,[[[\"SET\",9],[\"SEND\",0],[\"SEND\",0],[\"SEND\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[5,1,9],[8,0,9]],[0,2,[[\"EXIT\",7,0,9],[\"EXIT\",3,4,6]]],[[],[],[]],[9,9],2]"
+    ],
+    [
+      "[1,2,22,[[[\"SEND\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SLEEP\",2],[\"OUT\",0],[\"EXIT\",0]],[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"YIELD\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[4,0,0],[5,2,0],[6,1,0]],[0,10,[[\"EXIT\",3,0,8],[\"EXIT\",3,1,10],[\"EXIT\",3,2,9],[\"EXIT\",2,3,7]]],[[],[],[]],[],2]"
+    ],
+    [
+      "[1,2,18,[[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SLEEP\",2],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",7],[\"SEND\",0],[\"EXIT\",0]],[[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[3,3,0],[5,1,0],[10,0,7]],[0,10,[[\"EXIT\",4,0,11],[\"EXIT\",3,1,9],[\"EXIT\",3,2,8],[\"EXIT\",2,3,6]]],[[],[],[]],[],2]"
+    ],
+    [
+      "[1,1,18,[[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SLEEP\",1],[\"OUT\",0],[\"EXIT\",0]],[[\"SEND\",0],[\"EXIT\",0]],[[\"YIELD\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[5,1,0],[8,0,0]],[0,10,[[\"EXIT\",4,0,10],[\"EXIT\",3,1,9],[\"EXIT\",2,2,6],[\"EXIT\",2,3,7]]],[[],[],[]],[],1]"
+    ],
+    [
+      "[2,2,1,[[[\"JNZ\",1]],[[\"SLEEP\",2]]]]",
+      "[\"LIMIT\",[],[0,0,[[\"RUN\",1,0,0],[\"RUN\",0,-1,-1]]],[[],[],[]],[],2]"
+    ],
+    [
+      "[1,3,80,[[[\"SLEEP\",3],[\"OUT\",0],[\"EXIT\",0]],[[\"SLEEP\",2],[\"OUT\",0],[\"EXIT\",0]],[[\"SLEEP\",1],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[4,0,0],[5,1,0],[6,2,0]],[1,7,[[\"EXIT\",3,0,7],[\"EXIT\",3,1,8],[\"EXIT\",3,2,9]]],[[],[],[]],[],3]"
+    ],
+    [
+      "[2,3,60,[[[\"SET\",31],[\"STORE\",9],[\"SEND\",0],[\"EXIT\",0]],[[\"RECV\",0],[\"ADD\",11],[\"OPEN\",1],[\"WRITE\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SLEEP\",6],[\"OPEN\",1],[\"READ\",0],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[[12,1,42],[14,2,42]],[0,7,[[\"EXIT\",4,0,5],[\"EXIT\",7,2,13],[\"EXIT\",5,3,15]]],[[],[42],[]],[],3]"
+    ]
+  ]
+}

@@ -1,0 +1,42 @@
+<figure class="concept-figure" data-lesson="4">
+  <h3>A comment keeps its place</h3>
+  <svg viewBox="0 0 440 176" role="img" aria-label="At offsets zero and one the equal signs form one token. Plus starts at two. The hash at three hides a question mark and minus. After the line feed, star remains at offset seven.">
+    <text x="35" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">0</text>
+    <rect x="12.5" y="36.5" width="45" height="39" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="35" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">=</text>
+    <text x="88" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">1</text>
+    <rect x="65.5" y="36.5" width="45" height="39" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="88" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">=</text>
+    <text x="141" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">2</text>
+    <rect x="118.5" y="36.5" width="45" height="39" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="141" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">+</text>
+    <text x="194" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">3</text>
+    <rect x="171.5" y="36.5" width="45" height="39" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="194" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">#</text>
+    <text x="247" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">4</text>
+    <rect x="224.5" y="36.5" width="45" height="39" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="247" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">?</text>
+    <text x="300" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">5</text>
+    <rect x="277.5" y="36.5" width="45" height="39" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="300" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">-</text>
+    <text x="353" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">6</text>
+    <rect x="330.5" y="36.5" width="45" height="39" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="353" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">LF</text>
+    <text x="406" y="23" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">7</text>
+    <rect x="383.5" y="36.5" width="45" height="39" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="406" y="61.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">*</text>
+    <path d="M17 87 V98 H106 V87" stroke="var(--fig-a)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="61.5" y="125" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-a)">==</text>
+    <path d="M123 87 V98 H159 V87" stroke="var(--fig-a)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="141" y="125" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-a)">+</text>
+    <path d="M176 87 V98 H318 V87" stroke="var(--fig-b)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="247" y="125" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-b)">comment</text>
+    <path d="M388 87 V98 H424 V87" stroke="var(--fig-a)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="406" y="125" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-a)">*</text>
+    <text x="220" y="162" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">LF ends the comment at offset 6</text>
+  </svg>
+  <figcaption>The scanner can skip a whole comment and still count every character. The question mark would otherwise be invalid.</figcaption>
+  <details><summary>If the line feed is replaced with a space, what is the last token?</summary>
+    <p>The plus at offset two. With no line break the comment reaches the end, so the star is hidden too.</p>
+  </details>
+</figure>

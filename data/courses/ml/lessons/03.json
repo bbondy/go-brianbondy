@@ -1,0 +1,80 @@
+{
+  "title": "Fill a gap without borrowing the future",
+  "goal": "Fit a replacement value on a training sample and reuse it.",
+  "unit": 1,
+  "sections": [
+    {
+      "title": "Separate missing from empty",
+      "body": "A counter may go offline. A working counter that recorded zero bikes is telling you something different. Give missing readings a distinct token and preserve real zeros. Imputation replaces a gap with a plausible value so downstream calculations can proceed. It cannot recover the lost measurement.\n\nIf counters fail on busy days, replacing them with typical readings can hide the busiest periods. Record a missing indicator and compare errors on those rows. Avoid inventing labels just to enlarge the training set."
+    },
+    {
+      "title": "Learn once and apply later",
+      "body": "A median has as much weight on either side. With an even number of readings, any point between the middle two minimizes the sum of absolute deviations. Here we choose the lower middle to keep an observed integer. One huge sensor spike can move the mean much more than the median.\n\nEstimating a replacement using future rows is data leakage. Even when labels are hidden, a future change in the distribution can reach the fitted rule.",
+      "code": "sizes = sorted([40, 8, 6, 10])\nprint(sizes)                  # [6, 8, 10, 40]\nprint((sizes[1] + sizes[2]) / 2)  # ordinary midpoint\nprint(sum(sizes) / len(sizes))",
+      "caption": "The lower middle is 8. The midpoint is 9 and the mean is 16. Replacing 40 with 400 moves only the last of those three."
+    },
+    {
+      "title": "Was the thermometer offline for a reason?",
+      "body": "A greenhouse has five complete temperature readings and one gap. Filling the gap with a typical value keeps a rectangular table, but downstream software cannot distinguish the inserted value from a real measurement. Retain a second column that records whether a reading was observed. This is a missingness indicator.\n\nTreat the indicator as a candidate feature, subject to the same availability rules as every other column. A flag produced during a later quality review would be unavailable for a live decision. If new sensors stop failing, a historical pattern associated with failures could disappear.",
+      "code": "readings = [18, 19, None, 20, 19, 21]\nfilled = [(19 if t is None else t, int(t is None)) for t in readings]\nprint(filled[1], filled[2])",
+      "caption": "The rows (19, 0) and (19, 1) retain the same numerical temperature while revealing different evidence. Before using the flag, compare gap frequency by hour. A sensor that regularly fails near noon can hide the hottest observations."
+    }
+  ],
+  "task": "Fit the lower median of observed training readings. Replace missing entries of the second list with that value. If training has no observed values, use zero.",
+  "input": "One JSON array `[train, later]`. Both lists have 1–30 integers, each either −1 for missing or 0–100 for a reading.",
+  "output": "Print the filled second list in its original order. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[7,-1,0,2,20],[-1,99,0,-1]]",
+    "output": "[2,99,0,2]",
+    "explanation": "Sorting the usable training values gives 0, 2, 7, 20. Use 2 for both gaps. The later 99 cannot affect it."
+  },
+  "hint": "How can the middle index be written for both odd and even positive lengths?",
+  "why": "Discarding the sentinel before sorting preserves valid zeros. For length 2k the lower middle is k−1, while for 2k+1 it is k.",
+  "starter": "def fill_gaps(train, later):\n    # Fit a replacement value on a training sample and reuse it.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = fill_gaps(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Fit and transform",
+      "note": "Sorting training costs O(n log n). Each later value then needs one comparison.",
+      "code": "def fill_gaps(train, later):\n    seen = sorted(x for x in train if x != -1)\n    fill = seen[(len(seen) - 1) // 2] if seen else 0\n    return [fill if x == -1 else x for x in later]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = fill_gaps(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `fill_gaps` in `rules.py`. Change all observed future values to 100. The values inserted into their neighbouring gaps must stay fixed.",
+  "cases": [
+    [
+      "[[-1],[-1,1]]",
+      "[0,1]"
+    ],
+    [
+      "[[0,9],[-1]]",
+      "[0]"
+    ],
+    [
+      "[[2,3,4],[0,8]]",
+      "[0,8]"
+    ],
+    [
+      "[[1,-1,51,-1,69,39],[-1,89,55,39,-1]]",
+      "[39,89,55,39,39]"
+    ],
+    [
+      "[[94,-1,-1,62,-1,42,-1],[-1,70,72,25,54,-1]]",
+      "[62,70,72,25,54,62]"
+    ],
+    [
+      "[[59,84,-1,91,-1,94,54,-1],[-1,51,-1]]",
+      "[84,51,84]"
+    ],
+    [
+      "[[97,-1,-1,98,-1,2],[-1,53,43,46,-1]]",
+      "[97,53,43,46,97]"
+    ],
+    [
+      "[[-1,91,97,6,90,45,87],[-1,76,78,75,-1]]",
+      "[87,76,78,75,87]"
+    ],
+    [
+      "[[32,60,45],[-1,13,98,11,34,-1]]",
+      "[45,13,98,11,34,45]"
+    ]
+  ]
+}

@@ -1,0 +1,23 @@
+<figure class="concept-figure" data-lesson="3">
+  <h3>A jump has two possible continuations</h3>
+  <svg viewBox="0 0 440 187" role="img" aria-label="Slot 5 holds JNZ 2. A zero accumulator selects slot 6. A nonzero accumulator selects slot 2. Neither path changes the byte.">
+    <rect x="133" y="8" width="174" height="42" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="220" y="35.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">Slot 5 · JNZ 2</text>
+    <path d="M220 51 V65 H109 V70" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="109" y="94.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-b)">a = 0</text>
+    <path d="M109 105 L109 126" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M109 126 L112.62 118.87 105.38 118.87 Z" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <rect x="23" y="132" width="172" height="36" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="109" y="155.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Next PC 6</text>
+    <path d="M220 51 V65 H331 V70" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="331" y="94.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-c)">a = 7</text>
+    <path d="M331 105 L331 126" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M331 126 L334.62 118.87 327.38 118.87 Z" fill="var(--fig-c)" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <rect x="245" y="132" width="172" height="36" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="331" y="155.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">Next PC 2</text>
+  </svg>
+  <figcaption>JNZ reads the byte without changing it. Zero continues at the ordinary next slot. Any nonzero byte takes the absolute target.</figcaption>
+  <details><summary>What if slot 5 holds JNZ 5 and the byte is 7?</summary>
+    <p>The next PC is 5 again. The instruction leaves 7 in the register, so every later attempt repeats the same jump.</p>
+  </details>
+</figure>

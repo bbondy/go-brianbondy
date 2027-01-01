@@ -1,0 +1,80 @@
+{
+  "title": "Bend a straight model with ReLU",
+  "goal": "Compute a rectified activation and its local training derivative.",
+  "unit": 7,
+  "sections": [
+    {
+      "title": "Give a model a hinge",
+      "body": "A depot can cover twenty rentals with its standing fleet. Additional staffing starts only above that limit. A straight line cannot be flat below twenty and rising above it. A rectified linear unit, ReLU, outputs the larger of zero and its input. Apply it to `demand − 20` to describe the excess.\n\nA neural network combines weighted sums with nonlinear activations. Stacking weighted sums alone still gives an affine rule. For example `3(2x + 1) − 4` simplifies to `6x − 1`. A hinge between the sums prevents that collapse and lets the model change slope in different regions."
+    },
+    {
+      "title": "Remember which path was active",
+      "body": "Below zero ReLU is constant. Its derivative there is zero. Above zero its derivative is one. At zero the left and right slopes disagree. A training implementation chooses a convention for the backward pass. Here we pass no gradient at exactly zero.\n\nA unit that stays inactive for every training input can receive zero gradient for its incoming weights. Check activation counts when progress stalls.",
+      "code": "for demand in [18, 20, 22, 27]:\n    excess = max(0, demand - 20)\n    print(demand, 2 * excess)",
+      "caption": "The extra staffing costs 0, 0, 4 and 14. Each additional rental above capacity adds two units, while an extra rental below capacity initially adds nothing."
+    },
+    {
+      "title": "Build a flat rate between two thresholds",
+      "body": "A warehouse charges for extra handling once more than two crates arrive. It stops increasing the fee at five crates because the handler switches to a trolley. Two hinges can describe that capped fee. The first starts rising at two. A second, subtracted hinge cancels the rise after five.\n\nDraw the two activations as lines before you subtract them. Before the first hinge both slopes vanish. Between two and five only one slope is active. Beyond five both slopes are one, so the difference is flat. This is a small example of a hidden layer building features and an output layer combining them.",
+      "code": "for crates in [0, 2, 4, 5, 8]:\n    extra = max(0, crates - 2)\n    cap = max(0, crates - 5)\n    print(crates, extra - cap)",
+      "caption": "The fees are 0, 0, 2, 3 and 3. To charge twice as much per extra crate while keeping the same thresholds, multiply the final difference by two."
+    }
+  ],
+  "task": "For each supplied preactivation z, return `max(0,z)` and the selected ReLU derivative. Use derivative zero at z = 0.",
+  "input": "One JSON array `[values]`. 1–30 integer inputs from −20 to 20.",
+  "output": "Print one `[activation,derivative]` pair per input as a list. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[-2,0,3]]",
+    "output": "[[0,0],[0,0],[3,1]]",
+    "explanation": "The negative input and the hinge both give zero output and our zero derivative. The positive input passes 3 through with derivative 1."
+  },
+  "hint": "Distinguish the function value from its slope.",
+  "why": "On each side the function is a line. Evaluate the line and its constant slope separately. At the hinge follow the supplied convention.",
+  "starter": "def rectify(values):\n    # Compute a rectified activation and its local training derivative.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = rectify(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "One mask per input",
+      "note": "An integer flag records activity for a later backward pass.",
+      "code": "def rectify(values):\n    return [[max(z, 0), int(z > 0)] for z in values]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = rectify(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `rectify` in `rules.py`. Compare inputs just above and below a chosen capacity. Sketch the resulting activation and mark where a gradient could flow.",
+  "cases": [
+    [
+      "[[0]]",
+      "[[0,0]]"
+    ],
+    [
+      "[[20,-20]]",
+      "[[20,1],[0,0]]"
+    ],
+    [
+      "[[1,1,-1,-1]]",
+      "[[1,1],[1,1],[0,0],[0,0]]"
+    ],
+    [
+      "[[12,-11,18,15,-1,-4,-9,14,7,17]]",
+      "[[12,1],[0,0],[18,1],[15,1],[0,0],[0,0],[0,0],[14,1],[7,1],[17,1]]"
+    ],
+    [
+      "[[-12,-7,1,-17,-10,-11,-5,18,1]]",
+      "[[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[18,1],[1,1]]"
+    ],
+    [
+      "[[17,15,-11,-4,-2,-3,-14,-16,0,12,-15]]",
+      "[[17,1],[15,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[12,1],[0,0]]"
+    ],
+    [
+      "[[-12,9,-17,5,-2,2,19,7]]",
+      "[[0,0],[9,1],[0,0],[5,1],[0,0],[2,1],[19,1],[7,1]]"
+    ],
+    [
+      "[[10,15,19,-12,-7,-7,16,-18,16,13,5,19]]",
+      "[[10,1],[15,1],[19,1],[0,0],[0,0],[0,0],[16,1],[0,0],[16,1],[13,1],[5,1],[19,1]]"
+    ],
+    [
+      "[[-12,3,-11,3,-13,5,-13,0,2]]",
+      "[[0,0],[3,1],[0,0],[3,1],[0,0],[5,1],[0,0],[0,0],[2,1]]"
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+<figure class="concept-figure" data-lesson="23">
+  <h3>A label takes no cartridge space</h3>
+  <svg viewBox="0 0 440 242" role="img" aria-label="A jump to glow is assembled at byte address 0. LDI occupies address 2. The label glow names address 4, where WAIT emits 3100. The jump emits 2004.">
+    <text x="99" y="25.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-line)">Source</text>
+    <text x="253" y="25.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-line)">Address</text>
+    <text x="369" y="25.78" text-anchor="middle" font-size="17" font-weight="600" fill="var(--fig-line)">Word</text>
+    <rect x="27.5" y="38.5" width="143" height="31" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="99" y="59.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">JMP glow</text>
+    <text x="253" y="60.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">0</text>
+    <text x="369" y="60.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-c)">2004</text>
+    <rect x="27.5" y="78.5" width="143" height="31" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="99" y="99.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">LDI 7</text>
+    <text x="253" y="100.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">2</text>
+    <text x="369" y="100.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">0107</text>
+    <rect x="27.5" y="118.5" width="143" height="31" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="99" y="139.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">glow:</text>
+    <text x="253" y="140.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-a)">4</text>
+    <text x="369" y="140.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">—</text>
+    <rect x="27.5" y="158.5" width="143" height="31" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="99" y="179.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">WAIT</text>
+    <text x="253" y="180.12" text-anchor="middle" font-size="18" font-weight="600" fill="var(--fig-a)">4</text>
+    <text x="369" y="180.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">3100</text>
+    <rect x="27.5" y="198.5" width="143" height="31" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="99" y="219.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">STOP</text>
+    <text x="253" y="220.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">6</text>
+    <text x="369" y="220.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">0000</text>
+    <path d="M178 134 H197 V54 H180" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M195 54 L176 54" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M176 54 L183.13 57.62 183.13 50.38 Z" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+  </svg>
+  <figcaption>During the first pass glow acquires address 4. The second pass inserts 04 as the operand of the very first word. The declaration itself emits nothing.</figcaption>
+  <details><summary>Insert a WAIT before the label. What should the first word become?</summary>
+    <p>The new instruction adds two bytes before glow. The jump now uses address 6, making the first word 2006.</p>
+  </details>
+</figure>

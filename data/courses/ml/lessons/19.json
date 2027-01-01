@@ -1,0 +1,101 @@
+{
+  "title": "Test each neighbour without itself",
+  "goal": "Evaluate a classifier by leaving out one row at a time.",
+  "unit": 4,
+  "sections": [
+    {
+      "title": "The perfect training score trap",
+      "body": "For k = 1 with distinct coordinates, each training row finds itself at distance zero. Training accuracy can be perfect even if labels were assigned by coin toss. To test generalization, temporarily remove one row, use the others as the reference set and predict the missing label. Repeat for every position.\n\nThis is leave-one-out cross-validation. Each fold trains on almost the entire sample. The folds share many examples, so their errors are dependent. A single unusual sample can influence many folds. Reporting many decimal digits will not fix that uncertainty."
+    },
+    {
+      "title": "Remove by identity",
+      "body": "If two rows happen to contain the same values, they still represent different observations under this protocol. Removing all equal values changes the size of the training fold. Instead build a view that skips one index and preserves the relative order of all others.\n\nFit any scaling or imputation on that fold’s training rows alone. This exercise uses raw coordinates. For time-ordered data the method can train on the future. The next lesson fixes that issue.",
+      "code": "cards = [\"red\", \"red\", \"blue\"]\nfor i in range(len(cards)):\n    print(cards[i], cards[:i] + cards[i + 1:])",
+      "caption": "Either red card leaves one red behind. If these are duplicate copies of the very same event, change the split protocol before trusting the evaluation."
+    },
+    {
+      "title": "Compare two settings on the same folds",
+      "body": "Suppose two neighbourhood sizes each get five of six held-out items correct. A single accuracy number makes the settings look interchangeable. Look at which items failed. A mistake on a depot serving many commuters might have a different consequence from a mistake at a quiet station.\n\nFor each held-out item, save its ID, truth and both predictions. Count cases where exactly one setting was correct. Those disagreements contain the direct evidence for choosing between the settings. Using the same held-out rows for both avoids confusing a harder split with a worse parameter.",
+      "table": [
+        [
+          "Result on the held-out item",
+          "Count"
+        ],
+        [
+          "Both correct",
+          "4"
+        ],
+        [
+          "Only k = 1 correct",
+          "1"
+        ],
+        [
+          "Only k = 3 correct",
+          "1"
+        ],
+        [
+          "Both wrong",
+          "0"
+        ]
+      ],
+      "caption": "Each method makes one mistake, on different items. A disagreement tally of one against one provides little evidence either way. Pick a tie policy before testing the selected setting on fresh rows."
+    }
+  ],
+  "task": "Hold each row out once. Predict its label using k remaining rows nearest in squared Euclidean distance. Break distance ties by earlier row and vote ties by 0. Count mistakes.",
+  "input": "One JSON array `[rows, k]`. 2–30 `[x,y,label]` rows with integer coordinates in −5…5 and binary labels. Integer k is positive and strictly less than the number of rows.",
+  "output": "Print the number of incorrect held-out predictions. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[0,0,0],[1,0,0],[4,0,1]],1]",
+    "output": "1",
+    "explanation": "The two nearby zeros predict one another correctly. The isolated one has only zero-labelled neighbours and is missed."
+  },
+  "hint": "Keep the original position in every distance record, skipping the query index.",
+  "why": "Every query must lose exactly one potential voter. Leave-one-out produces exactly n predictions, each made without the query label.",
+  "starter": "def leave_one_out(rows, k):\n    # Evaluate a classifier by leaving out one row at a time.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = leave_one_out(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Enumerate folds",
+      "note": "A direct implementation uses O(n² log n) time. It exposes precisely which records enter each vote.",
+      "code": "def leave_one_out(rows, k):\n    misses = 0\n    for i, (x, y, truth) in enumerate(rows):\n        ranks = []\n        for j, (a, b, label) in enumerate(rows):\n            if i != j:\n                ranks.append(((a - x)**2 + (b - y)**2, j, label))\n        votes = sum(item[2] for item in sorted(ranks)[:k])\n        prediction = int(2 * votes > k)\n        misses += prediction != truth\n    return misses\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = leave_one_out(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `leave_one_out` in `rules.py`. Evaluate the same small collection with k = 1 and k = 2. Decide which k to try on a separate untouched set.",
+  "cases": [
+    [
+      "[[[0,0,1],[0,0,0]],1]",
+      "2"
+    ],
+    [
+      "[[[1,2,1],[1,2,1],[1,2,1]],1]",
+      "0"
+    ],
+    [
+      "[[[1,0,0],[0,0,1],[2,0,1]],2]",
+      "3"
+    ],
+    [
+      "[[[4,2,0],[1,-5,1],[1,0,0],[-3,-1,0],[-4,-5,1],[2,-4,0]],5]",
+      "2"
+    ],
+    [
+      "[[[-2,-4,1],[0,4,1],[-2,4,0]],1]",
+      "3"
+    ],
+    [
+      "[[[-2,5,1],[3,-2,1],[-1,1,0],[5,-1,1],[3,-3,1],[5,2,0],[3,5,0],[3,-3,0],[3,-5,0],[3,5,1],[-4,2,0]],2]",
+      "5"
+    ],
+    [
+      "[[[-5,0,1],[-5,0,1],[-1,-1,1]],2]",
+      "0"
+    ],
+    [
+      "[[[-1,-4,0],[-1,4,0],[4,0,1],[2,4,1],[-1,2,1],[1,5,0],[2,5,1],[-5,2,1],[1,0,1],[1,-5,0],[0,5,0],[-1,5,1],[-1,3,1]],11]",
+      "5"
+    ],
+    [
+      "[[[-4,-3,0],[5,0,1],[1,-3,1],[2,3,0],[-1,5,0],[3,-2,0],[-5,4,1],[-1,4,1],[0,1,1],[2,5,0],[3,-5,0],[-2,-4,0]],5]",
+      "11"
+    ]
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "unit": 3,
+  "title": "Handle first touch",
+  "goal": "Service loads and stores even when a page needs a frame.",
+  "sections": [
+    {
+      "title": "Allocate on demand",
+      "body": "A process might never touch most of its address space. Reserve a frame only when a LOAD or STORE first needs that page. The first LOAD should see zeros. The first STORE should change one byte while its neighbors still read as zero. A stale frame could otherwise reveal a previous guest’s data."
+    },
+    {
+      "title": "Separate preparation from transfer",
+      "body": "Translation might fail permanently with ADDR or temporarily with MISS. On MISS, reserve and clear the whole new frame before transferring the byte. No free frame means FULL. A hit uses the current bytes directly. Harbor handles the entire operation in the issuing tick with no additional simulated delay.",
+      "code": "tray = [8, 7, 6, 5, 4, 3]\ntray[2:5] = [0] * 3\ntray[3] = 9\nprint(tray)",
+      "caption": "Replacing a slice changes slots 2 through 4. The following assignment changes only the middle one."
+    },
+    {
+      "title": "Find the first observable difference",
+      "body": "Imagine a free frame full of 99s. A lazy implementation clears the target byte only when loading it. Now store 7 at offset 1 and read offset 3. The store already installed the mapping, so this read is a hit. Clearing only the byte that first triggered the mapping would let 99 escape.\n\nThis test reaches a corner a simple store followed by a read of the same address would miss. Use distinct offsets when testing initialization.",
+      "table": [
+        [
+          "Operation",
+          "Correct bytes",
+          "Only target written"
+        ],
+        [
+          "Before allocation",
+          "99 99 99 99",
+          "99 99 99 99"
+        ],
+        [
+          "Store at 1",
+          "0 7 0 0",
+          "99 7 99 99"
+        ],
+        [
+          "Load at 3",
+          "Reads 0",
+          "Reads 99"
+        ]
+      ]
+    }
+  ],
+  "task": "Reuse your earlier functions `split_address`, `translate`, `reserve`. The kit calls them from the same module. For a standalone file include their definitions above this one.\n\nImplement `access`. Translate address. On MISS reserve a frame and zero it before continuing. LOAD replaces a with the selected byte. STORE copies a into the byte. Return RUN on success. On ADDR or FULL leave all inputs unchanged. Cleanup comes later.",
+  "input": "One JSON array `[tables,ram,pid,a,op,address]`. Use 1–4 tables, each with four entries. There are 1–6 frames numbered from zero. Each entry is −1 or a valid frame number. Each mapped frame appears at most once across all tables. RAM contains four bytes per frame, in physical order, with arbitrary contents even for free frames. PID indexes tables. All byte values, including a, are 0–255. Op is LOAD or STORE. Address is −512 through 511.",
+  "output": "Print compact JSON. Return `[status,a,tables,ram]` after the attempt.",
+  "sample": {
+    "input": "[[[-1,-1,-1,-1]],[3,1,4,1],0,27,\"STORE\",13]",
+    "output": "[\"RUN\",27,[[-1,-1,-1,0]],[0,27,0,0]]",
+    "explanation": "Virtual page 3 takes frame 0. Clear all four stale bytes, then put 27 at offset 1."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef access(tables, ram, pid, a, op, address):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(access(*args), separators=(\",\", \":\")))",
+  "hint": "Keep the page offset while a missing mapping is installed.",
+  "why": "A new page exposes only zeros and any just-written byte. Existing pages keep all bytes except an explicitly addressed store. Neither error reaches the transfer.",
+  "solutions": [
+    {
+      "title": "Handle first touch",
+      "note": "The reusable part begins at `def access`. The supporting functions above it are from earlier lessons.",
+      "code": "def split_address(address):\n    if 0 <= address < 16:\n        return [address // 4, address % 4]\n    return None\n\n\ndef translate(table, address):\n    pair = split_address(address)\n    if pair is None:\n        return \"ADDR\"\n    page, offset = pair\n    frame = table[page]\n    if frame == -1:\n        return \"MISS\"\n    return frame * 4 + offset\n\n\ndef reserve(frames, tables, pid, page):\n    if tables[pid][page] >= 0:\n        return tables[pid][page]\n    used = {f for table in tables for f in table}\n    for frame in range(frames):\n        if frame not in used:\n            tables[pid][page] = frame\n            return frame\n    return -1\n\n\ndef access(tables, ram, pid, a, op, address):\n    physical = translate(tables[pid], address)\n    if physical == \"ADDR\":\n        return [\"ADDR\", a, tables, ram]\n    if physical == \"MISS\":\n        page, offset = split_address(address)\n        f = reserve(len(ram) // 4, tables, pid, page)\n        if f == -1:\n            return [\"FULL\", a, tables, ram]\n        ram[4*f:4*f+4] = [0] * 4\n        physical = 4*f + offset\n    if op == \"LOAD\":\n        a = ram[physical]\n    else:\n        ram[physical] = a\n    return [\"RUN\", a, tables, ram]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(access(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Store at an offset of three and load its neighbor. Test a second PID on a one-frame machine. The second access should report FULL.",
+  "cases": [
+    [
+      "[[[-1,-1,-1,-1]],[4,5,6,7],0,9,\"LOAD\",0]",
+      "[\"RUN\",0,[[0,-1,-1,-1]],[0,0,0,0]]"
+    ],
+    [
+      "[[[0,-1,-1,-1]],[4,5,6,7],0,9,\"LOAD\",3]",
+      "[\"RUN\",7,[[0,-1,-1,-1]],[4,5,6,7]]"
+    ],
+    [
+      "[[[0,-1,-1,-1]],[4,5,6,7],0,9,\"STORE\",1]",
+      "[\"RUN\",9,[[0,-1,-1,-1]],[4,9,6,7]]"
+    ],
+    [
+      "[[[0,-1,-1,-1],[-1,-1,-1,-1]],[5,5,5,5],1,22,\"LOAD\",0]",
+      "[\"FULL\",22,[[0,-1,-1,-1],[-1,-1,-1,-1]],[5,5,5,5]]"
+    ],
+    [
+      "[[[-1,-1,-1,-1]],[4,4,4,4],0,8,\"STORE\",16]",
+      "[\"ADDR\",8,[[-1,-1,-1,-1]],[4,4,4,4]]"
+    ],
+    [
+      "[[[-1,-1,-1,-1]],[4,4,4,4],0,8,\"LOAD\",-1]",
+      "[\"ADDR\",8,[[-1,-1,-1,-1]],[4,4,4,4]]"
+    ],
+    [
+      "[[[-1,-1,-1,-1],[-1,-1,-1,-1]],[254,34,38,191,2,133,51,185],0,255,\"LOAD\",4]",
+      "[\"RUN\",0,[[-1,0,-1,-1],[-1,-1,-1,-1]],[0,0,0,0,2,133,51,185]]"
+    ],
+    [
+      "[[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],[233,198,159,216,177,44,133,91],2,0,\"LOAD\",4]",
+      "[\"RUN\",0,[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,0,-1,-1],[-1,-1,-1,-1]],[0,0,0,0,177,44,133,91]]"
+    ],
+    [
+      "[[[-1,-1,-1,-1]],[74,59,69,76,213,253,46,80],0,0,\"STORE\",16]",
+      "[\"ADDR\",0,[[-1,-1,-1,-1]],[74,59,69,76,213,253,46,80]]"
+    ],
+    [
+      "[[[-1,-1,-1,-1],[0,-1,-1,-1],[-1,-1,3,-1],[-1,-1,-1,-1]],[102,26,162,202,225,209,192,125,175,207,107,57,58,179,7,69],1,64,\"LOAD\",1]",
+      "[\"RUN\",26,[[-1,-1,-1,-1],[0,-1,-1,-1],[-1,-1,3,-1],[-1,-1,-1,-1]],[102,26,162,202,225,209,192,125,175,207,107,57,58,179,7,69]]"
+    ],
+    [
+      "[[[2,0,4,3],[-1,-1,-1,1]],[18,206,75,148,255,17,74,247,159,19,12,185,211,92,33,111,216,185,26,187],1,0,\"STORE\",16]",
+      "[\"ADDR\",0,[[2,0,4,3],[-1,-1,-1,1]],[18,206,75,148,255,17,74,247,159,19,12,185,211,92,33,111,216,185,26,187]]"
+    ],
+    [
+      "[[[0,-1,-1,-1]],[0,1,2,3],0,77,\"STORE\",-1]",
+      "[\"ADDR\",77,[[0,-1,-1,-1]],[0,1,2,3]]"
+    ],
+    [
+      "[[[-1,-1,-1,1]],[0,1,2,3,4,5,6,7],0,80,\"STORE\",15]",
+      "[\"RUN\",80,[[-1,-1,-1,1]],[0,1,2,3,4,5,6,80]]"
+    ]
+  ]
+}

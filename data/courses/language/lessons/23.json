@@ -1,0 +1,118 @@
+{
+  "unit": 5,
+  "title": "Find names supplied by the surrounding program",
+  "goal": "Compute free variables using the precise scope of each binder.",
+  "sections": [
+    {
+      "title": "Read syntax before evaluating it",
+      "body": "A name occurrence is free relative to an expression when its binding would have to come from outside that expression. In `fn n => n + tax` the parameter accounts for n. The function needs a surrounding binding for tax. A free occurrence can be harmless at runtime if it lies in an unchosen branch. This analysis describes potential dependencies.\n\nThe binder in `let x = x + 1 in x` scopes only over the final x. The initializer can refer to an earlier x. Removing x from the union of both subtrees would lose that dependency. Compute the two sets separately before combining them."
+    },
+    {
+      "title": "Subtract only where the binder applies",
+      "body": "For `rec f n => body in use` the function name f is available in both expressions. The parameter n belongs only to body. A free n in use must stay visible. Python sets make both deletion and duplicate elimination explicit.",
+      "code": "local = {\"rain\", \"wind\"}\noutside = {\"rain\", \"fog\"}\nresult = local.difference({\"rain\"}).union(outside)\nprint(sorted(result))",
+      "caption": "Removing rain from the local contribution still leaves the outside occurrence. The sorted answer is fog, rain, wind."
+    },
+    {
+      "title": "Change a spelling without capturing a name",
+      "body": "Alpha-renaming changes the spelling of a binder and the occurrences it binds while preserving meaning. A careless rename can capture a free name. In `fn x => x + y` the function depends on an outside y. Changing x to y everywhere gives `fn y => y + y`. Both occurrences now refer to the parameter. The old dependency has silently disappeared.\n\nA dependable refactoring uses a fresh name and changes only occurrences whose binder is the one being renamed. Stop descending where a nested declaration shadows that binder, while respecting the special scope of a let initializer. Comparing free-name sets before and after is a useful alarm, though matching sets alone cannot prove equivalence.",
+      "caption": "Supply outer y equal to ten and call each function with three. The first two give thirteen. The captured version gives six. The small counterexample turns an abstract scope error into an observable program change.",
+      "table": [
+        [
+          "Expression",
+          "Free names",
+          "Argument 3 with y = 10"
+        ],
+        [
+          "fn x => x + y",
+          "y",
+          "13"
+        ],
+        [
+          "fn z => z + y",
+          "y",
+          "13"
+        ],
+        [
+          "fn y => y + y",
+          "none",
+          "6"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `free`. List the distinct free names in a tree. Count occurrences in every branch. A let binds only its body, fn binds its body, rec binds the function in body and use and the parameter only in body. All other children inherit the same context.",
+  "input": "One JSON array `[tree]`. Tree nodes are [\"num\",n], [\"bool\",b], [\"name\",x], [\"bin\",op,left,right], [\"let\",x,value,body], [\"if\",test,yes,no], [\"fn\",x,body], [\"call\",callee,arg] or [\"rec\",f,x,body,use]. Here n is 0–999, b is a boolean, f and x are lowercase names of length 1–10 and op is one of `+ - * <`. Other fields are child trees. Up to 80 nodes, depth at most 20.",
+  "output": "Print the sorted list of free spellings in ASCII order. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[\"rec\",\"b\",\"p\",[\"bin\",\"+\",[\"name\",\"b\"],[\"name\",\"p\"]],[\"name\",\"p\"]]]",
+    "output": "[\"p\"]",
+    "explanation": "Both b and p are bound in the recursive body. The final use of p lies outside the parameter’s scope."
+  },
+  "starter": "def free(tree):\n    raise NotImplementedError(\"Install free from lesson 23.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = free(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Ask what each subtree needs on its own. Remove exactly the declarations whose scope encloses that subtree.",
+  "why": "Structural induction starts with no dependencies for literals and one for a name. Unions combine independent children. Subtraction at a binder discharges the dependencies it provides. This also handles repeated and shadowed names.",
+  "solutions": [
+    {
+      "title": "Combine subtree dependencies",
+      "code": "def free(tree):\n    def walk(node):\n        tag = node[0]\n        if tag == \"name\":\n            return {node[1]}\n        if tag in (\"num\", \"bool\"):\n            return set()\n        if tag == \"let\":\n            return walk(node[2]) | (walk(node[3]) - {node[1]})\n        if tag == \"fn\":\n            return walk(node[2]) - {node[1]}\n        if tag == \"rec\":\n            body = walk(node[3]) - {node[1], node[2]}\n            return body | (walk(node[4]) - {node[1]})\n        children = node[2:] if tag == \"bin\" else node[1:]\n        return set().union(*(walk(child) for child in children))\n\n    return sorted(walk(tree))\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = free(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Sets deduplicate repeated uses. Sorting once at the outer boundary keeps the internal traversal independent of output formatting."
+    },
+    {
+      "title": "Walk with the visible names",
+      "note": "Carry a set of bound names downward. A name contributes to the result only if it is absent from that set. Creating a fresh set on entering a scope protects sibling subtrees. This version is easy to extend with reporting the exact locations of unbound occurrences.",
+      "code": "def free(tree):\n    missing = set()\n\n    def inspect(node, bound):\n        tag, *args = node\n        if tag == \"name\":\n            if args[0] not in bound:\n                missing.add(args[0])\n        elif tag == \"let\":\n            name, value, body = args\n            inspect(value, bound)\n            inspect(body, bound | {name})\n        elif tag == \"fn\":\n            param, body = args\n            inspect(body, bound | {param})\n        elif tag == \"rec\":\n            name, param, body, use = args\n            inspect(body, bound | {name, param})\n            inspect(use, bound | {name})\n        elif tag == \"bin\":\n            inspect(args[1], bound)\n            inspect(args[2], bound)\n        elif tag in (\"if\", \"call\"):\n            for child in args:\n                inspect(child, bound)\n\n    inspect(tree, set())\n    return sorted(missing)\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = free(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `free` in `rules.py`. Run `free` on a function that adds a fixed offset. Wrap the function in a let defining that offset and check that its dependency disappears.",
+  "cases": [
+    [
+      "[[\"num\",2]]",
+      "[]"
+    ],
+    [
+      "[[\"name\",\"m\"]]",
+      "[\"m\"]"
+    ],
+    [
+      "[[\"fn\",\"a\",[\"bin\",\"+\",[\"name\",\"a\"],[\"name\",\"z\"]]]]",
+      "[\"z\"]"
+    ],
+    [
+      "[[\"let\",\"p\",[\"name\",\"p\"],[\"name\",\"p\"]]]",
+      "[\"p\"]"
+    ],
+    [
+      "[[\"if\",[\"name\",\"p\"],[\"name\",\"p\"],[\"name\",\"m\"]]]",
+      "[\"m\",\"p\"]"
+    ],
+    [
+      "[[\"rec\",\"q\",\"x\",[\"bin\",\"+\",[\"name\",\"q\"],[\"name\",\"x\"]],[\"call\",[\"name\",\"q\"],[\"name\",\"m\"]]]]",
+      "[\"m\"]"
+    ],
+    [
+      "[[\"let\",\"x\",[\"name\",\"b\"],[\"fn\",\"b\",[\"name\",\"x\"]]]]",
+      "[\"b\"]"
+    ],
+    [
+      "[[\"num\",5]]",
+      "[]"
+    ],
+    [
+      "[[\"name\",\"z\"]]",
+      "[\"z\"]"
+    ],
+    [
+      "[[\"fn\",\"a\",[\"bin\",\"+\",[\"name\",\"a\"],[\"name\",\"p\"]]]]",
+      "[\"p\"]"
+    ],
+    [
+      "[[\"let\",\"z\",[\"name\",\"z\"],[\"name\",\"z\"]]]",
+      "[\"z\"]"
+    ],
+    [
+      "[[\"let\",\"x\",[\"name\",\"x\"],[\"if\",[\"name\",\"x\"],[\"name\",\"x\"],[\"name\",\"y\"]]]]",
+      "[\"x\",\"y\"]"
+    ]
+  ]
+}

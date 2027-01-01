@@ -5,7 +5,6 @@ the expected result. To test many seeds, put -- before your program command.
 No program or output is uploaded. These drills do not award completion codes.
 """
 import argparse
-from pathlib import Path
 import random
 import subprocess
 import sys
@@ -89,7 +88,7 @@ def main(last):
             print("Input")
             print(data)
             print("Show the full expected output")
-            print(f"python3 {Path(__file__).name} {lesson} --seed {seed} --answer")
+            print(f'python3 "{sys.argv[0]}" {lesson} --seed {seed} --answer')
             sys.exit(1)
     print(f"Passed {count} practice runs for lesson {lesson}, seeds {start} through {start+count-1}.")
     print("Use the regular lesson checker to save progress.")

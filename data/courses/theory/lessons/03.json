@@ -1,0 +1,105 @@
+{
+  "unit": 1,
+  "title": "Can a strategy be discarded?",
+  "goal": "Separate strict dominance from weak dominance.",
+  "sections": [
+    {
+      "title": "One comparison per contingency",
+      "body": "An action strictly dominates another when it yields a strictly larger payoff against every possible opposing action. If the other player mixes, averaging those positive differences still gives a positive difference. This lets you rule out a move before predicting the opponent.\n\nWeak dominance allows equality in some comparisons and requires a strict improvement somewhere. Deleting weakly dominated actions can remove Nash equilibria. If the opponent picks a column where you tie, either action might survive a best-reply check."
+    },
+    {
+      "title": "Look for a witness",
+      "body": "Compare `[6,1]` with `[4,1]`. The first action wins by 2 in one case but ties in the other. Lower the second entry of the other action to 0 and the comparison becomes strict. If the two rows are identical, neither dominates under either definition here."
+    },
+    {
+      "title": "Deleting a tied choice can change the story",
+      "body": "Consider this pair of scores in each cell. Top is never worse than Bottom for Row, and it is strictly better on Right. Yet at Bottom–Left neither player can gain by moving alone. Eliminate Bottom and that outcome disappears. This is why a procedure that discards weakly dominated actions must explain which outcomes it might lose.",
+      "table": [
+        [
+          "Row / Column",
+          "Left",
+          "Right"
+        ],
+        [
+          "Top",
+          "1, 1",
+          "2, 2"
+        ],
+        [
+          "Bottom",
+          "1, 3",
+          "0, 1"
+        ]
+      ]
+    }
+  ],
+  "task": "Classify row 0 relative to row 1.",
+  "input": "One JSON array. `A` is a 2 by 2 payoff table, written as two rows of two integers each. The input array is A itself. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print the JSON string `\"strict\"`, `\"weak\"` or `\"neither\"`. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[1,9],[1,4]]",
+    "output": "\"weak\"",
+    "explanation": "The difference vector is [0,5]. One tie prevents strict dominance."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Separate strict dominance from weak dominance.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Subtract row 1 column by column.",
+  "why": "The smallest difference rules out any loss. The largest records whether there was ever a win.",
+  "build": "Construct a game where weak deletion loses a stable outcome. Check it after the next lesson.",
+  "solutions": [
+    {
+      "title": "One comparison per contingency",
+      "note": "The smallest payoff difference rules out any loss. A strictly positive largest difference distinguishes a weak advantage from identical actions.",
+      "code": "import json\n\n\ndef solve(data):\n    d = [x - y for x, y in zip(*data)]\n    if min(d) > 0:\n        return \"strict\"\n    if min(d) >= 0 and max(d) > 0:\n        return \"weak\"\n    return \"neither\"\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[3,3],[3,3]]",
+      "\"neither\""
+    ],
+    [
+      "[[1,3],[1,2]]",
+      "\"weak\""
+    ],
+    [
+      "[[9,2],[3,1]]",
+      "\"strict\""
+    ],
+    [
+      "[[6,7],[-5,2]]",
+      "\"strict\""
+    ],
+    [
+      "[[-2,-4],[2,-3]]",
+      "\"neither\""
+    ],
+    [
+      "[[-5,-4],[-4,5]]",
+      "\"neither\""
+    ],
+    [
+      "[[1,-2],[5,9]]",
+      "\"neither\""
+    ],
+    [
+      "[[1,3],[-3,6]]",
+      "\"neither\""
+    ],
+    [
+      "[[2,5],[-6,8]]",
+      "\"neither\""
+    ],
+    [
+      "[[-4,9],[2,-5]]",
+      "\"neither\""
+    ],
+    [
+      "[[4,-2],[6,-5]]",
+      "\"neither\""
+    ],
+    [
+      "[[1,5],[6,-2]]",
+      "\"neither\""
+    ]
+  ]
+}

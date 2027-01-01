@@ -1,0 +1,109 @@
+{
+  "unit": 4,
+  "title": "Recover left associativity",
+  "goal": "Turn a repetition grammar into left-nested binary operations.",
+  "sections": [
+    {
+      "title": "Distinguish parsing order from meaning",
+      "body": "Precedence compares different levels. Associativity decides which operation goes inside the next one at a single level. In `20 − 5 − 4`, a left grouping yields 11. A right grouping yields 19. Addition alone makes this bug hard to see because both ways of adding three integers agree.\n\nThe grammar for a sum can use a recursive tail T after the first product. A tail carries the next sign, another product and another tail. That rightward recursion is convenient for recognition. The tree builder can still choose a left grouping deliberately."
+    },
+    {
+      "title": "Carry a partial result",
+      "body": "A left fold begins with a seed. Each successive item combines with the accumulated result. It can compute a number, construct a list or build a tree without evaluating any operator. Here the accumulator stores a path description.",
+      "code": "path = \"home\"\nfor stop in [\"gate\", \"river\"]:\n    path = \"(\" + path + \" to \" + stop + \")\"\nprint(path)",
+      "caption": "The outer parentheses were added for river. The complete earlier path appears on the left."
+    },
+    {
+      "title": "Print a tree without changing the next parse",
+      "body": "A pretty-printer aims to produce source that reconstructs the same tree. For an operator level that groups left, an equal-precedence operation on the left often needs no parentheses. The same operation on the right can require them. Dropping those parentheses silently moves a subtree.\n\nThis question is stricter than preserving the value of a single run. Even when two ways of adding integers happen to agree, the trees are different. Keeping the exact structure matters for explaining failures, comparing optimization passes and tracking fuel usage. A simple first printer can parenthesize every binary node, then remove only the parentheses it can justify.",
+      "caption": "Which version is safe for a tree whose root subtracts a sum on its right? The parentheses in `a - (b + c)` are required. With a, b and c equal to 9, 2 and 1, omitting them changes six into eight.",
+      "table": [
+        [
+          "Desired grouping",
+          "Can print as"
+        ],
+        [
+          "(a - b) + c",
+          "a - b + c"
+        ],
+        [
+          "a - (b + c)",
+          "a - (b + c)"
+        ],
+        [
+          "a * (b - c)",
+          "a * (b - c)"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `fold`. Combine one operator layer left to right. Replace the accumulated tree and next operand by [\"bin\",op,accumulator,next] for each operator. A lone operand passes through.",
+  "input": "One JSON array `[items]`. An operand leaf is [\"num\",n], [\"bool\",b] or [\"name\",s] for integers 0–999, booleans and lowercase names of length 1–10. A list alternating 1–15 operands and signs + or -, beginning and ending with operands, or exactly two operands joined by <.",
+  "output": "Print one tree with source-order operands and the final sign at the root. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[[\"num\",12],\"-\",[\"num\",27],\"-\",[\"num\",6]]]",
+    "output": "[\"bin\",\"-\",[\"bin\",\"-\",[\"num\",12],[\"num\",27]],[\"num\",6]]",
+    "explanation": "The first subtraction combines 12 with 27. Its tree becomes the left child of the subtraction of 6."
+  },
+  "starter": "def fold(items):\n    raise NotImplementedError(\"Install fold from lesson 18.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = fold(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Keep one tree for the consumed prefix. Which item seeds it?",
+  "why": "Each operator contributes one root after both children exist. An induction on the number of signs shows that every earlier sign ends up inside the left child. A one-element input requires no new node.",
+  "solutions": [
+    {
+      "title": "Fold an alternating sequence",
+      "code": "def fold(items):\n    tree = items[0]\n    for i in range(1, len(items), 2):\n        tree = [\"bin\", items[i], tree, items[i + 1]]\n    return tree\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = fold(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Advancing the index by two visits one sign and its operand per iteration. The accumulator handles one, two or many operands uniformly."
+    }
+  ],
+  "build": "Install `fold` in `rules.py`. Predict `10 - 3 - 2` and run the kit. Then parenthesize the final subtraction. A correct implementation gives 5 and 9 respectively.",
+  "cases": [
+    [
+      "[[[\"num\",2]]]",
+      "[\"num\",2]"
+    ],
+    [
+      "[[[\"num\",9],\"-\",[\"num\",4]]]",
+      "[\"bin\",\"-\",[\"num\",9],[\"num\",4]]"
+    ],
+    [
+      "[[[\"name\",\"p\"],\"<\",[\"num\",12]]]",
+      "[\"bin\",\"<\",[\"name\",\"p\"],[\"num\",12]]"
+    ],
+    [
+      "[[[\"name\",\"p\"],\"-\",[\"name\",\"m\"],\"-\",[\"name\",\"a\"]]]",
+      "[\"bin\",\"-\",[\"bin\",\"-\",[\"name\",\"p\"],[\"name\",\"m\"]],[\"name\",\"a\"]]"
+    ],
+    [
+      "[[[\"num\",26],\"+\",[\"num\",23],\"+\",[\"num\",27]]]",
+      "[\"bin\",\"+\",[\"bin\",\"+\",[\"num\",26],[\"num\",23]],[\"num\",27]]"
+    ],
+    [
+      "[[[\"num\",21],\"+\",[\"num\",2]]]",
+      "[\"bin\",\"+\",[\"num\",21],[\"num\",2]]"
+    ],
+    [
+      "[[[\"num\",5],\"+\",[\"num\",7],\"-\",[\"num\",23]]]",
+      "[\"bin\",\"-\",[\"bin\",\"+\",[\"num\",5],[\"num\",7]],[\"num\",23]]"
+    ],
+    [
+      "[[[\"name\",\"z\"],\"<\",[\"num\",5]]]",
+      "[\"bin\",\"<\",[\"name\",\"z\"],[\"num\",5]]"
+    ],
+    [
+      "[[[\"name\",\"a\"],\"-\",[\"name\",\"p\"],\"-\",[\"name\",\"y\"]]]",
+      "[\"bin\",\"-\",[\"bin\",\"-\",[\"name\",\"a\"],[\"name\",\"p\"]],[\"name\",\"y\"]]"
+    ],
+    [
+      "[[[\"num\",28],\"-\",[\"num\",30],\"-\",[\"num\",25]]]",
+      "[\"bin\",\"-\",[\"bin\",\"-\",[\"num\",28],[\"num\",30]],[\"num\",25]]"
+    ],
+    [
+      "[[[\"num\",17]]]",
+      "[\"num\",17]"
+    ],
+    [
+      "[[[\"num\",1],\"-\",[\"name\",\"x\"],\"+\",[\"name\",\"y\"]]]",
+      "[\"bin\",\"+\",[\"bin\",\"-\",[\"num\",1],[\"name\",\"x\"]],[\"name\",\"y\"]]"
+    ]
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "unit": 4,
+  "title": "Dispatch a file request",
+  "goal": "Combine file operations behind a single trap interface.",
+  "sections": [
+    {
+      "title": "One contract for five operations",
+      "body": "A dispatcher decodes a request and calls a more specialized handler. OPEN, SEEK and CLOSE change only the cursor. READ also replaces the accumulator. WRITE takes its byte from the accumulator and leaves that byte in place. Every path returns the same four pieces of information so the CPU loop can save state without understanding individual operations."
+    },
+    {
+      "title": "Check before dereferencing",
+      "body": "Reading or writing needs an open cursor. Validate that first, then select the shared byte array and the private offset. On success keep any new position and data. On error pass the original state to the caller. Separating this policy from final process cleanup lets us exercise a failed call in isolation.",
+      "code": "def route(destination):\n    if destination is None:\n        return [\"lost\", 0]\n    return [\"docked\", len(destination)]\n\nstatus, size = route(\"\")\nprint(status, size)",
+      "caption": "An empty string is a destination of length zero. The explicit absence check keeps it distinct from a missing destination."
+    },
+    {
+      "title": "Who owns the byte after each call?",
+      "body": "A common integration error is returning the offset in place of the accumulator. Use different numbers for the byte, file number and offset to expose this. Take a file containing 90 and 41. Start with a = 33 and carry the returned register through these three operations. Only the read can replace it.",
+      "table": [
+        [
+          "Request",
+          "Cursor after",
+          "a after"
+        ],
+        [
+          "OPEN 2",
+          "[2,0]",
+          "33"
+        ],
+        [
+          "SEEK 1",
+          "[2,1]",
+          "33"
+        ],
+        [
+          "READ",
+          "[2,2]",
+          "41"
+        ]
+      ]
+    }
+  ],
+  "task": "Reuse your earlier functions `move`, `read_byte`, `write_byte`. The kit calls them from the same module. For a standalone file include their definitions above this one.\n\nImplement `file_call`. Dispatch one operation using lessons 16–18. Missing fd for READ or WRITE gives IO. Use a as the WRITE source. READ replaces a on success, including at end of file. Every IO result preserves files, fd and a.",
+  "input": "One JSON array `[files,fd,a,op,n]`. Files are three byte arrays of lengths 0–8. An open fd is `[file,offset]` for file 0–2 and offset 0 through its length. A closed fd is `null`. All byte values, including a, are 0–255. Use OPEN, SEEK, CLOSE, READ or WRITE. n is −8 through 31 and used only on OPEN or SEEK.",
+  "output": "Print compact JSON. Return `[status,files,fd,a]` with RUN on success.",
+  "sample": {
+    "input": "[[[1],[],[4,8]],[2,1],99,\"READ\",0]",
+    "output": "[\"RUN\",[[1],[],[4,8]],[2,2],8]",
+    "explanation": "File 2 supplies 8. Its cursor advances to 2. No file changes."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef file_call(files, fd, a, op, n):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(file_call(*args), separators=(\",\", \":\")))",
+  "hint": "Unpack the helper result and rebuild the cursor with the same file number.",
+  "why": "Each operation has one owner for cursor movement. Applying a second increment in the dispatcher would silently skip the byte following a read.",
+  "solutions": [
+    {
+      "title": "Dispatch a file request",
+      "note": "The reusable part begins at `def file_call`. The supporting functions above it are from earlier lessons.",
+      "code": "def move(files, fd, op, n):\n    if op == \"OPEN\":\n        if 0 <= n < len(files):\n            return [\"RUN\", [n, 0]]\n    elif fd is not None:\n        if op == \"CLOSE\":\n            return [\"RUN\", None]\n        if 0 <= n <= len(files[fd[0]]):\n            return [\"RUN\", [fd[0], n]]\n    return [\"IO\", fd]\n\n\ndef read_byte(data, offset):\n    if offset == len(data):\n        return [0, offset]\n    return [data[offset], offset + 1]\n\n\ndef write_byte(data, offset, a):\n    if offset == 8:\n        return [\"IO\", data, offset]\n    data[offset:offset+1] = [a]\n    return [\"RUN\", data, offset + 1]\n\n\ndef file_call(files, fd, a, op, n):\n    if op in (\"OPEN\", \"CLOSE\", \"SEEK\"):\n        status, fd = move(files, fd, op, n)\n    elif fd is None:\n        status = \"IO\"\n    else:\n        file, offset = fd\n        if op == \"READ\":\n            a, offset = read_byte(files[file], offset)\n            status = \"RUN\"\n        else:\n            status, files[file], offset = write_byte(files[file], offset, a)\n        fd = [file, offset]\n    return [status, files, fd, a]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(file_call(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Chain OPEN, WRITE, SEEK and READ, passing each returned state forward. Confirm the round trip works for byte 0.",
+  "cases": [
+    [
+      "[[[],[9,9,9,9,9,9,9,9],[]],null,5,\"OPEN\",2]",
+      "[\"RUN\",[[],[9,9,9,9,9,9,9,9],[]],[2,0],5]"
+    ],
+    [
+      "[[[],[9,9,9,9,9,9,9,9],[]],null,5,\"READ\",0]",
+      "[\"IO\",[[],[9,9,9,9,9,9,9,9],[]],null,5]"
+    ],
+    [
+      "[[[],[9,9,9,9,9,9,9,9],[]],null,5,\"WRITE\",0]",
+      "[\"IO\",[[],[9,9,9,9,9,9,9,9],[]],null,5]"
+    ],
+    [
+      "[[[],[9,9,9,9,9,9,9,9],[]],[1,8],5,\"WRITE\",0]",
+      "[\"IO\",[[],[9,9,9,9,9,9,9,9],[]],[1,8],5]"
+    ],
+    [
+      "[[[],[9,9,9,9,9,9,9,9],[]],[1,8],5,\"READ\",3]",
+      "[\"RUN\",[[],[9,9,9,9,9,9,9,9],[]],[1,8],0]"
+    ],
+    [
+      "[[[],[9,9,9,9,9,9,9,9],[]],[1,0],5,\"SEEK\",-1]",
+      "[\"IO\",[[],[9,9,9,9,9,9,9,9],[]],[1,0],5]"
+    ],
+    [
+      "[[[],[9,9,9,9,9,9,9,9],[]],[0,0],5,\"WRITE\",2]",
+      "[\"RUN\",[[5],[9,9,9,9,9,9,9,9],[]],[0,1],5]"
+    ],
+    [
+      "[[[227,198,35,246,242,189],[],[0]],null,0,\"OPEN\",0]",
+      "[\"RUN\",[[227,198,35,246,242,189],[],[0]],[0,0],0]"
+    ],
+    [
+      "[[[74],[],[255]],null,255,\"CLOSE\",15]",
+      "[\"IO\",[[74],[],[255]],null,255]"
+    ],
+    [
+      "[[[70,232,212,151,104,233,67],[],[0]],null,0,\"CLOSE\",0]",
+      "[\"IO\",[[70,232,212,151,104,233,67],[],[0]],null,0]"
+    ],
+    [
+      "[[[103,129,123],[],[0]],null,0,\"READ\",-1]",
+      "[\"IO\",[[103,129,123],[],[0]],null,0]"
+    ]
+  ]
+}

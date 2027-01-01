@@ -1,0 +1,88 @@
+{
+  "unit": 6,
+  "title": "Bargain over the gains",
+  "goal": "Maximize a Nash product relative to disagreement.",
+  "sections": [
+    {
+      "title": "A fallback changes the deal",
+      "body": "If talks break down, each side receives a disagreement payoff. A voluntary agreement must give each at least that much. For two players, the Nash bargaining product multiplies their gains over disagreement. It rewards a large surplus while penalizing a very unequal split of gains.\n\nHere we optimize the product over a finite menu. There may be ties. This calculation uses cardinal utility differences. It does not assume the continuous convex feasible region of the classical uniqueness theorem."
+    },
+    {
+      "title": "Compare the same offers twice",
+      "body": "Consider [6,4] and [4,6]. From disagreement [0,0] both products equal 24. From [3,0] the products are 12 and 6. An improved fallback for the first player shifts the preferred agreement, even with the same two offers."
+    },
+    {
+      "title": "Changing the fallback changes the negotiation",
+      "body": "With ten coins available, compare the offers [5,5] and [7,3]. With no outside option the products are 25 and 21. Suppose the first player can now secure four coins elsewhere. The gains become [1,5] and [3,3], with products 5 and 9. The second offer wins although the available coins and proposed allocations are unchanged. A list of offers may leave many possible divisions unavailable."
+    }
+  ],
+  "task": "Find the first individually rational offer with the largest product.",
+  "input": "One JSON array. Read `[fallback,offers]`. Fallback and 1–20 offers are integer utility pairs. Both gains must be nonnegative. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print the zero-based index or −1 if none is acceptable. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[1,2],[[5,3],[3,5],[0,0]]]",
+    "output": "1",
+    "explanation": "Products for acceptable offers are 4 and 6. Both losses in the third offer rule it out."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Maximize a Nash product relative to disagreement.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Check both signs before multiplying.",
+  "why": "Two negative gains can produce a positive product. Filtering first and updating only on strict improvement respects feasibility and order.",
+  "build": "Raise one fallback by one unit until the preferred offer changes.",
+  "solutions": [
+    {
+      "title": "A fallback changes the deal",
+      "note": "Filter both nonnegative gains before multiplying. Two negative gains can have a misleadingly positive product. Start below zero so a feasible zero product is counted.",
+      "code": "import json\n\n\ndef solve(data):\n    (a, b), offers = data\n    best, i = -1, -1\n    for k, (x, y) in enumerate(offers):\n        if x >= a and y >= b and (x - a) * (y - b) > best:\n            best, i = (x - a) * (y - b), k\n    return i\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[1,1],[[0,0]]]",
+      "-1"
+    ],
+    [
+      "[[1,1],[[1,2],[1,3]]]",
+      "0"
+    ],
+    [
+      "[[6,7],[[-5,2],[9,6],[3,9]]]",
+      "-1"
+    ],
+    [
+      "[[-2,-4],[[2,-3],[9,8],[9,6]]]",
+      "1"
+    ],
+    [
+      "[[-5,-4],[[-4,5],[-1,3],[2,0]]]",
+      "1"
+    ],
+    [
+      "[[1,-2],[[5,9],[-4,-6],[9,2]]]",
+      "0"
+    ],
+    [
+      "[[1,3],[[-3,6],[9,-2],[-4,-4]]]",
+      "-1"
+    ],
+    [
+      "[[2,5],[[-6,8],[1,-5],[-1,-3]]]",
+      "-1"
+    ],
+    [
+      "[[-4,9],[[2,-5],[-6,-2],[9,5]]]",
+      "-1"
+    ],
+    [
+      "[[4,-2],[[6,-5],[-4,-3],[5,-5]]]",
+      "-1"
+    ],
+    [
+      "[[1,5],[[6,-2],[0,-5],[-4,-2]]]",
+      "-1"
+    ],
+    [
+      "[[8,5],[[2,-2],[-1,-6],[4,8]]]",
+      "-1"
+    ]
+  ]
+}

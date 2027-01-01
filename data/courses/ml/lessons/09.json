@@ -1,0 +1,106 @@
+{
+  "title": "Walk downhill in small steps",
+  "goal": "Apply exact full-batch gradient descent to both line parameters.",
+  "unit": 2,
+  "sections": [
+    {
+      "title": "Fit without a closed formula",
+      "body": "The line has a direct solution. Many richer models do not. Gradient descent repeats a simple experiment. Evaluate the gradient at the current parameters, subtract a small multiple of it, and repeat. The multiplier is the learning rate. Think of each step as trusting the local slope only over a limited distance.\n\nThe whole training set supplies each update in full-batch descent. Averaging the gradient keeps the scale of a step stable if you duplicate every row. Mini-batches use smaller subsets and typically produce a noisier path."
+    },
+    {
+      "title": "Take a snapshot",
+      "body": "Both derivatives must refer to the same parameter values. If you change one parameter before measuring the other derivative, you silently change the algorithm. Keep a pair of accumulators and write the new parameters together.\n\nTry the one-parameter loss `(p − 4)² / 2`. Its gradient is p−4. A learning rate of one lands at the minimum immediately. At two it bounces forever unless you start at four.",
+      "code": "for rate in [0.5, 2]:\n    p = 0\n    for step in range(3):\n        p -= rate * (p - 4)\n        print(p)",
+      "caption": "The first path visits 2, 3 and 3.5. The second visits 8, 0 and 8. A feature with large units can make one direction much steeper than another."
+    },
+    {
+      "title": "Explain oscillation without running code",
+      "body": "Take a one-parameter loss `(p − goal)² / 2` and a learning rate r. Subtracting r times the gradient changes the signed distance to the goal from d to `(1 − r)d`. That factor predicts the entire trajectory. A negative factor crosses the goal. Its magnitude says whether the new miss is smaller.\n\nA model with many parameters can have several effective curvatures. A rate that works along one direction may be too large for another. If a training curve alternates between huge numbers, inspect the feature units and compare the very first update by hand before increasing the number of steps.",
+      "table": [
+        [
+          "Rate",
+          "Factor",
+          "Start at d = 8, next three gaps"
+        ],
+        [
+          "0.25",
+          "0.75",
+          "6, 4.5, 3.375"
+        ],
+        [
+          "1",
+          "0",
+          "0, 0, 0"
+        ],
+        [
+          "1.5",
+          "−0.5",
+          "−4, 2, −1"
+        ],
+        [
+          "2.5",
+          "−1.5",
+          "−12, 18, −27"
+        ]
+      ],
+      "caption": "At rate 1.5 the parameter alternates sides while loss keeps shrinking. Plotting only the loss would conceal the crossings."
+    }
+  ],
+  "task": "Repeat full-batch gradient descent for half the mean squared error of `m x + b`. Use learning rate `1/d`. Keep exact parameters until reporting.",
+  "input": "One JSON array `[points, m, b, d, steps]`. 1–30 integer `[x,y]` pairs in −5…5, initial integers m and b in −3…3, integer d in 16–50 and 1–8 steps.",
+  "output": "Multiply each final parameter by 1000 and round to nearest integer, ties higher. Print `[scaled_m,scaled_b]`. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[1,2],[3,4]],0,0,20,1]",
+    "output": "[350,150]",
+    "explanation": "The two residuals are −2 and −4. Average slope and bias gradients are −7 and −3. Subtracting a twentieth gives 0.35 and 0.15."
+  },
+  "hint": "Combine the batch divisor and the learning-rate denominator into one exact fraction.",
+  "why": "Each iteration computes both gradients using the old line, scales by 1/(n d), then steps downhill. Rounding inside the loop can stall a small update.",
+  "starter": "import math\nfrom fractions import Fraction\n\n\ndef descend(points, m, b, d, steps):\n    # Apply exact full-batch gradient descent to both line parameters.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = descend(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Exact simultaneous steps",
+      "note": "Each pass costs linear time. Fractions are practical for these short runs. Larger systems generally use floating point.",
+      "code": "import math\nfrom fractions import Fraction\n\n\ndef descend(points, m, b, d, steps):\n    scale = Fraction(1, d * len(points))\n    for _ in range(steps):\n        errors = [m * x + b - y for x, y in points]\n        dm = sum(e * x for e, (x, y) in zip(errors, points))\n        db = sum(errors)\n        m, b = m - scale * dm, b - scale * db\n    return [math.floor(1000 * z + Fraction(1, 2)) for z in (m, b)]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = descend(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `descend` in `rules.py`. Duplicate every row and repeat the same experiment. Graph the training loss over eight steps, then compare with the direct fit.",
+  "cases": [
+    [
+      "[[[0,0]],0,0,16,8]",
+      "[0,0]"
+    ],
+    [
+      "[[[1,1]],0,0,16,1]",
+      "[63,63]"
+    ],
+    [
+      "[[[0,-1]],0,0,16,1]",
+      "[0,-62]"
+    ],
+    [
+      "[[[-5,4],[3,2]],-3,1,50,8]",
+      "[-446,1111]"
+    ],
+    [
+      "[[[-3,5]],-2,-2,22,8]",
+      "[-2298,-1901]"
+    ],
+    [
+      "[[[0,5],[5,5],[2,3],[0,5],[4,-4],[-1,-5],[-1,2],[-3,5],[-5,3]],1,-1,27,3]",
+      "[200,-675]"
+    ],
+    [
+      "[[[2,3]],3,0,29,8]",
+      "[2064,-468]"
+    ],
+    [
+      "[[[-1,-3],[-5,2],[-5,5],[2,2],[3,-5],[-1,-2],[-3,0],[4,-4],[4,2],[3,0],[-2,4],[1,1]],3,-3,19,7]",
+      "[-448,-2002]"
+    ],
+    [
+      "[[[-3,5],[5,-3],[5,-1],[-3,-5],[4,5],[4,5],[-3,3],[-4,-5]],-3,0,20,7]",
+      "[240,202]"
+    ]
+  ]
+}

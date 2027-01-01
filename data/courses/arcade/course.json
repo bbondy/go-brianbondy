@@ -37,6 +37,37 @@
   ],
   "guide": [
     {
+      "title": "Diagnose a jump at a tile edge",
+      "body": "Move one quarter pixel right in each row of the table. A 12-pixel tile spans 48 quarter pixels. For this test follow one point, ignoring the ferry’s width. Its tile changes just as the point reaches 48, even though its displayed pixel may already look close to the next tile.\n\nUse a slow flight to spot a common mistake. If the tile changes at 46, check whether you rounded to the nearest whole pixel before finding the tile. Keep the original position for physics. Convert a copy when drawing.",
+      "table": [
+        [
+          "Position in quarter pixels",
+          "Exact pixel",
+          "Tile column"
+        ],
+        [
+          "46",
+          "11.50",
+          "0"
+        ],
+        [
+          "47",
+          "11.75",
+          "0"
+        ],
+        [
+          "48",
+          "12.00",
+          "1"
+        ],
+        [
+          "49",
+          "12.25",
+          "1"
+        ]
+      ]
+    },
+    {
       "title": "Your first flight",
       "body": "Start Ember Ferry and hold the arrow keys or the direction buttons. The white ferry starts on the cyan home ring. Touch a gold ember and return it to the ring. You can carry only one. Later maps have red patrol drones and two kinds of shutter. Solid bars block you. Dotted outlines let you through.\n\nPick a chart to practise it with fresh hulls. Turn on the flight instruments, pause and step a tick at a time to inspect a tricky turn. The workshop at the bottom lets you draw a new route. No joystick or external assets are needed."
     },

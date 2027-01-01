@@ -1,0 +1,143 @@
+{
+  "unit": 2,
+  "title": "Schedule a fleet of guests",
+  "goal": "Run round-robin scheduling with sleeps and idle time.",
+  "sections": [
+    {
+      "title": "The gap between two instructions",
+      "body": "A sleep of two issued during tick 4 consumes tick 4 itself. The guest misses ticks 5 and 6 and can resume at boundary 7. Even a machine with no runnable guest must advance time when an alarm is pending. With no alarms and no ready guests it can stop immediately."
+    },
+    {
+      "title": "Arrange events before choosing again",
+      "body": "A process due to wake when another exhausts its slice joins the queue before that expired PID. A process that still has time keeps the front. Separate wake-up and slice accounting so both policies are visible. The registers saved in the process table prevent one guest from overwriting the arithmetic of another.",
+      "code": "order = [\"waiting\"]\norder.extend([\"bell A\", \"bell B\"])\norder.append(\"expired\")\nprint(order)",
+      "caption": "One batch arrives in order before the expired guest rejoins."
+    },
+    {
+      "title": "Can the clock skip ahead?",
+      "body": "If every live guest is sleeping, no instructions can change the machine until the first alarm. A simulator can move directly to that boundary. Still include one idle marker for each skipped interval in the required trace. Clamp the jump to the remaining budget.\n\nFor example, at boundary 4 with alarms set for 9 and 12, five idle ticks would take the clock to 9. A budget of 7 permits only three. At boundary 7 neither guest has woken.",
+      "table": [
+        [
+          "Next alarm",
+          "Budget",
+          "Skipped ticks",
+          "New boundary"
+        ],
+        [
+          "9",
+          "15",
+          "4 through 8",
+          "9"
+        ],
+        [
+          "9",
+          "7",
+          "4 through 6",
+          "7"
+        ]
+      ]
+    }
+  ],
+  "task": "Work in `rules.py` with the earlier functions. For a standalone program include the earlier definitions you call.\n\nImplement `rounds`. Start all guests with `pc = 0` and `a = 0`, ready in ascending PID order with a full slice. `SET n` replaces a, `ADD n` adds n to a and both wrap modulo 256. `JNZ n` chooses PC n if a is nonzero. All other instructions advance by one. `OUT` logs `[tick,pid,a]`. EXIT stops that process. A bad fetch or BAD becomes FAULT. Each tick pop the head or log −1 for idle. SLEEP n at tick t wakes at boundary t+1+n. YIELD gives up the turn. At each tick end append due sleepers by PID, then apply lesson 8 to the dispatched process. Stop when all have exited or faulted, or the budget ends. Idle time counts toward the limit.",
+  "input": "One JSON array `[q,limit,programs]`. 1–4 programs. Programs are lists of 0–32 pairs `[op,n]`. PCs and PIDs start at 0. Use SET, ADD, JNZ, OUT, EXIT or BAD. Also allow YIELD and SLEEP. Operands are integers −300 to 300. SLEEP requires n from 1 through 8. Unused operands are ignored. BAD is an unknown instruction. Quantum q is 1–4. The tick limit is 1–80.",
+  "output": "Print compact JSON. Return `[trace,events]` with the complete sequence of selected PIDs and output records.",
+  "sample": {
+    "input": "[1,9,[[[\"SLEEP\",1],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",5],[\"OUT\",0],[\"EXIT\",0]]]]",
+    "output": "[[0,1,0,1,0,1],[[2,0,0],[3,1,5]]]",
+    "explanation": "At tick 1 PID 1 sets its byte. At boundary 2 PID 0 wakes before PID 1 rejoins. The display receives 0 then 5. Both EXIT attempts count."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef rounds(q, limit, programs):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(rounds(*args), separators=(\",\", \":\")))",
+  "hint": "Use the trace length as the clock. Handle an empty ready list separately.",
+  "why": "Every loop accounts for one interval. Waiting PIDs reenter exactly once because wake clears their alarms. A process that leaves the CPU never passes unused ticks to its successor.",
+  "solutions": [
+    {
+      "title": "Check every tick in order",
+      "note": "The reusable part begins at `def rounds`. The supporting functions above it are from earlier lessons.",
+      "code": "def fetch(code, pc):\n    if 0 <= pc < len(code):\n        return code[pc]\n    return [\"FAULT\", 0]\n\n\ndef arithmetic(a, op, n):\n    value = n if op == \"SET\" else a + n\n    return value % 256\n\n\ndef cpu(pc, a, instruction):\n    op, n = instruction\n    if op in (\"SET\", \"ADD\"):\n        return [pc + 1, arithmetic(a, op, n), \"RUN\", 0]\n    if op == \"JNZ\":\n        target = n if a else pc + 1\n        return [target, a, \"RUN\", 0]\n    return [pc + 1, a, op, n]\n\n\ndef console(t, pid, a, op):\n    if op == \"OUT\":\n        return [\"RUN\", [[t, pid, a]]]\n    if op == \"EXIT\":\n        return [\"EXIT\", []]\n    return [\"FAULT\", []]\n\n\ndef launch(entries):\n    contexts, ready = [], []\n    for pid, entry in enumerate(entries):\n        contexts.append([entry, 0])\n        if entry >= 0:\n            ready.append(pid)\n    return [contexts, ready]\n\n\ndef wake(now, ready, alarms):\n    for pid, due in enumerate(alarms):\n        if 0 <= due <= now:\n            ready.append(pid)\n            alarms[pid] = -1\n    return [ready, alarms]\n\n\ndef charge(q, left, ready, pid, action):\n    if action == \"RUN\" and left > 1:\n        return [[pid] + ready, left - 1]\n    if action in (\"RUN\", \"YIELD\"):\n        ready.append(pid)\n    return [ready, q]\n\n\ndef rounds(q, limit, programs):\n    count = len(programs)\n    regs, ready = launch([0] * count)\n    alarms = [-1] * count\n    left = q\n    trace, output = [], []\n    for t in range(limit):\n        if not ready and max(alarms) == -1:\n            break\n        if not ready:\n            trace.append(-1)\n            ready, alarms = wake(t + 1, ready, alarms)\n            continue\n        pid = ready.pop(0)\n        trace.append(pid)\n        pc, a = regs[pid]\n        pc, a, op, n = cpu(pc, a, fetch(programs[pid], pc))\n        action = op\n        if op == \"SLEEP\":\n            alarms[pid] = t + 1 + n\n        elif op not in (\"RUN\", \"YIELD\"):\n            action, rows = console(t, pid, a, op)\n            output.extend(rows)\n        regs[pid] = [pc, a]\n        ready, alarms = wake(t + 1, ready, alarms)\n        ready, left = charge(q, left, ready, pid, action)\n    return [trace, output]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(rounds(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Advance directly to the next timer",
+      "note": "A silent interval has only one possible next event, the first scheduled alarm. Skip repeated wake checks but still emit each required idle marker. Timer maintenance gets cheaper during long gaps. The trace itself still costs one entry per tick.",
+      "code": "def fetch(code, pc):\n    if 0 <= pc < len(code):\n        return code[pc]\n    return [\"FAULT\", 0]\n\n\ndef arithmetic(a, op, n):\n    value = n if op == \"SET\" else a + n\n    return value % 256\n\n\ndef cpu(pc, a, instruction):\n    op, n = instruction\n    if op in (\"SET\", \"ADD\"):\n        return [pc + 1, arithmetic(a, op, n), \"RUN\", 0]\n    if op == \"JNZ\":\n        target = n if a else pc + 1\n        return [target, a, \"RUN\", 0]\n    return [pc + 1, a, op, n]\n\n\ndef console(t, pid, a, op):\n    if op == \"OUT\":\n        return [\"RUN\", [[t, pid, a]]]\n    if op == \"EXIT\":\n        return [\"EXIT\", []]\n    return [\"FAULT\", []]\n\n\ndef launch(entries):\n    contexts, ready = [], []\n    for pid, entry in enumerate(entries):\n        contexts.append([entry, 0])\n        if entry >= 0:\n            ready.append(pid)\n    return [contexts, ready]\n\n\ndef wake(now, ready, alarms):\n    for pid, due in enumerate(alarms):\n        if 0 <= due <= now:\n            ready.append(pid)\n            alarms[pid] = -1\n    return [ready, alarms]\n\n\ndef charge(q, left, ready, pid, action):\n    if action == \"RUN\" and left > 1:\n        return [[pid] + ready, left - 1]\n    if action in (\"RUN\", \"YIELD\"):\n        ready.append(pid)\n    return [ready, q]\n\n\ndef rounds(q, limit, programs):\n    regs, ready = launch([0] * len(programs))\n    alarms = [-1] * len(programs)\n    trace, events = [], []\n    left = q\n    while len(trace) < limit:\n        now = len(trace)\n        if not ready:\n            future = [t for t in alarms if t >= 0]\n            if not future:\n                break\n            boundary = min(limit, min(future))\n            trace.extend([-1] * (boundary - now))\n            ready, alarms = wake(boundary, ready, alarms)\n            continue\n\n        p = ready.pop(0)\n        trace.append(p)\n        pc, a = regs[p]\n        pc, a, action, arg = cpu(pc, a, fetch(programs[p], pc))\n        regs[p] = [pc, a]\n        if action == \"SLEEP\":\n            alarms[p] = now + 1 + arg\n        elif action not in (\"RUN\", \"YIELD\"):\n            action, rows = console(now, p, a, action)\n            events.extend(rows)\n        ready, alarms = wake(now + 1, ready, alarms)\n        ready, left = charge(q, left, ready, p, action)\n    return [trace, events]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(rounds(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Run the same pair with q = 2 and locate the first tick with a different owner. Confirm that the saved bytes follow their owners.",
+  "cases": [
+    [
+      "[1,8,[[[\"SLEEP\",2],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,-1,-1,0,0],[[3,0,0]]]"
+    ],
+    [
+      "[2,10,[[[\"SLEEP\",1],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",9],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,1,1,0,0,1],[[2,1,9],[3,0,0]]]"
+    ],
+    [
+      "[4,10,[[[\"YIELD\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,1,1,0,0],[[1,1,0],[3,0,0]]]"
+    ],
+    [
+      "[4,15,[[],[[\"BAD\",0]],[[\"SLEEP\",8],[\"EXIT\",0]]]]",
+      "[[0,1,2,-1,-1,-1,-1,-1,-1,-1,-1,2],[]]"
+    ],
+    [
+      "[1,1,[[[\"SLEEP\",8]]]]",
+      "[[0],[]]"
+    ],
+    [
+      "[3,8,[[[\"SET\",1],[\"JNZ\",1]],[[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,0,0,1,1,0,0,0],[[3,1,0]]]"
+    ],
+    [
+      "[3,12,[[[\"SET\",207],[\"SLEEP\",5],[\"BAD\",0],[\"SET\",96],[\"JNZ\",6],[\"SET\",-68],[\"ADD\",167],[\"SLEEP\",5],[\"SET\",287],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",229],[\"SET\",234],[\"EXIT\",0]],[[\"SET\",-148],[\"BAD\",0],[\"YIELD\",0],[\"ADD\",58],[\"BAD\",0],[\"YIELD\",0],[\"JNZ\",7],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,0,1,1,1,2,2,0],[]]"
+    ],
+    [
+      "[3,9,[[[\"SET\",58],[\"OUT\",0],[\"SET\",-186],[\"EXIT\",0]],[[\"SET\",-106],[\"SET\",-255],[\"YIELD\",0],[\"OUT\",0],[\"OUT\",0],[\"SET\",237],[\"ADD\",282],[\"EXIT\",0]],[[\"SET\",209],[\"JNZ\",6],[\"SET\",173],[\"OUT\",0],[\"SET\",208],[\"SET\",85],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,0,0,1,1,1,2,2,2],[[1,0,58],[8,2,209]]]"
+    ],
+    [
+      "[3,16,[[[\"SET\",84],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",-213],[\"SLEEP\",1],[\"YIELD\",0],[\"OUT\",0],[\"YIELD\",0],[\"SET\",-300],[\"OUT\",0],[\"BAD\",0],[\"SLEEP\",5],[\"SET\",-96],[\"EXIT\",0]],[[\"SET\",39],[\"BAD\",0],[\"SET\",-33],[\"OUT\",0],[\"BAD\",0],[\"SLEEP\",4],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",-144],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,0,0,1,1,2,2,3,3,3,1,1,1,1,1,1],[[1,0,84],[8,3,112],[11,1,43],[14,1,212]]]"
+    ],
+    [
+      "[3,31,[[[\"SET\",104],[\"SET\",-179],[\"BAD\",0],[\"OUT\",0],[\"SET\",-151],[\"SLEEP\",4],[\"SET\",222],[\"SET\",29],[\"SET\",-206],[\"EXIT\",0]],[[\"SET\",-55],[\"OUT\",0],[\"BAD\",0],[\"JNZ\",4],[\"EXIT\",0]]]]",
+      "[[0,0,0,1,1,1],[[4,1,201]]]"
+    ],
+    [
+      "[2,7,[[[\"SET\",239],[\"SET\",83],[\"BAD\",0],[\"YIELD\",0],[\"SET\",249],[\"ADD\",-147],[\"ADD\",149],[\"ADD\",-293],[\"EXIT\",0]],[[\"SET\",143],[\"ADD\",-29],[\"OUT\",0],[\"SET\",-225],[\"SLEEP\",4],[\"SLEEP\",4],[\"ADD\",252],[\"SET\",237],[\"YIELD\",0],[\"EXIT\",0]],[[\"SET\",-261],[\"SLEEP\",3],[\"OUT\",0],[\"SET\",166],[\"JNZ\",4],[\"OUT\",0],[\"YIELD\",0],[\"ADD\",56],[\"EXIT\",0]],[[\"SET\",182],[\"ADD\",58],[\"OUT\",0],[\"SET\",123],[\"OUT\",0],[\"BAD\",0],[\"ADD\",13],[\"EXIT\",0]]]]",
+      "[[0,0,1,1,2,2,3],[]]"
+    ],
+    [
+      "[1,21,[[[\"SET\",158],[\"ADD\",-209],[\"OUT\",0],[\"OUT\",0],[\"SLEEP\",2],[\"BAD\",0],[\"EXIT\",0]],[[\"SET\",-117],[\"BAD\",0],[\"EXIT\",0]],[[\"SET\",-272],[\"YIELD\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",195],[\"OUT\",0],[\"OUT\",0],[\"SET\",-284],[\"OUT\",0],[\"OUT\",0],[\"ADD\",194],[\"OUT\",0],[\"SLEEP\",5],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,1,2,3,0,1,2,3,0,2,3,0,2,3,0,3,3,0,3,3,3],[[7,3,195],[8,0,205],[9,2,240],[10,3,195],[11,0,205],[15,3,228],[16,3,228],[19,3,166]]]"
+    ],
+    [
+      "[3,1,[[[\"SET\",300],[\"ADD\",178],[\"SLEEP\",5],[\"ADD\",-255],[\"OUT\",0],[\"BAD\",0],[\"SLEEP\",5],[\"YIELD\",0],[\"SET\",115],[\"YIELD\",0],[\"EXIT\",0]],[[\"SET\",184],[\"ADD\",113],[\"SET\",205],[\"SLEEP\",1],[\"ADD\",-143],[\"EXIT\",0]]]]",
+      "[[0],[]]"
+    ],
+    [
+      "[4,12,[[[\"SET\",29],[\"SET\",224],[\"SLEEP\",1],[\"EXIT\",0]],[[\"SET\",178],[\"OUT\",0],[\"BAD\",0],[\"BAD\",0],[\"SET\",-239],[\"OUT\",0],[\"SET\",-174],[\"JNZ\",-1],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",-292],[\"YIELD\",0],[\"JNZ\",6],[\"SLEEP\",2],[\"BAD\",0],[\"SET\",-205],[\"SET\",120],[\"SLEEP\",5],[\"BAD\",0],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,0,0,1,1,1,2,2,0,2,2,2],[[4,1,178]]]"
+    ],
+    [
+      "[2,19,[[[\"SET\",59],[\"ADD\",296],[\"EXIT\",0]],[[\"SET\",-161],[\"JNZ\",4],[\"EXIT\",0]]]]",
+      "[[0,0,1,1,0,1],[]]"
+    ],
+    [
+      "[4,1,[[[\"SET\",173],[\"YIELD\",0],[\"OUT\",0],[\"BAD\",0],[\"BAD\",0],[\"SET\",103],[\"JNZ\",5],[\"JNZ\",7],[\"YIELD\",0],[\"SLEEP\",2],[\"EXIT\",0]],[[\"SET\",-70],[\"JNZ\",6],[\"OUT\",0],[\"ADD\",52],[\"OUT\",0],[\"JNZ\",2],[\"SLEEP\",4],[\"OUT\",0],[\"SET\",40],[\"EXIT\",0]],[[\"SET\",214],[\"ADD\",-229],[\"EXIT\",0]]]]",
+      "[[0],[]]"
+    ],
+    [
+      "[3,12,[[[\"SLEEP\",3],[\"OUT\",0],[\"EXIT\",0]],[[\"SLEEP\",2],[\"OUT\",0],[\"EXIT\",0]],[[\"SLEEP\",1],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[[0,1,2,-1,0,0,1,1,2,2],[[4,0,0],[6,1,0],[8,2,0]]]"
+    ],
+    [
+      "[2,2,[[[\"SLEEP\",8],[\"EXIT\",0]]]]",
+      "[[0,-1],[]]"
+    ],
+    [
+      "[3,6,[[[\"SLEEP\",4],[\"EXIT\",0]]]]",
+      "[[0,-1,-1,-1,-1,0],[]]"
+    ]
+  ]
+}

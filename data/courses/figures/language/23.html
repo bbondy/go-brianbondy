@@ -1,0 +1,24 @@
+<figure class="concept-figure" data-lesson="23">
+  <h3>A binder has a boundary</h3>
+  <svg viewBox="0 0 440 235" role="img" aria-label="The initializer uses an outside x. In the body the new x is bound, but tax is still free.">
+    <text x="220" y="23" font-size="20" font-weight="600" text-anchor="middle" fill="currentColor">let x = x + 2 in x * tax</text>
+    <rect x="9" y="47" width="198" height="107" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <rect x="233" y="47" width="198" height="107" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="108" y="75" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-b)">Initializer</text>
+    <text x="332" y="75" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-a)">Body</text>
+    <text x="108" y="108" font-size="22" font-weight="600" text-anchor="middle" fill="currentColor">x + 2</text>
+    <text x="332" y="108" font-size="22" font-weight="600" text-anchor="middle" fill="currentColor">x * tax</text>
+    <text x="108" y="140" font-size="17" font-weight="600" text-anchor="middle" fill="currentColor">needs outer x</text>
+    <text x="332" y="140" font-size="17" font-weight="600" text-anchor="middle" fill="currentColor">binds x locally</text>
+    <path d="M107 158 L166 188" stroke="var(--fig-b)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M158.08 188.13 L166 188 L161.44 181.52 Z" stroke="var(--fig-b)" stroke-width="1" fill="var(--fig-b)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M332 158 L274 188" stroke="var(--fig-a)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M278.51 181.49 L274 188 L281.92 188.08 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="107" y="190" width="226" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="220" y="212.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">Free names   tax, x</text>
+  </svg>
+  <figcaption>Remove x from the needs of the body before taking the union. Removing it afterward would lose the dependency in the initializer.</figcaption>
+  <details><summary>Which names stay free if the initializer becomes 12?</summary>
+    <p>Only tax. The new initializer has no dependencies and the body gets its x from the let binding.</p>
+  </details>
+</figure>

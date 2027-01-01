@@ -50,6 +50,36 @@
   ],
   "guide": [
     {
+      "title": "A three-stop test you can draw",
+      "body": "Put Library, Market and Pier on paper. You reach Library at 08:00. The first departure to Pier travels directly. The second route changes at Market. Assume zero transfer time. Which arrival should a planner report?\n\nThe connection gets you there at 08:20, ten minutes before the direct bus. An algorithm minimizing the number of rides would prefer the direct bus. Now change the Market departure to 08:11. The connection is impossible. This pair of examples catches both a wrong objective and a failure to check the timetable. Save it to test your final planner.",
+      "table": [
+        [
+          "From",
+          "To",
+          "Depart",
+          "Arrive"
+        ],
+        [
+          "Library",
+          "Pier",
+          "08:01",
+          "08:30"
+        ],
+        [
+          "Library",
+          "Market",
+          "08:05",
+          "08:12"
+        ],
+        [
+          "Market",
+          "Pier",
+          "08:13",
+          "08:20"
+        ]
+      ]
+    },
+    {
       "title": "How to investigate a problem",
       "body": "Start with the output. Does a tie need the first index, a smaller ID, every candidate or just the value? Mark one answer by hand before choosing a container. Choose a deliberately slow way to get the same answer on five records. Keep it around for testing.\n\nFor a faster version, give each variable a sentence. Write down what is true before the first iteration, how the next item preserves it and why it yields the requested answer at the end. That sentence is an invariant. For a search over choices, also explain why you were allowed to throw the other choices away."
     },

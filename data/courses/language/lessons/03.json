@@ -1,0 +1,112 @@
+{
+  "unit": 1,
+  "title": "Resolve competing punctuation",
+  "goal": "Choose the longest punctuation mark at one exact position.",
+  "sections": [
+    {
+      "title": "Commit to one token",
+      "body": "The symbols `=` and `=>` start with the same character. Sprig uses the first for binding a name and the second for introducing a function body. A scanner that grabs the first match in a list makes the language depend on the order of that list. Longest match gives the author a stable convention.\n\nJoining two fragments can silently change a program. Suppose a different language recognizes `->` and `-`. Deleting a space between a minus and a greater-than sign creates an arrow. Decide whether adjacent punctuation should merge before designing an automatic formatter."
+    },
+    {
+      "title": "Match at a cursor",
+      "body": "Python’s `startswith` takes an optional offset. It asks about the text exactly there. A match that starts one character later cannot describe the next token. At end of input no nonempty candidate can fit.",
+      "code": "s = \"doorbell\"\nfor i in [0, 4, 5]:\n    print(i, s.startswith(\"bell\", i))",
+      "caption": "Only offset four starts the requested word. Longer candidates can fail safely even when the remaining input is short."
+    },
+    {
+      "title": "When the longest choice strands the next character",
+      "body": "Imagine a puzzle notation with exactly three marks, `+`, `++` and `+-`. Try to segment `++-`. One split is a plus followed by the two-character plus-minus mark. Another starts with a double plus and leaves an illegal minus.\n\nA longest-match scanner makes a local commitment. It can fail even if some other segmentation would consume the whole text. A designer might prefer this behavior because inserting a space can make the intended boundary explicit. A scanner that promised to find any complete segmentation would face a different problem and could need to reconsider earlier decisions.",
+      "caption": "Where would a space rescue this input? Write `+ +-`. The first plus cannot combine across the gap. A space between the second plus and the minus leaves the double plus intact and fails again.",
+      "table": [
+        [
+          "First decision",
+          "Remaining text",
+          "Outcome"
+        ],
+        [
+          "Take ++",
+          "-",
+          "No legal mark remains"
+        ],
+        [
+          "Take +",
+          "+-",
+          "One more mark completes the input"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `longest`. Find the longest listed mark starting at offset. Never skip a character to get a match.",
+  "input": "One JSON array `[source,offset,marks]`. Source has up to 200 printable ASCII characters. Offset is 0 through its length. Marks contains 0–20 distinct nonempty punctuation strings of at most 8 characters.",
+  "output": "Print the longest matching string or \"\" when none fits. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"yyyyyyyyy==>\",9,[\"=\",\"=>\",\"==\"]]",
+    "output": "\"==\"",
+    "explanation": "Two equals signs fit. The three-character mark in the source is absent from the list."
+  },
+  "starter": "def longest(source, offset, marks):\n    raise NotImplementedError(\"Install longest from lesson 3.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = longest(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Try the marks in decreasing length, or remember the longest successful candidate.",
+  "why": "Equal-length matches at one offset necessarily spell the same substring. Testing all candidates therefore yields a unique longest spelling whenever any test succeeds.",
+  "solutions": [
+    {
+      "title": "Compare candidate prefixes",
+      "code": "def longest(source, offset, marks):\n    matches = [m for m in marks if source.startswith(m, offset)]\n    return max(matches, key=len, default=\"\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = longest(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Trying each known mark costs at most the sum of their lengths. A small punctuation vocabulary keeps that cost predictable."
+    }
+  ],
+  "build": "Install `longest` in `rules.py`. Add `==` to a copy of the punctuation list and compare scanning `==>` before and after the change.",
+  "cases": [
+    [
+      "[\"mmmm=>\",4,[\"=\",\"==\"]]",
+      "\"=\""
+    ],
+    [
+      "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaa==\",27,[\"==\",\"=\",\"==>\",\"+\",\"=>\"]]",
+      "\"==\""
+    ],
+    [
+      "[\"pppppppppppp+\",12,[\"==\",\"=\",\"=>\",\"==>\",\"+\"]]",
+      "\"+\""
+    ],
+    [
+      "[\"ppppppppppppp*\",13,[\"+\",\"=>\",\"==>\",\"=\"]]",
+      "\"\""
+    ],
+    [
+      "[\"qqqqqqqqqqqqqqqqqqqqqqq\",23,[\"=>\"]]",
+      "\"\""
+    ],
+    [
+      "[\"b=<\",1,[\"=\",\"==\",\"=>\"]]",
+      "\"=\""
+    ],
+    [
+      "[\"xx==>\",2,[\"=>\",\"==>\",\"==\",\"=\",\"+\"]]",
+      "\"==>\""
+    ],
+    [
+      "[\"ppppppp=>\",7,[\"==\",\"=>\",\"==>\",\"+\",\"=\"]]",
+      "\"=>\""
+    ],
+    [
+      "[\"zzzzz==\",5,[\"+\",\"==\",\"==>\",\"=>\",\"=\"]]",
+      "\"==\""
+    ],
+    [
+      "[\"a+\",1,[\"=>\"]]",
+      "\"\""
+    ],
+    [
+      "[\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz*\",30,[\"==\",\"=\"]]",
+      "\"\""
+    ],
+    [
+      "[\"!\",1,[]]",
+      "\"\""
+    ],
+    [
+      "[\"+!\",0,[\"!\"]]",
+      "\"\""
+    ]
+  ]
+}

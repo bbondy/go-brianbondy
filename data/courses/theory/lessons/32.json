@@ -1,0 +1,88 @@
+{
+  "unit": 7,
+  "title": "A driver changes roads",
+  "goal": "Find all pure equilibria with indivisible travelers.",
+  "sections": [
+    {
+      "title": "Include yourself on arrival",
+      "body": "A commuter compares the trip they make today to the one they would make after switching. Their arrival raises the other road’s load by one. That single change distinguishes a finite congestion game from a continuum model in which an individual has negligible impact on travel time.\n\nIf a road is empty, no driver can leave it. Test the two directions separately. Treat indifference as stable and allow more than one answer."
+    },
+    {
+      "title": "A tie at the boundary",
+      "body": "With three drivers and identical routes taking one minute per user, a 2–1 split is stable. Anyone on the slower road would still face two users after moving. At 3–0 an arriving driver would get the empty road to themselves, so the split changes."
+    },
+    {
+      "title": "Check the edges of the network",
+      "body": "Imagine the bridge takes one minute at every load and the bypass always takes five. The only stable split places everyone on the bridge. A program that insists on comparing both directions even when nobody occupies the bypass can reject the correct boundary split. Try the reverse case, then make both times equal. With equal constant times every split survives."
+    }
+  ],
+  "task": "List all loads on road A for which no individual can strictly reduce travel time.",
+  "input": "One JSON array. The first five integers `n,a,b,c,d` describe 1–30 drivers and times `A(x)=a*x+b` and `B(y)=c*y+d` at loads x and y. Coefficients are 0–20. Read `[n,a,b,c,d]`.",
+  "output": "Print an ascending array of stable x values. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[6,2,0,0,10]",
+    "output": "[4,5]",
+    "explanation": "At x=4 a B driver would face 10 after switching and is indifferent. At x=5 the A drivers already pay 10. Lower and higher loads admit improvements."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Find all pure equilibria with indivisible travelers.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "For B to A, evaluate A at x+1.",
+  "why": "Within each road every person faces the same two costs. Testing one representative on each occupied road therefore covers all possible single switches.",
+  "build": "Find a split with unequal travel times but no profitable switches.",
+  "solutions": [
+    {
+      "title": "Include yourself on arrival",
+      "note": "A load check guards each deviation. When a driver does move, the destination latency uses one additional user. A tie never requires a move.",
+      "code": "import json\n\n\ndef solve(data):\n    def stable(n, a, b, c, d, x, toll=0):\n        y = n - x\n        return (x == 0 or a * x + b + toll <= c * (y + 1) + d) and (\n            y == 0 or c * y + d <= a * (x + 1) + b + toll\n        )\n\n    return [x for x in range(data[0] + 1) if stable(*data, x)]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[3,1,0,1,0]",
+      "[1,2]"
+    ],
+    [
+      "[2,0,0,0,0]",
+      "[0,1,2]"
+    ],
+    [
+      "[5,0,4,0,1]",
+      "[0]"
+    ],
+    [
+      "[5,0,0,0,8]",
+      "[5]"
+    ],
+    [
+      "[7,6,0,4,7]",
+      "[3]"
+    ],
+    [
+      "[3,1,4,1,7]",
+      "[3]"
+    ],
+    [
+      "[1,1,1,5,2]",
+      "[1]"
+    ],
+    [
+      "[4,2,5,7,1]",
+      "[3]"
+    ],
+    [
+      "[4,4,1,6,7]",
+      "[3]"
+    ],
+    [
+      "[10,4,5,0,7]",
+      "[0]"
+    ],
+    [
+      "[10,1,7,4,0]",
+      "[7]"
+    ],
+    [
+      "[6,2,6,0,1]",
+      "[0]"
+    ]
+  ]
+}

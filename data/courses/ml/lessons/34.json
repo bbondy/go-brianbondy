@@ -1,0 +1,85 @@
+{
+  "title": "Pass a gradient back through a network",
+  "goal": "Differentiate a two-weight network in reverse order.",
+  "unit": 7,
+  "sections": [
+    {
+      "title": "Trace a tiny computation graph",
+      "body": "Consider a scalar input x. Multiply by weight u, rectify to hidden value h, then multiply by output weight v to predict p. Compare p with target y using half squared loss. The forward pass computes the values. Backpropagation starts from the loss and sends sensitivities through the same operations in reverse.\n\nFor a product `p = v h` a small increase in v changes p at rate h. A small increase in h changes p at rate v. Multiply the incoming gradient by the opposite factor on each branch. If several routes feed the same earlier quantity, their contributions add."
+    },
+    {
+      "title": "Reverse one step at a time",
+      "body": "The derivative entering the prediction is p−y. The output weight receives that signal times h. To get back to u, pass through the product with v, the ReLU activity mask and finally the product with x. Use the old v for this entire pass. A weight update belongs after the derivatives are known.\n\nCheck a smooth point by increasing one weight a tiny amount and comparing the measured loss change per unit. Near the ReLU hinge a finite difference can cross two different branches.",
+      "code": "def cost(v):\n    h = 3\n    return (v * h - 4)**2 / 2\n\ndelta = 0.0001\nprint((cost(2 + delta) - cost(2 - delta)) / (2 * delta))",
+      "caption": "The prediction is 6, so the incoming gradient is 2. The numerical check gives about 6, matching 2 times the hidden value 3."
+    },
+    {
+      "title": "Check a shared weight with two paths",
+      "body": "One temperature correction w affects both the predicted flow through a pipe and a separate penalty for moving away from a reference setting. Suppose the objective is `(2w − 5)² / 2 + (w − 1)² / 2`. At w = 2 the first prediction is one too low and the penalty term sees an offset of one. The derivatives are −2 and +1. Both reach the same w, so add them to get −1.\n\nA common implementation error is to assign a gradient every time an edge is visited. The second path then overwrites the first. Accumulate contributions and clear old gradients at the start of each independent update.",
+      "code": "def objective(w):\n    return ((2 * w - 5)**2 + (w - 1)**2) / 2\n\nfor h in [0.1, 0.01]:\n    estimate = (objective(2 + h) - objective(2 - h)) / (2 * h)\n    print(round(estimate, 6))",
+      "caption": "Both estimates return −1. A positive derivative here could mean only the penalty survived. A result of −2 suggests that path was lost. Numerical checks help identify which branch to inspect."
+    }
+  ],
+  "task": "Run `z = u x`, `h = ReLU(z)`, `p = v h`. Differentiate `(p−y)² / 2` with respect to u and v. Use ReLU derivative zero at zero.",
+  "input": "One JSON array `[x, y, u, v]`. x, y, u and v are integers from −5 to 5.",
+  "output": "Print `[gradient_u,gradient_v]` as integers. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[2,5,1,3]",
+    "output": "[6,2]",
+    "explanation": "The hidden value is 2, the prediction 6 and the error 1. The backward path to u multiplies by 3 and 2. The path to v multiplies by 2."
+  },
+  "hint": "Sketch a box for each operation. Annotate every arrow with the rate of change along that arrow.",
+  "why": "The chain rule multiplies derivatives along a path. An inactive unit disconnects u from the output. Its zero activation also makes the output-weight derivative zero.",
+  "starter": "def backward(x, y, u, v):\n    # Differentiate a two-weight network in reverse order.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = backward(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Save the forward pass",
+      "note": "Reusing the activation and error lets both gradients refer to precisely the same weights.",
+      "code": "def backward(x, y, u, v):\n    z = x * u\n    h = max(0, z)\n    error = v * h - y\n    dv = error * h\n    dh = error * v\n    du = dh * x if z > 0 else 0\n    return [du, dv]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = backward(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Propagate derivatives forward",
+      "note": "Instead of starting at the loss, carry a value together with its derivatives with respect to u and v. The product rule updates both derivative slots whenever values multiply. Inactive ReLU produces three zeros. This is forward-mode automatic differentiation. Carrying one slot per input parameter is convenient for two parameters but expensive for large networks.",
+      "code": "def backward(x, y, u, v):\n    def multiply(a, b):\n        value, du, dv = a\n        other, ou, ov = b\n        return value * other, du * other + value * ou, dv * other + value * ov\n\n    input_value = (x, 0, 0)\n    first_weight = (u, 1, 0)\n    last_weight = (v, 0, 1)\n    z = multiply(input_value, first_weight)\n    h = z if z[0] > 0 else (0, 0, 0)\n    prediction, du, dv = multiply(h, last_weight)\n    error = (prediction - y, du, dv)\n    square, du, dv = multiply(error, error)\n    return [du // 2, dv // 2]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = backward(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `backward` in `rules.py`. Compare the gradient with a small central difference for positive preactivation. Repeat on an inactive example. Explain a possible mismatch right at zero.",
+  "cases": [
+    [
+      "[1,4,0,5]",
+      "[0,0]"
+    ],
+    [
+      "[-2,1,3,2]",
+      "[0,0]"
+    ],
+    [
+      "[-3,-2,-2,0]",
+      "[0,12]"
+    ],
+    [
+      "[5,-5,5,5]",
+      "[3250,3250]"
+    ],
+    [
+      "[-2,-3,-5,3]",
+      "[-198,330]"
+    ],
+    [
+      "[-4,-1,4,5]",
+      "[0,0]"
+    ],
+    [
+      "[5,-1,3,2]",
+      "[310,465]"
+    ],
+    [
+      "[3,3,-2,-1]",
+      "[0,0]"
+    ],
+    [
+      "[-5,-1,-3,5]",
+      "[-1900,1140]"
+    ]
+  ]
+}

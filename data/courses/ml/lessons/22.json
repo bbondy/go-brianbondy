@@ -1,0 +1,111 @@
+{
+  "title": "Train a one-question tree",
+  "goal": "Select the best observed threshold and predict with its two leaves.",
+  "unit": 5,
+  "sections": [
+    {
+      "title": "Search only where membership changes",
+      "body": "A decision stump asks one question and stops. Imagine parcel weights 2, 2, 7 and 9. Every cut from 2 up to but excluding 7 puts the first two parcels on the left. Repeated feature values must stay together. For `x ≤ cut` it is enough to consider the observed 2 and 7. The maximum would leave the right side empty.\n\nDifferent thresholds can agree on all training rows yet differ between observations. Choosing an observed value rather than a midpoint is a modelling convention. Record it alongside the model."
+    },
+    {
+      "title": "Prefer a predictable tie rule",
+      "body": "Compute impurity with exact fractions when deciding a winner. Rounding two nearly equal scores into the same displayed thousandth could select the wrong branch. Within one parent its size is constant, so minimizing the sum of child size times impurity gives the same result as minimizing the weighted average.\n\nA leaf stores its decision even if a query lies outside the training range. The chosen class minimizes training mistakes for that leaf under equal costs.",
+      "code": "from fractions import Fraction\nscores = {5: Fraction(1, 3), 2: Fraction(2, 6), 1: Fraction(1, 2)}\nprint(min(scores, key=lambda t: (scores[t], t)))",
+      "caption": "Fraction makes 1/3 and 2/6 exactly equal. Python compares the second tuple entry to choose threshold 2. This order does not depend on insertion order."
+    },
+    {
+      "title": "Train the same partition, deploy a different rule",
+      "body": "A conservation team classifies a stream as safe for a mechanical sampler when a training reading falls in a low-turbidity band. The observed readings are 2, 4, 12 and 14. The first two received label 1 and the others label 0. Both thresholds 4 and 8 give pure training branches. At a reading of 7 the trained samplers disagree.\n\nA threshold convention is a form of inductive bias, a preference among models that fit the observations equally well. If this region matters, collect more examples near the uncertain boundary. A diagram of observed inputs often reveals large gaps that a perfect training score conceals.",
+      "table": [
+        [
+          "Reading",
+          "Threshold 4",
+          "Threshold 8"
+        ],
+        [
+          "2",
+          "1",
+          "1"
+        ],
+        [
+          "4",
+          "1",
+          "1"
+        ],
+        [
+          "7",
+          "0",
+          "1"
+        ],
+        [
+          "12",
+          "0",
+          "0"
+        ]
+      ],
+      "caption": "The exercise uses observed cuts, so it picks 4. A midpoint policy puts its boundary halfway between adjacent observations. Neither training accuracy nor Gini can choose between them on this table alone."
+    }
+  ],
+  "task": "Fit a tree with at most one split. Try every distinct observed x except the maximum as a cut. Send x ≤ cut left. Minimize row-weighted child Gini impurity, ties to the smaller cut. Leaves predict majority, ties to 0. Stop early on pure labels or only one distinct x.",
+  "input": "One JSON array `[rows, queries]`. 1–30 `[x,label]` rows with integer x in −5…5 and binary labels. There are 1–30 integer queries in −6…6.",
+  "output": "Print one predicted class per query as a list. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[0,0],[1,0],[4,1],[5,1]],[0,1,2,5]]",
+    "output": "[0,0,1,1]",
+    "explanation": "Cut 1 leaves two pure branches. The unseen value 2 goes right because it exceeds the observed cut."
+  },
+  "hint": "Separate candidate selection from predicting at the leaf.",
+  "why": "Distinct nonmaximum cuts enumerate every possible nonempty training partition of this form. When no cut exists a single majority label is sufficient.",
+  "starter": "from fractions import Fraction\n\n\ndef stump(rows, queries):\n    # Select the best observed threshold and predict with its two leaves.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = stump(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Compare exact split scores",
+      "note": "At most n−1 cuts each require one pass. Fit once and reuse the two leaf decisions.",
+      "code": "from fractions import Fraction\n\n\ndef stump(rows, queries):\n    def majority(labels):\n        return int(2 * sum(labels) > len(labels))\n\n    def cost(labels):\n        ones = sum(labels)\n        return Fraction(2 * ones * (len(labels) - ones), len(labels))\n\n    options = []\n    for cut in sorted({x for x, y in rows})[:-1]:\n        left = [y for x, y in rows if x <= cut]\n        right = [y for x, y in rows if x > cut]\n        options.append((cost(left) + cost(right), cut, majority(left), majority(right)))\n    if not options or len({y for x, y in rows}) == 1:\n        return [majority([y for x, y in rows])] * len(queries)\n    score, cut, left, right = min(options)\n    return [left if q <= cut else right for q in queries]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = stump(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Move a split across sorted observations",
+      "note": "After sorting by x, transfer the counts at one distinct coordinate from right to left in a single batch. The four class counts determine both impurity and leaf decisions. The scan is linear after sorting, for O(n log n) overall time. Scoring after individual rows could illegally split equal values.",
+      "code": "def stump(rows, queries):\n    from fractions import Fraction\n    from itertools import groupby\n\n    def cost(counts):\n        zeros, ones = counts\n        return Fraction(2 * zeros * ones, zeros + ones)\n\n    left = [0, 0]\n    right = [0, 0]\n    for x, label in rows:\n        right[label] += 1\n    fallback = int(right[1] > right[0])\n    if not all(right):\n        return [fallback] * len(queries)\n    best = None\n    for cut, batch in groupby(sorted(rows), key=lambda row: row[0]):\n        for x, label in batch:\n            left[label] += 1\n            right[label] -= 1\n        if not sum(right):\n            break\n        value = cost(left) + cost(right)\n        if best is None or value < best[0]:\n            best = (value, cut, int(left[1] > left[0]), int(right[1] > right[0]))\n    if best is None:\n        return [fallback] * len(queries)\n    score, cut, low, high = best\n    return [low if x <= cut else high for x in queries]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = stump(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `stump` in `rules.py`. Query inside a large gap between two training values. Move the cut to the midpoint on paper and identify which predictions could change.",
+  "cases": [
+    [
+      "[[[1,1],[1,0]],[1,2]]",
+      "[0,0]"
+    ],
+    [
+      "[[[0,1]],[-5,4]]",
+      "[1,1]"
+    ],
+    [
+      "[[[-2,1],[0,0],[2,1]],[-1,0,1,2]]",
+      "[0,0,0,0]"
+    ],
+    [
+      "[[[0,0],[1,1],[2,0],[3,1]],[-1,0,1,2,3,5]]",
+      "[0,0,1,1,1,1]"
+    ],
+    [
+      "[[[-3,1],[0,1],[-2,0],[3,0],[3,0],[-2,1],[0,1],[-2,0],[3,0],[-5,0]],[1,5,0,-1,-4]]",
+      "[0,0,1,1,1]"
+    ],
+    [
+      "[[[-1,1],[2,0],[-4,1],[-5,0],[4,1],[2,1],[1,1],[-1,1],[-4,1],[4,0]],[-6,2,-3,-2,1]]",
+      "[0,1,1,1,1]"
+    ],
+    [
+      "[[[1,1],[4,1],[4,0],[3,1],[-5,1],[1,0]],[-6,6]]",
+      "[1,1]"
+    ],
+    [
+      "[[[4,0],[5,1],[-2,0],[2,1],[0,0],[-2,1],[5,1],[-3,0],[2,1]],[-3,3]]",
+      "[0,1]"
+    ],
+    [
+      "[[[1,1],[0,0]],[-2]]",
+      "[0]"
+    ]
+  ]
+}

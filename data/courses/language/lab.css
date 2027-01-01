@@ -1,0 +1,133 @@
+.course-lab .sprig {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+
+  & .sprig-settings,
+  & .sprig-phase,
+  & .sprig-board {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(115px, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  & .sprig-phase {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    padding: 5px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  & .sprig-phase button {
+    border-radius: 8px;
+    padding: 7px;
+    line-height: 1.35;
+  }
+  & button {
+    min-height: 44px;
+  }
+  & [aria-pressed="true"] {
+    background: var(--accent-color);
+    color: var(--panel-bg);
+  }
+  & button:disabled {
+    color: var(--ink-soft);
+    background: transparent;
+    opacity: .6;
+    cursor: default;
+  }
+  & .sprig-settings label {
+    margin: 0;
+  }
+  & :is(select, input, textarea) {
+    display: block;
+    box-sizing: border-box;
+    min-height: 44px;
+    margin-top: 4px;
+  }
+  & textarea {
+    font: 16px/1.5 var(--mono);
+    tab-size: 2;
+    resize: vertical;
+    margin-bottom: 14px;
+  }
+  & form .actions {
+    margin: 0;
+  }
+  & [role="alert"]:not(:empty) {
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  & [data-investigate] {
+    margin-top: 12px;
+  }
+  & .sprig-event {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent-color);
+    padding: 12px;
+    font-size: .96rem;
+    min-height: 3em;
+    margin: 6px 0 18px;
+  }
+  & .sprig-board {
+    grid-template-columns: minmax(0, 1.5fr) minmax(195px, 1fr);
+    gap: 12px 18px;
+    margin-bottom: 12px;
+  }
+  & pre {
+    max-height: 22rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+    margin: 8px 0 16px;
+  }
+  & [data-highlight] {
+    font-size: .95rem;
+    min-height: 5rem;
+    margin-bottom: 0;
+  }
+  & mark {
+    background: var(--accent-color);
+    color: var(--panel-bg);
+    font-weight: 700;
+    border-radius: 3px;
+  }
+  & [data-values] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+    color: var(--ink-soft);
+  }
+  & [data-values] code {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & [data-values][data-stack] code:last-child {
+    border: 2px solid var(--accent-color);
+  }
+  & [data-handoff] {
+    user-select: all;
+  }
+  & [data-result]:not(:empty) {
+    border-top: 1px solid var(--panel-border);
+    padding-top: 10px;
+    font-weight: 700;
+    color: var(--heading-color);
+  }
+}
+
+@container (max-width: 580px) {
+  .course-lab .sprig {
+    & .sprig-board,
+    & .sprig-settings {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .sheet {
+      padding: 12px;
+    }
+    & .actions {
+      gap: 12px;
+    }
+  }
+}

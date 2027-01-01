@@ -1,0 +1,124 @@
+{
+  "unit": 1,
+  "title": "Cross into the kernel",
+  "goal": "Separate normal CPU work from requests that need a handler.",
+  "sections": [
+    {
+      "title": "Who is allowed to act?",
+      "body": "Guest programs use the accumulator and PC. The kernel owns the display, queues and files. A trap transfers control to a handler with enough information to continue later. A system call is an intentional request for a service. A fetch fault is an exception. A timer is a separate source of interruptions, introduced in the next unit.\n\nOur Python model represents the boundary with returned data. Only the dispatcher will change kernel records. The guest instruction remains a pair of values throughout."
+    },
+    {
+      "title": "Save a continuation",
+      "body": "Harbor first forms a candidate next PC. For ordinary instructions it advances one slot. A taken jump replaces this candidate with an absolute slot number. A trap carries the saved next PC and the current accumulator. A later service may decide to retry the original slot. Decide where a jump goes now and validate it only on the next fetch.",
+      "code": "def next_track(i, repeat):\n    if repeat:\n        return i\n    return i + 1\n\nprint(next_track(5, True), next_track(5, False))",
+      "caption": "Saving 5 replays the current track. Saving 6 continues past it."
+    },
+    {
+      "title": "A request crosses the boundary",
+      "body": "Suppose the guest wants to display its byte. The CPU hands OUT to the kernel. A program that counted one tick for the request and another tick for the handler would shift every later timestamp. Harbor charges the two phases together.\n\nThe same separation makes errors easier to explain. A jump to a nonexistent slot still executes successfully. If the machine gets another tick, the next fetch delivers a fault to the handler.",
+      "table": [
+        [
+          "Phase",
+          "What it knows",
+          "What it decides"
+        ],
+        [
+          "Fetch",
+          "Image and PC",
+          "Pair or fault"
+        ],
+        [
+          "CPU",
+          "Pair and registers",
+          "New registers and request"
+        ],
+        [
+          "Kernel",
+          "Request and guest",
+          "Service or retirement"
+        ]
+      ]
+    }
+  ],
+  "task": "Implement `cpu` using `arithmetic` from lesson 2. SET replaces a with n. ADD adds n to a. Both wrap modulo 256. JNZ changes PC to n when a is nonzero. Otherwise, and for every other instruction, advance PC by one.\n\nAfter SET, ADD or JNZ, return RUN with argument 0. For every other pair preserve a and pass the original name and operand to the handler. Leave validation of the new PC to the next fetch.",
+  "input": "One JSON array `[pc,a,instruction]`. The starting PC is 0–31. Use a byte a and one pair as in lesson 1.",
+  "output": "Print compact JSON. Return `[nextPC,newA,reason,argument]`.",
+  "sample": {
+    "input": "[4,9,[\"JNZ\",1]]",
+    "output": "[1,9,\"RUN\",0]",
+    "explanation": "Nine is nonzero, so the absolute target 1 replaces the usual next PC of 5. The CPU handled the instruction."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef cpu(pc, a, instruction):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(cpu(*args), separators=(\",\", \":\")))",
+  "hint": "Keep the original operand for a trap. A successful arithmetic operation consumes it.",
+  "why": "A handler needs to know what was requested and where to resume. A handled jump needs only the chosen destination and unchanged byte.",
+  "solutions": [
+    {
+      "title": "Cross into the kernel",
+      "note": "The reusable part begins at `def cpu`. The supporting functions above it are from earlier lessons.",
+      "code": "def arithmetic(a, op, n):\n    value = n if op == \"SET\" else a + n\n    return value % 256\n\n\ndef cpu(pc, a, instruction):\n    op, n = instruction\n    if op in (\"SET\", \"ADD\"):\n        return [pc + 1, arithmetic(a, op, n), \"RUN\", 0]\n    if op == \"JNZ\":\n        target = n if a else pc + 1\n        return [target, a, \"RUN\", 0]\n    return [pc + 1, a, op, n]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(cpu(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Try a jump to −1. Pass the returned PC to fetch and locate the exact boundary at which it fails.",
+  "cases": [
+    [
+      "[3,0,[\"JNZ\",-1]]",
+      "[4,0,\"RUN\",0]"
+    ],
+    [
+      "[1,3,[\"JNZ\",-2]]",
+      "[-2,3,\"RUN\",0]"
+    ],
+    [
+      "[2,8,[\"SET\",-1]]",
+      "[3,255,\"RUN\",0]"
+    ],
+    [
+      "[0,255,[\"ADD\",1]]",
+      "[1,0,\"RUN\",0]"
+    ],
+    [
+      "[2,4,[\"OPEN\",2]]",
+      "[3,4,\"OPEN\",2]"
+    ],
+    [
+      "[1,3,[\"FAULT\",0]]",
+      "[2,3,\"FAULT\",0]"
+    ],
+    [
+      "[26,255,[\"SET\",178]]",
+      "[27,178,\"RUN\",0]"
+    ],
+    [
+      "[22,0,[\"EXIT\",0]]",
+      "[23,0,\"EXIT\",0]"
+    ],
+    [
+      "[28,0,[\"EXIT\",0]]",
+      "[29,0,\"EXIT\",0]"
+    ],
+    [
+      "[9,136,[\"EXIT\",0]]",
+      "[10,136,\"EXIT\",0]"
+    ],
+    [
+      "[19,105,[\"BAD\",0]]",
+      "[20,105,\"BAD\",0]"
+    ],
+    [
+      "[31,0,[\"ADD\",-257]]",
+      "[32,255,\"RUN\",0]"
+    ],
+    [
+      "[31,255,[\"JNZ\",300]]",
+      "[300,255,\"RUN\",0]"
+    ],
+    [
+      "[8,44,[\"JNZ\",0]]",
+      "[0,44,\"RUN\",0]"
+    ],
+    [
+      "[4,2,[\"BAD\",-13]]",
+      "[5,2,\"BAD\",-13]"
+    ]
+  ]
+}

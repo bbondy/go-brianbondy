@@ -1,0 +1,86 @@
+{
+  "unit": 5,
+  "title": "Connect guests with a pipe",
+  "goal": "Pass bytes in arrival order through a two-slot buffer.",
+  "sections": [
+    {
+      "title": "Send and receive",
+      "body": "The gate produces ticket numbers and the printer consumes them. A file requires both processes to agree on positions. A pipe instead maintains the position internally. SEND adds a byte to the back. RECV removes the oldest byte at the front. This order is called first in, first out or FIFO."
+    },
+    {
+      "title": "Bound the backlog",
+      "body": "If a printer falls behind, the gate must eventually slow down. Harbor holds two pending bytes. A third send blocks without discarding anything. A receive on an empty pipe blocks too. A blocked request changes neither register nor buffer. The scheduler will keep it off the CPU until another operation gives it a reason to try again.",
+      "code": "waiting = [\"Pier A\", \"Pier B\"]\nserved = waiting.pop(0)\nwaiting.append(\"Pier C\")\nprint(served, waiting)",
+      "caption": "The oldest request leaves first. Removing index zero shifts later entries, cheap in this tiny buffer."
+    },
+    {
+      "title": "A queue can use fixed storage",
+      "body": "Removing the front of a Python list shifts the remaining items. This costs little for two bytes. A larger service can keep an index called the head and a count of occupied slots. In a circular buffer the insertion position is `(head + count) % capacity`. Move the head on each successful receive. The count distinguishes full from empty.\n\nTry a four-slot row with head 3 and two queued bytes. The older byte is in slot 3 and the newer byte wrapped to slot 0. The next send belongs in slot 1. Think about which physical slots still contain old bits after the next receive."
+    }
+  ],
+  "task": "Implement `channel`. SEND appends a and preserves it unless the pipe is full. RECV removes the oldest byte into a unless empty. Return RUN on success or the requested operation name on blocking. A block preserves pipe and a.",
+  "input": "One JSON array `[pipe,a,op]`. The pipe contains 0 to 2 bytes, oldest first. Use SEND or RECV and a byte a.",
+  "output": "Print compact JSON. Return `[status,pipe,a]`.",
+  "sample": {
+    "input": "[[0,18],77,\"RECV\"]",
+    "output": "[\"RUN\",[18],0]",
+    "explanation": "Byte zero has waited longest. It replaces 77 and leaves 18 in the pipe."
+  },
+  "starter": "def channel(pipe, a, op):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(channel(*args), separators=(\",\", \":\")))",
+  "hint": "Use length to decide availability before changing any value.",
+  "why": "An accepted send contributes one byte, an accepted receive removes one and a block changes neither total. FIFO order follows from using opposite ends.",
+  "solutions": [
+    {
+      "title": "Connect guests with a pipe",
+      "note": "The reusable part begins at `def channel`. Keep the JSON adapter outside the kit module.",
+      "code": "def channel(pipe, a, op):\n    if op == \"SEND\":\n        if len(pipe) == 2:\n            return [\"SEND\", pipe, a]\n        pipe.append(a)\n    else:\n        if not pipe:\n            return [\"RECV\", pipe, a]\n        a = pipe.pop(0)\n    return [\"RUN\", pipe, a]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(channel(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Try three sends and two receives. Confirm that the rejected third byte never enters unless explicitly retried.",
+  "cases": [
+    [
+      "[[],11,\"RECV\"]",
+      "[\"RECV\",[],11]"
+    ],
+    [
+      "[[0,0],8,\"SEND\"]",
+      "[\"SEND\",[0,0],8]"
+    ],
+    [
+      "[[255],0,\"SEND\"]",
+      "[\"RUN\",[255,0],0]"
+    ],
+    [
+      "[[0],255,\"RECV\"]",
+      "[\"RUN\",[],0]"
+    ],
+    [
+      "[[],0,\"SEND\"]",
+      "[\"RUN\",[0],0]"
+    ],
+    [
+      "[[],255,\"RECV\"]",
+      "[\"RECV\",[],255]"
+    ],
+    [
+      "[[251,26],234,\"SEND\"]",
+      "[\"SEND\",[251,26],234]"
+    ],
+    [
+      "[[30,150],116,\"RECV\"]",
+      "[\"RUN\",[150],30]"
+    ],
+    [
+      "[[43],117,\"SEND\"]",
+      "[\"RUN\",[43,117],117]"
+    ],
+    [
+      "[[29,104],255,\"SEND\"]",
+      "[\"SEND\",[29,104],255]"
+    ],
+    [
+      "[[194],255,\"RECV\"]",
+      "[\"RUN\",[],194]"
+    ]
+  ]
+}

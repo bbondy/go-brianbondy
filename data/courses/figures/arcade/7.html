@@ -1,0 +1,23 @@
+<figure class="concept-figure" data-lesson="7">
+  <h3>Keep what a frame cannot spend</h3>
+  <svg viewBox="0 0 440 194" role="img" aria-label="Nine milliseconds in reserve plus a 38 millisecond frame give 47 total. Two complete 20 millisecond ticks use 40 and seven remain.">
+    <text x="220" y="23" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">9 ms saved  +  38 ms elapsed</text>
+    <rect x="32" y="42" width="72" height="36" rx="0" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <rect x="104" y="42" width="304" height="36" rx="0" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="68" y="66" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">9</text>
+    <text x="256" y="66" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">38</text>
+    <rect x="32" y="113" width="160" height="36" rx="5" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="112" y="137" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Tick 1 · 20</text>
+    <path d="M192 39 L192 110" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+    <rect x="192" y="113" width="160" height="36" rx="5" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="272" y="137" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Tick 2 · 20</text>
+    <path d="M352 39 L352 110" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+    <rect x="352" y="113" width="56" height="36" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="380" y="137" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">7</text>
+    <text x="220" y="180" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">40 ms spent  +  7 ms kept</text>
+  </svg>
+  <figcaption>Time in the top bar and bottom bar is drawn at the same scale. The first tick combines saved time with a slice of the new frame. Tick boundaries need not coincide with display frames.</figcaption>
+  <details><summary>The next frame brings 13 milliseconds. How many ticks run?</summary>
+    <p>Exactly one. The saved seven combine with thirteen to reach twenty, leaving zero.</p>
+  </details>
+</figure>

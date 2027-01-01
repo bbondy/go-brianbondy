@@ -1,0 +1,31 @@
+<figure class="concept-figure" data-lesson="26">
+  <h3>Where should replay begin?</h3>
+  <svg viewBox="0 0 440 218" role="img" aria-label="The checkpoint includes sequence 42. A journal containing 41, 42, 43, 44, 45 needs only the entries at positions 2, 3 and 4.">
+    <text x="220" y="26.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">Checkpoint through sequence 42</text>
+    <text x="54" y="62.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Index 0</text>
+    <rect x="19" y="74.5" width="70" height="41" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="54" y="101.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">41</text>
+    <text x="137" y="62.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Index 1</text>
+    <rect x="102" y="74.5" width="70" height="41" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="137" y="101.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">42</text>
+    <text x="220" y="62.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-c)">Index 2</text>
+    <rect x="185" y="74.5" width="70" height="41" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="220" y="101.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">43</text>
+    <text x="303" y="62.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-c)">Index 3</text>
+    <rect x="268" y="74.5" width="70" height="41" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="303" y="101.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">44</text>
+    <text x="386" y="62.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-c)">Index 4</text>
+    <rect x="351" y="74.5" width="70" height="41" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="386" y="101.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">45</text>
+    <path d="M178 43 V160" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke-dasharray="4 5"/>
+    <path d="M18 128 v6 h154 v-6" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="95" y="157.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Already applied</text>
+    <path d="M185 128 v6 h237 v-6" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="303.5" y="157.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-c)">Replay in order</text>
+    <text x="220" y="200.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">Replay positions 2, 3 and 4</text>
+  </svg>
+  <figcaption>Check that the journal sequence numbers are consecutive before skipping any entries. The checkpoint already covers 41 and 42. Replay uses positions in the original list.</figcaption>
+  <details><summary>Delete sequence 42 but keep the other entries. Can you still replay this journal?</summary>
+    <p>No. The jump from 41 to 43 breaks the consecutive sequence rule. Even a gap that touches the checkpoint boundary invalidates this input.</p>
+  </details>
+</figure>

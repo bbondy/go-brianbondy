@@ -37,6 +37,37 @@
   ],
   "guide": [
     {
+      "title": "Predict the size before you pack",
+      "body": "Sketch a record for 12 packets of flax with key 300. The two integers each take two bytes, even though 12 fits in one. The name uses four ASCII bytes. Count the length byte separately. You should be able to cover the packed record with a nine-byte ruler.\n\nRename flax to pea without changing anything else. Only the name length and the payload need new values. The record shrinks by one byte. If it shrinks by two, check whether you accidentally changed the width of the stock field. Slot entries and page headers are outside this record.",
+      "table": [
+        [
+          "Field",
+          "Byte offsets",
+          "Value"
+        ],
+        [
+          "Key",
+          "0–1",
+          "300"
+        ],
+        [
+          "Stock",
+          "2–3",
+          "12"
+        ],
+        [
+          "Name length",
+          "4",
+          "4"
+        ],
+        [
+          "Name",
+          "5–8",
+          "flax"
+        ]
+      ]
+    },
+    {
       "title": "A five-minute crash experiment",
       "body": "Open Seed Shelf. Start a batch, change two rows, then compare your draft with the committed view. Commit it and inspect the journal. Take a checkpoint. Stage a second trade and choose a cut one byte short of its complete write. Simulate the crash and reopen. Repeat the same edits with the cut at the final byte. Watch for a whole trade to appear at once.\n\nThe lab runs in memory. Reloading the page starts a new example. The kit can also write to a dedicated project folder on your computer."
     },

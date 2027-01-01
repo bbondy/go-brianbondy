@@ -56,6 +56,7 @@ footer { margin-top:1.5rem; font-size:.9rem; color:var(--muted) }
   tr, h4 + pre { break-inside:avoid }
   footer,details:not([open]) { display:none }
 }
+{{figureCSS}}
 </style>
 </head>
 <body id="top">
@@ -110,6 +111,7 @@ python3 ../../practice.py 1 --seed 42 --answer</pre>
   <h2>{{.Title}}</h2>
   {{template "body" .Goal}}
   {{range .Sections}}{{template "reading" .}}{{end}}
+  {{.Figure}}
   {{if .Trace}}<p><a href="#trace-{{.Trace}}">Step through an example</a> and predict how the values change.</p>{{end}}
   {{with .CPP}}
   <details>
@@ -142,6 +144,12 @@ python3 ../../practice.py 1 --seed 42 --answer</pre>
   <pre>{{if eq $.Extension "cpp"}}c++ -std=c++17 solution.cpp -o solution
 {{end}}{{$.Command}} &lt; sample.txt
 python3 ../../{{$.ID}}.py {{.Number}} {{$.Command}}</pre>
+  {{if or (eq $.ID "ml") (eq $.ID "os") (eq $.ID "language") (eq $.ID "database")}}
+  <details><summary>Check your project kit instead</summary>
+    <p>If you installed your function in <code>rules.py</code>, open a terminal beside <code>run.py</code> at the top level. The first number selects the tests and the second selects the function.</p>
+    <pre>python3 {{$.ID}}.py {{.Number}} python3 run.py {{.Number}}</pre>
+  </details>
+  {{end}}
   <details><summary>Extra practice</summary><p>Check 25 generated inputs. See <a href="#practice">how to replay a case</a>.</p>
   <pre>python3 ../../practice.py {{.Number}} --seed 42 --count 25 -- {{$.Command}}</pre></details>
   {{if .CPP}}

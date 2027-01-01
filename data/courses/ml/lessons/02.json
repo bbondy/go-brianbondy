@@ -1,0 +1,106 @@
+{
+  "title": "Give tomorrow its own test",
+  "goal": "Separate fitting, model choice and a final evaluation in time.",
+  "unit": 1,
+  "sections": [
+    {
+      "title": "Make an honest rehearsal",
+      "body": "A memorized rental log can answer every question about the past. The point of the depot forecast is generalization, performance on new days. Reserve a later block before you start fitting. Training rows determine model parameters. A validation block lets you compare candidate approaches. The test block estimates the performance of the procedure you finally chose.\n\nA lucky guess can win a contest with enough entrants. If you repeatedly adjust settings after looking at test results, you have used the test as extra validation. Write down what will count as success first."
+    },
+    {
+      "title": "Use boundaries between rows",
+      "body": "Imagine eight concerts, two for rehearsal and one for a final check. Number the gaps between entries from zero. The gap before the last concert is 7. Going back two gaps lands on 5. Using those same boundaries on both sides keeps each concert in exactly one block.\n\nA time split models deployment into the future. For records from different people you may also need a split by person. The split should reproduce what will actually be new.",
+      "code": "shows = list(\"ABCDEFGH\")\nprint(shows[:5], shows[5:7], shows[7:])\nprint(len(shows[:5]) + len(shows[5:7]) + len(shows[7:]))",
+      "caption": "A through E are the first five shows. F and G are for rehearsal. H stays sealed. The lengths add to eight."
+    },
+    {
+      "title": "A timeline with a hidden overlap",
+      "body": "A shop wants a forecast at the start of each day for total sales over the next two days. It builds one row every morning. Validation begins Thursday. On a first pass it sends all rows dated Monday through Wednesday to training. Audit the labels before fitting.\n\nThe Wednesday row needs Thursday’s sales. At the start of Thursday those sales have not happened yet. A split based only on issue dates has quietly included part of the validation period in a training answer. Purge any row whose label was unavailable at the simulated fitting time. A reporting delay may push the last safe row further back.",
+      "table": [
+        [
+          "Forecast issued",
+          "Sales being predicted",
+          "Known by Thursday morning?"
+        ],
+        [
+          "Monday",
+          "Mon + Tue",
+          "Yes"
+        ],
+        [
+          "Tuesday",
+          "Tue + Wed",
+          "Yes"
+        ],
+        [
+          "Wednesday",
+          "Wed + Thu",
+          "No"
+        ],
+        [
+          "Thursday",
+          "Thu + Fri",
+          "No"
+        ]
+      ],
+      "caption": "Extend the horizon to three days. Monday’s row now needs Wednesday’s close. It is the only row in this table ready for training on Thursday morning."
+    }
+  ],
+  "task": "Reserve the last t daily counts for test and the v immediately preceding counts for validation. Use all earlier counts for training.",
+  "input": "One JSON array `[counts, v, t]`. `counts` has 3–30 integers in 0–100, oldest first. Positive integers v and t sum to less than its length.",
+  "output": "Print `[train,validation,test]`, keeping the original order inside each list. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[8,2,9,5,7,1],2,1]",
+    "output": "[[8,2,9],[5,7],[1]]",
+    "explanation": "Keep 1 sealed. The two values immediately before it are 5 and 7. The first three values remain for training."
+  },
+  "hint": "Locate the start of test before locating validation.",
+  "why": "Counting backwards makes both boundaries independent of the values. A repeated count can legitimately occur in multiple blocks.",
+  "starter": "def time_split(counts, v, t):\n    # Separate fitting, model choice and a final evaluation in time.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = time_split(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Two boundaries",
+      "note": "Half-open slices share boundaries without duplicating a date.",
+      "code": "def time_split(counts, v, t):\n    test = len(counts) - t\n    valid = test - v\n    return [counts[:valid], counts[valid:test], counts[test:]]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = time_split(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `time_split` in `rules.py`. Split ten consecutive dates with two validation days and three test days. Reassemble them and verify the date order.",
+  "cases": [
+    [
+      "[[1,2,3],1,1]",
+      "[[1],[2],[3]]"
+    ],
+    [
+      "[[8,8,8,8,8,8,8,8],1,6]",
+      "[[8],[8],[8,8,8,8,8,8]]"
+    ],
+    [
+      "[[0,1,2,3,4],3,1]",
+      "[[0],[1,2,3],[4]]"
+    ],
+    [
+      "[[40,12,96,84,82,9,25,92,32,5,62],2,1]",
+      "[[40,12,96,84,82,9,25,92],[32,5],[62]]"
+    ],
+    [
+      "[[47,17,49,57,5,52,4,14,38,55],1,2]",
+      "[[47,17,49,57,5,52,4],[14],[38,55]]"
+    ],
+    [
+      "[[53,86,27,7,54,39,36,45,1,89,66],1,2]",
+      "[[53,86,27,7,54,39,36,45],[1],[89,66]]"
+    ],
+    [
+      "[[23,88,33,44,61,97,71,91,53,73],3,2]",
+      "[[23,88,33,44,61],[97,71,91],[53,73]]"
+    ],
+    [
+      "[[69,38,30,55,14,89,50,35,15,91,51,39,23],3,1]",
+      "[[69,38,30,55,14,89,50,35,15],[91,51,39],[23]]"
+    ],
+    [
+      "[[97,97,89,51,92,80,58,46,4,57,88,68,60,78,16,9,72],3,1]",
+      "[[97,97,89,51,92,80,58,46,4,57,88,68,60],[78,16,9],[72]]"
+    ]
+  ]
+}

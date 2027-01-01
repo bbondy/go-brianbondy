@@ -1,0 +1,99 @@
+{
+  "title": "Fit four competing dispatch rules",
+  "goal": "Train and apply four candidate rental models through one prediction interface.",
+  "unit": 8,
+  "sections": [
+    {
+      "title": "Turn the question into an experiment",
+      "body": "Dockside forecasts completed daily rentals. Each morning yesterday’s final count is known, along with a rain forecast for today. A labelled training row stores both features and the later outcome. At prediction time only the two features are supplied. This trial issues forecasts each morning after the previous count has been published. Keep those two interfaces separate. A function that never receives the query target cannot accidentally use it.\n\nTry four hypotheses. Perhaps volume is nearly constant. Perhaps riders repeat yesterday’s behaviour. Maybe wet and dry days differ. Or perhaps counts follow a regularized trend with yesterday’s count. Writing hypotheses before validation makes the experiment easier to interpret."
+    },
+    {
+      "title": "Specify unusual cases before fitting",
+      "body": "A single rain bucket may be empty. In that case use the overall fitted mean for that bucket. When past counts do not vary, the ridge slope is zero and the intercept becomes the overall mean. More generally compute `m = sum((x−mean x)(y−mean y)) / (sum((x−mean x)²) + 4)`. Predict from the displacement of lag from mean x.\n\nA dispatcher needs a feasible count. Our synthetic counter records between zero and one hundred rentals. Clipping predictions to that known interval cannot increase absolute error against a target inside it. Apply the same rule during validation and deployment.",
+      "code": "for raw in [-4, 36, 115]:\n    prediction = min(100, max(0, raw))\n    print(raw, prediction, abs(75 - prediction))",
+      "caption": "The predictions become 0, 36 and 100. The constraint comes from the measurement system. An arbitrary maximum taken from a small training sample would be harder to justify."
+    },
+    {
+      "title": "Recognize four different failure patterns",
+      "body": "A synthetic station alternates between crowded commuter days and quiet holidays. Tomorrow’s holiday flag is known, but it is absent from all four models. The rain forecast happens to align with holidays for one week. A rain-based rule might win by exploiting this accidental relationship. Try giving it the following two training weeks and predict one dry holiday in each.\n\nIn week A, the rain groups behave like a calendar. In week B, each rain group contains both kinds of day. The target counts have the same overall distribution, so a constant baseline sees little change. This is why inspecting the fitted groups matters alongside validation error.",
+      "table": [
+        [
+          "Week",
+          "Forecast flags",
+          "Observed rentals",
+          "Dry prediction"
+        ],
+        [
+          "A",
+          "Dry, Dry, Wet, Wet",
+          "18, 18, 6, 6",
+          "18"
+        ],
+        [
+          "B",
+          "Dry, Wet, Dry, Wet",
+          "18, 18, 6, 6",
+          "12"
+        ]
+      ],
+      "caption": "The dry holiday actually records six rentals. Both models overpredict. Add an issue-time holiday indicator in a separate extension and test it on future holidays. A successful validation score on ordinary weekdays cannot settle that question."
+    }
+  ],
+  "task": "Fit the specified model and predict each query. Model 0 predicts the training mean. Model 1 predicts the supplied lag. Model 2 predicts the training mean for matching rain, falling back to the overall mean if absent. Model 3 fits `m × lag + b` to minimize the training sum of squared errors plus `4 m²`, with an unpenalized intercept. For every model round only final predictions to nearest integer, ties higher, and clamp to 0–100.",
+  "input": "One JSON array `[train, queries, model]`. Each labelled row is `[lag,rain,target]`. Lag and target are integer rentals in 0–100. Rain is a forecast flag, 0 or 1. Train has 1–30 rows. Queries has 1–30 `[lag,rain]` pairs with the same bounds. Model is an integer 0–3.",
+  "output": "Print a list of integer predictions in query order. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[4,0,5],[5,1,2],[2,0,7],[7,1,2]],[[1,0],[7,1],[3,0]],2]",
+    "output": "[6,2,6]",
+    "explanation": "Dry training targets 5 and 7 average to 6. Both wet targets are 2. The supplied lag plays no role in model 2."
+  },
+  "hint": "Compute the overall mean once. For the ridge model centre both columns using exact means.",
+  "why": "Every fitted statistic depends only on training rows. Model 1 needs no estimated parameter. Model 2 needs two conditional averages and a fallback. For model 3 the positive penalty guarantees a well-defined slope.",
+  "starter": "import math\nfrom fractions import Fraction\n\n\ndef forecast(train, queries, model):\n    # Train and apply four candidate rental models through one prediction interface.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = forecast(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "One prediction interface",
+      "note": "The transparent group filter rescans training for each model 2 query. Two cached sums and counts would make repeated forecasting faster.",
+      "code": "import math\nfrom fractions import Fraction\n\n\ndef forecast(train, queries, model):\n    n = len(train)\n    overall = Fraction(sum(y for x, r, y in train), n)\n    if model == 3:\n        centre = Fraction(sum(x for x, r, y in train), n)\n        spread = sum((x - centre)**2 for x, r, y in train)\n        cross = sum((x - centre) * (y - overall) for x, r, y in train)\n        slope = cross / (spread + 4)\n    predictions = []\n    for lag, rain in queries:\n        if model == 0:\n            value = overall\n        elif model == 1:\n            value = lag\n        elif model == 2:\n            group = [y for x, r, y in train if r == rain]\n            value = Fraction(sum(group), len(group)) if group else overall\n        else:\n            value = overall + slope * (lag - centre)\n        rounded = math.floor(value + Fraction(1, 2))\n        predictions.append(max(0, min(100, rounded)))\n    return predictions\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = forecast(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `forecast` in `rules.py`. Fit all four candidates to the same short history. Try one wet and one dry query with identical lag. Identify which candidate can respond to the flag.",
+  "cases": [
+    [
+      "[[[1,0,2]],[[1,1]],2]",
+      "[2]"
+    ],
+    [
+      "[[[1,0,2]],[[100,1]],1]",
+      "[100]"
+    ],
+    [
+      "[[[1,0,2]],[[99,0]],3]",
+      "[2]"
+    ],
+    [
+      "[[[4,0,5],[5,1,2],[2,0,7],[7,1,2]],[[1,1]],0]",
+      "[4]"
+    ],
+    [
+      "[[[0,0,4],[5,0,14],[10,1,24],[15,1,34]],[[100,0]],3]",
+      "[100]"
+    ],
+    [
+      "[[[0,1,100],[10,0,0]],[[100,0]],3]",
+      "[0]"
+    ],
+    [
+      "[[[12,0,2],[22,1,15]],[[21,0],[7,1],[21,0]],2]",
+      "[2,15,2]"
+    ],
+    [
+      "[[[10,1,13],[7,0,24],[12,1,11],[20,1,20],[17,1,18],[10,0,15],[10,1,18]],[[11,0],[19,0],[18,1]],2]",
+      "[20,20,16]"
+    ],
+    [
+      "[[[24,1,22],[20,1,7],[7,0,15],[12,1,16],[14,1,10],[5,1,23],[14,1,18]],[[3,1]],1]",
+      "[3]"
+    ]
+  ]
+}

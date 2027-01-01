@@ -1,0 +1,86 @@
+{
+  "unit": 4,
+  "title": "Read through the end",
+  "goal": "Distinguish a stored zero from an end-of-file read by tracking position.",
+  "sections": [
+    {
+      "title": "A zero can be data",
+      "body": "Harbor reads one byte at a time into the accumulator. Every value from 0 to 255 can be stored, so no byte is left to mean end of file. The service returns zero at the end and leaves the offset unchanged. Reading an actual zero advances just like reading 42. A caller seeing only the byte cannot distinguish these situations."
+    },
+    {
+      "title": "The file can grow",
+      "body": "A cursor at the old end stays there. If a different process adds another byte, the same position becomes readable. Basing every decision on the current length handles this naturally. Harbor has no separate permanent end marker. An empty file starts with its only cursor position already at the end.",
+      "code": "boats = []\nposition = 0\nprint(boats[position:position+1])\nboats.append(\"ferry\")\nprint(boats[position:position+1])",
+      "caption": "The same one-element slice is empty first, then contains the new arrival."
+    },
+    {
+      "title": "Design a less ambiguous interface",
+      "body": "A real ticket protocol might need to distinguish a recorded zero from a temporary lack of data. A service could return a pair containing a byte count and a byte. Count 1 and byte 0 means the stored value was zero. Count 0 means there was no byte to consume.\n\nHarbor keeps the original one-byte interface. If you design this extension after the course, decide where a guest would read the count. One option is a second register that survives context switches just like a."
+    }
+  ],
+  "task": "Implement `read_byte`. Read at offset. If a byte exists return it and advance one position. At the end supply 0 and stay there. Leave data unchanged.",
+  "input": "One JSON array `[data,offset]`. Data is a list of 0–8 bytes. Offset is 0 through its length.",
+  "output": "Print compact JSON. Return `[value,nextOffset]`.",
+  "sample": {
+    "input": "[[29,0,17],1]",
+    "output": "[0,2]",
+    "explanation": "The second byte is zero. It consumes a real position, so nextOffset is 2."
+  },
+  "starter": "def read_byte(data, offset):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(read_byte(*args), separators=(\",\", \":\")))",
+  "hint": "Test the offset against length before looking up a byte.",
+  "why": "Offset cannot exceed length on entry. Equality is the only missing-byte case and never advances past the legal range.",
+  "solutions": [
+    {
+      "title": "Read through the end",
+      "note": "The reusable part begins at `def read_byte`. Keep the JSON adapter outside the kit module.",
+      "code": "def read_byte(data, offset):\n    if offset == len(data):\n        return [0, offset]\n    return [data[offset], offset + 1]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(read_byte(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Read at the end twice. Append a byte and repeat the read at the same position. Verify exactly one advance.",
+  "cases": [
+    [
+      "[[],0]",
+      "[0,0]"
+    ],
+    [
+      "[[0],0]",
+      "[0,1]"
+    ],
+    [
+      "[[0],1]",
+      "[0,1]"
+    ],
+    [
+      "[[30,80],1]",
+      "[80,2]"
+    ],
+    [
+      "[[255,255,255,255,255,255,255,255],8]",
+      "[0,8]"
+    ],
+    [
+      "[[205,110],0]",
+      "[205,1]"
+    ],
+    [
+      "[[210,206,89,178,144,35,23,55],5]",
+      "[35,6]"
+    ],
+    [
+      "[[75,237,125],3]",
+      "[0,3]"
+    ],
+    [
+      "[[81,38,42,96,5,45,59],1]",
+      "[38,2]"
+    ],
+    [
+      "[[29,13,237,167,249,4,91],3]",
+      "[167,4]"
+    ],
+    [
+      "[[105],1]",
+      "[0,1]"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+<figure class="concept-figure" data-lesson="23">
+  <h3>A tie can travel another edge</h3>
+  <svg viewBox="0 0 440 209" role="img" aria-label="Depots two and six both need two minutes to reach stop four, then a third minute to reach stop five. The smaller depot ID wins both ties.">
+    <text x="220" y="22" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">Two depots start at the same minute</text>
+    <path d="M46 76 L135 76" stroke="var(--fig-a)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M135 76 L220 76" stroke="var(--fig-a)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M220 76 L305 76" stroke="var(--fig-b)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M305 76 L394 76" stroke="var(--fig-b)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M220 76 L220 170" stroke="var(--fig-line)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="46" cy="76" r="21" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="46" y="81.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">2</text>
+    <circle cx="135" cy="76" r="21" fill="var(--fig-bg)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="135" y="81.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">1</text>
+    <circle cx="220" cy="76" r="21" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="220" y="81.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+    <circle cx="305" cy="76" r="21" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="305" y="81.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+    <circle cx="394" cy="76" r="21" fill="var(--fig-tint)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="394" y="81.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+    <text x="46" y="121" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-a)">Depot</text>
+    <text x="394" y="121" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-b)">Depot</text>
+    <circle cx="220" cy="170" r="21" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="220" y="175.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+    <text x="130" y="164" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">Both waves</text>
+    <text x="130" y="185" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-line)">arrive at 3</text>
+    <text x="304" y="164" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-c)">Owner</text>
+    <text x="304" y="185" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-c)">depot 2</text>
+  </svg>
+  <figcaption>The wave from depot two reaches stop four through stop one. Depot six reaches it through stop three. Stop five inherits the winning label from four.</figcaption>
+  <details><summary>What if a new road connects depot six directly to stop five?</summary>
+    <p>Depot six now reaches five in one minute and wins there. Both depots still need two minutes to reach four, so depot two keeps four.</p>
+  </details>
+</figure>

@@ -1,0 +1,90 @@
+{
+  "unit": 6,
+  "title": "Retire a failed caller",
+  "goal": "Make process termination release private resources while preserving shared files.",
+  "sections": [
+    {
+      "title": "Where policy belongs",
+      "body": "The file service can tell that a descriptor is closed. It cannot know how the kernel wants to treat that mistake. In this machine a failed request terminates the caller. This is a deliberate simplification. A program on a general-purpose OS can often receive a file error and recover. Here a single dispatcher can manage every termination path."
+    },
+    {
+      "title": "Cleanup must be complete",
+      "body": "An invalid virtual address can end a guest with a file open. A bad seek can end a guest holding several frames. Release both kinds of private resources regardless of which service reported the error. Retain completed file writes. A recorded call from a guest that has already terminated gets a GONE record without touching any state.",
+      "code": "retired = set()\nfor boat in [1, 2, 1]:\n    if boat in retired:\n        print(\"duplicate\", boat)\n        continue\n    retired.add(boat)",
+      "caption": "The duplicate stops at the guard. A second cleanup could accidentally free a resource that has since changed hands."
+    },
+    {
+      "title": "Resource ownership crosses services",
+      "body": "Assume P1 has a cursor, owns one frame and has already written a ticket. Its next LOAD requests virtual address 20. The memory service reports ADDR. The kernel must also close the cursor even though the file service did nothing wrong. A later script entry for P1 cannot revive that cursor.\n\nTesting only normal EXIT misses this cross-service obligation. Repeat the scenario with a valid memory address and a failing file operation. Which frame should be available to a different process?"
+    }
+  ],
+  "task": "Reuse your earlier functions `split_address`, `translate`, `reserve`, `access`, `release`, `move`, `read_byte`, `write_byte`, `file_call`. The kit calls them from the same module. For a standalone file include their definitions above this one.\n\nImplement `devices`. Begin with zero RAM, no mappings, empty files and closed cursors. Replay memory and file calls using lessons 14 and 19. EXIT returns EXIT and preserves a. On EXIT, ADDR, FULL or IO, immediately release all caller frames and close its cursor. For any future call from that PID return GONE with the incoming byte. Continue the script.",
+  "input": "One JSON array `[count,frames,calls]`. Frames is 1–6. Each call is `[pid,op,n,a]` with a supplied independently each time. Use 0–32 calls, PID 0 through count−1, count 1–4, n from −8 to 31 and byte a. Use LOAD, STORE, EXIT or OPEN, SEEK, CLOSE, READ or WRITE.",
+  "output": "Print compact JSON. Return `[log,files,tables,ram,cursors]`. Record `[status,returnedA]` per call.",
+  "sample": {
+    "input": "[2,1,[[0,\"STORE\",3,88],[0,\"READ\",0,7],[1,\"LOAD\",3,45],[0,\"OPEN\",1,9]]]",
+    "output": "[[[\"RUN\",88],[\"IO\",7],[\"RUN\",0],[\"GONE\",9]],[[],[],[]],[[-1,-1,-1,-1],[0,-1,-1,-1]],[0,0,0,0],[null,null]]",
+    "explanation": "The unopened READ ends PID 0 with IO. PID 1 can now allocate the only frame and reads zero. PID 0 cannot reopen anything."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef devices(count, frames, calls):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(devices(*args), separators=(\",\", \":\")))",
+  "hint": "Consider one cleanup branch for every terminal outcome.",
+  "why": "Before each call only live guests may hold private resources. Clearing every retiring PID and refusing all later actions keeps that invariant true, even for repeated exits.",
+  "solutions": [
+    {
+      "title": "Retire a failed caller",
+      "note": "The reusable part begins at `def devices`. The supporting functions above it are from earlier lessons.",
+      "code": "def split_address(address):\n    if 0 <= address < 16:\n        return [address // 4, address % 4]\n    return None\n\n\ndef translate(table, address):\n    pair = split_address(address)\n    if pair is None:\n        return \"ADDR\"\n    page, offset = pair\n    frame = table[page]\n    if frame == -1:\n        return \"MISS\"\n    return frame * 4 + offset\n\n\ndef reserve(frames, tables, pid, page):\n    if tables[pid][page] >= 0:\n        return tables[pid][page]\n    used = {f for table in tables for f in table}\n    for frame in range(frames):\n        if frame not in used:\n            tables[pid][page] = frame\n            return frame\n    return -1\n\n\ndef access(tables, ram, pid, a, op, address):\n    physical = translate(tables[pid], address)\n    if physical == \"ADDR\":\n        return [\"ADDR\", a, tables, ram]\n    if physical == \"MISS\":\n        page, offset = split_address(address)\n        f = reserve(len(ram) // 4, tables, pid, page)\n        if f == -1:\n            return [\"FULL\", a, tables, ram]\n        ram[4*f:4*f+4] = [0] * 4\n        physical = 4*f + offset\n    if op == \"LOAD\":\n        a = ram[physical]\n    else:\n        ram[physical] = a\n    return [\"RUN\", a, tables, ram]\n\n\ndef release(tables, ram, pid):\n    for frame in tables[pid]:\n        if frame >= 0:\n            ram[4*frame:4*frame+4] = [0] * 4\n    tables[pid] = [-1] * 4\n    return [tables, ram]\n\n\ndef move(files, fd, op, n):\n    if op == \"OPEN\":\n        if 0 <= n < len(files):\n            return [\"RUN\", [n, 0]]\n    elif fd is not None:\n        if op == \"CLOSE\":\n            return [\"RUN\", None]\n        if 0 <= n <= len(files[fd[0]]):\n            return [\"RUN\", [fd[0], n]]\n    return [\"IO\", fd]\n\n\ndef read_byte(data, offset):\n    if offset == len(data):\n        return [0, offset]\n    return [data[offset], offset + 1]\n\n\ndef write_byte(data, offset, a):\n    if offset == 8:\n        return [\"IO\", data, offset]\n    data[offset:offset+1] = [a]\n    return [\"RUN\", data, offset + 1]\n\n\ndef file_call(files, fd, a, op, n):\n    if op in (\"OPEN\", \"CLOSE\", \"SEEK\"):\n        status, fd = move(files, fd, op, n)\n    elif fd is None:\n        status = \"IO\"\n    else:\n        file, offset = fd\n        if op == \"READ\":\n            a, offset = read_byte(files[file], offset)\n            status = \"RUN\"\n        else:\n            status, files[file], offset = write_byte(files[file], offset, a)\n        fd = [file, offset]\n    return [status, files, fd, a]\n\n\ndef devices(count, frames, calls):\n    files, cursors = [[], [], []], [None] * count\n    tables = [[-1] * 4 for _ in range(count)]\n    ram = [0] * (4 * frames)\n    done = set()\n    log = []\n    for pid, op, n, a in calls:\n        if pid in done:\n            log.append([\"GONE\", a])\n            continue\n        if op in (\"LOAD\", \"STORE\"):\n            s, a, tables, ram = access(tables, ram, pid, a, op, n)\n        elif op == \"EXIT\":\n            s = \"EXIT\"\n        else:\n            s, files, cursors[pid], a = file_call(files, cursors[pid], a, op, n)\n        if s != \"RUN\":\n            tables, ram = release(tables, ram, pid)\n            cursors[pid] = None\n            done.add(pid)\n        log.append([s, a])\n    return [log, files, tables, ram, cursors]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(devices(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Make one process write a byte to a shared file, store a different private byte and fault. Verify another process can read only the file byte.",
+  "cases": [
+    [
+      "[1,1,[]]",
+      "[[],[[],[],[]],[[-1,-1,-1,-1]],[0,0,0,0],[null]]"
+    ],
+    [
+      "[1,1,[[0,\"OPEN\",0,0],[0,\"WRITE\",0,71],[0,\"STORE\",4,5],[0,\"STORE\",8,6],[0,\"EXIT\",0,3]]]",
+      "[[[\"RUN\",0],[\"RUN\",71],[\"RUN\",5],[\"FULL\",6],[\"GONE\",3]],[[71],[],[]],[[-1,-1,-1,-1]],[0,0,0,0],[null]]"
+    ],
+    [
+      "[2,2,[[1,\"STORE\",0,11],[0,\"STORE\",2,23],[1,\"EXIT\",0,1],[0,\"LOAD\",2,0]]]",
+      "[[[\"RUN\",11],[\"RUN\",23],[\"EXIT\",1],[\"RUN\",23]],[[],[],[]],[[1,-1,-1,-1],[-1,-1,-1,-1]],[0,0,0,0,0,0,23,0],[null,null]]"
+    ],
+    [
+      "[1,3,[[0,\"OPEN\",1,0],[0,\"LOAD\",-1,17],[0,\"CLOSE\",0,17]]]",
+      "[[[\"RUN\",0],[\"ADDR\",17],[\"GONE\",17]],[[],[],[]],[[-1,-1,-1,-1]],[0,0,0,0,0,0,0,0,0,0,0,0],[null]]"
+    ],
+    [
+      "[2,3,[[1,\"OPEN\",0,145],[0,\"EXIT\",0,43],[0,\"READ\",2,123],[1,\"SEEK\",0,161],[0,\"EXIT\",1,88],[1,\"CLOSE\",2,183],[1,\"WRITE\",1,67],[0,\"CLOSE\",2,182],[1,\"WRITE\",0,128],[1,\"EXIT\",2,81],[0,\"SEEK\",3,16],[1,\"WRITE\",3,86],[0,\"LOAD\",6,81]]]",
+      "[[[\"RUN\",145],[\"EXIT\",43],[\"GONE\",123],[\"RUN\",161],[\"GONE\",88],[\"RUN\",183],[\"IO\",67],[\"GONE\",182],[\"GONE\",128],[\"GONE\",81],[\"GONE\",16],[\"GONE\",86],[\"GONE\",81]],[[],[],[]],[[-1,-1,-1,-1],[-1,-1,-1,-1]],[0,0,0,0,0,0,0,0,0,0,0,0],[null,null]]"
+    ],
+    [
+      "[4,1,[[1,\"OPEN\",0,255],[2,\"EXIT\",0,75],[2,\"STORE\",11,122],[2,\"LOAD\",3,43],[2,\"OPEN\",1,112]]]",
+      "[[[\"RUN\",255],[\"EXIT\",75],[\"GONE\",122],[\"GONE\",43],[\"GONE\",112]],[[],[],[]],[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],[0,0,0,0],[null,[0,0],null,null]]"
+    ],
+    [
+      "[3,1,[[0,\"OPEN\",0,0],[0,\"LOAD\",7,57],[1,\"READ\",2,36],[2,\"CLOSE\",0,221],[2,\"OPEN\",1,124],[1,\"OPEN\",0,195],[0,\"OPEN\",3,64],[2,\"EXIT\",2,55],[0,\"STORE\",8,111],[1,\"STORE\",12,108],[1,\"OPEN\",1,37],[2,\"OPEN\",1,147]]]",
+      "[[[\"RUN\",0],[\"RUN\",0],[\"IO\",36],[\"IO\",221],[\"GONE\",124],[\"GONE\",195],[\"IO\",64],[\"GONE\",55],[\"GONE\",111],[\"GONE\",108],[\"GONE\",37],[\"GONE\",147]],[[],[],[]],[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],[0,0,0,0],[null,null,null]]"
+    ],
+    [
+      "[1,4,[[0,\"OPEN\",0,0],[0,\"CLOSE\",1,36],[0,\"EXIT\",3,222],[0,\"STORE\",16,152],[0,\"EXIT\",1,178],[0,\"OPEN\",2,9],[0,\"READ\",3,97],[0,\"SEEK\",0,179],[0,\"EXIT\",3,115],[0,\"WRITE\",1,150],[0,\"WRITE\",3,222],[0,\"LOAD\",13,203],[0,\"READ\",2,125],[0,\"WRITE\",1,166]]]",
+      "[[[\"RUN\",0],[\"RUN\",36],[\"EXIT\",222],[\"GONE\",152],[\"GONE\",178],[\"GONE\",9],[\"GONE\",97],[\"GONE\",179],[\"GONE\",115],[\"GONE\",150],[\"GONE\",222],[\"GONE\",203],[\"GONE\",125],[\"GONE\",166]],[[],[],[]],[[-1,-1,-1,-1]],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[null]]"
+    ],
+    [
+      "[3,2,[[2,\"OPEN\",0,255],[1,\"EXIT\",0,205],[2,\"SEEK\",3,108],[1,\"STORE\",12,34],[2,\"OPEN\",0,245],[2,\"STORE\",15,222],[2,\"LOAD\",5,173],[2,\"CLOSE\",2,102],[1,\"STORE\",10,123],[1,\"READ\",2,103],[0,\"EXIT\",3,130],[0,\"CLOSE\",3,7],[2,\"OPEN\",0,75],[1,\"CLOSE\",2,48],[1,\"EXIT\",2,30]]]",
+      "[[[\"RUN\",255],[\"EXIT\",205],[\"IO\",108],[\"GONE\",34],[\"GONE\",245],[\"GONE\",222],[\"GONE\",173],[\"GONE\",102],[\"GONE\",123],[\"GONE\",103],[\"EXIT\",130],[\"GONE\",7],[\"GONE\",75],[\"GONE\",48],[\"GONE\",30]],[[],[],[]],[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],[0,0,0,0,0,0,0,0],[null,null,null]]"
+    ],
+    [
+      "[2,4,[[1,\"OPEN\",0,0],[1,\"LOAD\",1,23],[1,\"WRITE\",0,66],[1,\"STORE\",11,23],[1,\"OPEN\",0,245],[0,\"READ\",1,116],[0,\"OPEN\",3,190],[1,\"OPEN\",1,13],[1,\"EXIT\",3,169],[1,\"CLOSE\",2,1],[1,\"OPEN\",3,103],[0,\"EXIT\",2,88],[1,\"WRITE\",0,44],[1,\"CLOSE\",0,32],[1,\"OPEN\",3,171]]]",
+      "[[[\"RUN\",0],[\"RUN\",0],[\"RUN\",66],[\"RUN\",23],[\"RUN\",245],[\"IO\",116],[\"GONE\",190],[\"RUN\",13],[\"EXIT\",169],[\"GONE\",1],[\"GONE\",103],[\"GONE\",88],[\"GONE\",44],[\"GONE\",32],[\"GONE\",171]],[[66],[],[]],[[-1,-1,-1,-1],[-1,-1,-1,-1]],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[null,null]]"
+    ],
+    [
+      "[2,5,[[0,\"OPEN\",0,0],[1,\"OPEN\",2,74],[1,\"READ\",3,21],[0,\"WRITE\",0,175],[1,\"WRITE\",3,184],[1,\"OPEN\",3,75],[0,\"SEEK\",2,238],[1,\"CLOSE\",3,173],[0,\"EXIT\",3,41],[0,\"SEEK\",1,173],[1,\"EXIT\",3,176],[1,\"CLOSE\",0,11],[0,\"OPEN\",1,223],[1,\"CLOSE\",3,248],[1,\"LOAD\",11,138],[1,\"OPEN\",0,217]]]",
+      "[[[\"RUN\",0],[\"RUN\",74],[\"RUN\",0],[\"RUN\",175],[\"RUN\",184],[\"IO\",75],[\"IO\",238],[\"GONE\",173],[\"GONE\",41],[\"GONE\",173],[\"GONE\",176],[\"GONE\",11],[\"GONE\",223],[\"GONE\",248],[\"GONE\",138],[\"GONE\",217]],[[175],[],[184]],[[-1,-1,-1,-1],[-1,-1,-1,-1]],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[null,null]]"
+    ],
+    [
+      "[1,1,[[0,\"OPEN\",1,2],[0,\"STORE\",0,61],[0,\"SEEK\",2,5],[0,\"STORE\",0,17]]]",
+      "[[[\"RUN\",2],[\"RUN\",61],[\"IO\",5],[\"GONE\",17]],[[],[],[]],[[-1,-1,-1,-1]],[0,0,0,0],[null]]"
+    ]
+  ]
+}

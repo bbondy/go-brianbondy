@@ -1,0 +1,85 @@
+{
+  "title": "Vote among nearby examples",
+  "goal": "Classify a query by its k nearest labelled points.",
+  "unit": 4,
+  "sections": [
+    {
+      "title": "Predict from local history",
+      "body": "Imagine asking nearby depots if they needed a truck. Nearest neighbours uses the stored examples themselves as its model. Each row has feature coordinates and a label. At prediction time, rank rows by similarity of features, ask the closest k to vote and use the majority label.\n\nA very small neighbourhood follows isolated exceptions. A large one smooths them away and may erase a real boundary between busy and quiet neighbourhoods. The choice of k is a hyperparameter, a setting chosen outside the fitted example values."
+    },
+    {
+      "title": "Measure a straight line",
+      "body": "The horizontal and vertical gaps are the legs of a right triangle. By the Pythagorean theorem the direct distance squared is the sum of their squares. Taking the square root preserves order for nonnegative values, so ranking by squared distance works. The label must stay out of the distance calculation.\n\nTied distances matter whenever the last voting place is contested. Keep original indices and compare pairs in order. Python compares the first components first, then uses the next component to break a tie.",
+      "code": "tickets = [(9, 2), (4, 3), (4, 1), (1, 4)]\nprint(sorted(tickets)[:2])",
+      "caption": "The nearest ticket is (1, 4). For the remaining place, index 1 beats index 3 at the same distance 4."
+    },
+    {
+      "title": "What happens when new columns carry no signal?",
+      "body": "Take three observations ordered by a single meaningful feature. A query at zero has a positive neighbour one unit away and a negative neighbour four units away. Now append an arbitrary numerical code to each observation. Give the positive neighbour code five and the other neighbour the query’s code, zero.\n\nThe original squared distances 1 and 16 become 26 and 16. The code now controls the answer. Scaling may reduce the damage, but if many irrelevant coordinates each introduce variation, their combined distance can still dominate. In high dimensions a small local neighbourhood can require an enormous sample.",
+      "code": "for dimensions in [1, 2, 4, 8]:\n    boxes = 5**dimensions\n    print(dimensions, boxes, 1000 / boxes)",
+      "caption": "Splitting each axis into five bins creates 390,625 boxes in eight dimensions. With 1,000 observations most boxes are empty even under a uniform distribution. Validation can test whether a new feature improves the actual predictions."
+    }
+  ],
+  "task": "Choose k closest rows to the query by squared Euclidean distance, breaking distance ties by earlier input position. Return their majority label with vote ties going to 0.",
+  "input": "One JSON array `[rows, query, k]`. 1–30 rows `[x,y,label]`, one query `[x,y]`. Integer coordinates lie in −5…5. Labels are 0 or 1 and k is an integer from 1 to the number of rows.",
+  "output": "Print 0 or 1. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[1,0,1],[0,1,0],[2,2,1]],[0,0],1]",
+    "output": "1",
+    "explanation": "The first two squared distances equal 1. The earlier row wins the last spot and votes 1."
+  },
+  "hint": "Keep the row index attached to its distance.",
+  "why": "Sorting by distance and index fully specifies the neighbourhood before any label is consulted. More than half the votes must be positive to beat the tie rule.",
+  "starter": "def nearest(rows, query, k):\n    # Classify a query by its k nearest labelled points.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = nearest(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Order distances once",
+      "note": "Sorting n rows costs O(n log n) per query, suitable for this small reference set.",
+      "code": "def nearest(rows, query, k):\n    qx, qy = query\n    ranked = []\n    for i, (x, y, label) in enumerate(rows):\n        ranked.append(((x - qx)**2 + (y - qy)**2, i, label))\n    ones = sum(label for dist, i, label in sorted(ranked)[:k])\n    return int(2 * ones > k)\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = nearest(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Maintain a bounded neighbour heap",
+      "note": "A heap keeps just k candidates while processing one example at a time. Python’s smallest tuple comes out first. Negating the distance and original index puts the farthest, latest candidate at the root so a removal discards the least desirable voter. This costs O(n log(k+1)) time and O(k) extra space.",
+      "code": "def nearest(rows, query, k):\n    import heapq\n\n    closest = []\n    for index, (x, y, label) in enumerate(rows):\n        distance = (x - query[0])**2 + (y - query[1])**2\n        heapq.heappush(closest, (-distance, -index, label))\n        if len(closest) > k:\n            heapq.heappop(closest)\n    positives = sum(item[2] for item in closest)\n    return int(2 * positives > k)\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = nearest(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `nearest` in `rules.py`. Place two opposite labels equally far from a query. Reverse their order for k = 1. Compare with k = 2.",
+  "cases": [
+    [
+      "[[[0,0,0],[0,0,1]],[0,0],2]",
+      "0"
+    ],
+    [
+      "[[[-5,5,1]],[5,-5],1]",
+      "1"
+    ],
+    [
+      "[[[1,2,1],[2,1,0],[5,5,1]],[0,0],3]",
+      "1"
+    ],
+    [
+      "[[[5,-1,0],[1,3,1],[-1,0,0],[5,-2,0],[-1,5,0],[-2,-5,1],[4,2,0],[0,4,1],[-2,0,0],[5,-3,1],[3,3,0],[-4,0,0],[-2,-3,0]],[1,3],10]",
+      "0"
+    ],
+    [
+      "[[[0,1,0],[1,2,0],[4,-1,0],[-5,-2,1],[-5,2,0],[3,0,1],[-5,-5,1],[3,-5,0],[2,3,0]],[5,3],5]",
+      "0"
+    ],
+    [
+      "[[[5,-2,1],[-5,-1,0],[0,1,1],[2,1,0],[-2,0,0],[5,-5,1],[4,-2,0]],[-1,-4],6]",
+      "0"
+    ],
+    [
+      "[[[-4,-3,1],[-5,5,1],[-2,-1,0],[5,-5,0],[-1,5,1],[-4,-5,0],[-5,-2,0],[-2,-4,1],[-3,5,1],[5,1,1],[-4,2,0],[3,4,1],[-3,3,1]],[-1,-2],12]",
+      "1"
+    ],
+    [
+      "[[[-5,-2,1],[4,-5,0],[-2,2,1],[-2,-5,0],[-1,-4,0],[1,-5,0]],[-4,-5],4]",
+      "0"
+    ],
+    [
+      "[[[2,1,0],[-1,5,0],[-3,5,1],[4,-5,1]],[-4,2],2]",
+      "0"
+    ]
+  ]
+}

@@ -1,0 +1,30 @@
+<figure class="concept-figure" data-lesson="16">
+  <h3>Stop the edge, then report the centre</h3>
+  <svg viewBox="0 0 440 204" role="img" aria-label="The ferry’s centre aims from 4 to 20. Its half-width is 2 and a wall occupies 14 to 16. The right edge first touches 14 when the centre reaches 12.">
+    <text x="96" y="23" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Start</text>
+    <rect x="60" y="49" width="72" height="43" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <circle cx="96" cy="70" r="4" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <path d="M96 93 L96 126" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+    <text x="96" y="151" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">4</text>
+    <text x="240" y="23" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Stop</text>
+    <rect x="204" y="49" width="72" height="43" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <circle cx="240" cy="70" r="4" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <path d="M240 93 L240 126" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+    <text x="240" y="151" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">12</text>
+    <text x="384" y="23" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Goal</text>
+    <rect x="348" y="49" width="72" height="43" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <circle cx="384" cy="70" r="4" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <path d="M384 93 L384 126" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+    <text x="384" y="151" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">20</text>
+    <rect x="276" y="36" width="36" height="83" rx="1" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-width="2"/>
+    <path d="M24 126 L423 126" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M138 70 L198 70" stroke="var(--fig-c)" stroke-width="3" fill="none"/>
+    <path d="M190.1 74.3 L198 70 L190.1 65.7" stroke="var(--fig-c)" stroke-width="3" fill="none"/>
+    <text x="294" y="151" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-b)">14–16</text>
+    <text x="220" y="188" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Half-width 2   ·   wall begins at 14</text>
+  </svg>
+  <figcaption>The goal hull would sit clear beyond the stone. An endpoint-only check could miss the wall completely. Sweeping the route stops the ferry at the first contact.</figcaption>
+  <details><summary>What if the intended centre was exactly 12?</summary>
+    <p>It would reach 12 with no blocked flag. Touching the wall is legal, and the requested centre did not have to change.</p>
+  </details>
+</figure>

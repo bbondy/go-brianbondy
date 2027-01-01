@@ -1,0 +1,144 @@
+{
+  "unit": 1,
+  "title": "Separate words from token kinds",
+  "goal": "Classify complete spellings while preserving the source for later stages.",
+  "sections": [
+    {
+      "title": "Keep both pieces",
+      "body": "A token is a unit read by the parser. Its kind describes a grammatical role. Its lexeme records the characters the user actually wrote. Both `oak` and `ash` have kind `id`, so a single grammar rule can introduce either name. Evaluation still needs to know which name was written.\n\nKeywords reserve whole words. If a lexer calls the prefix `if` a keyword before it finishes scanning `iffy`, renaming a variable can create a spurious conditional. Finish collecting a word before asking what it means."
+    },
+    {
+      "title": "Dispatch on exact keys",
+      "body": "A Python dictionary can assign special meanings to a small vocabulary and supply a default for other words. A set is useful when all special words follow the same rule. Membership compares the complete string.",
+      "code": "signals = {\"red\": \"stop\", \"green\": \"go\"}\nfor lamp in [\"red\", \"reddish\", \"green\"]:\n    print(signals.get(lamp, \"unknown\"))",
+      "caption": "The middle lamp has no exact entry. A prefix-based lookup would silently change the protocol."
+    },
+    {
+      "title": "Why a token needs two fields",
+      "body": "Suppose a user names a variable `num`. That spelling is legal because num is an internal token kind, while the reserved boolean spelling `true` is part of the source language. The tag and the raw lexeme occupy different fields, even if some strings appear in both columns.\n\nA useful first debugging move is to print both fields at once. A parser looking at spelling instead of kind could misread the left side of the example as a number. An evaluator using only kinds could treat every name as the same variable. Each phase needs a different view of exactly the same source.",
+      "caption": "In `let num = 08 in num`, what field tells you the initializer is an integer? Its kind is num. The digits are still recorded as 08 until the tree builder decides how to interpret them.",
+      "table": [
+        [
+          "Offset",
+          "Spelling",
+          "Kind"
+        ],
+        [
+          "0",
+          "let",
+          "let"
+        ],
+        [
+          "4",
+          "num",
+          "id"
+        ],
+        [
+          "8",
+          "=",
+          "="
+        ],
+        [
+          "10",
+          "08",
+          "num"
+        ],
+        [
+          "13",
+          "in",
+          "in"
+        ],
+        [
+          "16",
+          "num",
+          "id"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `category`. Classify a complete lexeme. Reserve `let in if then else fn rec true false`. Give each reserved word and punctuation mark its own spelling as its kind. Classify other identifier spellings as `id` and digit strings as `num`.",
+  "input": "One JSON array `[word]`. One legal lexeme up to 80 ASCII characters. Names start with a lowercase letter and continue with lowercase letters, digits or underscores. Punctuation is one of `= => + - * < ( )`.",
+  "output": "Print one JSON string giving the kind. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"truem\"]",
+    "output": "\"id\"",
+    "explanation": "The word begins like a boolean literal but the extra letter makes the entire lexeme an identifier."
+  },
+  "starter": "def category(word):\n    raise NotImplementedError(\"Install category from lesson 4.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = category(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Handle exceptions before broad spelling classes.",
+  "why": "Reserved spellings overlap the name pattern. After that overlap is resolved, the first character separates names, numbers and punctuation. Leading zeros do not change the numeric kind.",
+  "solutions": [
+    {
+      "title": "Dispatch by complete spelling",
+      "code": "def category(word):\n    if word in {\"let\", \"in\", \"if\", \"then\", \"else\", \"fn\", \"rec\", \"true\", \"false\"}:\n        return word\n    if word.isdigit():\n        return \"num\"\n    if word[0].islower():\n        return \"id\"\n    return word\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = category(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Keeping the keyword set separate makes future language changes visible in one place. Exact membership avoids prefix mistakes."
+    }
+  ],
+  "build": "Install `category` in `rules.py`. Make a table of spellings and kinds for `let rec2 = true in rec2`. Identify where the literal value will come from.",
+  "cases": [
+    [
+      "[\"true\"]",
+      "\"true\""
+    ],
+    [
+      "[\"324\"]",
+      "\"num\""
+    ],
+    [
+      "[\"p_30\"]",
+      "\"id\""
+    ],
+    [
+      "[\"=>\"]",
+      "\"=>\""
+    ],
+    [
+      "[\"(\"]",
+      "\"(\""
+    ],
+    [
+      "[\"0\"]",
+      "\"num\""
+    ],
+    [
+      "[\"+\"]",
+      "\"+\""
+    ],
+    [
+      "[\"let\"]",
+      "\"let\""
+    ],
+    [
+      "[\"letz\"]",
+      "\"id\""
+    ],
+    [
+      "[\"19\"]",
+      "\"num\""
+    ],
+    [
+      "[\"z_25\"]",
+      "\"id\""
+    ],
+    [
+      "[\"false\"]",
+      "\"false\""
+    ],
+    [
+      "[\"<\"]",
+      "\"<\""
+    ],
+    [
+      "[\"-\"]",
+      "\"-\""
+    ],
+    [
+      "[\"rec\"]",
+      "\"rec\""
+    ],
+    [
+      "[\"if\"]",
+      "\"if\""
+    ]
+  ]
+}

@@ -1,0 +1,32 @@
+<figure class="concept-figure" data-lesson="3">
+  <h3>An address for each exposed edge</h3>
+  <svg viewBox="0 0 440 189" role="img" aria-label="The central stone has neighbours to the west and south. The compass weights are one north, two east, four south and eight west. Its mask totals twelve.">
+    <rect x="19" y="18" width="48" height="48" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="43" y="48" font-size="20" font-weight="550" text-anchor="middle" fill="currentColor">·</text>
+    <rect x="73" y="18" width="48" height="48" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="97" y="48" font-size="20" font-weight="550" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="127" y="18" width="48" height="48" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="151" y="48" font-size="20" font-weight="550" text-anchor="middle" fill="currentColor">·</text>
+    <rect x="19" y="72" width="48" height="48" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="43" y="102" font-size="20" font-weight="550" text-anchor="middle" fill="currentColor">8</text>
+    <rect x="73" y="72" width="48" height="48" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="97" y="102" font-size="20" font-weight="550" text-anchor="middle" fill="currentColor">#</text>
+    <rect x="127" y="72" width="48" height="48" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="151" y="102" font-size="20" font-weight="550" text-anchor="middle" fill="currentColor">2</text>
+    <rect x="19" y="126" width="48" height="48" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="43" y="156" font-size="20" font-weight="550" text-anchor="middle" fill="currentColor">·</text>
+    <rect x="73" y="126" width="48" height="48" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="97" y="156" font-size="20" font-weight="550" text-anchor="middle" fill="currentColor">4</text>
+    <rect x="127" y="126" width="48" height="48" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="151" y="156" font-size="20" font-weight="550" text-anchor="middle" fill="currentColor">·</text>
+    <text x="301" y="36" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Stone neighbours</text>
+    <text x="301" y="71" font-size="20" font-weight="550" text-anchor="middle" fill="var(--fig-a)">West  8</text>
+    <text x="301" y="102" font-size="20" font-weight="550" text-anchor="middle" fill="var(--fig-a)">South  4</text>
+    <path d="M228 118 L374 118" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <text x="301" y="150" font-size="20" font-weight="700" text-anchor="middle" fill="var(--fig-c)">Mask  12</text>
+  </svg>
+  <figcaption>The tinted cells are stone. The four numbers show the contribution a side would make if its neighbour were stone. The centre uses the mask to decide which edges to outline.</figcaption>
+  <details><summary>Place one extra stone in the northeast corner. What is the new mask?</summary>
+    <p>It stays 12. The new stone touches the centre only diagonally and contributes no side bit.</p>
+  </details>
+</figure>

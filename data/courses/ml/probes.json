@@ -1,0 +1,498 @@
+[
+  {
+    "title": "Count complete days",
+    "contract": "Three integers are daily counts. A missing value is −1. Print how many days have an observed count, including zero.",
+    "faults": [
+      "Counts only strictly positive readings.",
+      "Counts distinct observed values instead of days.",
+      "Ignores the last reading."
+    ],
+    "tests": [
+      [
+        "3 1 -1",
+        "2",
+        "2",
+        "2",
+        "2"
+      ],
+      [
+        "-1 4 5",
+        "2",
+        "2",
+        "2",
+        "1"
+      ],
+      [
+        "-1 0 -1",
+        "1",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "7 7 -1",
+        "2",
+        "2",
+        "1",
+        "2"
+      ],
+      [
+        "0 2 1",
+        "3",
+        "2",
+        "3",
+        "2"
+      ],
+      [
+        "2 1 0",
+        "3",
+        "2",
+        "3",
+        "2"
+      ],
+      [
+        "1 2 3",
+        "3",
+        "3",
+        "3",
+        "2"
+      ]
+    ],
+    "hint": "Check the position of a zero and how many missing days you included.",
+    "explanation": "`2 1 0` needs all three days. Both the positive-only and truncated scans lose the final zero. `7 -1 -1` should count only one day. Counting an extra day exposes the remaining fault."
+  },
+  {
+    "title": "Price a weighted trip",
+    "contract": "Input gives two signed features x and y, then a bias b. Print the integer score 2x + y + b.",
+    "faults": [
+      "Interchanges the two features.",
+      "Clips a negative result to zero.",
+      "Omits the bias."
+    ],
+    "tests": [
+      [
+        "-1 -1 1",
+        "-2",
+        "-2",
+        "0",
+        "-3"
+      ],
+      [
+        "-1 -1 0",
+        "-3",
+        "-3",
+        "0",
+        "-3"
+      ],
+      [
+        "0 1 0",
+        "1",
+        "2",
+        "1",
+        "1"
+      ],
+      [
+        "1 0 0",
+        "2",
+        "1",
+        "2",
+        "2"
+      ],
+      [
+        "0 0 3",
+        "3",
+        "3",
+        "3",
+        "0"
+      ],
+      [
+        "1 1 0",
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "1 2 3",
+        "7",
+        "8",
+        "7",
+        "4"
+      ]
+    ],
+    "hint": "Try equal features to neutralize a swap, then try unequal ones.",
+    "explanation": "`1 2 3` needs 7. Omitting the bias gives 4 and reversing the features gives 8. `-1 -1 0` needs −3, so clipping the score exposes the third bug."
+  },
+  {
+    "title": "Price an alert",
+    "contract": "Input is score and true label. Send an alert at score 60 or higher. A false alarm costs 2 and a missed event costs 5. Print the cost, zero for a correct decision.",
+    "faults": [
+      "Prices a missed event at 2.",
+      "Prices a false alarm at 5.",
+      "Requires a score above 60."
+    ],
+    "tests": [
+      [
+        "59 1",
+        "5",
+        "2",
+        "5",
+        "5"
+      ],
+      [
+        "10 0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "30 1",
+        "5",
+        "2",
+        "5",
+        "5"
+      ],
+      [
+        "60 0",
+        "2",
+        "2",
+        "5",
+        "0"
+      ],
+      [
+        "60 1",
+        "0",
+        "0",
+        "0",
+        "5"
+      ],
+      [
+        "61 0",
+        "2",
+        "2",
+        "5",
+        "2"
+      ],
+      [
+        "99 1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "hint": "A single event cannot be both a missed call and a false alarm.",
+    "explanation": "`60 0` is a false alarm exactly at the threshold. Its cost 2 exposes both the strict comparison and an inflated false alarm cost. `30 1` is a clear miss that must cost 5."
+  },
+  {
+    "title": "Scale yesterday’s reading",
+    "contract": "Input gives training minimum a, maximum b and new reading x. Print the integer floor of 100(x−a)/(b−a). Every case has b > a. Allow extrapolation.",
+    "faults": [
+      "Raises negative results to zero.",
+      "Omits the subtraction of a from x.",
+      "Caps results at 100."
+    ],
+    "tests": [
+      [
+        "0 1 1",
+        "100",
+        "100",
+        "100",
+        "100"
+      ],
+      [
+        "0 5 7",
+        "140",
+        "140",
+        "140",
+        "100"
+      ],
+      [
+        "1 3 1",
+        "0",
+        "0",
+        "50",
+        "0"
+      ],
+      [
+        "0 10 5",
+        "50",
+        "50",
+        "50",
+        "50"
+      ],
+      [
+        "0 4 -1",
+        "-25",
+        "0",
+        "-25",
+        "-25"
+      ],
+      [
+        "1 3 0",
+        "-50",
+        "0",
+        "0",
+        "-50"
+      ],
+      [
+        "2 4 5",
+        "150",
+        "150",
+        "250",
+        "100"
+      ]
+    ],
+    "hint": "Use both ends of the scale. Move the origin away from zero in at least one case.",
+    "explanation": "`2 4 5` maps to 150. Losing the offset gives 250 and clipping gives 100. `0 4 -1` must preserve −25, exposing the lower cap."
+  },
+  {
+    "title": "Test a forest vote",
+    "contract": "Four integers are binary votes in tree order. Print 1 only for a strict positive majority. Otherwise print 0.",
+    "faults": [
+      "Breaks a two-two tie toward 1.",
+      "Requires unanimous support for 1.",
+      "Uses the first tree alone."
+    ],
+    "tests": [
+      [
+        "1 1 0 1",
+        "1",
+        "1",
+        "0",
+        "1"
+      ],
+      [
+        "0 1 1 1",
+        "1",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "1 0 0 0",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "1 1 1 1",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "0 1 1 0",
+        "0",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "1 0 1 0",
+        "0",
+        "1",
+        "0",
+        "1"
+      ],
+      [
+        "0 0 0 0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "hint": "A tie can reveal a second bug if the first tree votes the right way.",
+    "explanation": "`1 0 1 0` is a tie that should return 0. Both a positive tie policy and trusting the first vote give 1. `1 1 0 1` proves that three votes suffice, catching the unanimity requirement."
+  },
+  {
+    "title": "Choose a representative",
+    "contract": "Input is a point x followed by two centre coordinates a and b. Print centre index 0 if a is closer or tied, otherwise 1. Use absolute distance.",
+    "faults": [
+      "Always chooses the first centre.",
+      "Prefers index 1 on equal distance.",
+      "Always chooses the smaller coordinate, ties to index 0."
+    ],
+    "tests": [
+      [
+        "0 0 5",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "4 6 2",
+        "0",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "4 0 4",
+        "1",
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "2 4 0",
+        "0",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "0 3 1",
+        "1",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "1 1 1",
+        "0",
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "3 2 0",
+        "0",
+        "0",
+        "0",
+        "1"
+      ]
+    ],
+    "hint": "Reverse the coordinate order in one exact tie. Include an unambiguous win for the second centre.",
+    "explanation": "`2 4 0` is tied, so the answer is 0. The last-on-tie and smaller-coordinate rules both return 1. `4 0 4` has a perfect match at index 1, exposing the fixed first choice."
+  },
+  {
+    "title": "Route a backward signal",
+    "contract": "Input is a raw preactivation z and incoming gradient g. A ReLU passes g unchanged for z > 0 and passes zero otherwise. Print the resulting gradient.",
+    "faults": [
+      "Treats zero as active.",
+      "Passes the gradient through every unit.",
+      "Clips negative incoming gradients to zero even when active."
+    ],
+    "tests": [
+      [
+        "2 3",
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "1 -3",
+        "-3",
+        "-3",
+        "-3",
+        "0"
+      ],
+      [
+        "0 4",
+        "0",
+        "4",
+        "4",
+        "0"
+      ],
+      [
+        "2 -5",
+        "-5",
+        "-5",
+        "-5",
+        "0"
+      ],
+      [
+        "-1 5",
+        "0",
+        "0",
+        "5",
+        "0"
+      ],
+      [
+        "0 0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "-3 -1",
+        "0",
+        "0",
+        "-1",
+        "0"
+      ]
+    ],
+    "hint": "Choose an informative gradient on the hinge and a different sign on an active input.",
+    "explanation": "`0 4` should block the signal entirely. Both the inclusive hinge and unconditional pass-through emit 4. `1 -3` must preserve −3, catching gradient clipping."
+  },
+  {
+    "title": "Freeze the winning ID",
+    "contract": "Two nonnegative validation costs a and b correspond to model IDs 0 and 1. A third integer t gives model 1’s eventual test cost. Print the lower validation cost’s ID, ties to 0. The test cost must stay out of selection.",
+    "faults": [
+      "Always selects the first candidate.",
+      "Chooses model 1 on equal costs.",
+      "Replaces b with t before comparing."
+    ],
+    "tests": [
+      [
+        "3 8 1",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "4 4 1",
+        "0",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "5 3 9",
+        "1",
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "6 2 2",
+        "1",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "2 2 2",
+        "0",
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "6 1 5",
+        "1",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "0 2 5",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "hint": "Choose a validation tie that the test value would break. Then force a strict order.",
+    "explanation": "`4 4 1` must keep ID 0. The last-on-tie bug and the leaked test comparison both select 1. `2 6 6` must also select 0, catching a reversed optimization direction."
+  }
+]

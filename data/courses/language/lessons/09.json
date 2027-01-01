@@ -1,0 +1,118 @@
+{
+  "unit": 2,
+  "title": "Find phrases that can vanish",
+  "goal": "Compute a least fixed point for nullable nonterminals, including cycles.",
+  "sections": [
+    {
+      "title": "Ask whether a phrase costs input",
+      "body": "A nonterminal is nullable when it can derive the empty sequence in finitely many steps. An empty production is immediate evidence. A sequence vanishes only if all of its pieces can vanish. A terminal always consumes a token, even if that token spells the number zero.\n\nSuppose D → F G, F → ε and G → F. First mark F. That allows G to disappear and finally D. The order in the grammar can delay a discovery until a later pass. By contrast H → H gives no finite evidence at all. Assuming a recursive call succeeds would invent a sentence."
+    },
+    {
+      "title": "Grow a finite set",
+      "body": "A fixed point is a state unchanged by another application of a rule. Start with no assumptions, add justified facts and repeat. If old facts never disappear, an unchanged size proves that the set stopped growing.",
+      "code": "known = {\"dock\"}\nlinks = [(\"hill\", \"lake\"), (\"dock\", \"hill\")]\nfor _ in range(3):\n    for a, b in links:\n        if a in known:\n            known.add(b)\n    print(sorted(known))",
+      "caption": "Lake appears on the second pass because the useful link was examined too early on the first. The third pass confirms stability."
+    },
+    {
+      "title": "When a repeated symbol matters twice",
+      "body": "Imagine keeping a counter of how many positions in each production still lack evidence. In `F → G G H` there are three positions. If G becomes nullable, both G positions are now justified. An index that stores only a set of dependent productions and decrements once per production would incorrectly leave a phantom requirement.\n\nChoose a consistent unit of work. Count positions and store both references to the production, or count distinct dependencies and decrement once per name. An alternative for F is independently sufficient. A single rule finishing should queue F at most once, even when several rules become ready together.",
+      "caption": "If the last position were the terminal h, could any nullable discovery complete the rule? No. Terminal positions never receive empty evidence. They can remain permanently outstanding.",
+      "table": [
+        [
+          "New evidence",
+          "Unproven positions in G G H",
+          "Can this rule justify F?"
+        ],
+        [
+          "None",
+          "3",
+          "No"
+        ],
+        [
+          "G",
+          "1",
+          "No"
+        ],
+        [
+          "H after G",
+          "0",
+          "Yes"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `nullable`. Compute all nullable nonterminals for a grammar. Include disconnected rules. A sequence with no symbols is nullable.",
+  "input": "One JSON array `[rules]`. Rules is a list of 1–30 [left,right] productions with right sides of 0–8 symbols. Left sides are single uppercase ASCII letters. Every uppercase symbol has a definition. Other symbols are nonempty lowercase ASCII words or single characters from + - * < = ( ).",
+  "output": "Print the sorted list of nullable names. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[[\"C\",[\"x\"]],[\"A\",[\"b\"]],[\"E\",[]],[\"E\",[\"C\"]],[\"A\",[]],[\"S\",[\"E\",\"A\"]],[\"C\",[\"E\"]]]]",
+    "output": "[\"A\",\"C\",\"E\",\"S\"]",
+    "explanation": "A and E have direct empty rules. C can use E, and S can use both E and A. The cycle does not prevent these finite witnesses."
+  },
+  "starter": "def nullable(rules):\n    raise NotImplementedError(\"Install nullable from lesson 9.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = nullable(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Python’s `all` succeeds for an empty iterable. What would you test for each nonempty right side?",
+  "why": "Every insertion has a finite derivation assembled from earlier proofs. Conversely any finite empty derivation has a height. Induction on that height shows the passes eventually discover its root. At most one insertion per nonterminal is possible.",
+  "solutions": [
+    {
+      "title": "Grow an evidence set",
+      "code": "def nullable(rules):\n    empty = set()\n    while True:\n        before = len(empty)\n        for left, right in rules:\n            if all(symbol in empty for symbol in right):\n                empty.add(left)\n        if len(empty) == before:\n            return sorted(empty)\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = nullable(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Repeated passes avoid recursive calls between mutually dependent productions. Each productive pass adds at least one previously unknown fact."
+    },
+    {
+      "title": "Propagate discoveries through a worklist",
+      "note": "Index each right-side position by the nonterminal that could discharge it. A name joins the queue when a production for it finishes. Each discovered name is processed only once. Repeated symbols supply repeated references. Apart from sorting, work is linear in the number of productions and symbol positions.",
+      "code": "def nullable(rules):\n    from collections import defaultdict, deque\n\n    waiting = defaultdict(list)\n    remaining = []\n    ready = deque()\n    for index, (left, right) in enumerate(rules):\n        remaining.append(len(right))\n        if not right:\n            ready.append(left)\n        for symbol in right:\n            if symbol.isupper():\n                waiting[symbol].append(index)\n\n    found = set()\n    while ready:\n        name = ready.popleft()\n        if name in found:\n            continue\n        found.add(name)\n        for index in waiting[name]:\n            remaining[index] -= 1\n            if remaining[index] == 0:\n                ready.append(rules[index][0])\n    return sorted(found)\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = nullable(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `nullable` in `rules.py`. Print Sprig’s nullable set. Explain how a lone integer parses without a following call or operator.",
+  "cases": [
+    [
+      "[[[\"S\",[\"D\",\"G\"]],[\"G\",[\"z\"]],[\"D\",[\"y\"]]]]",
+      "[]"
+    ],
+    [
+      "[[[\"G\",[\"q\"]],[\"D\",[]],[\"S\",[\"D\",\"G\"]],[\"D\",[\"m\"]]]]",
+      "[\"D\"]"
+    ],
+    [
+      "[[[\"C\",[]],[\"S\",[\"G\",\"C\"]],[\"C\",[\"z\"]],[\"G\",[\"a\"]]]]",
+      "[\"C\"]"
+    ],
+    [
+      "[[[\"E\",[]],[\"D\",[\"q\"]],[\"E\",[\"p\"]],[\"S\",[\"E\",\"D\"]],[\"D\",[]]]]",
+      "[\"D\",\"E\",\"S\"]"
+    ],
+    [
+      "[[[\"E\",[\"B\"]],[\"B\",[\"E\"]],[\"A\",[\"m\"]],[\"E\",[\"p\"]],[\"S\",[\"B\",\"A\"]]]]",
+      "[]"
+    ],
+    [
+      "[[[\"A\",[\"G\"]],[\"E\",[\"x\"]],[\"G\",[]],[\"S\",[\"G\",\"E\"]],[\"G\",[\"A\"]],[\"A\",[\"q\"]]]]",
+      "[\"A\",\"G\"]"
+    ],
+    [
+      "[[[\"D\",[\"b\"]],[\"G\",[\"D\"]],[\"S\",[\"G\",\"E\"]],[\"D\",[\"G\"]],[\"E\",[\"p\"]],[\"E\",[]]]]",
+      "[\"E\"]"
+    ],
+    [
+      "[[[\"G\",[\"z\",\"G\"]],[\"S\",[\"A\",\"G\"]],[\"G\",[\"m\"]],[\"A\",[\"p\"]]]]",
+      "[]"
+    ],
+    [
+      "[[[\"G\",[\"z\"]],[\"S\",[\"G\",\"A\"]],[\"A\",[\"q\"]],[\"G\",[]],[\"A\",[\"m\",\"A\"]]]]",
+      "[\"G\"]"
+    ],
+    [
+      "[[[\"G\",[]],[\"G\",[\"y\",\"G\"]],[\"G\",[\"p\"]],[\"S\",[\"D\",\"G\"]],[\"D\",[\"a\"]]]]",
+      "[\"G\"]"
+    ],
+    [
+      "[[[\"G\",[\"q\",\"G\"]],[\"S\",[\"D\",\"G\"]],[\"G\",[\"y\"]],[\"D\",[]],[\"G\",[]],[\"D\",[\"z\"]]]]",
+      "[\"D\",\"G\",\"S\"]"
+    ],
+    [
+      "[[[\"A\",[\"A\"]],[\"B\",[\"C\"]],[\"C\",[\"B\"]]]]",
+      "[]"
+    ]
+  ]
+}

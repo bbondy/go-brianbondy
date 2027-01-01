@@ -1,0 +1,88 @@
+{
+  "unit": 1,
+  "title": "Boot into the first instruction",
+  "goal": "Fetch from a program image and turn an invalid address into a controlled fault.",
+  "sections": [
+    {
+      "title": "Where execution starts",
+      "body": "A powered-off processor has no idea which user program should go first. In a physical machine, startup code prepares memory and hands control to an operating system. Our simulated machine begins at that handoff. The boot image is already in memory. Your kernel, the part of the OS in charge of shared resources, will create the first process and decide what runs.\n\nHarbor is a small computer for a ferry terminal. Its programs can read tickets, count passengers and report numbers to one display. Each program is an array of instructions. A program counter, or PC, identifies the next instruction by its index. An instruction occupies one slot regardless of how many characters spell it."
+    },
+    {
+      "title": "Guard both ends",
+      "body": "The CPU tries to fetch an instruction before doing any work with it. An empty program has no first instruction. A PC equal to the length points just beyond the image. A negative PC is invalid too. Python uses negative subscripts to count backward, so indexing first could quietly fetch a real instruction.\n\nOn this course every task reads one JSON array. The supplied adapter unpacks its entries into function arguments using `*args` and encodes your result without spaces. A list inside the outer array stays a list.",
+      "code": "def berth(names, index):\n    if index < 0 or index >= len(names):\n        return \"missing\"\n    return names[index]\n\nprint(berth([\"East\", \"West\"], -1))",
+      "caption": "The guard reports missing. Direct indexing with −1 would select West."
+    },
+    {
+      "title": "Try the same image from two starting slots",
+      "body": "Read this tiny image out loud. The outer list holds two elements. The first is an instruction list. The second is the PC. Fetch looks inside the first element using the second. It should return one pair including its operand, even for a name such as OUT that ignores the number later.\n\nThe instruction set is deliberately tiny. Guest code is data. The operating system you are building decides which commands have meaning. Python never treats a guest instruction as source code.",
+      "code": "image = [[\"SET\", 42], [\"OUT\", 0], [\"EXIT\", 0]]\nfor slot in [0, 2]:\n    name, operand = image[slot]\n    print(slot, name, operand)",
+      "caption": "Slot 0 selects SET and 42. Slot 2 selects EXIT and 0. Try slot 3 on paper before writing the guard."
+    }
+  ],
+  "task": "Implement `fetch`. Return the instruction at pc. On a fetch outside the array return the synthetic instruction `[\"FAULT\",0]`. Do not interpret an instruction at this stage.",
+  "input": "One JSON array `[code,pc]`. Code contains 0–32 pairs `[name,operand]`. Names are 1–8 uppercase ASCII letters, operands −300 to 300 and pc −300 to 300.",
+  "output": "Print compact JSON. Return the pair, preserving its name and number.",
+  "sample": {
+    "input": "[[[\"SET\",11],[\"ADD\",4],[\"OUT\",0]],1]",
+    "output": "[\"ADD\",4]",
+    "explanation": "PC 1 selects the second slot. Fetch returns the pair unchanged. Addition happens later."
+  },
+  "starter": "def fetch(code, pc):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(fetch(*args), separators=(\",\", \":\")))",
+  "hint": "First ask whether pc lies in the half-open interval for the list.",
+  "why": "Exactly the integers from zero through length minus one select a slot. The guard covers an empty list automatically.",
+  "solutions": [
+    {
+      "title": "Boot into the first instruction",
+      "note": "The reusable part begins at `def fetch`. Keep the JSON adapter outside the kit module.",
+      "code": "def fetch(code, pc):\n    if 0 <= pc < len(code):\n        return code[pc]\n    return [\"FAULT\", 0]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(fetch(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install fetch in the kit. Try an empty image and a one-instruction image at PC 0. Only the first should fault.",
+  "cases": [
+    [
+      "[[],0]",
+      "[\"FAULT\",0]"
+    ],
+    [
+      "[[[\"EXIT\",0]],-1]",
+      "[\"FAULT\",0]"
+    ],
+    [
+      "[[[\"EXIT\",0]],1]",
+      "[\"FAULT\",0]"
+    ],
+    [
+      "[[[\"OUT\",0]],0]",
+      "[\"OUT\",0]"
+    ],
+    [
+      "[[[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300],[\"SET\",-300]],31]",
+      "[\"SET\",-300]"
+    ],
+    [
+      "[[[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300],[\"SET\",300]],32]",
+      "[\"FAULT\",0]"
+    ],
+    [
+      "[[[\"SET\",261],[\"SET\",-1],[\"JNZ\",4],[\"EXIT\",0]],5]",
+      "[\"FAULT\",0]"
+    ],
+    [
+      "[[[\"SET\",-264],[\"BAD\",0],[\"SET\",-84],[\"SET\",143],[\"EXIT\",0]],3]",
+      "[\"SET\",143]"
+    ],
+    [
+      "[[[\"SET\",-230],[\"ADD\",-142],[\"OUT\",0],[\"JNZ\",0],[\"JNZ\",0],[\"OUT\",0],[\"BAD\",0],[\"BAD\",0],[\"EXIT\",0]],1]",
+      "[\"ADD\",-142]"
+    ],
+    [
+      "[[[\"SET\",-166],[\"JNZ\",5],[\"SET\",-97],[\"BAD\",0],[\"ADD\",165],[\"BAD\",0],[\"EXIT\",0]],4]",
+      "[\"ADD\",165]"
+    ],
+    [
+      "[[[\"SET\",154],[\"OUT\",0],[\"EXIT\",0]],4]",
+      "[\"FAULT\",0]"
+    ]
+  ]
+}

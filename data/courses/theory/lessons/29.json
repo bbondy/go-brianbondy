@@ -1,0 +1,88 @@
+{
+  "unit": 6,
+  "title": "Who made the difference?",
+  "goal": "Trace marginal contributions along one arrival order.",
+  "sections": [
+    {
+      "title": "The value of joining late",
+      "body": "A player’s marginal contribution is the change in group worth when that player joins. A battery may be worth little without a lamp, yet joining a team that owns a lamp may create a useful product. The order matters. A contribution can even be negative if an extra member imposes a cost."
+    },
+    {
+      "title": "Telescoping sums",
+      "body": "If the successive team values are 0, 2, 9, 12, the contributions are 2, 7 and 3. Adding them cancels each intermediate value once positively and once negatively. Whatever the arrival order, the sum equals the final worth minus the initial worth."
+    },
+    {
+      "title": "Credit can be negative",
+      "body": "An event is worth 10 with A alone, 7 with A and B, and 15 with all three. Along order ABC, B’s contribution is −3. Setting it to zero would allocate 18 units even though only 15 were created. If the application assumes every larger team can ignore an unwanted member, check that the supplied worth table actually respects this assumption."
+    }
+  ],
+  "task": "Report each player’s marginal contribution in a specified order of arrival.",
+  "input": "One JSON array. The seven integers in `v` give the worth of coalitions A, B, AB, C, AC, BC and ABC, in that order. The empty set is worth 0. Read `[v,order]`. Order is a permutation of 0,1,2 for A,B,C. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print three integers in A,B,C order, regardless of arrival order. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[0,0,1,0,1,1,1],[2,0,1]]",
+    "output": "[1,0,0]",
+    "explanation": "C arrives alone, A completes the first winning pair and B adds nothing. Credit A with 1."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Trace marginal contributions along one arrival order.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Prepend the empty coalition so masks index the table directly.",
+  "why": "Each step records the increment for the arriving player before updating the mask. Indexing by player preserves ownership.",
+  "build": "Reverse the arrival order and compare the biggest contributor. Test a game with purely additive worth.",
+  "solutions": [
+    {
+      "title": "The value of joining late",
+      "note": "The output is indexed by identity. Store each change at the arriving person’s index and then advance the mask. Test an order such as CBA to distinguish identity from arrival position.",
+      "code": "import json\n\n\ndef solve(data):\n    v, order = data\n    v = [0] + v\n    team = 0\n    result = [0] * 3\n    for i in order:\n        larger = team | (1 << i)\n        result[i] = v[larger] - v[team]\n        team = larger\n    return result\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[6,7,-5,2,9,6,3],[1,2,0]]",
+      "[-3,7,-1]"
+    ],
+    [
+      "[[-2,-4,2,-3,9,8,9],[2,1,0]]",
+      "[1,11,-3]"
+    ],
+    [
+      "[[-5,-4,-4,5,-1,3,2],[2,0,1]]",
+      "[-6,3,5]"
+    ],
+    [
+      "[[1,-2,5,9,-4,-6,9],[1,0,2]]",
+      "[7,-2,4]"
+    ],
+    [
+      "[[1,3,-3,6,9,-2,-4],[0,2,1]]",
+      "[1,-13,8]"
+    ],
+    [
+      "[[2,5,-6,8,1,-5,-1],[0,1,2]]",
+      "[2,-8,5]"
+    ],
+    [
+      "[[-4,9,2,-5,-6,-2,9],[2,1,0]]",
+      "[11,3,-5]"
+    ],
+    [
+      "[[4,-2,6,-5,-4,-3,5],[2,0,1]]",
+      "[1,9,-5]"
+    ],
+    [
+      "[[1,5,6,-2,0,-5,-4],[0,2,1]]",
+      "[1,-4,-1]"
+    ],
+    [
+      "[[8,5,2,-2,-1,-6,4],[2,1,0]]",
+      "[10,-4,-2]"
+    ],
+    [
+      "[[-5,7,9,-6,0,8,9],[1,0,2]]",
+      "[2,7,0]"
+    ],
+    [
+      "[[8,8,8,0,-1,9,-1],[0,1,2]]",
+      "[8,0,-9]"
+    ]
+  ]
+}

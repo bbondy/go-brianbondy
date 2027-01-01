@@ -1,0 +1,118 @@
+{
+  "unit": 5,
+  "title": "Run the gate and printer",
+  "goal": "Drive a producer and consumer until completion, deadlock or the time limit.",
+  "sections": [
+    {
+      "title": "Connect wake-up to scheduling",
+      "body": "A woken PID becomes runnable and joins the ready tail immediately. It still needs a turn to retry. A sender with time left can continue ahead of it. On an expired turn the awakened reader joins before the sender. A writer could even consume its own byte before another guest runs."
+    },
+    {
+      "title": "Keep a single source of time",
+      "body": "Every instruction attempt, including a block or retry, contributes one PID to the trace. This prototype has no timer sleeps. If ready is empty it must already be finished or deadlocked. Record the process state and update both queues before testing whether to stop. A pending byte may remain after every guest has exited.",
+      "code": "line = [2]\nline.append(0)\nline.insert(0, 1)\nprint(line)",
+      "caption": "A newly ready PID 0 waits behind PID 2. The current guest with time remaining returns to the head."
+    },
+    {
+      "title": "Try a sender that also reads",
+      "body": "Run a writer with SEND then RECV against a waiting reader. With enough time left, the writer can consume its own byte. The awakened reader then blocks again. Change the quantum to one. The waiting reader can now get to the byte first, leaving the writer waiting instead.\n\nThe outcome tells you why a one-way protocol often assigns fixed roles to its participants. Even though every operation is individually correct, the order can defeat the intended exchange."
+    }
+  ],
+  "task": "Work in `rules.py` with the earlier functions. For a standalone program include the earlier definitions you call.\n\nImplement `pipe_run`. Start all programs with `pc = 0` and `a = 0`, in PID order with a full slice. `SET n` replaces a, `ADD n` adds n to a and both wrap modulo 256. `JNZ n` chooses PC n if a is nonzero. All other instructions advance by one. `OUT` logs `[tick,pid,a]`. EXIT stops that process. A bad fetch or BAD becomes FAULT. Use an empty pipe and empty wait queues. For SEND or RECV, apply lesson 23 with the original PC. Append a woken peer immediately as RUN. A blocked caller joins its wait queue and leaves ready. YIELD returns to RUN at the tail. Classify the machine at every boundary using lesson 24. Use lesson 8 to charge the caller after any wake. No timer sleeps here.",
+  "input": "One JSON array `[q,limit,programs]`. 1–4 programs. Programs are lists of 0–32 pairs `[op,n]`. PCs and PIDs start at 0. Use SET, ADD, JNZ, OUT, EXIT or BAD. Also allow YIELD, SEND and RECV. Operands are integers −300 to 300. Unused operands are ignored. BAD is an unknown instruction. Quantum q is 1–4. The tick limit is 1–80.",
+  "output": "Print compact JSON. Return `[reason,trace,events,pipe]`.",
+  "sample": {
+    "input": "[2,12,[[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",6],[\"SEND\",0],[\"EXIT\",0]]]]",
+    "output": "[\"DONE\",[0,1,1,0,0,1,0],[[4,0,6]],[]]",
+    "explanation": "PID 0 blocks. PID 1 sets 6 and sends it at the end of its slice. PID 0 wakes ahead of PID 1, retries at tick 3 and prints 6 at tick 4."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef pipe_run(q, limit, programs):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(pipe_run(*args), separators=(\",\", \":\")))",
+  "hint": "Save each guest’s state separately from the queue. Waking changes both records.",
+  "why": "Every RUN process is queued exactly once at a boundary. A blocked PID appears only on its wait list. With no timers this makes GO imply that a head PID exists.",
+  "solutions": [
+    {
+      "title": "Run the gate and printer",
+      "note": "The reusable part begins at `def pipe_run`. The supporting functions above it are from earlier lessons.",
+      "code": "def fetch(code, pc):\n    if 0 <= pc < len(code):\n        return code[pc]\n    return [\"FAULT\", 0]\n\n\ndef arithmetic(a, op, n):\n    value = n if op == \"SET\" else a + n\n    return value % 256\n\n\ndef cpu(pc, a, instruction):\n    op, n = instruction\n    if op in (\"SET\", \"ADD\"):\n        return [pc + 1, arithmetic(a, op, n), \"RUN\", 0]\n    if op == \"JNZ\":\n        target = n if a else pc + 1\n        return [target, a, \"RUN\", 0]\n    return [pc + 1, a, op, n]\n\n\ndef console(t, pid, a, op):\n    if op == \"OUT\":\n        return [\"RUN\", [[t, pid, a]]]\n    if op == \"EXIT\":\n        return [\"EXIT\", []]\n    return [\"FAULT\", []]\n\n\ndef launch(entries):\n    contexts, ready = [], []\n    for pid, entry in enumerate(entries):\n        contexts.append([entry, 0])\n        if entry >= 0:\n            ready.append(pid)\n    return [contexts, ready]\n\n\ndef charge(q, left, ready, pid, action):\n    if action == \"RUN\" and left > 1:\n        return [[pid] + ready, left - 1]\n    if action in (\"RUN\", \"YIELD\"):\n        ready.append(pid)\n    return [ready, q]\n\n\ndef channel(pipe, a, op):\n    if op == \"SEND\":\n        if len(pipe) == 2:\n            return [\"SEND\", pipe, a]\n        pipe.append(a)\n    else:\n        if not pipe:\n            return [\"RECV\", pipe, a]\n        a = pipe.pop(0)\n    return [\"RUN\", pipe, a]\n\n\ndef notify(readers, writers, op):\n    queue = readers if op == \"SEND\" else writers\n    woken = queue.pop(0) if queue else -1\n    return [woken, readers, writers]\n\n\ndef exchange(pipe, readers, writers, pid, pc, a, op):\n    status, pipe, a = channel(pipe, a, op)\n    woken = -1\n    if status == \"RUN\":\n        woken, readers, writers = notify(readers, writers, op)\n        pc += 1\n    elif op == \"SEND\":\n        writers.append(pid)\n    else:\n        readers.append(pid)\n    return [status, pc, a, pipe, readers, writers, woken]\n\n\ndef stop(states, ticks, limit):\n    if all(s in (\"EXIT\", \"FAULT\", \"IO\", \"ADDR\", \"FULL\") for s in states):\n        return \"DONE\"\n    if \"RUN\" not in states and \"SLEEP\" not in states:\n        return \"DEADLOCK\"\n    if ticks >= limit:\n        return \"LIMIT\"\n    return \"GO\"\n\n\ndef pipe_run(q, limit, programs):\n    count = len(programs)\n    regs, ready = launch([0] * count)\n    states = [\"RUN\"] * count\n    left = q\n    pipe, readers, writers = [], [], []\n    trace, output = [], []\n    while stop(states, len(trace), limit) == \"GO\":\n        t = len(trace)\n        pid = ready.pop(0)\n        trace.append(pid)\n        pc, a = regs[pid]\n        pc, a, op, n = cpu(pc, a, fetch(programs[pid], pc))\n        if op in (\"SEND\", \"RECV\"):\n            action, pc, a, pipe, readers, writers, woken = exchange(\n                pipe, readers, writers, pid, pc - 1, a, op)\n            if woken >= 0:\n                states[woken] = \"RUN\"\n                ready.append(woken)\n        elif op in (\"RUN\", \"YIELD\"):\n            action = op\n        else:\n            action, rows = console(t, pid, a, op)\n            output.extend(rows)\n        states[pid] = \"RUN\" if action == \"YIELD\" else action\n        regs[pid] = [pc, a]\n        ready, left = charge(q, left, ready, pid, action)\n    return [stop(states, len(trace), limit), trace, output, pipe]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(pipe_run(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Use one guest to send three times. Introduce a receiver delayed by two arithmetic instructions and locate the first retry.",
+  "cases": [
+    [
+      "[1,1,[[[\"RECV\",0]]]]",
+      "[\"DEADLOCK\",[0],[],[]]"
+    ],
+    [
+      "[4,15,[[[\"SEND\",0],[\"SEND\",0],[\"SEND\",0],[\"EXIT\",0]]]]",
+      "[\"DEADLOCK\",[0,0,0],[],[0,0]]"
+    ],
+    [
+      "[4,16,[[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SEND\",0],[\"RECV\",0],[\"EXIT\",0]]]]",
+      "[\"DEADLOCK\",[0,1,1,1,0],[],[]]"
+    ],
+    [
+      "[1,20,[[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",8],[\"SEND\",0],[\"EXIT\",0]]]]",
+      "[\"DEADLOCK\",[0,1,2,2,0,2,0,0],[[6,0,8]],[]]"
+    ],
+    [
+      "[1,1,[[[\"SEND\",0]]]]",
+      "[\"LIMIT\",[0],[],[0]]"
+    ],
+    [
+      "[2,20,[[[\"BAD\",0]],[[\"SET\",19],[\"YIELD\",0],[\"SEND\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[0,1,1,1,1],[],[19]]"
+    ],
+    [
+      "[1,1,[[[\"EXIT\",0]]]]",
+      "[\"DONE\",[0],[],[]]"
+    ],
+    [
+      "[2,35,[[[\"SET\",-116],[\"SEND\",0],[\"SEND\",0],[\"SET\",14],[\"SEND\",0],[\"SEND\",0],[\"OUT\",0],[\"SEND\",0],[\"EXIT\",0]],[[\"SET\",22],[\"OUT\",0],[\"SEND\",0],[\"ADD\",-288],[\"EXIT\",0]],[[\"SET\",164],[\"SEND\",0],[\"BAD\",0],[\"EXIT\",0]],[[\"SET\",70],[\"SET\",-204],[\"JNZ\",1],[\"EXIT\",0]]]]",
+      "[\"LIMIT\",[0,0,1,1,2,2,3,3,0,1,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],[[3,1,22]],[140,164]]"
+    ],
+    [
+      "[1,31,[[[\"SET\",284],[\"OUT\",0],[\"ADD\",-263],[\"OUT\",0],[\"OUT\",0],[\"SEND\",0],[\"SET\",74],[\"BAD\",0],[\"JNZ\",-1],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",-185],[\"OUT\",0],[\"SET\",-30],[\"JNZ\",5],[\"YIELD\",0],[\"YIELD\",0],[\"SEND\",0],[\"SET\",-55],[\"EXIT\",0]],[[\"SET\",-288],[\"OUT\",0],[\"RECV\",0],[\"SET\",-69],[\"SET\",68],[\"JNZ\",-1],[\"ADD\",73],[\"SEND\",0],[\"YIELD\",0],[\"ADD\",-292],[\"EXIT\",0]]]]",
+      "[\"DONE\",[0,1,2,0,1,2,0,1,2,0,1,0,1,0,1,2,0,1,2,0,1,2,2,2],[[3,0,28],[4,1,71],[5,2,224],[9,0,21],[11,0,21]],[226]]"
+    ],
+    [
+      "[3,13,[[[\"SET\",-238],[\"SEND\",0],[\"ADD\",-240],[\"OUT\",0],[\"JNZ\",6],[\"EXIT\",0]],[[\"SET\",-50],[\"RECV\",0],[\"SET\",-45],[\"BAD\",0],[\"OUT\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",-71],[\"YIELD\",0],[\"BAD\",0],[\"OUT\",0],[\"RECV\",0],[\"SEND\",0],[\"OUT\",0],[\"ADD\",-179],[\"EXIT\",0]],[[\"SET\",256],[\"RECV\",0],[\"EXIT\",0]]]]",
+      "[\"LIMIT\",[0,0,0,1,1,1,2,2,3,3,0,0,0],[[10,0,34]],[]]"
+    ],
+    [
+      "[4,39,[[[\"SET\",108],[\"OUT\",0],[\"ADD\",-293],[\"SET\",-174],[\"BAD\",0],[\"YIELD\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[0,0,0,0,0],[[1,0,108]],[]]"
+    ],
+    [
+      "[1,2,[[[\"SET\",5],[\"OUT\",0],[\"JNZ\",5],[\"BAD\",0],[\"EXIT\",0]],[[\"SET\",101],[\"SET\",-16],[\"JNZ\",0],[\"EXIT\",0]]]]",
+      "[\"LIMIT\",[0,1],[],[]]"
+    ],
+    [
+      "[1,27,[[[\"SET\",200],[\"OUT\",0],[\"ADD\",41],[\"SET\",-106],[\"RECV\",0],[\"OUT\",0],[\"JNZ\",6],[\"JNZ\",5],[\"JNZ\",4],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",233],[\"SET\",46],[\"BAD\",0],[\"SEND\",0],[\"RECV\",0],[\"EXIT\",0]],[[\"SET\",266],[\"ADD\",282],[\"BAD\",0],[\"OUT\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"SET\",126],[\"OUT\",0],[\"ADD\",110],[\"JNZ\",2],[\"YIELD\",0],[\"SET\",-195],[\"EXIT\",0]]]]",
+      "[\"LIMIT\",[0,1,2,3,0,1,2,3,0,1,2,3,0,3,0,3,3,3,3,3,3,3,3,3,3,3,3],[[4,0,200],[7,3,126]],[]]"
+    ],
+    [
+      "[4,31,[[[\"SET\",-108],[\"SEND\",0],[\"OUT\",0],[\"ADD\",-60],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[0,0,0,0,0,0],[[2,0,148],[4,0,88]],[148]]"
+    ],
+    [
+      "[4,10,[[[\"SET\",-38],[\"RECV\",0],[\"YIELD\",0],[\"YIELD\",0],[\"ADD\",-234],[\"EXIT\",0]],[[\"SET\",137],[\"OUT\",0],[\"JNZ\",5],[\"EXIT\",0]],[[\"SET\",272],[\"YIELD\",0],[\"ADD\",56],[\"JNZ\",3],[\"EXIT\",0]],[[\"SET\",130],[\"BAD\",0],[\"ADD\",81],[\"SET\",-36],[\"OUT\",0],[\"YIELD\",0],[\"YIELD\",0],[\"OUT\",0],[\"YIELD\",0],[\"EXIT\",0]]]]",
+      "[\"LIMIT\",[0,0,1,1,1,1,2,2,3,3],[[3,1,137]],[]]"
+    ],
+    [
+      "[4,27,[[[\"SET\",108],[\"YIELD\",0],[\"SET\",-254],[\"SEND\",0],[\"YIELD\",0],[\"SEND\",0],[\"EXIT\",0]],[[\"SET\",107],[\"SET\",132],[\"OUT\",0],[\"RECV\",0],[\"ADD\",184],[\"SET\",-26],[\"OUT\",0],[\"BAD\",0],[\"YIELD\",0],[\"BAD\",0],[\"EXIT\",0]],[[\"SET\",-253],[\"YIELD\",0],[\"RECV\",0],[\"SET\",-235],[\"SET\",-167],[\"RECV\",0],[\"RECV\",0],[\"EXIT\",0]]]]",
+      "[\"DEADLOCK\",[0,0,1,1,1,1,2,2,0,0,0,2,2,2,2,1,0,0,2,2],[[4,1,132]],[]]"
+    ],
+    [
+      "[4,18,[[[\"SET\",9],[\"SEND\",0],[\"SEND\",0],[\"SEND\",0],[\"OUT\",0],[\"EXIT\",0]],[[\"RECV\",0],[\"OUT\",0],[\"EXIT\",0]]]]",
+      "[\"DONE\",[0,0,0,0,1,1,1,0,0,0],[[5,1,9],[8,0,9]],[9,9]]"
+    ],
+    [
+      "[1,7,[[[\"RECV\",0],[\"EXIT\",0]],[[\"SEND\",0],[\"RECV\",0],[\"EXIT\",0]]]]",
+      "[\"DEADLOCK\",[0,1,0,1,0],[],[]]"
+    ],
+    [
+      "[2,7,[[[\"SET\",1],[\"JNZ\",1]],[[\"RECV\",0],[\"EXIT\",0]]]]",
+      "[\"LIMIT\",[0,0,1,0,0,0,0],[],[]]"
+    ]
+  ]
+}

@@ -1,0 +1,42 @@
+<figure class="concept-figure" data-lesson="29">
+  <h3>Which boundaries count as switches?</h3>
+  <svg viewBox="0 0 440 185" role="img" aria-label="The trace P0, P1, idle, P0, P0, P2 includes direct switches only at boundaries 1 and 5.">
+    <text x="45" y="30.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">t0</text>
+    <rect x="16" y="49" width="58" height="42" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="45" y="75.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">P0</text>
+    <text x="115" y="30.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">t1</text>
+    <rect x="86" y="49" width="58" height="42" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="115" y="75.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">P1</text>
+    <text x="185" y="30.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">t2</text>
+    <rect x="156" y="49" width="58" height="42" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="185" y="75.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">idle</text>
+    <text x="255" y="30.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">t3</text>
+    <rect x="226" y="49" width="58" height="42" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="255" y="75.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">P0</text>
+    <text x="325" y="30.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">t4</text>
+    <rect x="296" y="49" width="58" height="42" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="325" y="75.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">P0</text>
+    <text x="395" y="30.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">t5</text>
+    <rect x="366" y="49" width="58" height="42" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="395" y="75.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">P2</text>
+    <path d="M80 130 L80 96" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M80 96 L76.38 103.13 83.62 103.13 Z" fill="var(--fig-c)" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="80" y="157.46" text-anchor="middle" font-size="19" font-weight="600" fill="var(--fig-c)">+1</text>
+    <path d="M150 130 L150 96" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M150 96 L146.38 103.13 153.62 103.13 Z" fill="var(--fig-line)" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="150" y="157.46" text-anchor="middle" font-size="19" font-weight="600" fill="var(--fig-line)">0</text>
+    <path d="M220 130 L220 96" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M220 96 L216.38 103.13 223.62 103.13 Z" fill="var(--fig-line)" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="220" y="157.46" text-anchor="middle" font-size="19" font-weight="600" fill="var(--fig-line)">0</text>
+    <path d="M290 130 L290 96" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M290 96 L286.38 103.13 293.62 103.13 Z" fill="var(--fig-line)" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="290" y="157.46" text-anchor="middle" font-size="19" font-weight="600" fill="var(--fig-line)">0</text>
+    <path d="M360 130 L360 96" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <path d="M360 96 L356.38 103.13 363.62 103.13 Z" fill="var(--fig-c)" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+    <text x="360" y="157.46" text-anchor="middle" font-size="19" font-weight="600" fill="var(--fig-c)">+1</text>
+  </svg>
+  <figcaption>Five boundaries separate these six ticks. Only two move directly between different guests. An idle interval breaks adjacency.</figcaption>
+  <details><summary>Replace idle with P2. How many direct switches are there?</summary>
+    <p>Four. The new P1 to P2 and P2 to P0 transitions each add one. The adjacent P0 ticks still add zero.</p>
+  </details>
+</figure>

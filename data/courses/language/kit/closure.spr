@@ -1,0 +1,3 @@
+let x = 4 in
+let f = fn n => x + n in
+let x = 9 in f(2)

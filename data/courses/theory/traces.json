@@ -1,0 +1,637 @@
+[
+  {
+    "lesson": 4,
+    "title": "One move at a time",
+    "intro": "The current payoffs are (4,3). Switching alone would give Row 4 or Column 7. Check stability at this cell.",
+    "listing": [
+      "Row gain = 4 − 4",
+      "If Row gains, set Stable to no",
+      "Column gain = 7 − 3",
+      "If Column gains, set Stable to no"
+    ],
+    "labels": [
+      "Row",
+      "Column",
+      "Stable"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "yes"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How much could Row gain?",
+        "focus": 0,
+        "values": [
+          "0",
+          "0",
+          "yes"
+        ],
+        "explain": "The alternative ties the current score."
+      },
+      {
+        "line": 2,
+        "prompt": "Is the candidate still alive? Enter yes or no.",
+        "focus": 2,
+        "values": [
+          "0",
+          "0",
+          "yes"
+        ],
+        "explain": "A tie does not eliminate a candidate."
+      },
+      {
+        "line": 3,
+        "prompt": "How much can Column gain?",
+        "focus": 1,
+        "values": [
+          "0",
+          "4",
+          "yes"
+        ],
+        "explain": "Only the second payoff matters to Column."
+      },
+      {
+        "line": 4,
+        "prompt": "Is this a Nash equilibrium?",
+        "focus": 2,
+        "values": [
+          "0",
+          "4",
+          "no"
+        ],
+        "explain": "A single profitable switch is enough."
+      }
+    ],
+    "experiment": "If the alternative for Column paid 2, would the cell survive?",
+    "answer": "Yes. Column would lose one and Row would tie."
+  },
+  {
+    "lesson": 6,
+    "title": "A wheel with five sectors",
+    "intro": "Two sectors pay 8 and three pay −2. Use ticket counts to compute the mean.",
+    "listing": [
+      "Total += 2 × 8",
+      "Count += 2",
+      "Total += 3 × (−2)",
+      "Count += 3",
+      "Mean = Total / Count"
+    ],
+    "labels": [
+      "Total",
+      "Count",
+      "Mean"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "—"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "First contribution?",
+        "focus": 0,
+        "values": [
+          "16",
+          "0",
+          "—"
+        ],
+        "explain": "Both wins pay 8."
+      },
+      {
+        "line": 2,
+        "prompt": "Tickets counted?",
+        "focus": 1,
+        "values": [
+          "16",
+          "2",
+          "—"
+        ],
+        "explain": "Two winners."
+      },
+      {
+        "line": 3,
+        "prompt": "New total?",
+        "focus": 0,
+        "values": [
+          "10",
+          "2",
+          "—"
+        ],
+        "explain": "Three losses subtract six."
+      },
+      {
+        "line": 4,
+        "prompt": "New count?",
+        "focus": 1,
+        "values": [
+          "10",
+          "5",
+          "—"
+        ],
+        "explain": "All sectors are included."
+      },
+      {
+        "line": 5,
+        "prompt": "Average reward?",
+        "focus": 2,
+        "values": [
+          "10",
+          "5",
+          "2"
+        ],
+        "explain": "Ten points across five sectors."
+      }
+    ],
+    "experiment": "Make both winners worth 3.",
+    "answer": "Six points won cancel six lost. The mean is zero."
+  },
+  {
+    "lesson": 11,
+    "title": "Which stand to keep?",
+    "intro": "First stand pays 6 then 2. Second pays 3 then 7. You chose second then first.",
+    "listing": [
+      "Actual += 3",
+      "Actual += 2",
+      "First = 6 + 2",
+      "Second = 3 + 7",
+      "Regret = max(First, Second) − Actual"
+    ],
+    "labels": [
+      "Actual",
+      "First",
+      "Second",
+      "Regret"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Day one reward?",
+        "focus": 0,
+        "values": [
+          "3",
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "You chose the second stand."
+      },
+      {
+        "line": 2,
+        "prompt": "Actual total?",
+        "focus": 0,
+        "values": [
+          "5",
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "You switched to the first."
+      },
+      {
+        "line": 3,
+        "prompt": "Always first?",
+        "focus": 1,
+        "values": [
+          "5",
+          "8",
+          "0",
+          "0"
+        ],
+        "explain": "This policy cannot switch."
+      },
+      {
+        "line": 4,
+        "prompt": "Always second?",
+        "focus": 2,
+        "values": [
+          "5",
+          "8",
+          "10",
+          "0"
+        ],
+        "explain": "The second day makes up for the first."
+      },
+      {
+        "line": 5,
+        "prompt": "How much better was the best fixed action?",
+        "focus": 3,
+        "values": [
+          "5",
+          "8",
+          "10",
+          "5"
+        ],
+        "explain": "Ten minus five is five."
+      }
+    ],
+    "experiment": "What if you chose first then second?",
+    "answer": "Thirteen beats both fixed actions. Positive regret is zero."
+  },
+  {
+    "lesson": 18,
+    "title": "Roll back the payments",
+    "intro": "Discount rewards 3, 6, 12 at one half. Work backward.",
+    "listing": [
+      "Now = 12",
+      "Future = Now / 2",
+      "Now = 6 + Future",
+      "Future = Now / 2",
+      "Now = 3 + Future"
+    ],
+    "labels": [
+      "Future",
+      "Now"
+    ],
+    "initial": [
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What is the last prize worth at its own time?",
+        "focus": 1,
+        "values": [
+          "0",
+          "12"
+        ],
+        "explain": "There is no waiting at that date."
+      },
+      {
+        "line": 2,
+        "prompt": "What is it worth a period earlier?",
+        "focus": 0,
+        "values": [
+          "6",
+          "12"
+        ],
+        "explain": "One delay halves the value."
+      },
+      {
+        "line": 3,
+        "prompt": "Combined middle value?",
+        "focus": 1,
+        "values": [
+          "6",
+          "12"
+        ],
+        "explain": "Add the immediate six."
+      },
+      {
+        "line": 4,
+        "prompt": "Continuation at the start?",
+        "focus": 0,
+        "values": [
+          "6",
+          "12"
+        ],
+        "explain": "Discount both later payments together."
+      },
+      {
+        "line": 5,
+        "prompt": "Starting value?",
+        "focus": 1,
+        "values": [
+          "6",
+          "9"
+        ],
+        "explain": "The initial three is immediate."
+      }
+    ],
+    "experiment": "Double the last reward only.",
+    "answer": "The extra 12 is delayed twice so adds 3. The result is 12."
+  },
+  {
+    "lesson": 21,
+    "title": "Check a quality stamp",
+    "intro": "Forty premium and sixty ordinary goods arrive. Half the premium and one sixth of ordinary goods carry a stamp.",
+    "listing": [
+      "Premium = 40 / 2",
+      "Ordinary = 60 / 6",
+      "Stamped = Premium + Ordinary",
+      "Percent = floor(100 × Premium / Stamped)"
+    ],
+    "labels": [
+      "Premium",
+      "Ordinary",
+      "Stamped",
+      "Percent"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Stamped premium goods?",
+        "focus": 0,
+        "values": [
+          "20",
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "One half of forty is twenty."
+      },
+      {
+        "line": 2,
+        "prompt": "Stamped ordinary goods?",
+        "focus": 1,
+        "values": [
+          "20",
+          "10",
+          "0",
+          "0"
+        ],
+        "explain": "One sixth of sixty is ten."
+      },
+      {
+        "line": 3,
+        "prompt": "New reference group?",
+        "focus": 2,
+        "values": [
+          "20",
+          "10",
+          "30",
+          "0"
+        ],
+        "explain": "Exclude all unstamped goods."
+      },
+      {
+        "line": 4,
+        "prompt": "Premium share among stamped goods, rounded down?",
+        "focus": 3,
+        "values": [
+          "20",
+          "10",
+          "30",
+          "66"
+        ],
+        "explain": "The exact share is two thirds."
+      }
+    ],
+    "experiment": "If every premium good carries the stamp, what fraction of stamped goods is premium?",
+    "answer": "There are now 40 premium and 10 ordinary. The share is 4/5."
+  },
+  {
+    "lesson": 29,
+    "title": "Build a team",
+    "intro": "B joins first, then C, then A. Team values along this path are 0, 3, 8, 14.",
+    "listing": [
+      "B = 3 − Worth",
+      "Worth = 3",
+      "C = 8 − Worth",
+      "Worth = 8",
+      "A = 14 − Worth"
+    ],
+    "labels": [
+      "Worth",
+      "A",
+      "B",
+      "C"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Credit for B?",
+        "focus": 2,
+        "values": [
+          "0",
+          "0",
+          "3",
+          "0"
+        ],
+        "explain": "An empty coalition earns zero."
+      },
+      {
+        "line": 2,
+        "prompt": "Value before C?",
+        "focus": 0,
+        "values": [
+          "3",
+          "0",
+          "3",
+          "0"
+        ],
+        "explain": "Only B has joined."
+      },
+      {
+        "line": 3,
+        "prompt": "Credit for C?",
+        "focus": 3,
+        "values": [
+          "3",
+          "0",
+          "3",
+          "5"
+        ],
+        "explain": "C changes the value by five."
+      },
+      {
+        "line": 4,
+        "prompt": "Value before A?",
+        "focus": 0,
+        "values": [
+          "8",
+          "0",
+          "3",
+          "5"
+        ],
+        "explain": "B and C already work together."
+      },
+      {
+        "line": 5,
+        "prompt": "Credit for A?",
+        "focus": 1,
+        "values": [
+          "8",
+          "6",
+          "3",
+          "5"
+        ],
+        "explain": "The three credits sum to fourteen."
+      }
+    ],
+    "experiment": "Change the BC value to 10.",
+    "answer": "C now earns seven and A earns four. B still earns three."
+  },
+  {
+    "lesson": 32,
+    "title": "Will the driver leave?",
+    "intro": "Two drivers on A face 3x minutes each. One on B faces a flat 5. Test a single departure from A.",
+    "listing": [
+      "Before = 3 × A",
+      "A -= 1",
+      "B += 1",
+      "Saving = Before − 5"
+    ],
+    "labels": [
+      "A",
+      "B",
+      "Before",
+      "Saving"
+    ],
+    "initial": [
+      "2",
+      "1",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Current time?",
+        "focus": 2,
+        "values": [
+          "2",
+          "1",
+          "6",
+          "0"
+        ],
+        "explain": "Both drivers see load two."
+      },
+      {
+        "line": 2,
+        "prompt": "Remaining on A?",
+        "focus": 0,
+        "values": [
+          "1",
+          "1",
+          "6",
+          "0"
+        ],
+        "explain": "The traveler leaves."
+      },
+      {
+        "line": 3,
+        "prompt": "New B load?",
+        "focus": 1,
+        "values": [
+          "1",
+          "2",
+          "6",
+          "0"
+        ],
+        "explain": "The traveler joins B."
+      },
+      {
+        "line": 4,
+        "prompt": "Time saved?",
+        "focus": 3,
+        "values": [
+          "1",
+          "2",
+          "6",
+          "1"
+        ],
+        "explain": "The new road is constant at five."
+      }
+    ],
+    "experiment": "After the move would the remaining A driver also switch?",
+    "answer": "No. The only driver on A now pays three."
+  },
+  {
+    "lesson": 37,
+    "title": "Tentative offers",
+    "intro": "A single project ranks students [2,0,1]. Use zero-based ranks. Held starts empty, displayed as a dash.",
+    "listing": [
+      "Read student 1’s rank",
+      "Hold the first proposal",
+      "Read student 0’s rank",
+      "Keep the preferred applicant",
+      "Read student 2’s rank",
+      "Keep the preferred applicant"
+    ],
+    "labels": [
+      "Held",
+      "Rank"
+    ],
+    "initial": [
+      "—",
+      "—"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Where is 1 in the order?",
+        "focus": 1,
+        "values": [
+          "—",
+          "2"
+        ],
+        "explain": "The last position is two."
+      },
+      {
+        "line": 2,
+        "prompt": "Which ID is held?",
+        "focus": 0,
+        "values": [
+          "1",
+          "2"
+        ],
+        "explain": "The project was empty."
+      },
+      {
+        "line": 3,
+        "prompt": "Where is 0 in the order?",
+        "focus": 1,
+        "values": [
+          "1",
+          "1"
+        ],
+        "explain": "The middle position is one."
+      },
+      {
+        "line": 4,
+        "prompt": "Which ID now holds the place?",
+        "focus": 0,
+        "values": [
+          "0",
+          "1"
+        ],
+        "explain": "Rank one beats rank two."
+      },
+      {
+        "line": 5,
+        "prompt": "Where is 2 in the order?",
+        "focus": 1,
+        "values": [
+          "0",
+          "0"
+        ],
+        "explain": "The favorite is first."
+      },
+      {
+        "line": 6,
+        "prompt": "Final ID?",
+        "focus": 0,
+        "values": [
+          "2",
+          "0"
+        ],
+        "explain": "Rank zero is best."
+      }
+    ],
+    "experiment": "Reverse the proposals.",
+    "answer": "Student 2 is held immediately and remains the favorite throughout."
+  }
+]

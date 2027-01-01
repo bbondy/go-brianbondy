@@ -1,0 +1,30 @@
+<figure class="concept-figure" data-lesson="12">
+  <h3>Keep the part beyond the near plane</h3>
+  <svg viewBox="0 0 440 239" role="img" aria-label="An edge runs from depth one to depth seven. The near plane at depth three cuts the edge one third of the way from its first endpoint.">
+    <text x="158" y="20" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-a)">Near plane z = 3</text>
+    <rect x="158" y="35" width="258" height="149" rx="0" fill="var(--fig-tint)" stroke="none" stroke-width="0"/>
+    <path d="M158 29 L158 197" stroke="var(--fig-a)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M48 170 L158 130" stroke="var(--fig-b)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6"/>
+    <path d="M158 130 L378 50" stroke="var(--fig-c)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="48" cy="170" r="6" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-width="2"/>
+    <circle cx="158" cy="130" r="6" fill="var(--fig-a)" stroke="var(--fig-a)" stroke-width="2"/>
+    <circle cx="378" cy="50" r="6" fill="var(--fig-c)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="72" y="124" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-b)">Discard</text>
+    <text x="269" y="122" font-size="18" font-weight="600" text-anchor="middle" fill="var(--fig-c)">Keep</text>
+    <text x="195" y="69" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-a)">Cut</text>
+    <path d="M194 75 L164 121" stroke="var(--fig-a)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M164.72 113.11 L164 121 L170.93 117.16 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M48 191 L48 201" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="48" y="223" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">z = 1</text>
+    <path d="M158 191 L158 201" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="158" y="223" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">z = 3</text>
+    <path d="M378 191 L378 201" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="378" y="223" font-size="17" font-weight="600" text-anchor="middle" fill="var(--fig-line)">z = 7</text>
+    <path d="M16 196 L427 196" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M420 199.71 L427 196 L420 192.29 Z" stroke="var(--fig-line)" stroke-width="1" fill="var(--fig-line)" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <figcaption>Depth advances two units before the cut and six units overall. Use the same fraction, one third, to move along x and the texture coordinates before projection.</figcaption>
+  <details><summary>If the first endpoint has u = 3 and the last has u = 18, what u belongs at the cut?</summary>
+    <p>Move one third of the difference of 15. Adding five to the first coordinate gives u = 8. Walking backward uses two thirds and gives the same answer.</p>
+  </details>
+</figure>

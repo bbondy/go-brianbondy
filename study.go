@@ -14,9 +14,10 @@ import (
 var studyHTML string
 
 var studyTemplate = template.Must(template.New("study").Funcs(template.FuncMap{
-	"parts": func(s string) []string { return strings.Split(s, "`") },
-	"odd":   func(i int) bool { return i%2 != 0 },
-	"next":  func(i int) int { return i + 1 },
+	"figureCSS": func() template.CSS { return template.CSS(diagramStyles) },
+	"parts":     func(s string) []string { return strings.Split(s, "`") },
+	"odd":       func(i int) bool { return i%2 != 0 },
+	"next":      func(i int) int { return i + 1 },
 }).Parse(studyHTML))
 
 type studyBook struct {
@@ -74,6 +75,7 @@ type cppLesson struct {
 }
 
 type sourceLesson struct {
+	Figure                                                           template.HTML `json:"-"`
 	CPP                                                              *cppLesson
 	Number, Unit                                                     int
 	Trace                                                            int
@@ -149,9 +151,11 @@ func studyPack(info courseInfo, files map[string][]byte) ([]byte, error) {
 			return nil, err
 		}
 	}
+	figures := info.Figures()
 	for i := range course.Lessons {
 		lesson := &course.Lessons[i]
 		lesson.Number = i + 1
+		lesson.Figure = figures[lesson.Number]
 		lesson.Dir = fmt.Sprintf("lessons/%02d/", lesson.Number)
 		if err := json.Unmarshal(files[fmt.Sprintf("solution-%d.json", lesson.Number)], &lesson.Solutions); err != nil {
 			return nil, err

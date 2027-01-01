@@ -1,0 +1,88 @@
+{
+  "unit": 4,
+  "title": "A punishment that lasts",
+  "goal": "Find the patience threshold for a grim-trigger strategy.",
+  "sections": [
+    {
+      "title": "Compare a deviation with its consequences",
+      "body": "In a repeated dilemma both players cooperate until a defection, then defect forever. Actions are publicly observed. Mutual cooperation earns R. A unilateral defection earns T now. Mutual defection earns P forever. Assume T > R > P and that a lone cooperator against defection would earn less than P. Defecting forever is credible after a breach.\n\nThe discounted stream R forever is R/(1−δ) for δ below 1. Multiply this value by 1−δ to check the geometric sum. A deviation is worth T + δP/(1−δ)."
+    },
+    {
+      "title": "Translate into lost future earnings",
+      "body": "For T=8, R=6 and P=2, the immediate temptation is 2. Every later round costs 4. At δ=1/3 the discounted loss is `4δ/(1−δ)=2`. At that threshold obedience is just as good as cheating. This analysis assumes an indefinite horizon. A known last round has no future loss."
+    },
+    {
+      "title": "Why checking one breach is enough here",
+      "body": "Until the first breach, every cooperative round recreates the same choice. After a breach, choosing cooperation against permanent defection would make the deviator worse off in that round without affecting later play. The best plan that ever breaches can therefore be evaluated by looking at the first breach alone. A rule that allowed forgiveness would require a fresh continuation calculation."
+    }
+  ],
+  "task": "Find the smallest δ supporting cooperation with these strategies.",
+  "input": "One JSON array. Read `[T,R,P]` with T > R > P and the assumptions above. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print `[numerator,denominator]` in lowest terms with positive denominator. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[9,5,1]",
+    "output": "[1,2]",
+    "explanation": "The temptation is 4 and the long-run gap T−P is 8. The threshold is 4/8."
+  },
+  "starter": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    # Find the patience threshold for a grim-trigger strategy.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Multiply the no-deviation inequality by the positive quantity 1−δ.",
+  "why": "Rearranging gives δ(T−P) ≥ T−R. Once a player defects, future play is fixed. Delaying a first defection cannot turn an unprofitable deviation into a profitable one.",
+  "build": "Compare the result with a finite horizon. If defection is strictly dominant in the last round, work back one round at a time.",
+  "solutions": [
+    {
+      "title": "Compare a deviation with its consequences",
+      "note": "Rearrange the incentive inequality to δ(T−P) ≥ T−R. The denominator is positive by assumption. The threshold is a fraction strictly between zero and one.",
+      "code": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    t, r, punish = data\n    p = Fraction(t - r, t - punish)\n    return [p.numerator, p.denominator]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[16,5,4]",
+      "[11,12]"
+    ],
+    [
+      "[16,10,-4]",
+      "[3,10]"
+    ],
+    [
+      "[3,-6,-7]",
+      "[9,10]"
+    ],
+    [
+      "[10,9,-1]",
+      "[1,11]"
+    ],
+    [
+      "[1,-1,-5]",
+      "[1,3]"
+    ],
+    [
+      "[15,11,0]",
+      "[4,15]"
+    ],
+    [
+      "[10,7,-6]",
+      "[3,16]"
+    ],
+    [
+      "[4,2,-4]",
+      "[1,4]"
+    ],
+    [
+      "[4,3,-1]",
+      "[1,5]"
+    ],
+    [
+      "[11,6,3]",
+      "[5,8]"
+    ],
+    [
+      "[10,5,-7]",
+      "[5,17]"
+    ],
+    [
+      "[16,9,6]",
+      "[7,10]"
+    ]
+  ]
+}

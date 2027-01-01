@@ -1,0 +1,88 @@
+{
+  "unit": 3,
+  "title": "Hindsight as a benchmark",
+  "goal": "Measure how much one fixed action would have helped.",
+  "sections": [
+    {
+      "title": "Regret over a sequence",
+      "body": "A trader chooses a stall each day. After seeing the crowd, the trader can work out the score either stall would have earned. External regret compares the actual total with the best single stall used on every day. It holds the opponent’s observed sequence fixed, even if a different strategy might have changed that history.\n\nSome texts allow negative regret when the player did better than every fixed action. Here we take the positive part. Compare per-round regret over horizons of different lengths."
+    },
+    {
+      "title": "One decision made in advance",
+      "body": "Stall A pays 8 then 0. B pays 0 then 6. Choosing A then B earns 14. The best fixed choice earns 8, so positive regret is zero. Choosing B then A earns nothing and leaves regret 8. Picking the best action separately for each day answers a much harder benchmark."
+    },
+    {
+      "title": "A comparator can be weaker than a changing policy",
+      "body": "A trader guesses the next side in a recorded sequence L, R, L, R and scores one point per correct guess. Always Left and always Right each score two. Guessing the entire sequence correctly earns four. Comparing against the best fixed side gives a negative difference, which this exercise clips to zero. Comparing against an opponent who knew every outcome in advance would measure something else."
+    }
+  ],
+  "task": "Find Row’s positive external regret.",
+  "input": "One JSON array. `A` is a 2 by 2 payoff table, written as two rows of two integers each. Read `[A,H]`. H is a list of 1–50 observed `[row,column]` pairs with indices 0 or 1. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print one integer. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[[4,0],[1,2]],[[0,0],[0,1],[1,0]]]",
+    "output": "3",
+    "explanation": "Actual pay is 5. Always choosing the top earns 8, always bottom earns 4. The gap is 3."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Measure how much one fixed action would have helped.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Use the same column history for both fixed actions.",
+  "why": "Subtracting actual total after summing preserves the restriction to one fixed alternative.",
+  "build": "Log another ten rounds. Does a smaller average regret force the final action to stop changing?",
+  "solutions": [
+    {
+      "title": "Regret over a sequence",
+      "note": "The counterfactual keeps the actual sequence of columns. A responsive opponent might have behaved differently in real play. Regret here evaluates one fixed record.",
+      "code": "import json\n\n\ndef solve(data):\n    a, h = data\n    actual = sum(a[r][c] for r, c in h)\n    fixed = [sum(row[c] for r, c in h) for row in a]\n    return max(0, max(fixed) - actual)\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[[1,0],[0,1]],[[0,1],[0,1],[1,1]]]",
+      "2"
+    ],
+    [
+      "[[[6,7],[-5,2]],[[1,1],[1,1],[0,0],[1,0],[0,1],[0,1],[0,0],[1,1],[0,1],[1,1],[0,1],[1,1],[0,0],[0,1],[0,1],[1,0]]]",
+      "47"
+    ],
+    [
+      "[[[-2,-4],[2,-3]],[[1,1],[1,0],[0,1],[0,1],[1,0],[1,1],[0,0],[1,0],[0,0],[0,1],[0,1],[0,0],[1,1],[0,1],[0,0],[1,1]]]",
+      "21"
+    ],
+    [
+      "[[[-5,-4],[-4,5]],[[1,1],[0,0],[0,1],[1,1],[1,1],[0,0]]]",
+      "11"
+    ],
+    [
+      "[[[1,-2],[5,9]],[[0,1],[1,0],[0,1]]]",
+      "22"
+    ],
+    [
+      "[[[1,3],[-3,6]],[[0,0],[0,0],[1,1],[0,0],[1,1],[0,0],[1,0],[0,1],[1,0],[0,1],[1,1],[0,1],[1,0],[0,0],[1,1],[0,1]]]",
+      "0"
+    ],
+    [
+      "[[[2,5],[-6,8]],[[0,0],[0,1],[1,0],[1,0],[0,0],[0,1],[1,0],[1,0]]]",
+      "32"
+    ],
+    [
+      "[[[-4,9],[2,-5]],[[0,1]]]",
+      "0"
+    ],
+    [
+      "[[[4,-2],[6,-5]],[[0,1],[0,0],[0,0]]]",
+      "1"
+    ],
+    [
+      "[[[1,5],[6,-2]],[[0,0],[0,0],[0,1],[0,1],[1,1],[1,1],[0,1]]]",
+      "14"
+    ],
+    [
+      "[[[8,5],[2,-2]],[[0,1],[1,0],[1,0],[1,0],[1,1],[0,0]]]",
+      "25"
+    ],
+    [
+      "[[[-5,7],[9,-6]],[[1,1],[1,0],[0,1],[1,0],[0,1],[0,1],[0,1]]]",
+      "0"
+    ]
+  ]
+}

@@ -1,0 +1,374 @@
+[
+  {
+    "title": "The arithmetic panel",
+    "contract": "Input is a starting byte and an integer to add from −300 through 300. Print the wrapped byte after addition.",
+    "faults": [
+      "Leaves the mathematical sum unchanged.",
+      "Clamps sums above 255 to 255. Other sums wrap normally.",
+      "Clamps negative sums to zero. Other sums wrap normally."
+    ],
+    "tests": [
+      [
+        "3 5",
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      [
+        "8 -8",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "42 0",
+        "42",
+        "42",
+        "42",
+        "42"
+      ],
+      [
+        "251 11",
+        "6",
+        "262",
+        "255",
+        "6"
+      ],
+      [
+        "0 -2",
+        "254",
+        "-2",
+        "254",
+        "0"
+      ],
+      [
+        "255 1",
+        "0",
+        "256",
+        "255",
+        "0"
+      ],
+      [
+        "13 -14",
+        "255",
+        "-1",
+        "255",
+        "0"
+      ]
+    ],
+    "hint": "Use sums that cross opposite ends of the byte range.",
+    "explanation": "`251 11` should produce 6. It exposes both the unbounded sum and upper clamp. `0 -2` should produce 254 and catches the lower clamp. A sum cannot be above 255 and below zero together."
+  },
+  {
+    "title": "A delayed departure",
+    "contract": "Input is the current boundary and a single alarm, each 0–9 except that alarm −1 means none. Print 1 if the guest must wake now, including overdue alarms, and 0 otherwise.",
+    "faults": [
+      "Ignores alarms with value zero.",
+      "Wakes active alarms strictly before now.",
+      "Treats −1 as an ordinary deadline."
+    ],
+    "tests": [
+      [
+        "0 1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "6 5",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "8 8",
+        "1",
+        "1",
+        "0",
+        "1"
+      ],
+      [
+        "9 -1",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "0 0",
+        "1",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "4 9",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "7 -1",
+        "0",
+        "0",
+        "0",
+        "1"
+      ]
+    ],
+    "hint": "Look for a case where a sentinel can seem overdue.",
+    "explanation": "Use 0 0 to force a deadline at zero that is due immediately. The zero-skipping and strict rules both miss it. Use 9 −1 to expose the sentinel error. An inactive alarm cannot also be a zero deadline."
+  },
+  {
+    "title": "Four bytes to a frame",
+    "contract": "Input is an assigned physical frame 0–5 and offset 0–3. Print the physical byte index for four-byte frames.",
+    "faults": [
+      "Drops the offset completely.",
+      "Treats offset 3 as invalid and prints −1.",
+      "Misreads frame zero as unassigned and prints −1."
+    ],
+    "tests": [
+      [
+        "1 0",
+        "4",
+        "4",
+        "4",
+        "4"
+      ],
+      [
+        "2 1",
+        "9",
+        "8",
+        "9",
+        "9"
+      ],
+      [
+        "0 0",
+        "0",
+        "0",
+        "0",
+        "-1"
+      ],
+      [
+        "5 3",
+        "23",
+        "20",
+        "-1",
+        "23"
+      ],
+      [
+        "0 2",
+        "2",
+        "0",
+        "2",
+        "-1"
+      ],
+      [
+        "4 0",
+        "16",
+        "16",
+        "16",
+        "16"
+      ],
+      [
+        "3 3",
+        "15",
+        "12",
+        "-1",
+        "15"
+      ]
+    ],
+    "hint": "Separate a valid zero frame from a zero offset.",
+    "explanation": "`5 3` gives 23. Dropping the offset gives 20 and rejecting offset 3 gives −1. `0 0` proves frame zero exists. No offered case combines frame zero with offset three."
+  },
+  {
+    "title": "The size of the ledger",
+    "contract": "Input gives file length 0–8 and an offset 0 through length. Print the length after writing one byte. Keep the length unchanged on capacity failure.",
+    "faults": [
+      "Always inserts when there is room, increasing length even on replacement.",
+      "Never grows the file during a write.",
+      "Assumes offset zero always means an overwrite and leaves length unchanged there. Uses the correct rule otherwise."
+    ],
+    "tests": [
+      [
+        "0 0",
+        "1",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "1 0",
+        "1",
+        "2",
+        "1",
+        "1"
+      ],
+      [
+        "4 1",
+        "4",
+        "5",
+        "4",
+        "4"
+      ],
+      [
+        "4 4",
+        "5",
+        "5",
+        "4",
+        "5"
+      ],
+      [
+        "8 3",
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      [
+        "8 8",
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      [
+        "7 7",
+        "8",
+        "8",
+        "7",
+        "8"
+      ]
+    ],
+    "hint": "Consider an empty file as a special kind of append.",
+    "explanation": "At 0 0, writing at position zero grows the empty file. Both the fixed-length rule and zero-offset mistake fail. At 4 1 the length stays four, exposing insertion. One write cannot be both an append and an interior replacement."
+  },
+  {
+    "title": "Oldest ticket first",
+    "contract": "Input begins with a count from 0 to 2 followed by that many queued bytes, oldest first. Print the byte returned by one receive, or −1 if it would block.",
+    "faults": [
+      "Takes the newest available byte.",
+      "Takes the largest available byte.",
+      "Returns zero on an empty pipe."
+    ],
+    "tests": [
+      [
+        "1 4",
+        "4",
+        "4",
+        "4",
+        "4"
+      ],
+      [
+        "2 7 7",
+        "7",
+        "7",
+        "7",
+        "7"
+      ],
+      [
+        "0",
+        "-1",
+        "-1",
+        "-1",
+        "0"
+      ],
+      [
+        "2 8 3",
+        "8",
+        "3",
+        "8",
+        "8"
+      ],
+      [
+        "2 5 9",
+        "5",
+        "9",
+        "9",
+        "5"
+      ],
+      [
+        "2 0 1",
+        "0",
+        "1",
+        "1",
+        "0"
+      ],
+      [
+        "1 0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "hint": "A pair in increasing order makes two wrong policies agree with each other.",
+    "explanation": "`2 5 9` should produce 5. Both newest and largest give 9. `0` should give −1 and catches the empty-pipe mistake. An empty pipe has no ordering information."
+  },
+  {
+    "title": "Read a dispatch strip",
+    "contract": "Input gives three successive tick owners. Each is a PID 0–2 or −1 for idle. Print the count of changes directly between adjacent different real PIDs.",
+    "faults": [
+      "Removes idle entries before counting changes.",
+      "Counts every change including a move to or from idle.",
+      "Skips changes whose destination is PID 0."
+    ],
+    "tests": [
+      [
+        "1 1 1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0 1 2",
+        "2",
+        "2",
+        "2",
+        "2"
+      ],
+      [
+        "0 -1 2",
+        "0",
+        "1",
+        "2",
+        "0"
+      ],
+      [
+        "1 0 1",
+        "2",
+        "2",
+        "2",
+        "1"
+      ],
+      [
+        "-1 0 0",
+        "0",
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "2 2 0",
+        "1",
+        "1",
+        "1",
+        "0"
+      ],
+      [
+        "-1 -1 -1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "hint": "Look for a gap between two different guests and a direct switch ending in PID 0.",
+    "explanation": "`0 -1 2` has no direct switch. Dropping idle gives one, while counting every change gives two. `1 0 1` has two direct switches and catches the missing switch to zero. The three-slot gap example has no direct transition to zero."
+  }
+]

@@ -1,0 +1,123 @@
+{
+  "unit": 6,
+  "title": "Tie a recursive knot without cyclic data",
+  "goal": "Give recursive functions their own lexical name without building an infinite record.",
+  "sections": [
+    {
+      "title": "Distinguish recursion from repetition",
+      "body": "An ordinary let evaluates its initializer before making a name visible. That rule cannot directly express a function that refers to itself while being defined. Sprig introduces `rec f n => body in use`. Both body and use may refer to f. Only the body receives the argument n. The function body waits for a call.\n\nConsider a function counting down to zero. A positive input calls the same function on a smaller number. A nonpositive input takes a base branch with no call. The decreasing measure proves termination for this example. Allowing general recursion also admits programs with no such measure."
+    },
+    {
+      "title": "Store a recipe for self",
+      "body": "A closure could contain an environment that points back to the same closure. Serializing that cycle as nested arrays would never finish. An alternative stores a self name. During application, restore that binding to the closure itself in a fresh frame. Then bind the argument and evaluate the body.",
+      "code": "record = [\"stamp\", \"blue\"]\nframe = {\"stamp\": record}\nprint(frame[\"stamp\"] is record)\nprint(record)",
+      "caption": "The frame can refer to a record without a reference back from the record. The record itself stays finite."
+    },
+    {
+      "title": "Separate the call stack from the scope chain",
+      "body": "In a recursive product, a call on three waits for a call on two, which waits for a call on one. The call stack records where to return and what operation remains unfinished. A lexical scope chain answers a different question, where a name was defined. The call on one still receives the function’s definition environment and a fresh parameter.\n\nIf every recursive call searched its caller’s local variables, an accidental free name could find a value from a previous iteration. Reinstalling the saved definition bindings at every call preserves the meaning of the code even when many invocations are suspended simultaneously.",
+      "caption": "For the body `if n < 2 then 1 else n * f(n - 1)`, which invocation performs the last multiplication? The oldest pending call multiplies three by the returned two. A direct self-call in the final position would have no multiplication waiting.",
+      "table": [
+        [
+          "Current n",
+          "Pending work in callers",
+          "Next event"
+        ],
+        [
+          "3",
+          "none",
+          "Call with 2"
+        ],
+        [
+          "2",
+          "multiply by 3",
+          "Call with 1"
+        ],
+        [
+          "1",
+          "multiply by 2, then by 3",
+          "Return 1"
+        ],
+        [
+          "2",
+          "multiply by 3",
+          "Return 2"
+        ],
+        [
+          "3",
+          "none",
+          "Return 6"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `recursive`. Create a recursive closure. If the function name and parameter are equal, report \"duplicate\". Otherwise remove any entries for both names from saved and keep the other entries in order. Store the self name for later calls.",
+  "input": "One JSON array `[name,parameter,body,saved]`. Tree nodes are [\"num\",n], [\"bool\",b], [\"name\",x], [\"bin\",op,left,right], [\"let\",x,value,body], [\"if\",test,yes,no], [\"fn\",x,body], [\"call\",callee,arg] or [\"rec\",f,x,body,use]. Here n is 0–999, b is a boolean, f and x are lowercase names of length 1–10 and op is +, -, * or <. Other fields are child trees. Up to 80 nodes, depth at most 20. Body is one tree. Bindings are [name,value] pairs. Names are lowercase ASCII words of length 1–10. Values are integers from −1000 to 1000 or booleans. Saved contains up to 20 unique bindings.",
+  "output": "Print [\"closure\",parameter,body,filteredSaved,name] or \"duplicate\". Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[\"m\",\"q\",[\"bin\",\"+\",[\"name\",\"m\"],[\"name\",\"q\"]],[[\"m\",9],[\"q\",4]]]",
+    "output": "[\"closure\",\"q\",[\"bin\",\"+\",[\"name\",\"m\"],[\"name\",\"q\"]],[],\"m\"]",
+    "explanation": "Both m and q will be supplied during application. The stored environment is empty. The body is saved as syntax even if it would later fail a type check."
+  },
+  "starter": "def recursive(name, parameter, body, saved):\n    raise NotImplementedError(\"Install recursive from lesson 28.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = recursive(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Treat the body as data. Which two names does the activation itself provide?",
+  "why": "Rebinding self on every call makes recursive lookup independent of the caller. Removing hidden bindings preserves the meaning of every other free name. Rejecting a collision gives each slot a unique purpose.",
+  "solutions": [
+    {
+      "title": "Delay the self binding",
+      "code": "def recursive(name, parameter, body, saved):\n    if name == parameter:\n        return \"duplicate\"\n    return [\"closure\", parameter, body, [p for p in saved if p[0] not in (name, parameter)], name]\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = recursive(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "The closure remains finite data. An activation provides the recursive link only while a call is running."
+    }
+  ],
+  "build": "Install `recursive` in `rules.py`. Trace `rec sum n => if n < 1 then 0 else n + sum(n - 1) in sum(4)`. Explain why the call at zero returns without expanding another call.",
+  "cases": [
+    [
+      "[\"y\",\"y\",[\"bin\",\"+\",[\"name\",\"y\"],[\"name\",\"z\"]],[[\"y\",2],[\"z\",9]]]",
+      "\"duplicate\""
+    ],
+    [
+      "[\"a\",\"y\",[\"bin\",\"+\",[\"name\",\"a\"],[\"name\",\"z\"]],[[\"a\",12],[\"z\",27]]]",
+      "[\"closure\",\"y\",[\"bin\",\"+\",[\"name\",\"a\"],[\"name\",\"z\"]],[[\"z\",27]],\"a\"]"
+    ],
+    [
+      "[\"p\",\"p\",[\"bin\",\"+\",[\"name\",\"p\"],[\"name\",\"q\"]],[[\"p\",5],[\"q\",12]]]",
+      "\"duplicate\""
+    ],
+    [
+      "[\"p\",\"m\",[\"bin\",\"+\",[\"name\",\"p\"],[\"name\",\"m\"]],[[\"p\",24],[\"m\",13]]]",
+      "[\"closure\",\"m\",[\"bin\",\"+\",[\"name\",\"p\"],[\"name\",\"m\"]],[],\"p\"]"
+    ],
+    [
+      "[\"q\",\"m\",[\"bin\",\"+\",[\"name\",\"q\"],[\"name\",\"x\"]],[[\"q\",26],[\"x\",23]]]",
+      "[\"closure\",\"m\",[\"bin\",\"+\",[\"name\",\"q\"],[\"name\",\"x\"]],[[\"x\",23]],\"q\"]"
+    ],
+    [
+      "[\"b\",\"b\",[\"bin\",\"+\",[\"name\",\"b\"],[\"name\",\"p\"]],[[\"b\",2],[\"p\",1]]]",
+      "\"duplicate\""
+    ],
+    [
+      "[\"x\",\"b\",[\"bin\",\"+\",[\"name\",\"x\"],[\"name\",\"b\"]],[[\"x\",21],[\"b\",2]]]",
+      "[\"closure\",\"b\",[\"bin\",\"+\",[\"name\",\"x\"],[\"name\",\"b\"]],[],\"x\"]"
+    ],
+    [
+      "[\"p\",\"z\",[\"bin\",\"+\",[\"name\",\"p\"],[\"name\",\"m\"]],[[\"p\",5],[\"m\",7]]]",
+      "[\"closure\",\"z\",[\"bin\",\"+\",[\"name\",\"p\"],[\"name\",\"m\"]],[[\"m\",7]],\"p\"]"
+    ],
+    [
+      "[\"z\",\"z\",[\"bin\",\"+\",[\"name\",\"z\"],[\"name\",\"q\"]],[[\"z\",9],[\"q\",5]]]",
+      "\"duplicate\""
+    ],
+    [
+      "[\"a\",\"p\",[\"bin\",\"+\",[\"name\",\"a\"],[\"name\",\"p\"]],[[\"a\",19],[\"p\",1]]]",
+      "[\"closure\",\"p\",[\"bin\",\"+\",[\"name\",\"a\"],[\"name\",\"p\"]],[],\"a\"]"
+    ],
+    [
+      "[\"z\",\"q\",[\"bin\",\"+\",[\"name\",\"z\"],[\"name\",\"y\"]],[[\"z\",28],[\"y\",30]]]",
+      "[\"closure\",\"q\",[\"bin\",\"+\",[\"name\",\"z\"],[\"name\",\"y\"]],[[\"y\",30]],\"z\"]"
+    ],
+    [
+      "[\"f\",\"x\",[\"name\",\"x\"],[[\"z\",false]]]",
+      "[\"closure\",\"x\",[\"name\",\"x\"],[[\"z\",false]],\"f\"]"
+    ]
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "title": "Build an Operating System",
+  "intro": "Two ferry gates share a tiny computer. One gate waits for a ticket while the other prints a receipt. Who gets the next turn? What if both are waiting? Build Harbor, a teaching kernel that runs their programs one instruction at a time. Watch processes take turns, claim private memory, share files and wake each other up.",
+  "prerequisites": "Write functions, loops and conditionals and work with nested lists. All computer architecture and operating system terms are introduced here. Python 3.9 or newer runs the project kit using only the standard library. Any language that can read and write JSON works with the checker.",
+  "language": "Python 3",
+  "command": "python3 solution.py",
+  "setup": "Use the Harbor lab to step through a finished workload first. For one exercise, save its starter as `solution.py`, implement the function and save the sample input in `sample.txt`. Run `python3 solution.py < sample.txt` on macOS or Linux, `py solution.py < sample.txt` in Windows Command Prompt or `Get-Content sample.txt | py solution.py` in PowerShell.\n\nThe input array contains arguments in order. Return a value from your function. The starter writes one compact JSON value, including quotes for strings and lowercase `null` for a missing value. No spaces between elements. When a task builds on earlier functions, keep their definitions too. The kit makes this easier.",
+  "project": "Write a CPU model, then a kernel that dispatches its traps and schedules up to four guest programs. Give each process a private address space, a cursor into a shared file and access to a blocking pipe. Boot the entire machine, audit a shutdown and explain a schedule-dependent result. Each unit adds five functions to the same project.\n\nHarbor executes a small instruction set as data in a simulator. You can build and test it without modifying a boot drive, installing a virtual machine or sending guest instructions to your computer’s processor.",
+  "kit": "Extract the ZIP and open README.md. Work in `rules.py` throughout. Run `python3 run.py 1 < lessons/01/sample.txt` from the extracted workbook folder. To check a lesson, put the downloaded checker beside run.py and run `python3 os.py 1 python3 run.py 1`. Change both numbers together. Run `python3 tests.py 1` after the first five lessons, then raise the number at each unit review. The final workload runs with `python3 run.py 30 < programs/gates.json`.",
+  "lab": "Harbor",
+  "units": [
+    {
+      "title": "Boot a tiny machine",
+      "goal": "Fetch instructions, handle arithmetic, save a continuation and service console traps.",
+      "review": "Run `python3 tests.py 1`. Make a countdown that prints 3, 2 and 1. Remove EXIT and give it enough time for one more fetch. Predict what happens to the log."
+    },
+    {
+      "title": "Share one processor",
+      "goal": "Launch processes, account for time, wake sleepers and implement round-robin scheduling.",
+      "review": "Run `python3 tests.py 2`. Give two countdowns one CPU. Compare their first output ticks with quanta 1 and 4. Find a workload that benefits from yielding early."
+    },
+    {
+      "title": "Give each process private memory",
+      "goal": "Translate virtual addresses, allocate on demand and reclaim physical frames.",
+      "review": "Run `python3 tests.py 3`. Store different bytes at virtual address 5 for two processes. Release the first process, reuse its frame and check both the surviving byte and the newly allocated page."
+    },
+    {
+      "title": "Build a shared file service",
+      "goal": "Track independent positions and read, overwrite and append bytes through system calls.",
+      "review": "Run `python3 tests.py 4`. Read at the end of an empty file. Let a second process append a byte, then read again without seeking. Why can the first process see it?"
+    },
+    {
+      "title": "Block and wake on a pipe",
+      "goal": "Connect a producer to a consumer with a bounded byte queue. Detect when progress becomes impossible.",
+      "review": "Run `python3 tests.py 5`. Send three bytes without reading. Add one receiver and inspect which instruction retries. How much data survives the last exit?"
+    },
+    {
+      "title": "Ship the Harbor kernel",
+      "goal": "Connect all subsystems, handle terminal errors, inspect accounting records and boot a complete workload.",
+      "review": "Run `python3 tests.py 6` and `python3 run.py 30 < programs/gates.json`. Change the quantum, then the number of frames. Explain one difference in the report by locating the first tick where the schedules or allocations diverge."
+    }
+  ],
+  "guide": [
+    {
+      "title": "Start with a race",
+      "body": "In Harbor, load the file race. Two processes write one byte each to the same file. Stop just before the first WRITE. Which cursor will advance? Restart with a longer quantum and see which writer leaves the last byte. Use the lab to try a workload from the kit or paste the entire input of lesson 28 or 30.\n\nA trace is a record of history. Tick numbers begin at zero. The state after tick 4 is the state at boundary 5. A negative PID in a trace means the clock advanced while the processor was idle."
+    },
+    {
+      "title": "Why build a simulated kernel?",
+      "body": "A kernel arbitrates access to a machine. Harbor makes the decisions visible as ordinary function results. Each guest owns its program counter PC, accumulator a, address table and cursor. Only the kernel edits queues, mappings and shared objects. Each tick handles a whole guest instruction and any resulting service. Switching costs no extra ticks.\n\nPhysical systems add privilege levels, real device interrupts, binary instruction decoding and concurrent execution on multiple cores. Harbor begins with a loaded boot image and models those boundaries with function calls on one simulated CPU. It has no persistent disk, hardware protection or network. The suggested readings show where these choices differ from real systems."
+    },
+    {
+      "title": "Boot image and instruction set",
+      "body": "A complete input is `[q,frames,limit,programs]`. The quantum q is 1–4 ticks, memory has 1–6 frames and the budget is 1–80 ticks. List 1–4 programs in PID order starting at 0. Each program holds 0–32 instruction pairs `[op,n]`. Always supply an integer n from −300 to 300, restricted to 1–8 for SLEEP. Unused values are ignored. All guests begin ready at slot 0 with a zero byte, no mappings and no open file. RAM, files, pipe and event log start clear. Each program has its own instruction slots outside data memory.",
+      "code": "SET n    a = n modulo 256\nADD n    a = (a + n) modulo 256\nJNZ n    jump to absolute slot n if a is nonzero\nOUT      record [tick,pid,a]\nEXIT     finish this process\nBAD      cause FAULT, as does an invalid fetch\nYIELD    forfeit the rest of the slice\nSLEEP n  miss the next n ticks\nLOAD n   read virtual byte n into a\nSTORE n  write a at virtual byte n\nOPEN n   replace cursor with [file n,0]\nSEEK n   move open cursor to byte position n\nREAD     read into a, advancing when data exists\nWRITE    write a, then advance\nCLOSE    discard open cursor\nSEND     put a into the pipe\nRECV     remove the oldest byte into a"
+    },
+    {
+      "title": "One tick in order",
+      "body": "First decide whether to stop. Return DONE if all guests are terminal, DEADLOCK if live guests are all blocked on the pipe, then LIMIT if out of time. Otherwise take the first ready PID, or idle if only sleepers can make future work possible. Fetch, advance PC by one and execute. A taken jump replaces PC. A blocked pipe instruction restores the original PC. A bad fetch still costs one tick and advances PC. Successful pipe transfers immediately append one waiting peer of the opposite kind if present.\n\nAt boundary `t + 1` append sleepers due by that time, in ascending PID order. A SLEEP issued at t sets its alarm to `t + 1 + n`. Finally a RUN process with slice left goes back to the front with one tick charged. Expiration or YIELD goes to the tail. Sleeping, blocked and terminal processes stay off the ready queue. Give the next selection a fresh quantum whenever the old turn ended."
+    },
+    {
+      "title": "Where the bytes live",
+      "body": "Each process sees virtual addresses 0–15, split into four pages of four bytes. A table entry is −1 until the first LOAD or STORE. Allocate the lowest free frame and zero its four bytes. An invalid address ends the process with ADDR and lack of a frame with FULL. There is no eviction.\n\nThree shared files numbered 0–2 hold at most eight bytes each. OPEN replaces the current cursor. SEEK accepts positions from zero through the file length. READ at the end gives zero without moving. WRITE replaces or appends. A missing required cursor, bad file, bad position or write at offset 8 ends the process with IO.\n\nThe shared pipe holds two bytes in arrival order. SEND blocks on full and RECV blocks on empty. Wake the longest waiting opposite caller on success. A wake promises a retry only. EXIT, FAULT, IO, ADDR and FULL release private frames, clear their bytes and close the cursor. Files, queued bytes and output survive."
+    },
+    {
+      "title": "Read the two reports",
+      "body": "Lesson 28 is an inspection snapshot at the stop boundary. Each register pair is `[pc,a]`, alarms use −1 for none and a closed cursor is `null`. The remaining slice is for the head process, or a full quantum if the last turn ended. Lesson 30 compresses this into a final report. An output record is `[tick,pid,a]`. A process row is `[state,attempts,firstTick,lastTick]`. An unserved guest has −1 for both times. Switches count adjacent non-idle ticks belonging to different processes.",
+      "code": "28  [states,registers,ready,alarms,left,trace,output,\n     tables,ram,files,cursors,pipe]\n30  [reason,output,[idle,switches,rows],files,pipe,freeFrames]"
+    },
+    {
+      "title": "Carry one function forward",
+      "body": "In the kit replace each matching stub in `rules.py`. Leave the final JSON adapter in the standalone starter out of the kit. The single-process, scheduling and pipe machines are working prototypes. Keep them as tests when you assemble the full machine. Lesson 28 calls their components directly. The project reuses lists by mutation. Create fresh state at boot, give each PID its own nested lists and treat returned state as the input to the next operation."
+    }
+  ],
+  "references": [
+    {
+      "title": "Operating Systems: Three Easy Pieces · Arpaci-Dusseau and Arpaci-Dusseau",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+    },
+    {
+      "title": "MIT xv6 · A simple Unix-like teaching operating system",
+      "url": "https://pdos.csail.mit.edu/6.1810/2024/xv6/book-riscv-rev4.pdf"
+    }
+  ]
+}

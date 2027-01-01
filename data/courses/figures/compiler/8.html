@@ -1,0 +1,37 @@
+<figure class="concept-figure" data-lesson="8">
+  <h3>Reuse a complete subtree</h3>
+  <svg viewBox="0 0 440 229" role="img" aria-label="First cost and 3 form a subtraction. The plus node then takes the completed subtraction on the left and 2 on the right.">
+    <text x="220" y="22" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">Build the tree for cost − 3 + 2</text>
+    <rect x="9" y="55" width="163" height="145" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="90" y="81" font-size="16" font-weight="600" text-anchor="middle" fill="var(--fig-a)">Prefix</text>
+    <path d="M90 112 L51 168" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M90 112 L137 168" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="90" cy="112" r="18" fill="var(--fig-bg)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="90" y="117.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">−</text>
+    <rect x="18.5" y="151" width="65" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="51" y="173.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">cost</text>
+    <circle cx="137" cy="168" r="18" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="137" y="173.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+    <path d="M179 128 L214 128" stroke="var(--fig-b)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M207 131.71 L214 128 L207 124.29 Z" stroke="var(--fig-b)" stroke-width="1" fill="var(--fig-b)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M326 62 L282 124" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M326 62 L403 124" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="219" y="96" width="147" height="119" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <path d="M282 124 L259 185" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M282 124 L333 185" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="326" cy="62" r="18" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="326" y="67.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">+</text>
+    <circle cx="403" cy="124" r="18" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="403" y="129.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">2</text>
+    <circle cx="282" cy="124" r="18" fill="var(--fig-bg)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="282" y="129.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">−</text>
+    <rect x="227.5" y="168" width="63" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="259" y="190.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">cost</text>
+    <circle cx="333" cy="185" r="18" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="333" y="190.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+  </svg>
+  <figcaption>The shaded prefix survives intact. An additional operator creates one new root above the entire tree built so far.</figcaption>
+  <details><summary>Append minus 4. Which expression becomes the left child of the new root?</summary>
+    <p>The whole sum, including its subtraction child, moves under the new minus node. With cost equal to ten the final result is five.</p>
+  </details>
+</figure>

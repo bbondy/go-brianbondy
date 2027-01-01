@@ -1,0 +1,99 @@
+{
+  "title": "Carry a ruler from training to evaluation",
+  "goal": "Learn a min–max transform and apply it without peeking.",
+  "unit": 4,
+  "sections": [
+    {
+      "title": "When one column dominates",
+      "body": "Suppose you compare stations using distances in metres and rates in trips per minute. Squared differences of thousands of metres can bury a meaningful difference of two trips per minute. Feature scaling assigns a coordinate system to each column. This choice amounts to deciding what should count as similar.\n\nMin–max scaling subtracts the smallest training value and divides by the training range. The smallest becomes zero and the largest one. A single extreme can squeeze most readings into a narrow band. An alternative, standardization, measures distance from the training mean in units of training standard deviation."
+    },
+    {
+      "title": "Never refit the ruler midstream",
+      "body": "Training and query values must share the same transformation. Suppose a calibration weight of 100 g maps to zero and 300 g maps to one. A later 350 g object belongs beyond one. Stretching the scale to include it would change every past coordinate. Clipping it would discard evidence of an unfamiliar input.\n\nIf a training feature has no variation, the ordinary formula divides by zero. Choose an explicit fallback and monitor departures from that constant.",
+      "code": "lo, hi = 100, 300\nfor reading in [50, 150, 350]:\n    print((reading - lo) / (hi - lo))",
+      "caption": "The scaled coordinates are −0.25, 0.25 and 1.25. A value outside the training range is a useful signal to investigate."
+    },
+    {
+      "title": "Change the nearest station by changing the ruler",
+      "body": "A new depot has two plausible analogues. One differs by 100 metres in distance to a station and by zero trips per minute. Another differs by 20 metres and four trips per minute. Raw squared gaps choose the second depot. Suppose the training ranges are 500 metres and five trips per minute. Convert both gaps into fractions of those ranges before squaring.\n\nScaling embeds a judgement. A gap covering most of a feature’s training range can dominate even when the original numbers looked small. Before adopting this geometry, ask whether traffic intensity and walking distance should have equal influence on the operational decision.",
+      "table": [
+        [
+          "Analogue",
+          "Raw gaps",
+          "Raw squared sum",
+          "Scaled squared sum"
+        ],
+        [
+          "A",
+          "100, 0",
+          "10000",
+          "0.04"
+        ],
+        [
+          "B",
+          "20, 4",
+          "416",
+          "0.6416"
+        ]
+      ],
+      "caption": "The normalized ruler chooses A. Try changing only the distance units from metres to kilometres. The normalized ranking stays fixed if you convert the training range too."
+    }
+  ],
+  "task": "Fit a single-column min–max transform to train. Apply it to later readings without clipping. Map everything to zero when the training range is zero.",
+  "input": "One JSON array `[train, later]`. Each list has 1–30 integer readings in 0–100.",
+  "output": "Print transformed later readings as a list in thousandths rounded to nearest integer, ties higher. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[10,30,20],[0,15,40]]",
+    "output": "[-500,250,1500]",
+    "explanation": "Subtract 10 and divide by 20. The three results scale to −500, 250 and 1500."
+  },
+  "hint": "Measure the width once, before touching any later value.",
+  "why": "A common offset and divisor preserve ordering when the range is positive. Floor after a half-unit shift handles negative values too.",
+  "starter": "def scale(train, later):\n    # Learn a min–max transform and apply it without peeking.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = scale(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Freeze two parameters",
+      "note": "The minimum and maximum are the entire fitted state.",
+      "code": "def scale(train, later):\n    low = min(train)\n    span = max(train) - low\n    if span == 0:\n        return [0] * len(later)\n    return [(2000 * (x - low) + span) // (2 * span) for x in later]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = scale(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `scale` in `rules.py`. Append a distant reading to the later list. Predictions for earlier entries should stay identical. Repeat after appending it to training instead.",
+  "cases": [
+    [
+      "[[4,4],[3,4,5]]",
+      "[0,0,0]"
+    ],
+    [
+      "[[32,96],[31,33]]",
+      "[-16,16]"
+    ],
+    [
+      "[[0,3],[1,2,100]]",
+      "[333,667,33333]"
+    ],
+    [
+      "[[21,1,44,97],[95,4,25,8]]",
+      "[979,31,250,73]"
+    ],
+    [
+      "[[57,84,84,48,83,85,37,5],[88,38]]",
+      "[1038,413]"
+    ],
+    [
+      "[[58,45,63],[13,61,10,55]]",
+      "[-1778,889,-1944,556]"
+    ],
+    [
+      "[[57,24,6,60,70,17,93],[23,79,97,15]]",
+      "[195,839,1046,103]"
+    ],
+    [
+      "[[15,43,72,52,9,42,59,98,26,16],[40,38,9,100,23]]",
+      "[348,326,0,1022,157]"
+    ],
+    [
+      "[[31,32,48],[83,17,6,72]]",
+      "[3059,-824,-1471,2412]"
+    ]
+  ]
+}

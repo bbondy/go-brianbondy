@@ -1,0 +1,127 @@
+{
+  "title": "Game Theory",
+  "language": "Python 3",
+  "command": "python3 solution.py",
+  "lab": "Strategy lab",
+  "intro": "Two vendors at the pier each choose a price. Both would earn more by keeping prices high. Why might each choose to cut? Change their incentives, predict who moves next and watch the outcome change.",
+  "prerequisites": "You should be able to write loops, compare numbers and work with lists. We develop probability, expected value and the necessary algebra as we go. Use Python 3.9+ for the optional project. You can solve the exercises in any language.",
+  "setup": "Open a numbered lesson folder. Complete `solution.py` and run `python3 solution.py < sample.txt` in a Unix shell, or `Get-Content sample.txt | py solution.py` in PowerShell. Cases use a single JSON array. Only print the requested compact JSON value. The supplied starter handles the input and output.\n\nIn the strategy lab, select a preset, read one player’s payoffs and decide whether they want to move. Change a payoff and repeat the experiment. No setup is required to use the lab.",
+  "project": "Build a collection of forty decision tools. Use them to test a bargaining rule, audit an auction and design tolls on two competing routes. The final audit searches for a policy that performs well even if travelers settle on the worst stable split.",
+  "kit": "Open `README.md` in the top-level folder. Keep each standalone solution. The project driver connects your programs by sending the output of one stage into the next. Run `python3 audit.py 1` to check the first milestone, then use the next number after each unit.",
+  "units": [
+    {
+      "title": "A choice inside a table",
+      "goal": "Identify profitable switches and separate stability from collective success.",
+      "review": "Explain why two food carts might both cut prices even if both would earn more by holding. Give a second table in which no pure outcome survives. Run `python3 audit.py 1` from the top-level folder."
+    },
+    {
+      "title": "Playing against uncertainty",
+      "goal": "Find guaranteed payoffs, calculate indifference and check a mixed strategy.",
+      "review": "Use the lab to design a zero-sum duel whose equilibrium uses both actions with unequal probabilities. Check both players’ incentives by hand. Run `python3 audit.py 2` from the top-level folder."
+    },
+    {
+      "title": "Learning to coordinate",
+      "goal": "Turn a history into evidence, measure regret and test private recommendations.",
+      "review": "Compare independent play with a shared random signal. Make a recommendation table with no profitable deviations, then move one ticket to break it. Run `python3 audit.py 3` from the top-level folder."
+    },
+    {
+      "title": "Time, threats and promises",
+      "goal": "Solve games from the end and test when a punishment can deter a deviation.",
+      "review": "Draw a game in which the second player would welcome entry despite threatening to fight. Compare its outcome with an indefinitely repeated relationship. Run `python3 audit.py 4` from the top-level folder."
+    },
+    {
+      "title": "Private information and bids",
+      "goal": "Condition on evidence, model different types and compare payment rules.",
+      "review": "Write a two-type seller model. Change the prior until a buyer switches from inspecting to accepting. Audit the two auction rules with tied bids. Run `python3 audit.py 5` from the top-level folder."
+    },
+    {
+      "title": "Sharing a surplus",
+      "goal": "Separate feasibility, bargaining, group stability and contributions.",
+      "review": "Investigate the three-person majority game. Can its equal split withstand every pair? Calculate contributions over all six arrival orders. Run `python3 audit.py 6` from the top-level folder."
+    },
+    {
+      "title": "Routes and external costs",
+      "goal": "Compare individual travel time with a network objective and design a corrective toll.",
+      "review": "Find the smallest example of two routes where a stable split wastes time. Calculate the external delay and repeat the experiment with tolls. Run `python3 audit.py 7` from the top-level folder."
+    },
+    {
+      "title": "Markets and institutions",
+      "goal": "Construct stable matches and design a network policy under explicit constraints.",
+      "review": "Run the final policy audit on three towns. Report every equilibrium, explain why the worst one matters and publish a route recommendation with a counterexample. Run `python3 audit.py 8` from the top-level folder."
+    }
+  ],
+  "guide": [
+    {
+      "title": "Read a two-player game",
+      "body": "The row player picks the first index. The column player picks the second. Each cell lists the row player’s utility first. Read down one column for a change by Row and across a single row for a change by Column. A player prefers a larger number. Utilities can represent points, convenience or a preference ranking. Comparing totals across players requires an additional assumption that the units mean something together.",
+      "table": [
+        [
+          "Row / Column",
+          "Left",
+          "Right"
+        ],
+        [
+          "Up",
+          "3, 2",
+          "0, 1"
+        ],
+        [
+          "Down",
+          "2, 0",
+          "1, 4"
+        ]
+      ],
+      "caption": "At Up and Left, Row can switch to 2 instead of 3. Column can switch to 1 instead of 2. Neither improves. At Down and Right each also prefers to stay. A model can admit multiple predictions."
+    },
+    {
+      "title": "Keep probabilities exact",
+      "body": "Four out of six tickets is two thirds. Reduce a rational number by dividing numerator and denominator by their greatest common divisor. A negative sign belongs on the numerator. Express zero as `[0,1]`. Cross multiplication compares fractions without rounding when both denominators are positive.",
+      "code": "from fractions import Fraction\np = Fraction(4, 6)\nprint([p.numerator, p.denominator])",
+      "caption": "A probability requires a ratio scale. A strategy’s expected utility requires meaningful differences between payoffs. Squaring every utility can preserve rankings of sure outcomes and still change a decision under uncertainty."
+    },
+    {
+      "title": "Track the rules before solving",
+      "body": "Write down who chooses, what each person knows, when they move, whether events repeat and what can be enforced. A Nash equilibrium rules out a profitable unilateral change. A subgame-perfect equilibrium must also prescribe rational play in every subgame. A stable matching rules out a pair that would rather be together. These tests answer different questions.",
+      "table": [
+        [
+          "Question",
+          "Check"
+        ],
+        [
+          "Safe against the worst reply?",
+          "Minimum over replies"
+        ],
+        [
+          "Stable given actual rivals?",
+          "Unilateral gains"
+        ],
+        [
+          "Credible after every history?",
+          "Continuation values"
+        ],
+        [
+          "Beneficial to a group?",
+          "Group payoff versus its alternative"
+        ]
+      ]
+    },
+    {
+      "title": "An audit worth keeping",
+      "body": "Record the units, the available alternatives and the exact tie rule. State an outcome, show the calculation and describe one rule change that reverses your conclusion. Try negative payoffs, indifference, a zero-probability event and a game with more than one equilibrium. Disclose who is missing from the model. Real commuters might care about reliability or accessibility as well as time."
+    }
+  ],
+  "references": [
+    {
+      "title": "MIT OpenCourseWare · Game Theory",
+      "url": "https://ocw.mit.edu/courses/14-126-game-theory-spring-2016/"
+    },
+    {
+      "title": "Tim Roughgarden · Algorithmic Game Theory, lecture 11",
+      "url": "https://timroughgarden.org/f13/l/l11.pdf"
+    },
+    {
+      "title": "Stanford · Deferred acceptance",
+      "url": "https://web.stanford.edu/class/msande319/MatchingSpring19/lecture08.pdf"
+    }
+  ]
+}

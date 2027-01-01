@@ -1,0 +1,105 @@
+{
+  "title": "Predict with a row of weights",
+  "goal": "Apply one linear model to several feature vectors.",
+  "unit": 2,
+  "sections": [
+    {
+      "title": "Give each column a unit",
+      "body": "Yesterday’s demand and the forecast temperature might both help. A feature vector is an ordered list of these numbers for one forecast. A weight describes the change in prediction per unit increase in a feature, holding the others fixed. The bias or intercept is the prediction when all features are zero. That combination might never actually occur.\n\nUse a binary indicator to represent a yes or no condition. A weight of −4 on a rain flag subtracts four on wet days. It describes an association in the fitted model. A different mix of commuters could explain it."
+    },
+    {
+      "title": "Multiply, then add",
+      "body": "The dot product pairs a row with its matching weights, multiplies each pair and adds the products. A matrix is a rectangular table. Multiplying each row by the same weight vector gives a column of predictions. Add the intercept once per row.\n\nTreat column order as part of the model. Swapping rainfall and temperature can pass a length check while breaking every prediction.",
+      "code": "minutes = [2, 5, 3]\nrates = [4, 1, 2]\nparts = [m * r for m, r in zip(minutes, rates)]\nprint(parts, sum(parts))",
+      "caption": "Three machines cost 8, 5 and 6 units to run. A flat fee of 7 would lift the total from 19 to 26 regardless of how many machines are listed."
+    },
+    {
+      "title": "Recognize a redundant column",
+      "body": "Every departure occurs either on a weekday or on the weekend. Encode that choice as two indicators. A model with a bias plus both indicator weights has three knobs for two possible predictions. Add five to the bias and subtract five from both weights. Exactly one weight is active on every valid row, so the change cancels.\n\nWhen different parameter settings make the same predictions on every valid input, the parameters cannot be uniquely identified from these data. This matters when interpreting a coefficient as the size of an effect. Pick a reference category and encode only the other indicator. Its weight is now the predicted difference relative to the reference.",
+      "table": [
+        [
+          "Bias",
+          "Weekday weight",
+          "Weekend weight",
+          "Predicted weekday / weekend"
+        ],
+        [
+          "10",
+          "2",
+          "−3",
+          "12 / 7"
+        ],
+        [
+          "15",
+          "−3",
+          "−8",
+          "12 / 7"
+        ],
+        [
+          "12",
+          "0",
+          "−5",
+          "12 / 7"
+        ]
+      ],
+      "caption": "The last row uses weekday as the reference. Check the constraint before dropping a column. Two separate indicators for rain and wind can both be active, so the same simplification would fail."
+    }
+  ],
+  "task": "Apply weights to each row and add a shared intercept. Keep negative outputs as raw forecasts.",
+  "input": "One JSON array `[rows, weights, bias]`. `rows` contains 1–30 rows, each with the same 1–5 entries. `weights` has one entry per column. All inputs including `bias` are integers from −5 to 5.",
+  "output": "Print one prediction per row as a list. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[2,1],[3,0]],[4,-3],2]",
+    "output": "[7,14]",
+    "explanation": "The first score is 8−3+2 = 7. The second is 12+0+2 = 14."
+  },
+  "hint": "Start each row with a fresh accumulator.",
+  "why": "A row contributes one product per column. The intercept has coefficient one even when every feature is zero.",
+  "starter": "def linear(rows, weights, bias):\n    # Apply one linear model to several feature vectors.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = linear(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Shared weights",
+      "note": "The loop costs one multiply and one addition per table entry.",
+      "code": "def linear(rows, weights, bias):\n    result = []\n    for row in rows:\n        score = bias\n        for x, w in zip(row, weights):\n            score += x * w\n        result.append(score)\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = linear(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `linear` in `rules.py`. Give the first feature weight one and all others zero. With zero bias the output should recover the first column exactly.",
+  "cases": [
+    [
+      "[[[0]],[0],-4]",
+      "[-4]"
+    ],
+    [
+      "[[[1,2,3]],[0,0,0],4]",
+      "[4]"
+    ],
+    [
+      "[[[-5,5]],[5,-5],0]",
+      "[-50]"
+    ],
+    [
+      "[[[3,-3,1]],[3,1,1],-2]",
+      "[5]"
+    ],
+    [
+      "[[[-1,3,-3,-3],[-1,1,3,-1],[-4,3,3,-1],[4,-1,-3,2],[2,-1,-2,2],[0,0,0,3],[-3,-5,-1,-5]],[3,-1,2,0],-5]",
+      "[-17,-3,-14,2,-2,-5,-11]"
+    ],
+    [
+      "[[[2,5,-2],[-5,1,1],[4,4,0],[3,3,0],[-2,3,0]],[-1,1,0],0]",
+      "[3,6,0,0,5]"
+    ],
+    [
+      "[[[5],[1],[-5],[4],[0],[-2],[-3],[0],[-3]],[4],-3]",
+      "[17,1,-23,13,-3,-11,-15,-3,-15]"
+    ],
+    [
+      "[[[2,0,-2]],[-1,2,3],0]",
+      "[-8]"
+    ],
+    [
+      "[[[1],[-2],[-4]],[-2],4]",
+      "[2,8,12]"
+    ]
+  ]
+}

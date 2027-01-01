@@ -1,0 +1,135 @@
+{
+  "unit": 6,
+  "title": "Run a complete interpreter",
+  "goal": "Unify lexical closures, recursion, ordered evaluation and a shared fuel bound.",
+  "sections": [
+    {
+      "title": "Choose one meaning for every node",
+      "body": "A full evaluator accepts a tree, an environment and a remaining budget. Each call returns a value or stops the entire run with an error. Values include integers, booleans and closures. Looking up a variable can therefore produce a callable value. Returning a function from another function requires no special return statement. Every Sprig expression already produces a result.\n\nFor `(fn x => fn y => x - y)(9)(4)`, first create the outer function. Its application binds x to nine. Evaluating its body creates the inner closure in that environment. The next application supplies four for y. The subtraction still sees nine and produces five. The caller’s bindings have no role in choosing x."
+    },
+    {
+      "title": "Share one changing quantity",
+      "body": "A Python nested function can read a surrounding local variable. To reassign it, declare it `nonlocal`. The recursive evaluator can use this for one shared fuel cell while still passing a fresh environment for each body. Keep errors separate from ordinary values so a failure cannot be mistaken for a function or a number.",
+      "code": "def counter():\n    left = 3\n\n    def take():\n        nonlocal left\n        left -= 1\n        return left\n\n    return take\n\ntick = counter()\nprint(tick(), tick())",
+      "caption": "The two calls observe the same cell and print 2 then 1. Making a second counter would give it its own cell."
+    },
+    {
+      "title": "Remember what must run after a return",
+      "body": "A recursive evaluator borrows Python’s call stack. An explicit machine can store the same pending work as records called continuations. To add two expressions, push a record saying which right expression to visit after the left returns and which environment it needs. After the left returns, replace that record with one remembering the left value and the operator. The second return supplies everything needed for addition.\n\nAn application works similarly. The second implementation underneath this lesson uses an instruction stack and a separate stack of completed values. Only entering an expression consumes fuel. Administrative instructions such as combining two values are free. This makes the observable budget agree with recursive evaluation even though the Python control flow is different.",
+      "caption": "For `8 - 3`, why does the machine take the right operand off the value stack first? It finished second and therefore sits on top. Reverse the pop order and the subtraction changes sign. A test using only addition would miss that error.",
+      "table": [
+        [
+          "Next action",
+          "Pending after it",
+          "Completed values"
+        ],
+        [
+          "Enter subtraction",
+          "left, right, combine",
+          "empty"
+        ],
+        [
+          "Evaluate 8",
+          "right, combine",
+          "8"
+        ],
+        [
+          "Evaluate 3",
+          "combine",
+          "8 then 3"
+        ],
+        [
+          "Combine",
+          "empty",
+          "5"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `interpret`. Implement Sprig on a complete AST from an empty environment. Charge one shared unit on entry to every visited node, failing with \"fuel\" before entering an unaffordable node. Lookup missing names gives \"unbound\". Let evaluates the initializer before binding. If requires a boolean and visits only the chosen arm. Binary + - * < evaluate left then right before requiring two integers. Invalid types give \"type\". A function captures its definition environment. A recursive binding creates a named function then evaluates use with that binding. Equal function and parameter names immediately give \"duplicate\". Calls evaluate callee then argument before requiring a function. Run the body in its saved scope with self if recursive, then the parameter bound. Stop at the first error.",
+  "input": "One JSON array `[tree,fuel]`. Tree nodes are [\"num\",n], [\"bool\",b], [\"name\",x], [\"bin\",op,left,right], [\"let\",x,value,body], [\"if\",test,yes,no], [\"fn\",x,body], [\"call\",callee,arg] or [\"rec\",f,x,body,use]. Here n is 0–999, b is a boolean, f and x are lowercase names of length 1–10 and op is +, -, * or <. Other fields are child trees. Up to 80 nodes, depth at most 20. Fuel is 0–300. All intermediate integers have absolute value at most one billion before stopping.",
+  "output": "Print the final integer or boolean, \"function\" for a closure, or the first error string. No trace output. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[\"let\",\"y\",[\"num\",2],[\"let\",\"p\",[\"fn\",\"z\",[\"bin\",\"+\",[\"name\",\"y\"],[\"name\",\"z\"]]],[\"let\",\"y\",[\"num\",9],[\"call\",[\"name\",\"p\"],[\"num\",17]]]]],20]",
+    "output": "19",
+    "explanation": "The closure p remembers y equal to 2. The later y equal to 9 cannot affect its body. Its argument z is 17, so the sum is 19."
+  },
+  "starter": "def interpret(tree, fuel):\n    raise NotImplementedError(\"Install interpret from lesson 30.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = interpret(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Use one helper for node visits. Represent a function as a record containing syntax, saved bindings and an optional self name.",
+  "why": "Every attempted visit either spends fuel or stops. With finite fuel the recursion is bounded. Each completed visit implements the rule for its tag after evaluating precisely the required children. Lexical environments are immutable snapshots, so a saved closure remains valid after a call returns. Passing an eager argument and sharing one budget fixes observable error order.",
+  "solutions": [
+    {
+      "title": "Evaluate with lexical closures",
+      "code": "def interpret(tree, fuel):\n    def visit(node, scope):\n        nonlocal fuel\n        if fuel == 0:\n            raise ValueError(\"fuel\")\n        fuel -= 1\n        tag, *args = node\n        if tag in (\"num\", \"bool\"):\n            return args[0]\n        if tag == \"name\":\n            if args[0] not in scope:\n                raise ValueError(\"unbound\")\n            return scope[args[0]]\n        if tag == \"let\":\n            name, value, body = args\n            value = visit(value, scope)\n            return visit(body, {**scope, name: value})\n        if tag == \"if\":\n            test = visit(args[0], scope)\n            if type(test) is not bool:\n                raise ValueError(\"type\")\n            return visit(args[1] if test else args[2], scope)\n        if tag == \"bin\":\n            op, left, right = args\n            a = visit(left, scope)\n            b = visit(right, scope)\n            if type(a) is not int or type(b) is not int:\n                raise ValueError(\"type\")\n            return {\"+\": a + b, \"-\": a - b, \"*\": a * b, \"<\": a < b}[op]\n        if tag == \"fn\":\n            return (args[0], args[1], scope, None)\n        if tag == \"rec\":\n            name, param, body, use = args\n            if name == param:\n                raise ValueError(\"duplicate\")\n            fn = (param, body, scope, name)\n            return visit(use, {**scope, name: fn})\n        fn = visit(args[0], scope)\n        value = visit(args[1], scope)\n        if not isinstance(fn, tuple):\n            raise ValueError(\"type\")\n        param, body, saved, name = fn\n        frame = saved.copy()\n        if name is not None:\n            frame[name] = fn\n        frame[param] = value\n        return visit(body, frame)\n\n    try:\n        value = visit(tree, {})\n        return \"function\" if isinstance(value, tuple) else value\n    except ValueError as error:\n        return str(error)\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = interpret(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Tuple records distinguish function values from integers and booleans. Every child shares one fuel cell. Fresh call dictionaries isolate the bindings of simultaneous activations."
+    },
+    {
+      "title": "Run an explicit stack of continuations",
+      "note": "The work stack encodes unfinished calls and operations. The value stack keeps completed child results in evaluation order. Push the right child before the left to visit the left first. This machine can suspend between instructions without copying Python call frames. Only a visit instruction consumes fuel.",
+      "code": "def interpret(tree, fuel):\n    pending = [(\"visit\", tree, {})]\n    values = []\n    while pending:\n        action, *data = pending.pop()\n\n        if action == \"visit\":\n            if fuel == 0:\n                return \"fuel\"\n            fuel -= 1\n            node, env = data\n            tag, *args = node\n            if tag in (\"num\", \"bool\"):\n                values.append(args[0])\n            elif tag == \"name\":\n                name = args[0]\n                if name not in env:\n                    return \"unbound\"\n                values.append(env[name])\n            elif tag == \"let\":\n                name, value, body = args\n                pending.append((\"bind\", name, body, env))\n                pending.append((\"visit\", value, env))\n            elif tag == \"if\":\n                test, yes, no = args\n                pending.append((\"choose\", yes, no, env))\n                pending.append((\"visit\", test, env))\n            elif tag == \"bin\":\n                op, left, right = args\n                pending.append((\"combine\", op))\n                pending.append((\"visit\", right, env))\n                pending.append((\"visit\", left, env))\n            elif tag == \"fn\":\n                param, body = args\n                values.append((param, body, env, None))\n            elif tag == \"rec\":\n                name, param, body, use = args\n                if name == param:\n                    return \"duplicate\"\n                fn = (param, body, env, name)\n                pending.append((\"visit\", use, {**env, name: fn}))\n            elif tag == \"call\":\n                fn, arg = args\n                pending.append((\"apply\",))\n                pending.append((\"visit\", arg, env))\n                pending.append((\"visit\", fn, env))\n\n        elif action == \"bind\":\n            name, body, env = data\n            pending.append((\"visit\", body, {**env, name: values.pop()}))\n\n        elif action == \"choose\":\n            yes, no, env = data\n            test = values.pop()\n            if type(test) is not bool:\n                return \"type\"\n            pending.append((\"visit\", yes if test else no, env))\n\n        elif action == \"combine\":\n            right = values.pop()\n            left = values.pop()\n            if type(left) is not int or type(right) is not int:\n                return \"type\"\n            op = data[0]\n            if op == \"+\":\n                values.append(left + right)\n            elif op == \"-\":\n                values.append(left - right)\n            elif op == \"*\":\n                values.append(left * right)\n            else:\n                values.append(left < right)\n\n        elif action == \"apply\":\n            argument = values.pop()\n            fn = values.pop()\n            if not isinstance(fn, tuple):\n                return \"type\"\n            param, body, captured, self_name = fn\n            frame = captured.copy()\n            if self_name is not None:\n                frame[self_name] = fn\n            frame[param] = argument\n            pending.append((\"visit\", body, frame))\n\n    result = values.pop()\n    return \"function\" if isinstance(result, tuple) else result\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = interpret(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `interpret` in `rules.py`. Install the final interpreter and run `python3 sprig.py --through 30 --tree < factorial.spr`. Compare your answer with the component evaluator. Then write a function returning another function and test two different captured values.",
+  "cases": [
+    [
+      "[[\"fn\",\"q\",[\"bin\",\"+\",[\"name\",\"m\"],[\"name\",\"q\"]]],1]",
+      "\"function\""
+    ],
+    [
+      "[[\"let\",\"a\",[\"num\",12],[\"let\",\"y\",[\"fn\",\"z\",[\"bin\",\"+\",[\"name\",\"a\"],[\"name\",\"z\"]]],[\"let\",\"a\",[\"num\",27],[\"call\",[\"name\",\"y\"],[\"num\",6]]]]],2]",
+      "\"fuel\""
+    ],
+    [
+      "[[\"call\",[\"num\",5],[\"name\",\"y\"]],4]",
+      "\"unbound\""
+    ],
+    [
+      "[[\"call\",[\"num\",24],[\"num\",13]],3]",
+      "\"type\""
+    ],
+    [
+      "[[\"rec\",\"m\",\"q\",[\"if\",[\"bin\",\"<\",[\"name\",\"q\"],[\"num\",1]],[\"num\",23],[\"call\",[\"name\",\"m\"],[\"bin\",\"-\",[\"name\",\"q\"],[\"num\",1]]]],[\"call\",[\"name\",\"m\"],[\"num\",2]]],100]",
+      "23"
+    ],
+    [
+      "[[\"rec\",\"m\",\"b\",[\"call\",[\"name\",\"m\"],[\"bin\",\"-\",[\"name\",\"b\"],[\"num\",1]]],[\"call\",[\"name\",\"m\"],[\"num\",2]]],5]",
+      "\"fuel\""
+    ],
+    [
+      "[[\"rec\",\"p\",\"p\",[\"num\",2],[\"num\",21]],21]",
+      "\"duplicate\""
+    ],
+    [
+      "[[\"call\",[\"call\",[\"fn\",\"p\",[\"fn\",\"m\",[\"bin\",\"+\",[\"name\",\"p\"],[\"name\",\"m\"]]]],[\"num\",5]],[\"num\",7]],12]",
+      "12"
+    ],
+    [
+      "[[\"if\",[\"bin\",\"<\",[\"num\",9],[\"num\",5]],[\"num\",9],[\"num\",5]],5]",
+      "5"
+    ],
+    [
+      "[[\"num\",19],0]",
+      "\"fuel\""
+    ],
+    [
+      "[[\"let\",\"z\",[\"num\",28],[\"let\",\"q\",[\"fn\",\"y\",[\"bin\",\"+\",[\"name\",\"z\"],[\"name\",\"y\"]]],[\"let\",\"z\",[\"num\",30],[\"call\",[\"name\",\"q\"],[\"num\",25]]]]],20]",
+      "53"
+    ],
+    [
+      "[[\"let\",\"x\",[\"num\",1],[\"call\",[\"fn\",\"x\",[\"name\",\"x\"]],[\"num\",0]]],6]",
+      "0"
+    ],
+    [
+      "[[\"if\",[\"bool\",false],[\"name\",\"x\"],[\"num\",1]],3]",
+      "1"
+    ],
+    [
+      "[[\"bin\",\"*\",[\"bool\",false],[\"name\",\"x\"]],3]",
+      "\"unbound\""
+    ],
+    [
+      "[[\"rec\",\"r\",\"x\",[\"if\",[\"bin\",\"<\",[\"name\",\"x\"],[\"num\",1]],[\"num\",1],[\"bin\",\"*\",[\"name\",\"x\"],[\"call\",[\"name\",\"r\"],[\"bin\",\"-\",[\"name\",\"x\"],[\"num\",1]]]]],[\"call\",[\"name\",\"r\"],[\"num\",6]]],200]",
+      "720"
+    ]
+  ]
+}

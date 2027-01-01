@@ -1,0 +1,26 @@
+<figure class="concept-figure" data-lesson="40">
+  <h3>The model choice freezes before refitting</h3>
+  <svg viewBox="0 0 440 205" role="img" aria-label="First fit on training and choose on validation. Then refit on both blocks with test sealed. Evaluate the frozen rule once on test.">
+    <text x="53" y="45" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Choose</text>
+    <rect x="109" y="18" width="101" height="42" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="159" y="45" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Train</text>
+    <rect x="216" y="18" width="101" height="42" rx="5" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="266" y="45" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Validate</text>
+    <rect x="326" y="18" width="108" height="42" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="380" y="45" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Sealed</text>
+    <text x="53" y="109" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Refit</text>
+    <rect x="109" y="82" width="208" height="42" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="213" y="109" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Use both blocks</text>
+    <rect x="326" y="82" width="108" height="42" rx="5" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="380" y="109" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Sealed</text>
+    <text x="53" y="173" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Evaluate</text>
+    <rect x="109" y="146" width="208" height="42" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="213" y="173" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Frozen model</text>
+    <rect x="326" y="146" width="108" height="42" rx="5" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="380" y="173" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Test once</text>
+  </svg>
+  <figcaption>Validation dates can help estimate final parameters after they have done their job of selecting the model family. Test dates never enter those estimates.</figcaption>
+  <details><summary>Why can a refitted mean differ from the mean used during model choice?</summary>
+    <p>The refitted model includes the validation observations. Their values change the average unless their mean already matches training.</p>
+  </details>
+</figure>

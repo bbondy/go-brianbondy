@@ -1,0 +1,36 @@
+<figure class="concept-figure" data-lesson="7">
+  <h3>The line passes through the averages</h3>
+  <svg viewBox="0 0 440 257" role="img" aria-label="The fitted line y equals x plus one crosses the mean point (2, 3). Observations at (1,3), (2,1) and (3,5) miss it vertically by 1, 2 and 1.">
+    <path d="M62 20 L62 198" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <path d="M62 198 L405 198" stroke="var(--fig-line)" stroke-width="2" fill="none"/>
+    <text x="41" y="203" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">0</text>
+    <text x="41" y="153" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">2</text>
+    <path d="M63 148 L390 148" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+    <text x="41" y="103" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">4</text>
+    <path d="M63 98 L390 98" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+    <text x="41" y="53" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">6</text>
+    <path d="M63 48 L390 48" stroke="var(--fig-line)" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+    <text x="62" y="221" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">0</text>
+    <text x="124" y="221" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">1</text>
+    <text x="186" y="221" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">2</text>
+    <text x="248" y="221" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">3</text>
+    <text x="310" y="221" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">4</text>
+    <text x="372" y="221" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">5</text>
+    <path d="M62 173 L372 48" stroke="var(--fig-a)" stroke-width="3" fill="none"/>
+    <path d="M124 148 L124 123" stroke="var(--fig-b)" stroke-width="4" fill="none" stroke-dasharray="5 3"/>
+    <circle cx="124" cy="123" r="5" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-width="2"/>
+    <path d="M186 123 L186 173" stroke="var(--fig-b)" stroke-width="4" fill="none" stroke-dasharray="5 3"/>
+    <circle cx="186" cy="173" r="5" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-width="2"/>
+    <path d="M248 98 L248 73" stroke="var(--fig-b)" stroke-width="4" fill="none" stroke-dasharray="5 3"/>
+    <circle cx="248" cy="73" r="5" fill="var(--fig-b)" stroke="var(--fig-b)" stroke-width="2"/>
+    <circle cx="186" cy="123" r="6" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="78" y="21" font-size="17" font-weight="550" text-anchor="start" fill="currentColor">Target</text>
+    <text x="278" y="131" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-c)">Mean point (2, 3)</text>
+    <text x="279" y="170" font-size="17" font-weight="550" text-anchor="middle" fill="var(--fig-a)">Line  y = x + 1</text>
+    <text x="221" y="246" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Input x</text>
+  </svg>
+  <figcaption>Vertical segments measure the gaps from predictions to observations. One point sits two below the line. The others sit one above. Their signed offsets cancel.</figcaption>
+  <details><summary>What does this line’s sum of squared errors equal?</summary>
+    <p>The sum is 1² + 2² + 1² = 6. The middle point contributes four of those six units.</p>
+  </details>
+</figure>

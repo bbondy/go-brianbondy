@@ -1,0 +1,112 @@
+{
+  "unit": 5,
+  "title": "Notify one waiting peer",
+  "goal": "Wake the longest waiting guest that could benefit from a completed transfer.",
+  "sections": [
+    {
+      "title": "Two reasons to wait",
+      "body": "A reader sleeps until a byte might be available. A writer needs space. Keep these reasons in separate queues so a newly added byte wakes a reader, while the release of a slot wakes a writer. The queues contain PIDs. The pipe itself contains data."
+    },
+    {
+      "title": "Order by arrival",
+      "body": "The first waiter gets the next chance even if another has a smaller PID. Notify at most one guest because a single transfer produces only one new byte or one new space. This signal offers a chance to retry. Another running guest could still get there first.",
+      "code": "pending = [8, 3, 1]\nfirst, *others = pending\nprint(first, others)",
+      "caption": "The starred target collects the remaining entries without sorting. An empty list needs a separate check."
+    },
+    {
+      "title": "Queued bytes and queued guests",
+      "body": "Suppose the pipe is empty with readers P2 and P1 waiting in that order. P0 sends a byte. The byte remains in the pipe while P2 goes to ready. A second send can wake P1 before either reader runs. Now both readers are eligible. Their eventual receive order depends on who reaches the pipe first.\n\nKeep two facts separate in your trace. The waiter queue controls who gets a chance. The byte queue controls which value the next successful receive takes.",
+      "table": [
+        [
+          "After",
+          "Pipe",
+          "Waiting readers",
+          "Woken"
+        ],
+        [
+          "Start",
+          "[]",
+          "[2,1]",
+          "—"
+        ],
+        [
+          "Send 60",
+          "[60]",
+          "[1]",
+          "P2"
+        ],
+        [
+          "Send 22",
+          "[60,22]",
+          "[]",
+          "P1"
+        ]
+      ]
+    }
+  ],
+  "task": "Implement `notify`. Given one successful operation, remove the first reader for SEND or first writer for RECV. Leave the opposite queue alone. If the chosen queue is empty, return −1 and preserve both.",
+  "input": "One JSON array `[readers,writers,op]`. PIDs are 0 through 3. Queues have distinct entries and are disjoint. Lists start with the oldest waiter. Op is SEND or RECV. Test the helper on arbitrary queue pairs, even when both contain entries.",
+  "output": "Print compact JSON. Return `[wokenPID,readers,writers]`.",
+  "sample": {
+    "input": "[[3,0],[1],\"SEND\"]",
+    "output": "[3,[0],[1]]",
+    "explanation": "One new byte may help a reader. PID 3 queued earlier than PID 0 and wakes first."
+  },
+  "starter": "def notify(readers, writers, op):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(notify(*args), separators=(\",\", \":\")))",
+  "hint": "Ask what the completed operation made available.",
+  "why": "Only readers use a new byte and only writers use a new vacancy. Taking a single head preserves the waiting order for everyone else.",
+  "solutions": [
+    {
+      "title": "Notify one waiting peer",
+      "note": "The reusable part begins at `def notify`. Keep the JSON adapter outside the kit module.",
+      "code": "def notify(readers, writers, op):\n    queue = readers if op == \"SEND\" else writers\n    woken = queue.pop(0) if queue else -1\n    return [woken, readers, writers]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(notify(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Give the queues more than one waiter. Simulate two successful receives. Verify writer order and ensure the readers were untouched.",
+  "cases": [
+    [
+      "[[],[],\"RECV\"]",
+      "[-1,[],[]]"
+    ],
+    [
+      "[[1],[],\"RECV\"]",
+      "[-1,[1],[]]"
+    ],
+    [
+      "[[],[0],\"SEND\"]",
+      "[-1,[],[0]]"
+    ],
+    [
+      "[[2],[3,0],\"RECV\"]",
+      "[3,[2],[0]]"
+    ],
+    [
+      "[[0],[],\"SEND\"]",
+      "[0,[],[]]"
+    ],
+    [
+      "[[0],[1],\"RECV\"]",
+      "[1,[0],[]]"
+    ],
+    [
+      "[[],[],\"SEND\"]",
+      "[-1,[],[]]"
+    ],
+    [
+      "[[],[2,1],\"SEND\"]",
+      "[-1,[],[2,1]]"
+    ],
+    [
+      "[[2,3],[1],\"SEND\"]",
+      "[2,[3],[1]]"
+    ],
+    [
+      "[[2],[1],\"RECV\"]",
+      "[1,[2],[]]"
+    ],
+    [
+      "[[],[1],\"SEND\"]",
+      "[-1,[],[1]]"
+    ]
+  ]
+}

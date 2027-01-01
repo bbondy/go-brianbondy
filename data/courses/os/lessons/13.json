@@ -1,0 +1,101 @@
+{
+  "unit": 3,
+  "title": "Reserve the lowest free frame",
+  "goal": "Allocate one physical frame without stealing a live mapping.",
+  "sections": [
+    {
+      "title": "Why allocation is global",
+      "body": "Translation uses a single table. Allocation has to consider every process because all compete for the same frames. Harbor permits no shared frames. If a page already owns one, repeated requests return it even on a full machine. A first request can succeed only if a frame is free."
+    },
+    {
+      "title": "Choose a repeatable policy",
+      "body": "Scanning the physical numbers from low to high gives predictable results when several frames are free. Collect used frames in a set so that each membership check is cheap. With at most six frames a full scan is easy to inspect. A much larger machine might maintain a separate list of free frames.",
+      "code": "reservations = [[3, 2], [7]]\ntaken = {seat for group in reservations for seat in group}\nprint(2 in taken, 1 in taken)",
+      "caption": "The nested comprehension visits every seat in each group. Duplicate claims would collapse in the set."
+    },
+    {
+      "title": "Fit a free list into a few bits",
+      "body": "A bitmap uses one bit per resource. A one can mean available and a zero already taken. Start with a one at each legal position and clear a bit for each claim. Number the least significant bit zero, just as in lesson 2.\n\nThe lowest one bit in a positive integer can be isolated with `mask & -mask`. Negation complements the bits and adds one. The trailing zeros stay zero, the first one survives and all higher positions are complemented. Only that first one can match. Check for an empty mask first.",
+      "code": "seats = 0b101100\nfirst = seats & -seats\nprint(format(first, \"06b\"))\nprint(first.bit_length() - 1)",
+      "caption": "The isolated bit is 000100. Its bit length is three, so its zero-based position is two."
+    }
+  ],
+  "task": "Implement `reserve`. Return the current mapping if present. Otherwise choose the lowest unclaimed frame from 0 through frames−1, install it in `tables[pid][page]` and return its number. Return −1 without changing anything if full. Later lessons rely on the in-place edit.",
+  "input": "One JSON array `[frames,tables,pid,page]`. Use 1–4 tables, each with four entries. There are 1–6 frames numbered from zero. Each entry is −1 or a valid frame number. Each mapped frame appears at most once across all tables. PID indexes an existing table. Page is 0–3.",
+  "output": "Print compact JSON. Print just the selected frame number or −1. The kit can also inspect the edited table.",
+  "sample": {
+    "input": "[4,[[2,-1,-1,-1],[0,-1,-1,3]],0,1]",
+    "output": "1",
+    "explanation": "Two other claims and the current page 0 consume frames 0, 2 and 3. Frame 1 remains for PID 0 page 1."
+  },
+  "starter": "def reserve(frames, tables, pid, page):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(reserve(*args), separators=(\",\", \":\")))",
+  "hint": "Check for an existing mapping before building your list of candidates.",
+  "why": "A candidate absent from every table has no owner. The first such candidate is minimal. If the scan ends, each real frame is already owned.",
+  "solutions": [
+    {
+      "title": "Collect claims in a set",
+      "note": "The reusable part begins at `def reserve`. Keep the JSON adapter outside the kit module.",
+      "code": "def reserve(frames, tables, pid, page):\n    if tables[pid][page] >= 0:\n        return tables[pid][page]\n    used = {f for table in tables for f in table}\n    for frame in range(frames):\n        if frame not in used:\n            tables[pid][page] = frame\n            return frame\n    return -1\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(reserve(*args), separators=(\",\", \":\")))"
+    },
+    {
+      "title": "Find the lowest one in a bitmap",
+      "note": "A one represents a free frame. Clear used positions with AND and an inverted single-bit mask. The zero test handles exhaustion before isolating the lowest remaining bit. The bitmap is compact for this small dense set of frame numbers.",
+      "code": "def reserve(frames, tables, pid, page):\n    if tables[pid][page] != -1:\n        return tables[pid][page]\n\n    free = (1 << frames) - 1\n    for row in tables:\n        for f in row:\n            if f >= 0:\n                free &= ~(1 << f)\n    if free == 0:\n        return -1\n\n    lowest = free & -free\n    chosen = lowest.bit_length() - 1\n    tables[pid][page] = chosen\n    return chosen\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(reserve(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Call the function twice on the same state, then ask for a different page. Verify the first two returns agree and the next page cannot claim that frame.",
+  "cases": [
+    [
+      "[1,[[-1,-1,-1,-1]],0,3]",
+      "0"
+    ],
+    [
+      "[1,[[0,-1,-1,-1]],0,0]",
+      "0"
+    ],
+    [
+      "[1,[[0,-1,-1,-1]],0,3]",
+      "-1"
+    ],
+    [
+      "[2,[[-1,-1,-1,-1],[0,-1,-1,-1]],0,0]",
+      "1"
+    ],
+    [
+      "[5,[[3,0,-1,4]],0,3]",
+      "4"
+    ],
+    [
+      "[4,[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,2,-1,-1]],1,1]",
+      "0"
+    ],
+    [
+      "[1,[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],1,2]",
+      "0"
+    ],
+    [
+      "[6,[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,1,-1,-1]],2,3]",
+      "0"
+    ],
+    [
+      "[6,[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],1,0]",
+      "0"
+    ],
+    [
+      "[4,[[-1,-1,-1,-1],[-1,-1,1,-1]],0,2]",
+      "0"
+    ],
+    [
+      "[6,[[-1,-1,-1,-1],[-1,4,-1,-1],[-1,-1,-1,-1]],2,1]",
+      "0"
+    ],
+    [
+      "[6,[[1,0,-1,2],[3,4,-1,-1]],0,2]",
+      "5"
+    ],
+    [
+      "[6,[[-1,-1,-1,-1],[-1,-1,-1,5]],1,3]",
+      "5"
+    ]
+  ]
+}

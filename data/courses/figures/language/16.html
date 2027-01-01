@@ -1,0 +1,26 @@
+<figure class="concept-figure" data-lesson="16">
+  <h3>Call the result of a call</h3>
+  <svg viewBox="0 0 440 222" role="img" aria-label="The outer application has argument 2 and a left child that applies shift to 7.">
+    <text x="220" y="22" font-size="21" font-weight="600" text-anchor="middle" fill="currentColor">shift(7)(2)</text>
+    <path d="M233 63 L143 126" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M233 63 L348 126" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M143 126 L66 192" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M143 126 L212 192" stroke="var(--fig-line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="177" y="46" width="112" height="34" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="233" y="68.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">outer call</text>
+    <rect x="87" y="109" width="112" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="143" y="131.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">first call</text>
+    <circle cx="348" cy="126" r="18" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="348" y="131.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">2</text>
+    <rect x="24.5" y="175" width="83" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-line)" stroke-width="2"/>
+    <text x="66" y="197.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">shift</text>
+    <circle cx="212" cy="192" r="18" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="212" y="197.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">7</text>
+    <text x="303" y="179" font-size="16" font-weight="550" text-anchor="start" fill="var(--fig-line)">argument</text>
+    <text x="303" y="199" font-size="16" font-weight="550" text-anchor="start" fill="var(--fig-line)">of outer call</text>
+  </svg>
+  <figcaption>The first call must produce a callable value. Only then can the second call apply that value to 2.</figcaption>
+  <details><summary>If shift is fn x =&gt; x + 1, what goes wrong?</summary>
+    <p>The first call returns 8. The second call tries to use that integer as a function and reports a type error.</p>
+  </details>
+</figure>

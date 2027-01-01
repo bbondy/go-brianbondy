@@ -1,0 +1,105 @@
+{
+  "title": "Audit features at the forecast deadline",
+  "goal": "Reject fields that arrive after a forecast is issued.",
+  "unit": 8,
+  "sections": [
+    {
+      "title": "Rebuild what the dispatcher knew",
+      "body": "Imagine moving the depot’s decision to 18:00 on the evening before each forecast day. A forecast of rain issued at 16:00 is available. Tomorrow’s measured rain may be strongly predictive and still completely unusable for that decision. A forecast table built today can accidentally contain both. This is target leakage when information unavailable at prediction time gives the answer away.\n\nWrite the time associated with the event and the time the record could actually be read. Today’s bike count might describe a period ending at 17:30 while the completed report arrives at 18:05. The second time determines eligibility."
+    },
+    {
+      "title": "Reconstruct an as-of snapshot",
+      "body": "A reliable historical replay needs the version available at each deadline. Later corrections to a count can leak through a join that selects only the latest version. Preserve publication timestamps and use the most recent eligible version. Checking arrival times is necessary but you still need to inspect how each column was computed.\n\nThe Dockside exercise uses minute offsets from a common reference. Negative offsets mean arrivals before the reference. The real deciding value is the comparison against that day’s deadline.",
+      "code": "arrivals = [(\"forecast\", -90), (\"audit\", 25), (\"count\", 0)]\nfor name, minute in arrivals:\n    print(name, minute > 0)",
+      "caption": "At deadline zero only the audit is late. The closing count at exactly zero is available under an inclusive cutoff. A system with ingestion delays should record them too."
+    },
+    {
+      "title": "Debug a historical replay",
+      "body": "At 07:00 a ferry operator predicts morning passenger volume. A forecast issued at 06:40 is corrected at 07:20. The historical database shows both versions tagged with the same travel date. Joining by date alone may return the correction or duplicate the forecast row. Neither recreates the screen the operator saw.\n\nFilter versions by their publication times first. Among eligible versions with the same meaning, retain the newest one. For a source that reports timestamps in another time zone, convert both clocks to the same reference before comparing them. Record a deterministic tie rule if two revisions share a publication time.",
+      "table": [
+        [
+          "Field",
+          "Published",
+          "Value",
+          "At 07:00"
+        ],
+        [
+          "Wind forecast",
+          "06:40",
+          "12",
+          "Use"
+        ],
+        [
+          "Wind correction",
+          "07:20",
+          "26",
+          "Too late"
+        ],
+        [
+          "Morning passenger count",
+          "10:30",
+          "94",
+          "Label only"
+        ]
+      ],
+      "caption": "If the replay is issued at 07:30 instead, the correction becomes eligible. Changing the decision time changes the prediction problem. It can also reduce the operator’s time to respond."
+    }
+  ],
+  "task": "Return the original positions of features whose availability minute is at or before the deadline. Preserve input order, even when timestamps are unsorted or repeated.",
+  "input": "One JSON array `[minutes, deadline]`. 1–30 integer availability minutes in −60…60. The integer deadline is in −20…20. They use the same reference clock.",
+  "output": "Print eligible zero-based indices as a list. Use `[]` when none qualify. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[2,-12,0,6,-8],0]",
+    "output": "[1,2,4]",
+    "explanation": "Positions 1, 2 and 4 have arrived. Position 2 qualifies exactly at the deadline."
+  },
+  "hint": "Enumerate the original list before filtering.",
+  "why": "A timestamp decides availability. A position identifies the field. Sorting by arrival first could change the required column order.",
+  "starter": "def available(minutes, deadline):\n    # Reject fields that arrive after a forecast is issued.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = available(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Filter original indices",
+      "note": "A forward pass preserves duplicate timestamps as separate fields.",
+      "code": "def available(minutes, deadline):\n    return [i for i, minute in enumerate(minutes) if minute <= deadline]\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = available(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `available` in `rules.py`. Create a feature ledger for yesterday’s counts, forecast rain and observed rain. Give each a publication time. Test what happens when the closing count is delayed.",
+  "cases": [
+    [
+      "[[2,3],-1]",
+      "[]"
+    ],
+    [
+      "[[0,0,0],0]",
+      "[0,1,2]"
+    ],
+    [
+      "[[-60,60],-20]",
+      "[0]"
+    ],
+    [
+      "[[35,20,22,11,35,16,-42,-56,-55,-42,16,44],-14]",
+      "[6,7,8,9]"
+    ],
+    [
+      "[[5,4,26],-9]",
+      "[]"
+    ],
+    [
+      "[[-41,4,8,36,26,53,-36,42,0,-54],-4]",
+      "[0,6,9]"
+    ],
+    [
+      "[[56,56,56,-56,-5,10,14,-5,47],-1]",
+      "[3,4,7]"
+    ],
+    [
+      "[[10],5]",
+      "[]"
+    ],
+    [
+      "[[-30,-48,-20,53,21,13,-14,36,-15],-12]",
+      "[0,1,2,6,8]"
+    ]
+  ]
+}

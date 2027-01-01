@@ -1,0 +1,442 @@
+[
+  {
+    "title": "Should Row switch?",
+    "contract": "Read [stay,switch]. Print 1 only if switching strictly improves the score.",
+    "hint": "Include a tie and a one-point gain.",
+    "explanation": "At [1,1] allowing a tie and checking only for a positive alternative both say to switch. A gain of one exposes the two-point rule.",
+    "faults": [
+      "Allows ties",
+      "Requires a gain of at least two",
+      "Tests whether switch is positive"
+    ],
+    "tests": [
+      [
+        "[0,0]",
+        "0",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "[1,1]",
+        "0",
+        "1",
+        "0",
+        "1"
+      ],
+      [
+        "[3,1]",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "[3,0]",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "[0,3]",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "[-2,-1]",
+        "1",
+        "1",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "title": "What does the lottery pay?",
+    "contract": "Read [x,y] and print the sum paid by two x tickets and one y ticket.",
+    "hint": "Try equal prizes and an unequal pair with the second prize zero.",
+    "explanation": "Dropping y is invisible when y is zero. Swapping the weights is invisible when the two prizes tie.",
+    "faults": [
+      "Swaps the weights",
+      "Drops y",
+      "Counts both prizes once"
+    ],
+    "tests": [
+      [
+        "[0,0]",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "[1,1]",
+        "3",
+        "3",
+        "2",
+        "2"
+      ],
+      [
+        "[2,0]",
+        "4",
+        "2",
+        "4",
+        "2"
+      ],
+      [
+        "[0,4]",
+        "4",
+        "8",
+        "0",
+        "4"
+      ],
+      [
+        "[3,3]",
+        "9",
+        "9",
+        "6",
+        "6"
+      ],
+      [
+        "[-2,0]",
+        "-4",
+        "-2",
+        "-4",
+        "-2"
+      ]
+    ]
+  },
+  {
+    "title": "Private signals",
+    "contract": "Read [a,b,c,d] ticket counts in row order. Print the number of top recommendations.",
+    "hint": "Keep a zero in one of the first two positions.",
+    "explanation": "When a is zero, dropping a cannot be detected. The mirror case exposes it. A mismatched b and c reveals a column sum.",
+    "faults": [
+      "Drops a",
+      "Drops b",
+      "Sums the first column"
+    ],
+    "tests": [
+      [
+        "[0,0,0,2]",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "[1,0,2,3]",
+        "1",
+        "0",
+        "1",
+        "3"
+      ],
+      [
+        "[0,1,0,0]",
+        "1",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "[2,2,2,0]",
+        "4",
+        "2",
+        "2",
+        "4"
+      ],
+      [
+        "[0,0,2,1]",
+        "0",
+        "0",
+        "0",
+        "2"
+      ],
+      [
+        "[1,1,1,1]",
+        "2",
+        "1",
+        "1",
+        "2"
+      ]
+    ]
+  },
+  {
+    "title": "Immediate versus delayed",
+    "contract": "Read [now,later] and print twice the present value at a discount of one half.",
+    "hint": "Try changing a single date at a time.",
+    "explanation": "A zero today exposes a missing future payment. A zero tomorrow exposes an incorrect weight on today. A reversed stream changes both tests.",
+    "faults": [
+      "Ignores today",
+      "Ignores tomorrow",
+      "Reverses the dates"
+    ],
+    "tests": [
+      [
+        "[0,0]",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "[0,5]",
+        "5",
+        "5",
+        "0",
+        "10"
+      ],
+      [
+        "[1,0]",
+        "2",
+        "0",
+        "2",
+        "1"
+      ],
+      [
+        "[2,2]",
+        "6",
+        "2",
+        "4",
+        "6"
+      ],
+      [
+        "[4,4]",
+        "12",
+        "4",
+        "8",
+        "12"
+      ],
+      [
+        "[0,-3]",
+        "-3",
+        "-3",
+        "0",
+        "-6"
+      ]
+    ]
+  },
+  {
+    "title": "Competing bids",
+    "contract": "Read three bids and print the second-highest value, retaining ties.",
+    "hint": "Test both kinds of tie.",
+    "explanation": "If the two highest tie the maximum looks right. If the two lowest tie the minimum looks right. Changing where the middle bid appears also tests any dependence on input order.",
+    "faults": [
+      "Always bills the maximum",
+      "Always bills the minimum",
+      "Uses the second input"
+    ],
+    "tests": [
+      [
+        "[1,1,1]",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "[4,4,0]",
+        "4",
+        "4",
+        "0",
+        "4"
+      ],
+      [
+        "[4,0,0]",
+        "0",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "[1,2,3]",
+        "2",
+        "3",
+        "1",
+        "2"
+      ],
+      [
+        "[4,0,4]",
+        "4",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "[2,7,2]",
+        "2",
+        "7",
+        "2",
+        "7"
+      ]
+    ]
+  },
+  {
+    "title": "A proposed split",
+    "contract": "Read [worth,a,b]. Print the excess of team AB over the sum of its two payments.",
+    "hint": "Let only one player receive money.",
+    "explanation": "Pay A alone to expose ignoring A. Pay B alone to expose ignoring B. A nonzero excess checks the sign convention.",
+    "faults": [
+      "Ignores A",
+      "Ignores B",
+      "Negates the excess"
+    ],
+    "tests": [
+      [
+        "[0,0,0]",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "[5,4,0]",
+        "1",
+        "5",
+        "1",
+        "-1"
+      ],
+      [
+        "[3,0,1]",
+        "2",
+        "2",
+        "3",
+        "-2"
+      ],
+      [
+        "[6,3,3]",
+        "0",
+        "3",
+        "3",
+        "0"
+      ],
+      [
+        "[4,0,4]",
+        "0",
+        "0",
+        "4",
+        "0"
+      ],
+      [
+        "[8,8,0]",
+        "0",
+        "8",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "title": "A road at load x",
+    "contract": "Read [x,b]. Travel time per user is x+b. Print total time.",
+    "hint": "One traveler hides the difference between total and individual time.",
+    "explanation": "With x=1 a positive intercept exposes two mistakes while the per-user answer looks right. With x=2 and b=0 a missing intercept cannot hurt, but the per-user answer fails.",
+    "faults": [
+      "Returns one latency",
+      "Drops the intercept",
+      "Uses load x+1 for the latency"
+    ],
+    "tests": [
+      [
+        "[0,0]",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "[1,2]",
+        "3",
+        "3",
+        "1",
+        "4"
+      ],
+      [
+        "[1,0]",
+        "1",
+        "1",
+        "1",
+        "2"
+      ],
+      [
+        "[2,0]",
+        "4",
+        "2",
+        "4",
+        "6"
+      ],
+      [
+        "[3,0]",
+        "9",
+        "3",
+        "9",
+        "12"
+      ],
+      [
+        "[0,4]",
+        "0",
+        "4",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "title": "Two consents",
+    "contract": "Read [a,b]. Each number is a rank improvement from switching partners. Print 1 only if both are positive.",
+    "hint": "Pick a pair that improves exactly one person’s rank and another pair that leaves a tie.",
+    "explanation": "For [1,0] the first person accepts while the second ties. For [0,1] the roles reverse. A pair cannot block on one person’s preference alone.",
+    "faults": [
+      "Accepts a tie on the first side",
+      "Accepts a tie on the second side",
+      "Checks only the first side"
+    ],
+    "tests": [
+      [
+        "[1,1]",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "[0,1]",
+        "0",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "[1,0]",
+        "0",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "[1,-2]",
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      [
+        "[0,0]",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "[-1,-1]",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  }
+]

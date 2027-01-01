@@ -1,0 +1,88 @@
+{
+  "unit": 6,
+  "title": "Is the allocation in the core?",
+  "goal": "Test feasibility and every coalition constraint.",
+  "sections": [
+    {
+      "title": "What makes a division stable?",
+      "body": "An efficient allocation distributes exactly the worth of the grand coalition. It belongs to the core when every coalition receives at least what it could create alone. A single violating group certifies failure. Testing only individual members misses pairs with strong complementarities."
+    },
+    {
+      "title": "The majority puzzle",
+      "body": "Any two of three voters can win a prize of 1. A single voter gets nothing. A core allocation must pay AB, AC and BC at least 1 each. Add those inequalities and each voter’s share appears twice. That requires twice the total to be at least 3. But twice the available prize is 2. The core is empty even with fractional payments."
+    },
+    {
+      "title": "Prove that sometimes no split works",
+      "body": "Three friends can earn 10 together. Any pair can earn 8. In a stable split the three pair sums must each reach 8, so their sum must reach 24. But adding those sums counts every friend twice. The total available is only 2 × 10 = 20. No allocation can meet all the demands. Testing one proposed split and proving the core is empty are different tasks."
+    }
+  ],
+  "task": "Check whether the given allocation belongs to the core.",
+  "input": "One JSON array. The seven integers in `v` give the worth of coalitions A, B, AB, C, AC, BC and ABC, in that order. The empty set is worth 0. Read `[v,pay]`. Pay is an integer triple in A,B,C order. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print 1 for membership or 0 otherwise. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[1,1,4,1,4,4,6],[2,2,2]]",
+    "output": "1",
+    "explanation": "All pairs receive exactly 4. Individuals receive 2 each and the whole budget of 6 is used."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Test feasibility and every coalition constraint.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Check budget balance separately.",
+  "why": "There are six nonempty proper subsets of three players. The grand coalition is covered by budget balance and the empty coalition ties at zero.",
+  "build": "Give an example where every singleton is paid enough but a pair can split off.",
+  "solutions": [
+    {
+      "title": "What makes a division stable?",
+      "note": "Check the grand total first. Then masks 1 through 6 cover every nonempty proper group of three players. Any shortfall is evidence against the allocation.",
+      "code": "import json\n\n\ndef solve(data):\n    v, pay = data\n    if sum(pay) != v[-1]:\n        return 0\n    for m in range(1, 7):\n        if sum(x for i, x in enumerate(pay) if m & (1 << i)) < v[m - 1]:\n            return 0\n    return 1\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[0,0,1,0,1,1,1],[1,0,0]]",
+      "0"
+    ],
+    [
+      "[[1,1,2,1,2,2,3],[1,1,1]]",
+      "1"
+    ],
+    [
+      "[[0,0,0,0,0,0,0],[0,0,0]]",
+      "1"
+    ],
+    [
+      "[[0,0,3,0,0,0,3],[1,0,2]]",
+      "0"
+    ],
+    [
+      "[[0,0,0,0,0,0,0],[1,1,1]]",
+      "0"
+    ],
+    [
+      "[[6,7,-5,2,9,6,3],[9,5,0]]",
+      "0"
+    ],
+    [
+      "[[-2,-4,2,-3,9,8,9],[6,0,-3]]",
+      "0"
+    ],
+    [
+      "[[-5,-4,-4,5,-1,3,2],[0,-5,-1]]",
+      "0"
+    ],
+    [
+      "[[1,-2,5,9,-4,-6,9],[2,1,0]]",
+      "0"
+    ],
+    [
+      "[[1,3,-3,6,9,-2,-4],[-4,-6,6]]",
+      "0"
+    ],
+    [
+      "[[2,5,-6,8,1,-5,-1],[-3,5,9]]",
+      "0"
+    ],
+    [
+      "[[-4,9,2,-5,-6,-2,9],[5,4,-6]]",
+      "0"
+    ]
+  ]
+}

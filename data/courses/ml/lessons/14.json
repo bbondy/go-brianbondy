@@ -1,0 +1,109 @@
+{
+  "title": "Balance precision with recall",
+  "goal": "Compute F1 without losing information to early rounding.",
+  "unit": 3,
+  "sections": [
+    {
+      "title": "Choose the right denominator",
+      "body": "A dispatcher asks how often the truck was actually needed when it was sent. That is precision, `TP / (TP + FP)`. A station manager asks how many real emergencies received a truck. That is recall, `TP / (TP + FN)`. The numerator is the same, while each audience measures a different pool.\n\nA strict threshold often buys fewer false alarms at the price of missed events. Recall cannot increase as the threshold rises on fixed scores. Precision can move either way, depending on which predictions are removed."
+    },
+    {
+      "title": "Combine rates using the harmonic mean",
+      "body": "For two positive rates P and R the harmonic mean is `2 / (1/P + 1/R)`. A small rate produces a large reciprocal and pulls the combined score down. Substituting precision and recall and clearing denominators gives `2 TP / (2 TP + FP + FN)`. This F1 score ignores true negatives.\n\nWhen there are no actual or predicted positives the formula is undefined. Define the reporting convention before comparing systems. Here we return zero.",
+      "code": "precision = 1.0\nrecall = 0.25\nprint((precision + recall) / 2)\nprint(2 / (1 / precision + 1 / recall))",
+      "caption": "Arithmetic averaging gives 0.625. F1 is only 0.4 because many events are missed. Neither number tells you the dollar cost of an extra truck."
+    },
+    {
+      "title": "Decide whether a day or a depot gets a vote",
+      "body": "A network reports two station-level scorecards. The central station handles most events. One satellite station missed its only event. Combining counts first gives an F1 dominated by the central station. Computing F1 separately and averaging gives each station equal influence. These are often called micro and macro averaging, respectively.\n\nThe two reports answer different questions. A citywide operations team may want an event-weighted view of aggregate performance. A service guarantee in every district calls for per-station counts and the weakest slices too. A macro score can still hide a station with very little evidence.",
+      "table": [
+        [
+          "Station",
+          "TP",
+          "FP",
+          "FN",
+          "F1"
+        ],
+        [
+          "Central",
+          "18",
+          "2",
+          "2",
+          "0.90"
+        ],
+        [
+          "Satellite",
+          "0",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "Combined counts",
+          "18",
+          "2",
+          "3",
+          "36/41"
+        ]
+      ],
+      "caption": "The simple mean of station scores is 0.45. Pooled F1 is about 0.878. Document any policy for stations that had no events and no alerts, since their score is undefined until you choose a convention."
+    }
+  ],
+  "task": "Report F1 in thousandths. Return zero if its denominator vanishes.",
+  "input": "One JSON array `[tp, fp, fn]`. tp, fp and fn are integer counts from 0 to 100.",
+  "output": "Print 1000 times F1 rounded to nearest integer, ties higher. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[3,1,2]",
+    "output": "667",
+    "explanation": "The ratio is 6/(6+1+2) = 2/3. Scaling gives 666.666… which rounds to 667."
+  },
+  "hint": "Work directly with counts so precision and recall need no intermediate division.",
+  "why": "The count formula continues to give zero when no true positives exist but errors do. A separate guard handles the all-zero case.",
+  "starter": "def f1(tp, fp, fn):\n    # Compute F1 without losing information to early rounding.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = f1(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "One ratio",
+      "note": "Integer arithmetic retains every bit of precision until the final report.",
+      "code": "def f1(tp, fp, fn):\n    denominator = 2 * tp + fp + fn\n    if denominator == 0:\n        return 0\n    return (4000 * tp + denominator) // (2 * denominator)\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = f1(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `f1` in `rules.py`. Compare two classifiers with the same TP count and swapped FP and FN counts. Explain why F1 alone cannot pick a cheaper dispatch policy.",
+  "cases": [
+    [
+      "[0,0,0]",
+      "0"
+    ],
+    [
+      "[0,7,2]",
+      "0"
+    ],
+    [
+      "[100,0,0]",
+      "1000"
+    ],
+    [
+      "[1,30,0]",
+      "63"
+    ],
+    [
+      "[63,2,5]",
+      "947"
+    ],
+    [
+      "[27,98,53]",
+      "263"
+    ],
+    [
+      "[35,63,43]",
+      "398"
+    ],
+    [
+      "[12,90,18]",
+      "182"
+    ],
+    [
+      "[78,98,70]",
+      "481"
+    ]
+  ]
+}

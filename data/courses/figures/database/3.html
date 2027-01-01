@@ -1,0 +1,46 @@
+<figure class="concept-figure" data-lesson="3">
+  <h3>Pack a packet into eight bytes</h3>
+  <svg viewBox="0 0 440 205" role="img" aria-label="A packet with key 513, stock 12 and label rye is encoded as 01 02 0c 00 03 72 79 65 in order.">
+    <text x="220" y="27.46" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">Key 513 · stock 12 · rye</text>
+    <text x="38" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">0</text>
+    <rect x="15" y="69.5" width="46" height="39" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="38" y="95.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">01</text>
+    <text x="90" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">1</text>
+    <rect x="67" y="69.5" width="46" height="39" rx="6" stroke="var(--fig-a)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="90" y="95.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">02</text>
+    <text x="142" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">2</text>
+    <rect x="119" y="69.5" width="46" height="39" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="142" y="95.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">0c</text>
+    <text x="194" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">3</text>
+    <rect x="171" y="69.5" width="46" height="39" rx="6" stroke="var(--fig-b)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="194" y="95.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">00</text>
+    <text x="246" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">4</text>
+    <rect x="223" y="69.5" width="46" height="39" rx="6" stroke="var(--fig-line)" stroke-width="2" fill="var(--fig-bg)"/>
+    <text x="246" y="95.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">03</text>
+    <text x="298" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">5</text>
+    <rect x="275" y="69.5" width="46" height="39" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="298" y="95.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">72</text>
+    <text x="350" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">6</text>
+    <rect x="327" y="69.5" width="46" height="39" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="350" y="95.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">79</text>
+    <text x="402" y="59.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">7</text>
+    <rect x="379" y="69.5" width="46" height="39" rx="6" stroke="var(--fig-c)" stroke-width="2" fill="var(--fig-tint)"/>
+    <text x="402" y="95.12" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">65</text>
+    <path d="M15 120 v6 h98 v-6" fill="none" stroke="var(--fig-a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="64" y="149.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-a)">Key</text>
+    <text x="64" y="182.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">513</text>
+    <path d="M119 120 v6 h98 v-6" fill="none" stroke="var(--fig-b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="168" y="149.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-b)">Stock</text>
+    <text x="168" y="182.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">12</text>
+    <path d="M223 120 v6 h46 v-6" fill="none" stroke="var(--fig-line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="246" y="149.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-line)">Size</text>
+    <text x="246" y="182.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">3</text>
+    <path d="M275 120 v6 h150 v-6" fill="none" stroke="var(--fig-c)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    <text x="350" y="149.44" text-anchor="middle" font-size="16" font-weight="600" fill="var(--fig-c)">Label</text>
+    <text x="350" y="182.78" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">r   y   e</text>
+  </svg>
+  <figcaption>The numbers above the bytes are offsets. Each two-byte quantity starts with its low byte. The one-byte size counts the three ASCII letters after it.</figcaption>
+  <details><summary>Change rye to oat. Which offsets must change?</summary>
+    <p>Only offsets 5, 6 and 7. The two labels have equal length, so the size stays 03.</p>
+  </details>
+</figure>

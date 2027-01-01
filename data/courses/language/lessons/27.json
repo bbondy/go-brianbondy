@@ -1,0 +1,117 @@
+{
+  "unit": 6,
+  "title": "Apply a function with lexical scope",
+  "goal": "Build a call environment from saved bindings and one fresh argument.",
+  "sections": [
+    {
+      "title": "Separate caller and callee",
+      "body": "For a call `f(arg)`, first evaluate f in the caller. Evaluate arg in that same caller. Then evaluate the function body in the definition environment extended by the parameter. This is call by value. The argument runs once before the body, even when the parameter appears twice or never appears.\n\nSuppose the captured rate is 3 and the caller binds rate to 8. Calling a function whose body adds its parameter to rate with argument `rate` supplies 8 as the argument but leaves the captured 3 intact. The answer is eleven. Reusing the caller’s environment for the body would give sixteen."
+    },
+    {
+      "title": "One frame per application",
+      "body": "A frame is the collection of bindings for a particular activation of a function. Building a fresh frame protects closures used more than once. Two calls with different arguments can coexist, even when the second happens inside the first.",
+      "code": "saved = {\"base\": 4}\nfirst = {**saved, \"n\": 2}\nsecond = {**saved, \"n\": 9}\nprint(first[\"n\"], second[\"n\"], sorted(saved))",
+      "caption": "Each unpacking copies saved entries into a fresh dictionary. Neither parameter has leaked into the original."
+    },
+    {
+      "title": "Compare three argument policies",
+      "body": "Call by value evaluates an argument once before entering the body. Call by name delays it and evaluates it afresh on every use of the parameter. Call by need delays it too, then remembers the first result. For either delayed strategy the pending expression must retain the caller’s environment. Otherwise its free names could be captured by unrelated declarations in the callee.\n\nCount how often the argument expression runs when a function ignores its parameter and when it adds the parameter to itself. A body can behave differently under these policies even in a language without assignment. An unused argument that fails immediately is one way to tell the policies apart.",
+      "caption": "Which policy does `(fn t => 5)(missing)` distinguish? Sprig fails before entering the body. Both delayed strategies return five. To distinguish the two delayed strategies, count argument evaluations in the second row.",
+      "table": [
+        [
+          "Function body",
+          "By value",
+          "By name",
+          "By need"
+        ],
+        [
+          "5",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "t + t",
+          "1",
+          "2",
+          "1"
+        ],
+        [
+          "if false then t else 5",
+          "1",
+          "0",
+          "0"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `activate`. Build the visible activation snapshot. Begin with the saved definition bindings, hide any earlier entry for parameter, then append [parameter,argument]. Preserve all other entries in order and keep saved unchanged.",
+  "input": "One JSON array `[saved,parameter,argument]`. Bindings are [name,value] pairs. Names are lowercase ASCII words of length 1–10. Values are integers from −1000 to 1000 or booleans. Saved has 0–30 pairs with distinct keys. Parameter is a name and argument is a value.",
+  "output": "Print a new ordered binding list. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[[\"y\",2],[\"z\",9]],\"y\",17]",
+    "output": "[[\"z\",9],[\"y\",17]]",
+    "explanation": "The argument 17 replaces the captured y. The surviving z remains first."
+  },
+  "starter": "def activate(saved, parameter, argument):\n    raise NotImplementedError(\"Install activate from lesson 27.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = activate(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "The caller’s environment is intentionally absent from this interface.",
+  "why": "Lexical lookup must see the new parameter first, then the saved values of all other names. Removing the hidden entry and placing the parameter last achieves that order. Check separately that two calls leave the original snapshot untouched.",
+  "solutions": [
+    {
+      "title": "Make a fresh activation",
+      "code": "def activate(saved, parameter, argument):\n    return [pair for pair in saved if pair[0] != parameter] + [[parameter, argument]]\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = activate(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "A list comprehension copies visible pairs by reference. Sharing them is safe because bindings never change."
+    }
+  ],
+  "build": "Install `activate` in `rules.py`. Try `let y = 2 in let f = fn x => x + y in let y = 8 in f(y)`. Explain which y supplies the argument and which supplies the body.",
+  "cases": [
+    [
+      "[[[\"m\",9],[\"q\",4]],\"q\",false]",
+      "[[\"m\",9],[\"q\",false]]"
+    ],
+    [
+      "[[[\"a\",12],[\"z\",27]],\"y\",0]",
+      "[[\"a\",12],[\"z\",27],[\"y\",0]]"
+    ],
+    [
+      "[[[\"p\",5],[\"q\",12]],\"p\",-12]",
+      "[[\"q\",12],[\"p\",-12]]"
+    ],
+    [
+      "[[[\"p\",24],[\"m\",13]],\"m\",16]",
+      "[[\"p\",24],[\"m\",16]]"
+    ],
+    [
+      "[[[\"q\",26],[\"x\",23]],\"m\",false]",
+      "[[\"q\",26],[\"x\",23],[\"m\",false]]"
+    ],
+    [
+      "[[[\"b\",2],[\"p\",1]],\"b\",0]",
+      "[[\"p\",1],[\"b\",0]]"
+    ],
+    [
+      "[[[\"x\",21],[\"b\",2]],\"b\",-2]",
+      "[[\"x\",21],[\"b\",-2]]"
+    ],
+    [
+      "[[[\"p\",5],[\"m\",7]],\"z\",23]",
+      "[[\"p\",5],[\"m\",7],[\"z\",23]]"
+    ],
+    [
+      "[[[\"z\",9],[\"q\",5]],\"z\",false]",
+      "[[\"q\",5],[\"z\",false]]"
+    ],
+    [
+      "[[[\"a\",19],[\"p\",1]],\"p\",0]",
+      "[[\"a\",19],[\"p\",0]]"
+    ],
+    [
+      "[[[\"z\",28],[\"y\",30]],\"q\",-30]",
+      "[[\"z\",28],[\"y\",30],[\"q\",-30]]"
+    ],
+    [
+      "[[],\"x\",false]",
+      "[[\"x\",false]]"
+    ]
+  ]
+}

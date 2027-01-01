@@ -1,0 +1,105 @@
+{
+  "title": "Draw the borders between clusters",
+  "goal": "Assign every observation to its nearest centre with deterministic ties.",
+  "unit": 6,
+  "sections": [
+    {
+      "title": "Give every point a territory",
+      "body": "Put one representative depot in the west and one in the east. The set of locations closer to the western representative forms its territory. With Euclidean distance, the border between two distinct centres lies halfway between them and at right angles to the segment that connects them. A collection of such nearest-centre regions is called a Voronoi diagram.\n\nHere the axes describe usage rather than literal map position. Two far-apart train stations can share a territory because commuters use them at similar times."
+    },
+    {
+      "title": "Resolve boundaries reproducibly",
+      "body": "Place centres at (0,0) and (4,0). Their squared distances from (x,y) are `x² + y²` and `(x−4)² + y²`. Equate these expressions. Both squares in y cancel, leaving x = 2. Every point on that line ties. Duplicate centres tie everywhere.\n\nThe numeric ID names a representative. Renumbering the centres need not change the geometry, but it can change assignments along the boundary under an index tie rule.",
+      "code": "costs = [14, 5, 5, 8]\nwinner = min(range(len(costs)), key=lambda i: (costs[i], i))\nprint(winner)",
+      "caption": "The cost 5 occurs twice. The lower ID 1 wins. The ID is part of the answer even when costs are identical."
+    },
+    {
+      "title": "Measure how close a decision is to changing",
+      "body": "With centres at (0,0) and (6,0), compute the difference between the squared cost to the second centre and the squared cost to the first. Expanding gives `36 − 12x`. The y coordinate cancels. A positive difference favours centre zero, and a negative one favours centre one.\n\nTwo points can have very different distances to the closest centre but identical margins between choices. Report both the winning cost and the gap to the next best choice. A tiny gap suggests a small change to the inputs or the centres could flip the ID. A large absolute cost suggests a poor fit even to the winner.",
+      "table": [
+        [
+          "Point",
+          "Cost to 0",
+          "Cost to 1",
+          "Gap magnitude"
+        ],
+        [
+          "(2,0)",
+          "4",
+          "16",
+          "12"
+        ],
+        [
+          "(2,5)",
+          "29",
+          "41",
+          "12"
+        ],
+        [
+          "(3,1)",
+          "10",
+          "10",
+          "0"
+        ]
+      ],
+      "caption": "Move the first two points one step right. Both land on the boundary despite the second point being much farther from either representative. Index priority decides ties there."
+    }
+  ],
+  "task": "Assign each point independently to the centre with least squared distance. Resolve ties in favour of the lower zero-based centre index.",
+  "input": "One JSON array `[points, centres]`. 1–30 points and 1–5 centres. Every entry is a two-integer vector with coordinates in −5…5.",
+  "output": "Print a list of centre indices, one per point. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[[-2,1],[0,5],[2,-1]],[[-1,0],[1,0]]]",
+    "output": "[0,0,1]",
+    "explanation": "The outer points favour the left and right centres respectively. The middle x is zero so the two costs tie and centre 0 wins."
+  },
+  "hint": "Use an ordered pair of distance and index.",
+  "why": "With centres fixed there is no coupling between observations. Taking the minimum cost for each minimizes the sum. A centre can receive no observations.",
+  "starter": "def assign(points, centres):\n    # Assign every observation to its nearest centre with deterministic ties.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = assign(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Argmin over centres",
+      "note": "An argmin returns the position of the minimum. A scan in index order needs only strict improvements.",
+      "code": "def assign(points, centres):\n    labels = []\n    for x, y in points:\n        costs = [(x - a)**2 + (y - b)**2 for a, b in centres]\n        labels.append(costs.index(min(costs)))\n    return labels\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = assign(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `assign` in `rules.py`. Scan a horizontal line of points against two fixed centres. Mark the first index assigned to the second centre and explain the tie.",
+  "cases": [
+    [
+      "[[[0,0]],[[3,2],[3,2]]]",
+      "[0]"
+    ],
+    [
+      "[[[2,2],[-2,-2]],[[0,0]]]",
+      "[0,0]"
+    ],
+    [
+      "[[[1,1]],[[4,4],[0,0],[1,1]]]",
+      "[2]"
+    ],
+    [
+      "[[[1,-1],[-5,5],[-2,4],[1,-5],[-3,-4],[3,1]],[[2,-5],[5,2],[2,-1],[5,2],[1,4]]]",
+      "[2,4,4,0,0,1]"
+    ],
+    [
+      "[[[1,0],[-1,-1],[3,0],[-5,3]],[[4,2],[-1,5],[-5,-5],[3,4]]]",
+      "[0,2,0,1]"
+    ],
+    [
+      "[[[5,5],[-4,1],[-3,-5],[-3,4],[-5,3],[4,4],[1,-4],[-1,-1],[1,4],[5,3]],[[-3,-2],[-1,3],[2,4],[3,2],[5,1]]]",
+      "[2,0,0,1,1,2,0,0,2,4]"
+    ],
+    [
+      "[[[-2,-2],[0,1],[-4,3],[4,5],[2,-1],[4,-3],[-3,-3],[-2,1],[3,5],[-2,-4],[-2,2]],[[1,-5],[5,-3],[5,2],[-2,-4]]]",
+      "[3,2,3,2,1,1,3,3,2,3,3]"
+    ],
+    [
+      "[[[5,-2],[3,1],[-4,-1],[0,2],[-5,-3],[0,4],[-1,-4],[-4,-2],[0,1]],[[2,2],[-5,2],[5,1]]]",
+      "[2,0,1,0,1,0,0,1,0]"
+    ],
+    [
+      "[[[-4,1],[-3,0],[4,2],[-2,-5],[-4,-2],[-4,-1],[2,0]],[[5,-1],[-4,0]]]",
+      "[1,1,0,1,1,1,0]"
+    ]
+  ]
+}

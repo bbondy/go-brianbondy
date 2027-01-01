@@ -1,0 +1,35 @@
+<figure class="concept-figure" data-lesson="14">
+  <h3>Three views of the same token</h3>
+  <svg viewBox="0 0 440 228" role="img" aria-label="One token vector flows through three separate learned matrices. The query describes a request, the key supports matching and the value carries the information to return.">
+    <rect x="145" y="9" width="150" height="39" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="220" y="34" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Token vector</text>
+    <path d="M220 49 L77 94" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M83.2 87.5 L77 94 L85.8 95.7" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <rect x="19" y="99" width="116" height="39" rx="5" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="77" y="124" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">WQ</text>
+    <path d="M77 139 L77 163" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <path d="M72.7 155.1 L77 163 L81.3 155.1" stroke="var(--fig-a)" stroke-width="2" fill="none"/>
+    <text x="77" y="187" font-size="19" font-weight="700" text-anchor="middle" fill="var(--fig-a)">Query</text>
+    <text x="77" y="213" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Ask</text>
+    <path d="M220 49 L220 94" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <path d="M215.7 86.1 L220 94 L224.3 86.1" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <rect x="162" y="99" width="116" height="39" rx="5" fill="var(--fig-tint)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="220" y="124" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">WK</text>
+    <path d="M220 139 L220 163" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <path d="M215.7 155.1 L220 163 L224.3 155.1" stroke="var(--fig-b)" stroke-width="2" fill="none"/>
+    <text x="220" y="187" font-size="19" font-weight="700" text-anchor="middle" fill="var(--fig-b)">Key</text>
+    <text x="220" y="213" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Match</text>
+    <path d="M220 49 L363 94" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <path d="M354.2 95.7 L363 94 L356.8 87.5" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <rect x="305" y="99" width="116" height="39" rx="5" fill="var(--fig-tint)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="363" y="124" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">WV</text>
+    <path d="M363 139 L363 163" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <path d="M358.7 155.1 L363 163 L367.3 155.1" stroke="var(--fig-c)" stroke-width="2" fill="none"/>
+    <text x="363" y="187" font-size="19" font-weight="700" text-anchor="middle" fill="var(--fig-c)">Value</text>
+    <text x="363" y="213" font-size="17" font-weight="550" text-anchor="middle" fill="currentColor">Return</text>
+  </svg>
+  <figcaption>The three matrices can learn different features from identical input. A query interacts with keys to decide how much of each value to collect.</figcaption>
+  <details><summary>Freeze queries and keys. Can changing a value alone alter this head’s attention weights?</summary>
+    <p>No. Those weights come from query and key scores. Changing a value changes what the head gathers using the same weights.</p>
+  </details>
+</figure>

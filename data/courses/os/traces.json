@@ -1,0 +1,526 @@
+[
+  {
+    "lesson": 5,
+    "title": "A loop with two landings",
+    "intro": "The listing uses zero-based PC slots before each instruction. A jump target is one of these slots. Track the saved next PC and byte after each attempt.",
+    "listing": [
+      "0   SET 2",
+      "1   ADD -1",
+      "2   JNZ 1",
+      "3   OUT"
+    ],
+    "labels": [
+      "PC",
+      "a"
+    ],
+    "initial": [
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What byte is saved?",
+        "focus": 1,
+        "values": [
+          "1",
+          "2"
+        ],
+        "explain": "SET replaces the starting zero with 2."
+      },
+      {
+        "line": 2,
+        "prompt": "What byte is left?",
+        "focus": 1,
+        "values": [
+          "2",
+          "1"
+        ],
+        "explain": "Subtract one without crossing zero."
+      },
+      {
+        "line": 3,
+        "prompt": "Which slot comes next?",
+        "focus": 0,
+        "values": [
+          "1",
+          "1"
+        ],
+        "explain": "A nonzero byte takes the jump to slot 1."
+      },
+      {
+        "line": 2,
+        "prompt": "What byte remains now?",
+        "focus": 1,
+        "values": [
+          "2",
+          "0"
+        ],
+        "explain": "The second subtraction reaches zero."
+      },
+      {
+        "line": 3,
+        "prompt": "Where will the CPU fetch next?",
+        "focus": 0,
+        "values": [
+          "3",
+          "0"
+        ],
+        "explain": "Zero falls through to the slot after JNZ."
+      },
+      {
+        "line": 4,
+        "prompt": "Which byte does OUT leave in the register?",
+        "focus": 1,
+        "values": [
+          "4",
+          "0"
+        ],
+        "explain": "OUT records zero and advances. It leaves the register alone."
+      }
+    ],
+    "experiment": "Change SET to 3. On which tick does OUT run, counting from zero?",
+    "answer": "Each extra count costs one subtraction and one branch. The display moves from tick 5 to tick 7."
+  },
+  {
+    "lesson": 10,
+    "title": "A bell during a long turn",
+    "intro": "P0 runs SLEEP 1, OUT, EXIT. P1 runs SET 8, ADD 1, OUT, EXIT. The quantum is three. Track the head and remaining slice after each tick. The last counter counts display events.",
+    "listing": [
+      "Tick 0 · P0 sleeps for 1",
+      "Tick 1 · P1 sets 8",
+      "Tick 2 · P1 adds 1",
+      "Tick 3 · P1 prints",
+      "Tick 4 · P0 prints",
+      "Tick 5 · P0 exits"
+    ],
+    "labels": [
+      "Head PID",
+      "Slice left",
+      "Prints"
+    ],
+    "initial": [
+      "0",
+      "3",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which PID is now at the head?",
+        "focus": 0,
+        "values": [
+          "1",
+          "3",
+          "0"
+        ],
+        "explain": "Sleeping ends the current turn. P1 gets a fresh quantum."
+      },
+      {
+        "line": 2,
+        "prompt": "Who retains the head as the alarm rings?",
+        "focus": 0,
+        "values": [
+          "1",
+          "2",
+          "0"
+        ],
+        "explain": "P0 wakes at boundary 2 but P1 still has two ticks."
+      },
+      {
+        "line": 3,
+        "prompt": "How many ticks remain in this turn?",
+        "focus": 1,
+        "values": [
+          "1",
+          "1",
+          "0"
+        ],
+        "explain": "P1 has used two of its three ticks."
+      },
+      {
+        "line": 4,
+        "prompt": "Which PID is first after this print?",
+        "focus": 0,
+        "values": [
+          "0",
+          "3",
+          "1"
+        ],
+        "explain": "The print used the final tick. P1 returns behind P0."
+      },
+      {
+        "line": 5,
+        "prompt": "How many values have been printed?",
+        "focus": 2,
+        "values": [
+          "0",
+          "2",
+          "2"
+        ],
+        "explain": "P0 prints zero after P1 printed 9."
+      },
+      {
+        "line": 6,
+        "prompt": "How many ticks can the next guest use?",
+        "focus": 1,
+        "values": [
+          "1",
+          "3",
+          "2"
+        ],
+        "explain": "Exit resets the slice. P1 now owns a fresh turn."
+      }
+    ],
+    "experiment": "Try a quantum of one. Which PID prints first and at what tick?",
+    "answer": "P0 wakes before the first expired turn of P1 rejoins. P0 prints at tick 2."
+  },
+  {
+    "lesson": 15,
+    "title": "A frame changes hands",
+    "intro": "Start with two free zeroed frames. Each line is a separate service request. A store supplies the byte shown. Track physical bytes 2 and 6 and the number of unclaimed frames.",
+    "listing": [
+      "P1 stores 14 at virtual 10",
+      "P0 stores 6 at virtual 2",
+      "P1 releases all pages",
+      "P0 loads virtual 14",
+      "P0 stores 33 at virtual 14"
+    ],
+    "labels": [
+      "RAM 2",
+      "RAM 6",
+      "Free"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "2"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which value is now in RAM 2?",
+        "focus": 0,
+        "values": [
+          "14",
+          "0",
+          "1"
+        ],
+        "explain": "Virtual 10 is page 2, offset 2. Frame 0 was free."
+      },
+      {
+        "line": 2,
+        "prompt": "What is in RAM 6?",
+        "focus": 1,
+        "values": [
+          "14",
+          "6",
+          "0"
+        ],
+        "explain": "P0 gets frame 1. Its offset 2 lands at physical 6."
+      },
+      {
+        "line": 3,
+        "prompt": "How many frames are free?",
+        "focus": 2,
+        "values": [
+          "0",
+          "6",
+          "1"
+        ],
+        "explain": "Release erases P1’s frame 0. P0 keeps frame 1."
+      },
+      {
+        "line": 4,
+        "prompt": "How many frames remain free after this read?",
+        "focus": 2,
+        "values": [
+          "0",
+          "6",
+          "0"
+        ],
+        "explain": "First LOAD of page 3 claims the released frame even though the byte reads as zero."
+      },
+      {
+        "line": 5,
+        "prompt": "What value now occupies RAM 2?",
+        "focus": 0,
+        "values": [
+          "33",
+          "6",
+          "0"
+        ],
+        "explain": "Virtual 14 uses page 3, offset 2. Its new owner writes into frame 0."
+      }
+    ],
+    "experiment": "Skip the release. What happens to the LOAD and to RAM 2 in this isolated service?",
+    "answer": "Both frames remain occupied. LOAD returns FULL without touching RAM 2, which still holds 14."
+  },
+  {
+    "lesson": 20,
+    "title": "A new ticket at the old end",
+    "intro": "Two guests have just opened empty file 2. Track both offsets. Keep the most recent byte read by P1, initially zero. Writes supply a byte independently.",
+    "listing": [
+      "P1 reads",
+      "P0 writes 17",
+      "P1 reads",
+      "P0 seeks to 0",
+      "P0 writes 41",
+      "P1 reads"
+    ],
+    "labels": [
+      "P0 offset",
+      "P1 offset",
+      "Last read"
+    ],
+    "initial": [
+      "0",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "What offset does P1 keep?",
+        "focus": 1,
+        "values": [
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "The file is empty, so the end read stays at zero."
+      },
+      {
+        "line": 2,
+        "prompt": "Which offset does the writer have now?",
+        "focus": 0,
+        "values": [
+          "1",
+          "0",
+          "0"
+        ],
+        "explain": "Writing one byte advances just the writer."
+      },
+      {
+        "line": 3,
+        "prompt": "Which value does P1 read?",
+        "focus": 2,
+        "values": [
+          "1",
+          "1",
+          "17"
+        ],
+        "explain": "Offset zero now names the appended byte."
+      },
+      {
+        "line": 4,
+        "prompt": "Where is P1 after this seek?",
+        "focus": 1,
+        "values": [
+          "0",
+          "1",
+          "17"
+        ],
+        "explain": "Seeking changes P0’s private cursor."
+      },
+      {
+        "line": 5,
+        "prompt": "What is the writer’s new offset?",
+        "focus": 0,
+        "values": [
+          "1",
+          "1",
+          "17"
+        ],
+        "explain": "Overwriting 17 with 41 advances to 1 without growing the file."
+      },
+      {
+        "line": 6,
+        "prompt": "Which byte does this read return?",
+        "focus": 2,
+        "values": [
+          "1",
+          "1",
+          "0"
+        ],
+        "explain": "P1 is already at the end. It would have to seek back to read the replacement."
+      }
+    ],
+    "experiment": "Remove the seek and replay the final two calls. Which byte does P1 receive?",
+    "answer": "P0 appends 41 at position 1. The next P1 read at that position returns 41 and moves to 2."
+  },
+  {
+    "lesson": 25,
+    "title": "One byte, two contenders",
+    "intro": "With a quantum of four, P0 runs RECV, EXIT. P1 runs SEND, RECV, EXIT. Both bytes begin at zero. Track P0’s state, its saved PC and the number of bytes in the pipe.",
+    "listing": [
+      "P0 tries RECV",
+      "P1 sends",
+      "P1 receives",
+      "P1 exits",
+      "P0 retries RECV"
+    ],
+    "labels": [
+      "P0 state",
+      "P0 PC",
+      "Bytes"
+    ],
+    "initial": [
+      "RUN",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "Which state does P0 enter?",
+        "focus": 0,
+        "values": [
+          "RECV",
+          "0",
+          "0"
+        ],
+        "explain": "No byte is ready. P0 waits with its PC unchanged."
+      },
+      {
+        "line": 2,
+        "prompt": "Which state does P0 enter after the wake?",
+        "focus": 0,
+        "values": [
+          "RUN",
+          "0",
+          "1"
+        ],
+        "explain": "A byte arrives. The wake makes P0 runnable."
+      },
+      {
+        "line": 3,
+        "prompt": "How many bytes are still queued?",
+        "focus": 2,
+        "values": [
+          "RUN",
+          "0",
+          "0"
+        ],
+        "explain": "P1 keeps its slice and takes the unreserved byte."
+      },
+      {
+        "line": 4,
+        "prompt": "Which slot must P0 attempt next?",
+        "focus": 1,
+        "values": [
+          "RUN",
+          "0",
+          "0"
+        ],
+        "explain": "The previous block saved the receive itself."
+      },
+      {
+        "line": 5,
+        "prompt": "What is P0’s final state?",
+        "focus": 0,
+        "values": [
+          "RECV",
+          "0",
+          "0"
+        ],
+        "explain": "P0 waits again with no possible sender. The machine reports DEADLOCK."
+      }
+    ],
+    "experiment": "Reduce the quantum to one. Which guest is left waiting?",
+    "answer": "P0 wakes and runs before P1 can receive. It takes the byte and eventually exits. P1 waits on RECV."
+  },
+  {
+    "lesson": 30,
+    "title": "Cleanup at the boundary",
+    "intro": "One frame, quantum two and budget six. P0 runs STORE 0 then CLOSE with no open file. P1 runs SLEEP 1, LOAD 8, EXIT. Count only direct switches. Track ownership even for guests that are about to fail.",
+    "listing": [
+      "P0 stores",
+      "P0 attempts CLOSE",
+      "P1 sleeps",
+      "Idle tick",
+      "P1 loads",
+      "P1 exits"
+    ],
+    "labels": [
+      "Free frames",
+      "Idle",
+      "Switches"
+    ],
+    "initial": [
+      "1",
+      "0",
+      "0"
+    ],
+    "steps": [
+      {
+        "line": 1,
+        "prompt": "How many frames remain free?",
+        "focus": 0,
+        "values": [
+          "0",
+          "0",
+          "0"
+        ],
+        "explain": "First touch takes the only frame, even for a store of zero."
+      },
+      {
+        "line": 2,
+        "prompt": "How many free frames after this error?",
+        "focus": 0,
+        "values": [
+          "1",
+          "0",
+          "0"
+        ],
+        "explain": "CLOSE without a cursor terminates P0 with IO and releases its memory."
+      },
+      {
+        "line": 3,
+        "prompt": "How many direct switches have occurred?",
+        "focus": 2,
+        "values": [
+          "1",
+          "0",
+          "1"
+        ],
+        "explain": "P1 immediately follows P0. That transition counts."
+      },
+      {
+        "line": 4,
+        "prompt": "What is the idle total?",
+        "focus": 1,
+        "values": [
+          "1",
+          "1",
+          "1"
+        ],
+        "explain": "The timer is pending. This interval has no CPU owner."
+      },
+      {
+        "line": 5,
+        "prompt": "How many direct switches so far?",
+        "focus": 2,
+        "values": [
+          "0",
+          "1",
+          "1"
+        ],
+        "explain": "Coming from idle adds no switch. P1 allocates the frame on LOAD."
+      },
+      {
+        "line": 6,
+        "prompt": "How many frames are free at termination?",
+        "focus": 0,
+        "values": [
+          "1",
+          "1",
+          "1"
+        ],
+        "explain": "P1 releases its sole mapping. All guests are terminal despite the earlier IO error."
+      }
+    ],
+    "experiment": "Set the budget to five. What stop reason and free-frame count appear?",
+    "answer": "P1 has loaded but has yet to exit. The result is LIMIT with zero free frames."
+  }
+]

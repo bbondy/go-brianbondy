@@ -387,6 +387,9 @@ func TestOfflineWorkbooks(t *testing.T) {
 				require.True(t, seen[entry.Name])
 			}
 			doc := read("START-HERE.html")
+			for _, figure := range book.info.Figures() {
+				require.True(t, strings.Contains(doc, string(figure)), "missing offline illustration")
+			}
 			require.Contains(t, doc, "python3 ../../practice.py 1 --seed 42")
 			require.False(t, strings.Contains(doc, "<script"))
 			require.False(t, strings.Contains(doc, "#ZgotmplZ"))

@@ -1,0 +1,90 @@
+{
+  "unit": 4,
+  "title": "Interleave two writers",
+  "goal": "Run a recorded sequence of calls with shared contents and separate positions.",
+  "sections": [
+    {
+      "title": "Which state is private?",
+      "body": "Opening a file does not make a copy. All callers see the latest bytes. Their positions evolve independently. One writer might append a ticket while another overwrites the first ticket because its cursor never moved. Such schedule-dependent behavior is a race when correctness relies on who runs first."
+    },
+    {
+      "title": "A recording isolates the service",
+      "body": "For this exercise a script supplies calls directly. Each call finishes before the next begins. The script chooses an accumulator each time, so a previous read cannot silently supply the next write. Preserve file state and each PID’s cursor. A failed request is logged and the script may try again. Later the kernel will impose a terminal policy on IO.",
+      "code": "positions = [0, 0]\nfor customer in [1, 1, 0]:\n    positions[customer] += 1\nprint(positions)",
+      "caption": "A service sees three calls, but the first customer advances just once."
+    },
+    {
+      "title": "Two correct seeks can still lose a write",
+      "body": "Both guests open the same empty file and each seeks to its end, position zero. Both seeks succeed. P0 writes 71. P1 now writes 18 at its own saved position, overwriting 71. If P1 had waited to seek until after P0’s write and chosen the new length, both bytes could have survived.\n\nAn append service could choose the current end and perform the write as a single operation. No other guest could change the length in between. This is a reason to think about the boundaries of system calls, even on a single processor."
+    }
+  ],
+  "task": "Reuse your earlier functions `move`, `read_byte`, `write_byte`, `file_call`. The kit calls them from the same module. For a standalone file include their definitions above this one.\n\nImplement `sessions`. Begin with three empty files and all cursors closed. Process calls in order using lesson 19. Save the new cursor only for that PID. Record status and returned byte even for failures. Continue after IO.",
+  "input": "One JSON array `[count,calls]`. Each call is `[pid,op,n,a]` with a supplied independently each time. Use 0–32 calls, PID 0 through count−1, count 1–4, n from −8 to 31 and byte a. Operations are OPEN, SEEK, CLOSE, READ or WRITE.",
+  "output": "Print compact JSON. Return `[files,cursors,log]`. Cursors are in PID order. Each log entry is `[status,returnedA]`.",
+  "sample": {
+    "input": "[2,[[0,\"OPEN\",1,0],[1,\"OPEN\",1,0],[0,\"WRITE\",0,70],[1,\"READ\",0,0]]]",
+    "output": "[[[],[70],[]],[[1,1],[1,1]],[[\"RUN\",0],[\"RUN\",0],[\"RUN\",70],[\"RUN\",70]]]",
+    "explanation": "Both cursors begin at zero. PID 0 writes 70 and advances only its own cursor. PID 1 sees 70 and advances in turn."
+  },
+  "starter": "# Include the earlier functions named in the task, or work in rules.py.\ndef sessions(count, calls):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(sessions(*args), separators=(\",\", \":\")))",
+  "hint": "Maintain one descriptor per PID and one shared files object.",
+  "why": "The state after each prefix contains all completed writes. Only the caller’s position can change. A subsequent read combines that particular position with the latest contents.",
+  "solutions": [
+    {
+      "title": "Interleave two writers",
+      "note": "The reusable part begins at `def sessions`. The supporting functions above it are from earlier lessons.",
+      "code": "def move(files, fd, op, n):\n    if op == \"OPEN\":\n        if 0 <= n < len(files):\n            return [\"RUN\", [n, 0]]\n    elif fd is not None:\n        if op == \"CLOSE\":\n            return [\"RUN\", None]\n        if 0 <= n <= len(files[fd[0]]):\n            return [\"RUN\", [fd[0], n]]\n    return [\"IO\", fd]\n\n\ndef read_byte(data, offset):\n    if offset == len(data):\n        return [0, offset]\n    return [data[offset], offset + 1]\n\n\ndef write_byte(data, offset, a):\n    if offset == 8:\n        return [\"IO\", data, offset]\n    data[offset:offset+1] = [a]\n    return [\"RUN\", data, offset + 1]\n\n\ndef file_call(files, fd, a, op, n):\n    if op in (\"OPEN\", \"CLOSE\", \"SEEK\"):\n        status, fd = move(files, fd, op, n)\n    elif fd is None:\n        status = \"IO\"\n    else:\n        file, offset = fd\n        if op == \"READ\":\n            a, offset = read_byte(files[file], offset)\n            status = \"RUN\"\n        else:\n            status, files[file], offset = write_byte(files[file], offset, a)\n        fd = [file, offset]\n    return [status, files, fd, a]\n\n\ndef sessions(count, calls):\n    files = [[], [], []]\n    cursors = [None] * count\n    log = []\n    for pid, op, n, a in calls:\n        status, files, fd, value = file_call(files, cursors[pid], a, op, n)\n        log.append([status, value])\n        cursors[pid] = fd\n    return [files, cursors, log]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(sessions(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Swap two writes to the same position. Predict which byte remains. Add a SEEK to the current end and repeat to preserve both bytes.",
+  "cases": [
+    [
+      "[1,[]]",
+      "[[[],[],[]],[null],[]]"
+    ],
+    [
+      "[1,[[0,\"READ\",0,8],[0,\"OPEN\",1,2],[0,\"WRITE\",0,9]]]",
+      "[[[],[9],[]],[[1,1]],[[\"IO\",8],[\"RUN\",2],[\"RUN\",9]]]"
+    ],
+    [
+      "[2,[[0,\"OPEN\",0,0],[1,\"OPEN\",0,0],[1,\"WRITE\",0,7],[0,\"WRITE\",0,8]]]",
+      "[[[8],[],[]],[[0,1],[0,1]],[[\"RUN\",0],[\"RUN\",0],[\"RUN\",7],[\"RUN\",8]]]"
+    ],
+    [
+      "[1,[[0,\"OPEN\",0,0],[0,\"WRITE\",0,0],[0,\"WRITE\",0,1],[0,\"WRITE\",0,2],[0,\"WRITE\",0,3],[0,\"WRITE\",0,4],[0,\"WRITE\",0,5],[0,\"WRITE\",0,6],[0,\"WRITE\",0,7],[0,\"WRITE\",0,8]]]",
+      "[[[0,1,2,3,4,5,6,7],[],[]],[[0,8]],[[\"RUN\",0],[\"RUN\",0],[\"RUN\",1],[\"RUN\",2],[\"RUN\",3],[\"RUN\",4],[\"RUN\",5],[\"RUN\",6],[\"RUN\",7],[\"IO\",8]]]"
+    ],
+    [
+      "[4,[[2,\"OPEN\",0,147],[0,\"READ\",1,238],[1,\"SEEK\",2,43],[2,\"SEEK\",3,148],[0,\"OPEN\",0,232],[1,\"SEEK\",1,205],[0,\"OPEN\",0,248],[1,\"OPEN\",2,151],[2,\"READ\",0,211],[1,\"OPEN\",2,147],[0,\"SEEK\",3,171],[0,\"OPEN\",0,122],[3,\"CLOSE\",3,170],[1,\"SEEK\",0,227],[0,\"OPEN\",3,253],[2,\"READ\",3,128]]]",
+      "[[[],[],[]],[[0,0],[2,0],[0,0],null],[[\"RUN\",147],[\"IO\",238],[\"IO\",43],[\"IO\",148],[\"RUN\",232],[\"IO\",205],[\"RUN\",248],[\"RUN\",151],[\"RUN\",0],[\"RUN\",147],[\"IO\",171],[\"RUN\",122],[\"IO\",170],[\"RUN\",227],[\"IO\",253],[\"RUN\",0]]]"
+    ],
+    [
+      "[3,[[1,\"OPEN\",0,223],[0,\"OPEN\",0,52],[2,\"OPEN\",1,115],[1,\"OPEN\",0,6],[2,\"SEEK\",0,116],[2,\"CLOSE\",1,26]]]",
+      "[[[],[],[]],[[0,0],[0,0],null],[[\"RUN\",223],[\"RUN\",52],[\"RUN\",115],[\"RUN\",6],[\"RUN\",116],[\"RUN\",26]]]"
+    ],
+    [
+      "[3,[[2,\"OPEN\",0,0],[1,\"READ\",1,158],[2,\"CLOSE\",0,224],[0,\"CLOSE\",3,25],[0,\"CLOSE\",2,20],[1,\"OPEN\",3,218],[1,\"READ\",1,188],[0,\"OPEN\",3,174],[0,\"OPEN\",3,18],[2,\"SEEK\",2,228],[1,\"OPEN\",1,16],[1,\"SEEK\",2,44]]]",
+      "[[[],[],[]],[null,[1,0],null],[[\"RUN\",0],[\"IO\",158],[\"RUN\",224],[\"IO\",25],[\"IO\",20],[\"IO\",218],[\"IO\",188],[\"IO\",174],[\"IO\",18],[\"IO\",228],[\"RUN\",16],[\"IO\",44]]]"
+    ],
+    [
+      "[1,[[0,\"OPEN\",0,0],[0,\"CLOSE\",2,43],[0,\"OPEN\",3,197],[0,\"SEEK\",1,242]]]",
+      "[[[],[],[]],[null],[[\"RUN\",0],[\"RUN\",43],[\"IO\",197],[\"IO\",242]]]"
+    ],
+    [
+      "[1,[[0,\"OPEN\",0,0],[0,\"OPEN\",0,35],[0,\"OPEN\",2,6],[0,\"WRITE\",0,248],[0,\"CLOSE\",0,150],[0,\"WRITE\",0,95],[0,\"OPEN\",0,121],[0,\"SEEK\",1,203],[0,\"OPEN\",1,81],[0,\"CLOSE\",3,83],[0,\"CLOSE\",2,72],[0,\"WRITE\",3,17],[0,\"CLOSE\",1,148],[0,\"WRITE\",2,225],[0,\"READ\",2,81],[0,\"SEEK\",3,22],[0,\"OPEN\",2,243]]]",
+      "[[[],[],[248]],[[2,0]],[[\"RUN\",0],[\"RUN\",35],[\"RUN\",6],[\"RUN\",248],[\"RUN\",150],[\"IO\",95],[\"RUN\",121],[\"IO\",203],[\"RUN\",81],[\"RUN\",83],[\"IO\",72],[\"IO\",17],[\"IO\",148],[\"IO\",225],[\"IO\",81],[\"IO\",22],[\"RUN\",243]]]"
+    ],
+    [
+      "[1,[[0,\"OPEN\",0,255],[0,\"READ\",2,175],[0,\"CLOSE\",1,108],[0,\"OPEN\",3,117],[0,\"READ\",3,254],[0,\"CLOSE\",3,49],[0,\"OPEN\",0,196],[0,\"SEEK\",1,29]]]",
+      "[[[],[],[]],[[0,0]],[[\"RUN\",255],[\"RUN\",0],[\"RUN\",108],[\"IO\",117],[\"IO\",254],[\"IO\",49],[\"RUN\",196],[\"IO\",29]]]"
+    ],
+    [
+      "[1,[[0,\"OPEN\",0,66],[0,\"OPEN\",0,207],[0,\"READ\",0,2]]]",
+      "[[[],[],[]],[[0,0]],[[\"RUN\",66],[\"RUN\",207],[\"RUN\",0]]]"
+    ],
+    [
+      "[2,[[0,\"OPEN\",1,17],[1,\"OPEN\",1,20],[1,\"READ\",0,8],[0,\"WRITE\",0,18],[1,\"READ\",0,8]]]",
+      "[[[],[18],[]],[[1,1],[1,1]],[[\"RUN\",17],[\"RUN\",20],[\"RUN\",0],[\"RUN\",18],[\"RUN\",18]]]"
+    ]
+  ]
+}

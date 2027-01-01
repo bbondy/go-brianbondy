@@ -1,0 +1,111 @@
+{
+  "title": "Wire a dense hidden layer",
+  "goal": "Compute a vector of learned features from weights, biases and activations.",
+  "unit": 7,
+  "sections": [
+    {
+      "title": "A bank of detectors",
+      "body": "One hidden unit can react when morning traffic exceeds a threshold. Another might react to a shortfall of available bikes. Each takes the same input row, applies its own weighted sum plus a bias and passes the result through ReLU. A dense layer connects every input coordinate to every unit, though some learned weights may be zero.\n\nThese new values become features for the next layer. They are called hidden because the training data specify the desired final output rather than a target for each internal detector."
+    },
+    {
+      "title": "Write the shapes before the loops",
+      "body": "With three input features and two units, store a 2 × 3 weight matrix and two biases. The first row belongs to unit zero. This creates six weights plus two biases, eight trainable numbers. Output length equals the number of units. A batch would repeat this calculation for every example, reusing those numbers.\n\nTwo opposite hinges can even represent an absolute difference. The sign of their weights decides which one is active.",
+      "code": "for x in [-3, 0, 2]:\n    right = max(0, x)\n    left = max(0, -x)\n    print(right, left, right + left)",
+      "caption": "The final sum gives 3, 0 and 2. A later linear readout can combine these two hidden features to estimate distance from a preferred temperature."
+    },
+    {
+      "title": "Read a tiny network as a circuit",
+      "body": "Consider two binary sensors on a sliding door. You want to light a warning when exactly one is triggered. Use two hidden units. One measures the positive part of left minus right. The other measures the positive part of right minus left. A final linear output adds those hidden activations.\n\nThis architecture represents the exclusive OR pattern from the tree lesson. A single affine threshold cannot separate the two positive corners from the two negative corners. To see why, notice that the sum of the two positive-corner scores must equal the sum of the other two scores for any affine function. Putting both positive corners above a shared threshold and both negatives below would contradict that equality.",
+      "table": [
+        [
+          "Input",
+          "ReLU(left − right)",
+          "ReLU(right − left)",
+          "Light"
+        ],
+        [
+          "0, 0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "1, 0",
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "0, 1",
+          "0",
+          "1",
+          "1"
+        ],
+        [
+          "1, 1",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "caption": "Use weights [1, −1] and [−1, 1] with zero biases. Removing the rectifiers would make the two preactivations cancel on every row. The hinge supplies the useful nonlinearity."
+    }
+  ],
+  "task": "Compute a dense layer for one input. Each row of weights belongs to one unit. Add its matching bias once, then apply ReLU.",
+  "input": "One JSON array `[features, weights, biases]`. `features` has 1–5 integers. `weights` has 1–30 rows matching that length. `biases` has one entry per row. All numbers are integers in −5…5.",
+  "output": "Print one activation per unit in row order as a list. Use compact JSON with no spaces.",
+  "sample": {
+    "input": "[[2,-1],[[1,3],[-1,-2],[2,0]],[0,1,-1]]",
+    "output": "[0,1,3]",
+    "explanation": "The raw sums including biases are −1, 1 and 3. Only the first is cut to zero."
+  },
+  "hint": "Check both matrix dimensions with different input and output sizes.",
+  "why": "The contribution of a negative weight can cancel a positive one. Rectifying before adding all terms would lose that cancellation.",
+  "starter": "def dense(features, weights, biases):\n    # Compute a vector of learned features from weights, biases and activations.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = dense(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))",
+  "solutions": [
+    {
+      "title": "Compute one detector at a time",
+      "note": "Each row is a dot product with the same input. The activation follows the completed affine sum.",
+      "code": "def dense(features, weights, biases):\n    outputs = []\n    for row, bias in zip(weights, biases):\n        score = sum(x * w for x, w in zip(features, row)) + bias\n        outputs.append(max(0, score))\n    return outputs\n\n\nif __name__ == \"__main__\":\n    import json\n\n    answer = dense(*json.loads(input()))\n    print(json.dumps(answer, separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Install `dense` in `rules.py`. Build the two opposite hinges above with your function. Shift both hinges to x = 2 by adjusting the biases, then sum the outputs.",
+  "cases": [
+    [
+      "[[0],[[0]],[5]]",
+      "[5]"
+    ],
+    [
+      "[[1,2],[[2,-5]],[1]]",
+      "[0]"
+    ],
+    [
+      "[[1],[[1],[-1]],[0,0]]",
+      "[1,0]"
+    ],
+    [
+      "[[1,-5],[[3,-2],[5,2],[0,0],[-1,4],[-1,3],[-1,-4],[-2,-5],[1,1],[3,-2]],[3,4,-1,-1,2,-4,-1,-3,-1]]",
+      "[16,0,0,0,0,15,22,0,12]"
+    ],
+    [
+      "[[0,-1],[[2,-3],[5,-3],[5,-5],[-1,4],[5,4],[-2,-2],[-4,-5],[4,5]],[-4,-4,-5,5,3,1,-4,0]]",
+      "[0,0,0,1,0,3,1,0]"
+    ],
+    [
+      "[[1,5],[[5,5],[0,3],[3,-1],[0,0],[3,-1],[-1,1],[-4,4],[3,4],[1,3],[5,2],[-2,-3]],[-2,1,4,3,-3,-3,4,-3,0,3,-1]]",
+      "[28,16,2,3,0,1,20,20,16,18,0]"
+    ],
+    [
+      "[[2,-2],[[1,5],[-2,-4],[-4,2],[3,2],[5,-3],[5,3],[1,-3],[1,3]],[3,1,1,-1,0,3,-4,1]]",
+      "[0,5,0,1,16,7,4,0]"
+    ],
+    [
+      "[[-2,-4,0,2],[[1,-3,-2,-3],[2,5,-1,-2],[4,-3,1,2],[-5,3,3,-5],[-5,5,-1,-2],[-3,3,-1,1],[2,-1,1,4],[1,-1,-5,0],[1,1,1,-1],[-1,-1,3,3]],[2,-5,3,-4,4,-4,-5,1,-2,-1]]",
+      "[6,0,11,0,0,0,3,3,0,11]"
+    ],
+    [
+      "[[-5,1],[[2,0],[-4,1]],[-5,-3]]",
+      "[0,18]"
+    ]
+  ]
+}

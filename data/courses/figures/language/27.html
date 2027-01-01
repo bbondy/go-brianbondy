@@ -1,0 +1,24 @@
+<figure class="concept-figure" data-lesson="27">
+  <h3>One call reads two scopes</h3>
+  <svg viewBox="0 0 440 258" role="img" aria-label="A closure saves x equal to five. The caller evaluates its x as twelve. The body sees the saved x and a parameter y equal to twelve.">
+    <text x="220" y="21" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">f(x)   where f is fn y =&gt; x + y</text>
+    <rect x="17" y="49" width="184" height="34" rx="7" fill="var(--fig-tint)" stroke="var(--fig-a)" stroke-width="2"/>
+    <text x="109" y="71.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">Definition</text>
+    <rect x="239" y="49" width="184" height="34" rx="7" fill="var(--fig-bg)" stroke="var(--fig-b)" stroke-width="2"/>
+    <text x="331" y="71.94" font-size="18" font-weight="600" text-anchor="middle" fill="currentColor">Caller</text>
+    <text x="109" y="111" font-size="20" font-weight="600" text-anchor="middle" fill="var(--fig-a)">x = 5</text>
+    <text x="331" y="111" font-size="20" font-weight="600" text-anchor="middle" fill="var(--fig-b)">x = 12</text>
+    <path d="M109 124 L167 163" stroke="var(--fig-a)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M159.12 162.17 L167 163 L163.26 156.02 Z" stroke="var(--fig-a)" stroke-width="1" fill="var(--fig-a)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M331 124 L273 163" stroke="var(--fig-b)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M276.74 156.02 L273 163 L280.88 162.17 Z" stroke="var(--fig-b)" stroke-width="1" fill="var(--fig-b)" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="89" y="168" width="262" height="45" rx="7" fill="var(--fig-bg)" stroke="var(--fig-c)" stroke-width="2"/>
+    <text x="159" y="197" font-size="19" font-weight="600" text-anchor="middle" fill="var(--fig-a)">x = 5</text>
+    <text x="281" y="197" font-size="19" font-weight="600" text-anchor="middle" fill="var(--fig-b)">y = 12</text>
+    <text x="220" y="242" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor">Body   5 + 12 = 17</text>
+  </svg>
+  <figcaption>The argument expression runs in the caller. The function body runs in the definition environment extended with the new parameter.</figcaption>
+  <details><summary>If the caller changes x to 20 just before evaluating f(x), which sum runs?</summary>
+    <p>The new argument is 20. The saved x remains 5, so the body computes 5 + 20 and returns 25.</p>
+  </details>
+</figure>

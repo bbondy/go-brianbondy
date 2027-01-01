@@ -1,0 +1,90 @@
+[
+  {
+    "title": "The harbor scoreboard",
+    "report": "Show the second vendor’s score when Row plays 1 and Column plays 0.",
+    "broken": "scores = [[5, 7], [2, 4]]\nr, c = 1, 0\nprint(scores[c][r])",
+    "actual": "7",
+    "expected": "2",
+    "investigate": "Print scores[1] before selecting a cell. Compare the two off-diagonal positions.",
+    "diagnosis": "The code changed axes when it changed players. The second row starts with 2. Column 0 selects it.",
+    "fixed": "scores = [[5, 7], [2, 4]]\nr, c = 1, 0\nprint(scores[r][c])",
+    "regression": "For row 0 and column 1 the display should now read 7."
+  },
+  {
+    "title": "The half-ticket",
+    "report": "Mix two equally likely awards of 3 and 5 and report the mean.",
+    "broken": "p = 1 // 2\nprint(3 * p + 5 * (1 - p))",
+    "actual": "5",
+    "expected": "4.0",
+    "investigate": "Print p and 1−p before multiplying. Do both awards receive weight?",
+    "diagnosis": "Integer floor division discarded the half. True division gives weight 0.5 to both awards.",
+    "fixed": "p = 1 / 2\nprint(3 * p + 5 * (1 - p))",
+    "regression": "Try awards −3 and 3. Expect 0.0."
+  },
+  {
+    "title": "The prediction log",
+    "report": "Print the most frequent binary action so far before observing each new move. Begin with one vote each. Break ties toward 0.",
+    "broken": "votes = [1, 1]\nfor move in [1, 0, 1]:\n    votes[move] += 1\n    print(int(votes[1] > votes[0]))",
+    "actual": "1\n0\n1",
+    "expected": "0\n1\n0",
+    "investigate": "Log the counts just before the first prediction. Can they legitimately differ?",
+    "diagnosis": "The update revealed the very observation the model must predict. Predict then record.",
+    "fixed": "votes = [1, 1]\nfor move in [1, 0, 1]:\n    print(int(votes[1] > votes[0]))\n    votes[move] += 1",
+    "regression": "With moves [0,1,1], expect three lines containing 0."
+  },
+  {
+    "title": "A late reward",
+    "report": "Value the sequence 8,4,2 now at one half per delay. The first reward is immediate.",
+    "broken": "total = 0\nfor prize in [8, 4, 2]:\n    total = prize + total / 2\nprint(total)",
+    "actual": "6.0",
+    "expected": "10.5",
+    "investigate": "Try a single nonzero prize at the start and trace what happens to it.",
+    "diagnosis": "Each recurrence discounts everything already processed. Those rewards must be later in time than the current prize.",
+    "fixed": "total = 0\nfor prize in reversed([8, 4, 2]):\n    total = prize + total / 2\nprint(total)",
+    "regression": "For the sequence 6,0,0 the correct value is 6.0."
+  },
+  {
+    "title": "The auction invoice",
+    "report": "Bill the winning bidder the highest losing offer. A tie goes to the earlier bidder.",
+    "broken": "bids = [11, 6, 11, 4]\nprices = sorted(set(bids))\nprint(prices[-2])",
+    "actual": "6",
+    "expected": "11",
+    "investigate": "List the number of bids and the number of prices retained.",
+    "diagnosis": "A set discards the rival bid of 11. Distinct buyers can submit identical amounts. Keep every offer.",
+    "fixed": "bids = [11, 6, 11, 4]\nprices = sorted(bids)\nprint(prices[-2])",
+    "regression": "Bids [8,8,8] should produce 8 without an indexing error."
+  },
+  {
+    "title": "The arrival ledger",
+    "report": "Report contributions in alphabetical player order. Each pair records the member number and their marginal value in arrival order.",
+    "broken": "log = [(2, 4), (0, 1), (1, 7)]\nscores = [0] * 3\nfor i, (member, value) in enumerate(log):\n    scores[i] = value\nprint(scores)",
+    "actual": "[4, 1, 7]",
+    "expected": "[1, 7, 4]",
+    "investigate": "Print the arrival index and member number side by side.",
+    "diagnosis": "The loop index indicates when someone arrived. Index the array by who arrived.",
+    "fixed": "log = [(2, 4), (0, 1), (1, 7)]\nscores = [0] * 3\nfor i, (member, value) in enumerate(log):\n    scores[member] = value\nprint(scores)",
+    "regression": "For [(1,9),(2,4),(0,5)] expect [5, 9, 4]."
+  },
+  {
+    "title": "A phantom shortcut",
+    "report": "A traveler on road A takes 4 minutes. Two travelers use road B with latency twice its load. Print the saving if the A traveler switches.",
+    "broken": "y = 2\nbefore = 4\nafter = 2 * y\nprint(before - after)",
+    "actual": "0",
+    "expected": "-2",
+    "investigate": "How many users does road B have after the switch?",
+    "diagnosis": "The arrival increases the load from 2 to 3. A negative saving indicates a loss.",
+    "fixed": "y = 2\nbefore = 4\nafter = 2 * (y + 1)\nprint(before - after)",
+    "regression": "For an empty B, expect a saving of 2."
+  },
+  {
+    "title": "The waiting list",
+    "report": "One project ranks applicants 2,0,1 in that order. It should retain its favorite after three proposals.",
+    "broken": "ranking = [2, 0, 1]\nheld = 1\nfor candidate in [0, 2]:\n    if candidate < held:\n        held = candidate\nprint(held)",
+    "actual": "0",
+    "expected": "2",
+    "investigate": "Rename the strongest applicant to the largest number. Does that lower their rank?",
+    "diagnosis": "Identifiers have no ordering significance. Compare positions in the project’s preference list.",
+    "fixed": "ranking = [2, 0, 1]\nheld = 1\nfor candidate in [0, 2]:\n    if ranking.index(candidate) < ranking.index(held):\n        held = candidate\nprint(held)",
+    "regression": "For ranking [1,2,0] and the same proposals, retain applicant 1."
+  }
+]

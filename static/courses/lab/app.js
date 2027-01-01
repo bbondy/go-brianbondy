@@ -95,7 +95,9 @@ function home() {
     (all.find((l) => !passed.has(l.n))?.n || 1) +
     '" class="btn">' +
     (passed.size === 40 ? 'Review course' : passed.size ? 'Continue course' : 'Start building') +
-    '</a><a class="link" href="#kit">Get the Python kit</a></div></div><div id="live" class="model-demo"></div></section><div class="row break"><h2>Course map</h2><span class="small">8 chapters · 5 challenges each</span></div><div class="grid">' +
+    '</a><a class="link" href="#kit">Get the Python kit</a></div></div><div id="live" class="model-demo"></div></section>' +
+    CourseCheck.guide() +
+    '<div class="row break"><h2>Course map</h2><span class="small">8 chapters · 5 challenges each</span></div><div class="grid">' +
     units
       .map((u, i) => {
         let count = u.items.filter((l) => passed.has(l.n)).length;
@@ -496,7 +498,9 @@ function lesson(n) {
     l.goal +
     '</p><section class="sheet"><h3>How it works</h3><p>' +
     E(l.explain) +
-    '</p></section><div class="panel" id="experiment"></div><section class="sheet"><h3>Your build</h3><p>' +
+    '</p></section>' +
+    CourseCheck.figure(n) +
+    '<div class="panel" id="experiment"></div><section class="sheet"><h3>Your build</h3><p>' +
     commands(E(l.job)) +
     '</p>' +
     (l.task
@@ -568,6 +572,9 @@ function kit() {
     '<p>Start in <code>token-lab/</code>. The first command opens the challenge folder. The second runs its tests using the checker one level up. Substitute your own run command after the challenge number.</p>' +
     block('cd 1\npython3 ../lab.py 1 python3 solution.py') +
     '<p>Run <code>cd ..</code> to return to the main folder for the Python kit. Its starter tasks use a separate grader.</p></section>' +
+    '<section class="sheet"><h2>Before training, try three tokens</h2><p>Write A B C on paper. For next-token prediction, slide a copy of the sequence one place to the left. Each position gets the next symbol as its target. Stop when there is no next symbol.</p>' +
+    block('Position       0    1\nInput          A    B\nTarget         B    C') +
+    '<p>Now replace C with D. The second target should change. The first prediction should stay the same when the weights are fixed and randomness is off. If it changes, inspect the <a class="link" href="#16">causal mask</a>. If the inputs and targets match at every position, check the shift before trusting a low training loss.</p></section>' +
     '<section class="sheet"><h2>1. Start from the kit</h2><p>Unzip the folder, open a terminal in <code>token-lab</code> and use a fresh environment. The first file uses only Python. PyTorch supplies tensors and automatic differentiation for the larger build.</p>' +
     block(
       'python3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt\npython foundations.py\npython check.py --full',

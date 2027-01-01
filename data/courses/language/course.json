@@ -1,0 +1,148 @@
+{
+  "title": "Build a Programming Language",
+  "intro": "A function remembers that x was four. You call it where x is nine. Which number should it use? Design Sprig, a small language with its own spelling, grammar, rules for names and working interpreter. Run the same program through each stage and see how your decisions determine its answer.",
+  "prerequisites": "You should be able to write Python functions, loops and conditionals and use strings, lists and dictionaries. You will learn recursion, grammar notation and interpreter design here. Install Python 3.9 or newer. No external packages or previous compiler work are required.",
+  "language": "Python 3",
+  "command": "python3 solution.py",
+  "setup": "Save a lesson’s runnable example as `example.py` and run `python3 example.py`. For an exercise save the starter as `solution.py`, replace the unfinished function and leave the JSON adapter intact. Save the sample input in `sample.txt` and run `python3 solution.py < sample.txt`. On Windows Command Prompt use `py solution.py < sample.txt`. PowerShell users can run `Get-Content sample.txt | py solution.py`.\n\nEach exercise reads a JSON array of arguments and prints one compact JSON result. A final newline is fine. To enter a case manually, paste the array and finish on a new line with Ctrl+D on macOS or Linux or Ctrl+Z then Enter on Windows.",
+  "project": "Build Sprig one function at a time. The kit runs expressions from the first lesson. Replace the reference components with your own scanner, grammar analysis, parser, tree builder and evaluator. The last unit adds functions that remember their surroundings, calls that return other functions, named recursion and a shared computation budget.\n\nUse Sprig studio to edit a program and examine its syntax and evaluation before you implement the corresponding step. The separate compiler course follows a different language through code generation. Here the syntax tree itself drives execution.",
+  "lab": "Sprig studio",
+  "kit": "Read README.md after extracting the kit. Run `python3 test_sprig.py 0` before starting. Install each completed function in `rules.py`, then increase the number in `python3 test_sprig.py 1` as you go. Try `python3 sprig.py --tree < closure.spr` for an annotated run. The optional design workshop in README.md shows how to add a short-circuit operator.",
+  "units": [
+    {
+      "title": "Design the spelling",
+      "goal": "Choose token boundaries, keep source locations and build a scanner that can point to a bad character.",
+      "review": "Scan three versions of an arrow, attached to a name, separated by spaces, and split by a space. Predict the first failure. Run `python3 test_sprig.py 5`."
+    },
+    {
+      "title": "From sentences to trees",
+      "goal": "Write context-free productions, follow derivations, count conflicting interpretations and discover which phrases can vanish or start with a token.",
+      "review": "Draw the two trees for a subtraction with three operands. Compare your FIRST sets with `python3 sprig.py --through 10 --grammar`. Run `python3 test_sprig.py 10`."
+    },
+    {
+      "title": "Predict the next rule",
+      "goal": "Use FOLLOW and one token of lookahead to build a predictive parser. Detect conflicts before they become silent changes in meaning.",
+      "review": "Trace a call with one missing parenthesis. Explain why the error points past the last token. Run `python3 test_sprig.py 15` and inspect the parser stack for a corrected call."
+    },
+    {
+      "title": "Decide what syntax means",
+      "goal": "Construct an abstract syntax tree. Give calls, arithmetic and comparison a deliberate order and keep booleans distinct from numbers.",
+      "review": "Compare the trees for `10 - 2 * 3` and `(10 - 2) * 3`. Check a boolean operand separately. Run `python3 test_sprig.py 20`."
+    },
+    {
+      "title": "Give names a scope",
+      "goal": "Build immutable binding snapshots, identify free names and evaluate only the chosen branch of a conditional.",
+      "review": "Change an initializer to read an outer name. Prove that a sibling expression still sees the original value. Run `python3 test_sprig.py 25`."
+    },
+    {
+      "title": "Make functions into values",
+      "goal": "Implement lexical closures, recursion and a step budget. Finish a working interpreter and compare two implementations of its semantics.",
+      "review": "Run `python3 test_sprig.py 30`. In `iterate.spr` replace the doubling function with a function adding three. Explain why applying it four times to three gives fifteen. Write another program whose result depends on lexical capture."
+    }
+  ],
+  "guide": [
+    {
+      "title": "A tour of Sprig",
+      "body": "A file contains one expression. There are no statements or mutable variables. A successful run produces a single value. These examples are separate programs. Type one into Sprig studio or save it as a text file and run `python3 sprig.py < demo.spr` from the kit directory.",
+      "table": [
+        [
+          "Program",
+          "Result",
+          "Reason"
+        ],
+        [
+          "7 - 2 * 3",
+          "1",
+          "Multiplication binds first"
+        ],
+        [
+          "if 3 < 2 then missing else 5",
+          "5",
+          "Only the chosen branch runs"
+        ],
+        [
+          "let x = 4 in x + x",
+          "8",
+          "Both uses read the same binding"
+        ],
+        [
+          "(fn x => x * x)(5)",
+          "25",
+          "Apply an anonymous function"
+        ],
+        [
+          "(fn x => fn y => x - y)(8)(2)",
+          "6",
+          "The inner function keeps x"
+        ]
+      ]
+    },
+    {
+      "title": "Follow a program through the kit",
+      "body": "Start with `python3 test_sprig.py 0`. The kit contains complete reference functions so you can observe the entire system immediately. After a lesson, keep the function from your solution and replace the corresponding placeholder in `rules.py`. Preserve its name and argument order. Keep imports inside the function if you add any. Leave out the command-line adapter below the function.\n\nThe number after `--through` selects the last installed function. The reference supplies everything later. For example, after lesson 15 try the following. Read a stack line from the right. A read advances the token cursor. An expansion leaves it fixed.",
+      "code": "python3 test_sprig.py 15\npython3 sprig.py --through 15 --trace --tree < closure.spr"
+    },
+    {
+      "title": "Take a small rule into the complete interpreter",
+      "body": "The exercise inputs isolate individual decisions. In the kit a rule can receive richer values. A callee or argument may already be a complete subtree. A binding may hold a function. Preserve those objects intact unless the rule is specifically responsible for inspecting them. Keep tests for integers and booleans exact.\n\nFor instance, a tree builder that assumes every operand contains just a tag and one number can pass a test with leaves, then fail when it receives a product as a child. Run this after installing lesson 18, then repeat with 17 to compare the two versions. Compare the printed tree with the arithmetic result. The README includes more integration probes.",
+      "code": "python3 sprig.py --through 18 --tree < factorial.spr",
+      "caption": "The body multiplies n by a call. The argument to that call is another expression. The outer product must preserve the entire call and its argument."
+    },
+    {
+      "title": "Read the whole grammar",
+      "body": "Capital letters name phrases. Each vertical bar introduces another choice and ε produces no symbols. E is the start. Read a right side as an ordered list of obligations. The name of the next obligation identifies a row of the prediction table. In lessons 9–12, store ε information separately from FIRST.",
+      "code": "E → let id = E in E\n  | if E then E else E\n  | fn id => E\n  | rec id id => E in E\n  | S R\nR → < S | ε\nS → P T\nT → + P T | - P T | ε\nP → A M\nM → * A M | ε\nA → B K\nK → ( E ) K | ε\nB → id | num | true | false | ( E )",
+      "caption": "R admits at most one comparison at its level. T and M can repeat. K makes returning a function useful because `f(2)(3)` can apply the returned function immediately. Group an if, let or fn in parentheses when using it as an arithmetic operand."
+    },
+    {
+      "title": "A grammar can be recursive in two directions",
+      "body": "A recursive production can describe arbitrarily deep parentheses with a finite set of rules. A recursive function can perform arbitrarily many calls with a finite body. The first process consumes source. The second revisits syntax after the source has been parsed.\n\nSprig avoids left recursion in the predictive grammar by using tail phrases T and M. The tree builder folds those phrases from the left. A function declared with rec instead relies on a base branch for termination. Running out of fuel tells us only that this execution needed more steps than it had."
+    },
+    {
+      "title": "Resolve a disputed name",
+      "body": "Run this program in Sprig studio. Stop when the function is created. Write down the current x. Continue until the body reads x. There is a newer x at the call site. Which value belongs to the body? Change the argument 2 to x and predict both lookups again.",
+      "code": "let x = 4 in\nlet f = fn n => x + n in\nlet x = 9 in f(2)",
+      "caption": "The original answer is six. With `f(x)`, the argument is nine in the caller. The captured x is four, giving thirteen."
+    },
+    {
+      "title": "Read a failure in the right phase",
+      "body": "Ask first whether every character belongs to a token. Next ask whether every token was accepted. Only a complete parse enters evaluation. A name in an unchosen branch can remain unbound. Malformed syntax there still fails. Use one small edit at a time in the studio.",
+      "table": [
+        [
+          "Try",
+          "Phase",
+          "Observation"
+        ],
+        [
+          "2 @ 3",
+          "Scan",
+          "The at sign has no spelling rule"
+        ],
+        [
+          "1 +",
+          "Parse",
+          "The next operand is missing"
+        ],
+        [
+          "let x = x in 3",
+          "Evaluate",
+          "The new x cannot supply its initializer"
+        ],
+        [
+          "true + 1",
+          "Evaluate",
+          "Addition needs two integers"
+        ],
+        [
+          "rec f x => f(x) in f(1)",
+          "Evaluate",
+          "Every call spends more fuel"
+        ]
+      ]
+    },
+    {
+      "title": "Use the same cases in another language",
+      "body": "The exercises use compact JSON. The outermost array holds the function arguments. A function taking one list receives that list inside another array. Print a single JSON value. Keep quotes around strings, use lowercase booleans and null, sort object keys and remove spaces between entries. The starter handles all of this in Python.\n\nThe kit and studio take Sprig source directly. Use `run.py` for a numbered lesson and `sprig.py` for the language. Only the lesson programs use the graded JSON format."
+    }
+  ]
+}

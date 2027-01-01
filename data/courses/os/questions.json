@@ -1,0 +1,542 @@
+[
+  {
+    "prompt": "An image contains exactly six instructions. Which PC selects its last slot?",
+    "choices": [
+      [
+        "6",
+        "PC 6 is one position past this image."
+      ],
+      [
+        "5",
+        "Six slots run from zero through five."
+      ],
+      [
+        "−1",
+        "Python permits negative indexing. Harbor rejects it before indexing."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A byte holds 250. After ADD 14, what does it hold?",
+    "choices": [
+      [
+        "264",
+        "The arithmetic sum needs more than eight bits."
+      ],
+      [
+        "8",
+        "264 leaves 8 after one full group of 256."
+      ],
+      [
+        "255",
+        "That would clamp at the maximum. Harbor wraps."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Slot 7 contains JNZ 2. The accumulator is zero. Where should the CPU resume?",
+    "choices": [
+      [
+        "9",
+        "The operand names an absolute slot, and this branch is untaken."
+      ],
+      [
+        "2",
+        "The branch needs a nonzero accumulator to use that target."
+      ],
+      [
+        "8",
+        "Zero leaves the ordinary next slot in place."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Two different processes print the same byte on consecutive ticks. Which part of an event directly names the producer?",
+    "choices": [
+      [
+        "PID",
+        "Each execution has its own identifier."
+      ],
+      [
+        "Tick",
+        "Time orders the prints but says nothing by itself about the producer."
+      ],
+      [
+        "Accumulator",
+        "Both producers supplied identical payloads."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A program contains only SET 8. Its budget is two ticks. What ends the run?",
+    "choices": [
+      [
+        "LIMIT",
+        "The bad fetch fits inside the budget and takes priority."
+      ],
+      [
+        "FAULT",
+        "The second attempt fetches beyond the image."
+      ],
+      [
+        "EXIT",
+        "No explicit exit instruction ran."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "PIDs 0 and 2 enter the same slot 9. PID 0 completes an ADD. Which PC does PID 2 hold before it runs?",
+    "choices": [
+      [
+        "2",
+        "A PID identifies a context. The entry address in it can differ."
+      ],
+      [
+        "9",
+        "The processes have distinct contexts even for identical code."
+      ],
+      [
+        "10",
+        "Only PID 0 advanced."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "At boundary 12 an alarm table holds `[-1,14,10,12]`. Which PIDs become ready in order?",
+    "choices": [
+      [
+        "0, 2, 3",
+        "The negative marker means no pending alarm."
+      ],
+      [
+        "2 only",
+        "Equality qualifies at the current boundary."
+      ],
+      [
+        "2, 3",
+        "PID 2 is overdue. PID 3 is due now."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A process uses the final tick of a four-tick slice. Nobody else is ready. How many ticks are left at its next dispatch?",
+    "choices": [
+      [
+        "4",
+        "The same process wins a fresh turn."
+      ],
+      [
+        "3",
+        "A tick is charged only when the new attempt actually occurs."
+      ],
+      [
+        "0",
+        "Expiration ends the old turn before selecting again."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A trace is `[-1,2,2,-1,2]`. What is the first recorded tick for PID 2?",
+    "choices": [
+      [
+        "2",
+        "Two is the PID and also a later tick. Its first appearance is earlier."
+      ],
+      [
+        "0",
+        "The first interval has no owner."
+      ],
+      [
+        "1",
+        "The idle interval occupies tick 0."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A lone guest issues SLEEP 3 at tick 6. At which tick can it next execute?",
+    "choices": [
+      [
+        "7",
+        "Tick 7 is the first interval spent asleep."
+      ],
+      [
+        "10",
+        "The guest misses ticks 7, 8 and 9."
+      ],
+      [
+        "9",
+        "That would miss just ticks 7 and 8."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which virtual address begins page 3?",
+    "choices": [
+      [
+        "16",
+        "That would start a fifth page outside this machine."
+      ],
+      [
+        "12",
+        "Three complete four-byte pages precede it."
+      ],
+      [
+        "3",
+        "That is the last byte of page zero."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A mapping sends page 1 to frame 3. Where does virtual address 5 land?",
+    "choices": [
+      [
+        "12",
+        "That selects the frame start and loses the offset."
+      ],
+      [
+        "5",
+        "That would require an unchanged page number."
+      ],
+      [
+        "13",
+        "The offset is one, so use physical byte 12 plus one."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Two frames exist. PID 0 owns frame 1 and PID 1 owns frame 0. PID 0 asks again for its already mapped page. Which frame should it receive?",
+    "choices": [
+      [
+        "−1",
+        "Only a fresh allocation would fail here."
+      ],
+      [
+        "0",
+        "Frame 0 is still owned by PID 1."
+      ],
+      [
+        "1",
+        "Its original mapping needs no new storage."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A free frame still contains `[8,2,7,1]`. A first LOAD maps it at offset 2. What does the accumulator receive?",
+    "choices": [
+      [
+        "0",
+        "First touch clears the whole frame before reading."
+      ],
+      [
+        "2",
+        "The offset selects the position. It is not the byte stored there."
+      ],
+      [
+        "7",
+        "That was stale storage from a previous owner."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "PID 2 owns frames 0 and 4. PID 3 sleeps with frame 1. Which frames does exiting PID 2 erase?",
+    "choices": [
+      [
+        "0, 1 and 4",
+        "An alarm does not end the sleeper’s ownership."
+      ],
+      [
+        "2",
+        "A PID does not determine a physical frame number."
+      ],
+      [
+        "0 and 4",
+        "Release follows exactly the retiring mappings."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A file contains three bytes. Which seek position prepares an append?",
+    "choices": [
+      [
+        "2",
+        "Position 2 selects the existing last byte."
+      ],
+      [
+        "3",
+        "All three existing bytes precede position 3."
+      ],
+      [
+        "4",
+        "That leaves an unsupported gap after the end."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A read returns zero and advances the offset from 4 to 5. What do you know?",
+    "choices": [
+      [
+        "Byte 4 contains zero",
+        "The movement proves that a stored byte was consumed."
+      ],
+      [
+        "The file is empty",
+        "An empty file has only position 0."
+      ],
+      [
+        "The old offset was at the end",
+        "An end read would preserve position 4."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "An eight-byte file receives a successful write at offset 2. How long is it afterward?",
+    "choices": [
+      [
+        "3",
+        "Three is the new cursor position. Later bytes remain present."
+      ],
+      [
+        "8",
+        "Replacement preserves the existing length."
+      ],
+      [
+        "9",
+        "No insertion occurs and capacity is eight."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A WRITE arrives with no open file and a = 63. What does the isolated handler return for status and byte?",
+    "choices": [
+      [
+        "IO and 0",
+        "A failed write leaves the register alone."
+      ],
+      [
+        "IO and 63",
+        "Missing cursor means IO and the input byte survives."
+      ],
+      [
+        "RUN and 63",
+        "The writer needs an open destination."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Two guests open the same empty file. PID 0 writes 48. At what offset is PID 1 now?",
+    "choices": [
+      [
+        "1",
+        "Only the writing cursor advanced."
+      ],
+      [
+        "Closed",
+        "Another process’s write cannot close the reader."
+      ],
+      [
+        "0",
+        "Each guest owns a separate cursor."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A pipe holds 19 followed by 4. Which byte does the next successful receive return?",
+    "choices": [
+      [
+        "4",
+        "Taking the newest byte would create a stack."
+      ],
+      [
+        "19",
+        "The older byte leaves first."
+      ],
+      [
+        "Neither",
+        "Full prevents a send. Both bytes are available to read."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Two writers wait in order 2 then 0. One receive succeeds. Which writer wakes?",
+    "choices": [
+      [
+        "Both",
+        "One vacancy triggers just one wake."
+      ],
+      [
+        "PID 0",
+        "A smaller PID carries no priority in this queue."
+      ],
+      [
+        "PID 2",
+        "It has waited longer for space."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A SEND at slot 9 blocks twice and succeeds on its third attempt. What is the saved PC then?",
+    "choices": [
+      [
+        "12",
+        "Advancing on each attempt would skip instructions."
+      ],
+      [
+        "9",
+        "That was the retry slot before the successful transfer."
+      ],
+      [
+        "10",
+        "Only the successful attempt advances the PC."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A reader waits for a byte. A second guest sleeps. The budget has time left. What is the current decision?",
+    "choices": [
+      [
+        "DEADLOCK",
+        "The sleeper has a future source of progress."
+      ],
+      [
+        "GO",
+        "An alarm can still introduce new ready work."
+      ],
+      [
+        "DONE",
+        "Both guests are still live."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A SEND succeeds with one more tick in its slice and wakes a reader. Who runs next?",
+    "choices": [
+      [
+        "The sender",
+        "A surviving slice retains the front of ready."
+      ],
+      [
+        "Nobody",
+        "The sender and the reader are both runnable."
+      ],
+      [
+        "The reader",
+        "A wake joins the tail without preempting the sender."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A terminal guest has a mapping to frame 6 on a three-frame machine. Which defect wins at this entry?",
+    "choices": [
+      [
+        "LEAK",
+        "Terminal ownership matters after the range check."
+      ],
+      [
+        "RANGE",
+        "Validate the frame number before checking the owner."
+      ],
+      [
+        "ALIAS",
+        "No valid earlier claim can refer to frame 6 here."
+      ]
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A guest writes byte 91 to a file, then faults on an invalid memory address. What survives?",
+    "choices": [
+      [
+        "Its private frame",
+        "The kernel frees every private mapping on retirement."
+      ],
+      [
+        "Its cursor",
+        "Retirement closes the private cursor."
+      ],
+      [
+        "The file byte",
+        "Committed shared writes outlive their caller."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A transfer wakes PID 3 just as PID 1’s alarm becomes due. The current PID 0 exhausts its slice. No other guest was ready. Who runs next?",
+    "choices": [
+      [
+        "PID 1",
+        "The timer scan comes after the transfer."
+      ],
+      [
+        "PID 0",
+        "Expiration places the caller behind both arrivals."
+      ],
+      [
+        "PID 3",
+        "The pipe wake entered the queue during service."
+      ]
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "How many direct switches are in `[0,0,-1,1,0,2]`?",
+    "choices": [
+      [
+        "2",
+        "Only 1 to 0 and 0 to 2 are adjacent changes between guests."
+      ],
+      [
+        "4",
+        "Neither crossing into idle nor leaving it counts."
+      ],
+      [
+        "3",
+        "Idle time separates the earlier 0 and 1."
+      ]
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A final report says DONE. One row says IO. Can both be correct?",
+    "choices": [
+      [
+        "No, DONE requires every guest to EXIT",
+        "Failures are terminal too."
+      ],
+      [
+        "No, IO implies DEADLOCK",
+        "An IO error ends a caller. It does not wait for a peer."
+      ],
+      [
+        "Yes, all guests have stopped",
+        "DONE describes the whole machine. Each row explains how that particular guest ended."
+      ]
+    ],
+    "answer": 2
+  }
+]

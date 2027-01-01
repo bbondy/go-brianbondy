@@ -1,0 +1,88 @@
+{
+  "unit": 7,
+  "title": "Price of anarchy",
+  "goal": "Measure the cost of the worst equilibrium against the optimum.",
+  "sections": [
+    {
+      "title": "State the selection rule",
+      "body": "A prediction of equilibrium alone can leave several possible travel times. For a cost minimization problem the price of anarchy is the worst equilibrium cost divided by the best feasible cost. The corresponding ratio for the best equilibrium is called the price of stability. Here we restrict attention to pure equilibria."
+    },
+    {
+      "title": "A ratio needs a baseline",
+      "body": "Suppose stable schedules cost 18 and 21, and the best feasible one costs 14. The two ratios are 3/2 and 9/7. A ratio of 3/2 means a 50% increase over the optimum. If the best feasible time is zero, the quotient is undefined. Keep that case explicit."
+    },
+    {
+      "title": "How much does selection matter?",
+      "body": "Six drivers choose between a bridge taking twice its load in minutes and a ten-minute bypass. Four or five on the bridge are both stable. Total times are 52 and 60. The minimum is 48 at either two or three on the bridge. Choosing the better stable split gives 52/48, called the price of stability. Choosing the worse gives 60/48. Neither ratio describes how often either split will occur."
+    }
+  ],
+  "task": "Calculate the pure price of anarchy for a two-route network.",
+  "input": "One JSON array. The first five integers `n,a,b,c,d` describe 1–30 drivers and times `A(x)=a*x+b` and `B(y)=c*y+d` at loads x and y. Coefficients are 0–20. Read `[n,a,b,c,d]`. At least one pure equilibrium exists.",
+  "output": "Print a reduced fraction or `[]` when the minimum is zero. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[6,2,0,0,10]",
+    "output": "[5,4]",
+    "explanation": "The two equilibria cost 52 and 60. Divide the worse outcome by 48 to obtain 5/4."
+  },
+  "starter": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    # Measure the cost of the worst equilibrium against the optimum.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Filter only the numerator by stability.",
+  "why": "The largest stable cost is compared with the smallest cost over the entire feasible set. Both refer to the same number of drivers.",
+  "build": "Change the route slope and plot this ratio. Explain any jumps by listing the equilibrium sets.",
+  "solutions": [
+    {
+      "title": "State the selection rule",
+      "note": "Compute the optimum over all splits before filtering for stability. The maximum is taken only over stable splits. The explicit zero-denominator case prevents an undefined ratio.",
+      "code": "import json\nfrom fractions import Fraction\n\n\ndef solve(data):\n    def stable(n, a, b, c, d, x, toll=0):\n        y = n - x\n        return (x == 0 or a * x + b + toll <= c * (y + 1) + d) and (\n            y == 0 or c * y + d <= a * (x + 1) + b + toll\n        )\n\n    n, a, b, c, d = data\n    costs = [\n        x * (a * x + b) + (n - x) * (c * (n - x) + d)\n        for x in range(n + 1)\n    ]\n    if min(costs) == 0:\n        return []\n    p = Fraction(\n        max(v for x, v in enumerate(costs) if stable(*data, x)),\n        min(costs),\n    )\n    return [p.numerator, p.denominator]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[1,0,0,0,0]",
+      "[]"
+    ],
+    [
+      "[2,2,0,0,5]",
+      "[8,7]"
+    ],
+    [
+      "[7,6,0,4,7]",
+      "[1,1]"
+    ],
+    [
+      "[3,1,4,1,7]",
+      "[21,20]"
+    ],
+    [
+      "[1,1,1,5,2]",
+      "[1,1]"
+    ],
+    [
+      "[4,2,5,7,1]",
+      "[1,1]"
+    ],
+    [
+      "[4,4,1,6,7]",
+      "[1,1]"
+    ],
+    [
+      "[10,4,5,0,7]",
+      "[1,1]"
+    ],
+    [
+      "[10,1,7,4,0]",
+      "[1,1]"
+    ],
+    [
+      "[6,2,6,0,1]",
+      "[1,1]"
+    ],
+    [
+      "[4,5,6,2,3]",
+      "[22,19]"
+    ],
+    [
+      "[8,5,4,2,2]",
+      "[1,1]"
+    ]
+  ]
+}

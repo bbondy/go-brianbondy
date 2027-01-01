@@ -1,0 +1,112 @@
+{
+  "unit": 4,
+  "title": "Open a file and move its cursor",
+  "goal": "Track which file is open and which byte comes next.",
+  "sections": [
+    {
+      "title": "Files outlive a single caller",
+      "body": "Our ticket counters need a common ledger. Three files live in kernel state for the duration of a boot. Each is an ordered sequence of bytes. A file descriptor usually identifies an open file in a process. Harbor grants a single slot called fd whose contents are either absent or a pair consisting of a file number and an offset. Each process has its own slot."
+    },
+    {
+      "title": "A position between bytes",
+      "body": "A two-byte file has three valid positions. Offset 0 points before the first byte, 1 sits between the two, and 2 sits at the end. Seeking to the end is useful for appending. Reopening any valid file replaces the old cursor and returns to its start. Closing discards only the cursor.",
+      "code": "chapters = [\"A\", \"B\"]\nfor cut in range(len(chapters) + 1):\n    print(chapters[:cut], chapters[cut:])",
+      "caption": "Three cuts divide the list. At the last cut the right side is empty."
+    },
+    {
+      "title": "The cursor is a slot in a process",
+      "body": "Suppose P0 has file 2 at the end and wants to open file 1. Harbor has only one cursor slot. A successful OPEN replaces the entire pair. An invalid file number must be detected before replacing either field. The caller of this isolated service may need the old pair on failure.",
+      "table": [
+        [
+          "Request",
+          "Starting fd",
+          "Status",
+          "Returned fd"
+        ],
+        [
+          "OPEN 1",
+          "[2,4]",
+          "RUN",
+          "[1,0]"
+        ],
+        [
+          "OPEN 5",
+          "[2,4]",
+          "IO",
+          "[2,4]"
+        ],
+        [
+          "CLOSE",
+          "null",
+          "IO",
+          "null"
+        ]
+      ]
+    }
+  ],
+  "task": "Implement `move`. OPEN n sets fd to `[n,0]` for an existing file. SEEK n moves the open cursor to n within 0 through its length. CLOSE discards an open cursor. Return IO and preserve fd on any error, including SEEK or CLOSE without a cursor.",
+  "input": "One JSON array `[files,fd,op,n]`. Files are three byte arrays of lengths 0–8. An open fd is `[file,offset]` for file 0–2 and offset 0 through its length. A closed fd is `null`. Op is OPEN, SEEK or CLOSE. n is −8 through 31 and ignored on CLOSE.",
+  "output": "Print compact JSON. Return `[status,fd]` with RUN for success.",
+  "sample": {
+    "input": "[[[],[20,21],[]],[1,0],\"SEEK\",2]",
+    "output": "[\"RUN\",[1,2]]",
+    "explanation": "Two bytes precede the new position. The next write would append."
+  },
+  "starter": "def move(files, fd, op, n):\n    # Return the result using the lesson contract.\n    pass\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(move(*args), separators=(\",\", \":\")))",
+  "hint": "Handle OPEN independently of whether an old descriptor exists.",
+  "why": "The valid offsets are precisely the possible cuts. Checking those bounds before editing the cursor preserves the old position on failure.",
+  "solutions": [
+    {
+      "title": "Open a file and move its cursor",
+      "note": "The reusable part begins at `def move`. Keep the JSON adapter outside the kit module.",
+      "code": "def move(files, fd, op, n):\n    if op == \"OPEN\":\n        if 0 <= n < len(files):\n            return [\"RUN\", [n, 0]]\n    elif fd is not None:\n        if op == \"CLOSE\":\n            return [\"RUN\", None]\n        if 0 <= n <= len(files[fd[0]]):\n            return [\"RUN\", [fd[0], n]]\n    return [\"IO\", fd]\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    print(json.dumps(move(*args), separators=(\",\", \":\")))"
+    }
+  ],
+  "build": "Open a nonempty file, seek to the end, then reopen it. A new read should begin at offset zero.",
+  "cases": [
+    [
+      "[[[9],[],[]],null,\"CLOSE\",0]",
+      "[\"IO\",null]"
+    ],
+    [
+      "[[[9],[],[]],null,\"OPEN\",0]",
+      "[\"RUN\",[0,0]]"
+    ],
+    [
+      "[[[9],[],[]],[0,1],\"OPEN\",1]",
+      "[\"RUN\",[1,0]]"
+    ],
+    [
+      "[[[9],[],[]],[0,1],\"OPEN\",-1]",
+      "[\"IO\",[0,1]]"
+    ],
+    [
+      "[[[9],[],[]],[1,0],\"SEEK\",1]",
+      "[\"IO\",[1,0]]"
+    ],
+    [
+      "[[[9],[],[]],[0,1],\"CLOSE\",8]",
+      "[\"RUN\",null]"
+    ],
+    [
+      "[[[9],[],[]],null,\"SEEK\",0]",
+      "[\"IO\",null]"
+    ],
+    [
+      "[[[16,250,183,192,150,68,92],[],[19]],null,\"OPEN\",1]",
+      "[\"RUN\",[1,0]]"
+    ],
+    [
+      "[[[67,155,250,1,222],[],[0]],null,\"CLOSE\",4]",
+      "[\"IO\",null]"
+    ],
+    [
+      "[[[140,156,189,138,93,43,42,79],[],[255]],[2,1],\"CLOSE\",0]",
+      "[\"RUN\",null]"
+    ],
+    [
+      "[[[130,2,141,181,140,37,131,242],[],[0]],null,\"CLOSE\",-1]",
+      "[\"IO\",null]"
+    ]
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "unit": 3,
+  "title": "A referee worth obeying",
+  "goal": "Check every conditional deviation in a correlated equilibrium.",
+  "sections": [
+    {
+      "title": "After you see the signal",
+      "body": "A correlated equilibrium is a joint recommendation scheme that players want to follow assuming everyone else follows. Each player can consider disobeying separately for each message. For Row receiving top, weight the advantage of bottom over top by each ticket in the top row. A positive sum means disobedience helps.\n\nA recommendation sent with zero probability contributes zero. Multiplication by the positive count for all other messages avoids division. Include Column’s two tests as well."
+    },
+    {
+      "title": "Traffic lights as a device",
+      "body": "Two cars prefer to go but a collision is costly. A referee alternates equally between go-wait and wait-go. A waiting driver knows the other is going and prefers waiting to crashing. A moving driver faces an empty intersection. Independent coin flips with those same marginals would create crashes."
+    },
+    {
+      "title": "A referee can coordinate a crossing",
+      "body": "Both drivers trying to cross costs each 4. Going alone pays 2. Waiting pays 0. Put one ticket in each off-diagonal cell and none elsewhere. A driver told to Go would lose 2 by waiting. A driver told to Wait would lose 4 by going. Now put a single ticket in Go–Go too. The change for disobeying a Go message is now −2 + 4 = 2. One extra ticket can make the scheme unravel."
+    }
+  ],
+  "task": "Return the four unnormalized gains from flipping one recommendation.",
+  "input": "One JSON array. `A` and `B` are 2 by 2 tables with the row player’s and column player’s payoffs respectively. In both, index the row first. Read `[A,B,W]`. W is a 2 by 2 integer count table with entries 0–100 and positive sum. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print four signed integers as a list, ordered Row 0, Row 1, Column 0, Column 1. Keep negative gains. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[[-4,2],[0,0]],[[-4,0],[2,0]],[[0,1],[1,0]]]",
+    "output": "[-2,-4,-2,-4]",
+    "explanation": "Going as told earns 2 over waiting. Waiting as told avoids a loss of 4. Each message occurs once per player."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Check every conditional deviation in a correlated equilibrium.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Reverse the action only for the player considering a deviation.",
+  "why": "An arbitrary rule for disobedience selects a subset of these flips. If each gain is nonpositive, their sum is too.",
+  "build": "Use lesson 13 to convert the sums to conditional gains. Compare schemes with different ticket counts.",
+  "solutions": [
+    {
+      "title": "After you see the signal",
+      "note": "Flip each recommended action only in the cells carrying that message. The sign of each weighted sum determines obedience, so normalization is unnecessary.",
+      "code": "import json\n\n\ndef solve(data):\n    a, b, w = data\n    gains = []\n    for r in range(2):\n        gains.append(\n            sum(w[r][c] * (a[1 - r][c] - a[r][c]) for c in range(2))\n        )\n    for c in range(2):\n        gains.append(\n            sum(w[r][c] * (b[r][1 - c] - b[r][c]) for r in range(2))\n        )\n    return gains\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[[6,7],[-5,2]],[[9,6],[3,9]],[[6,3],[3,4]]]",
+      "[-81,53,0,-15]"
+    ],
+    [
+      "[[[-2,-4],[2,-3]],[[9,8],[9,6]],[[4,1],[8,0]]]",
+      "[17,-32,-28,1]"
+    ],
+    [
+      "[[[-5,-4],[-4,5]],[[-1,3],[2,0]],[[1,2],[7,6]]]",
+      "[19,-61,-10,4]"
+    ],
+    [
+      "[[[1,-2],[5,9]],[[-4,-6],[9,2]],[[4,3],[8,8]]]",
+      "[49,-120,-64,62]"
+    ],
+    [
+      "[[[1,3],[-3,6]],[[9,-2],[-4,-4]],[[1,6],[5,0]]]",
+      "[14,20,-11,66]"
+    ],
+    [
+      "[[[2,5],[-6,8]],[[1,-5],[-1,-3]],[[6,7],[4,6]]]",
+      "[-27,14,-44,54]"
+    ],
+    [
+      "[[[-4,9],[2,-5]],[[-6,-2],[9,5]],[[6,0],[5,7]]]",
+      "[36,68,4,28]"
+    ],
+    [
+      "[[[4,-2],[6,-5]],[[-4,-3],[5,-5]],[[4,0],[2,6]]]",
+      "[8,14,-16,60]"
+    ],
+    [
+      "[[[1,5],[6,-2]],[[0,-5],[-4,-2]],[[4,8],[4,6]]]",
+      "[-36,22,-12,28]"
+    ],
+    [
+      "[[[8,5],[2,-2]],[[-1,-6],[4,8]],[[2,5],[1,6]]]",
+      "[-47,48,-6,1]"
+    ],
+    [
+      "[[[-5,7],[9,-6]],[[0,8],[9,2]],[[3,0],[8,5]]]",
+      "[42,-47,-32,35]"
+    ],
+    [
+      "[[[8,8],[8,0]],[[-1,9],[-1,-3]],[[8,4],[3,1]]]",
+      "[-32,8,74,-38]"
+    ]
+  ]
+}

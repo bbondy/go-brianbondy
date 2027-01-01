@@ -1,0 +1,105 @@
+{
+  "unit": 1,
+  "title": "Read a payoff table",
+  "goal": "Locate two utilities at a single outcome.",
+  "sections": [
+    {
+      "title": "Whose number is it?",
+      "body": "Two cafés choose a large or a small batch before the morning rush. A player is a decision maker. An action is one available choice. A payoff is a score for the outcome. Higher means better for the person whose score it is. A game needs all three, plus rules about timing and information.\n\nWe store one table per café. The same two choices locate the result in both. Calling the cafés Row and Column keeps the axes straight. If Row picks its second action and Column its first, look up `A[1][0]` and `B[1][0]`. Counting starts at zero."
+    },
+    {
+      "title": "Follow the coordinates",
+      "body": "For `[[7,8],[9,3]]`, the first index selects a whole row. Index 1 gives `[9,3]`. The second index 0 selects 9. Changing which player you ask about changes the table you open. The outcome stays fixed."
+    },
+    {
+      "title": "Write your first game file",
+      "body": "Imagine Row runs a coffee stall and Column runs a bakery. Both can open early (0) or late (1). The matrix below is shorthand for two tables. For the coffee stall, collect just the first number from every cell to get `[[2,6],[4,3]]`. Can you recover the bakery table? It is `[[5,1],[3,4]]`. A full outcome in a single input line might look like `[[[2,6],[4,3]],[[5,1],[3,4]],0,1]`. Brackets group the tables and the final two entries tell you which cell to visit.",
+      "table": [
+        [
+          "Coffee / bakery",
+          "Early",
+          "Late"
+        ],
+        [
+          "Early",
+          "2, 5",
+          "6, 1"
+        ],
+        [
+          "Late",
+          "4, 3",
+          "3, 4"
+        ]
+      ]
+    }
+  ],
+  "task": "Display the two scores for the selected outcome, Row first.",
+  "input": "One JSON array. `A` and `B` are 2 by 2 tables with the row player’s and column player’s payoffs respectively. In both, index the row first. The array is `[A,B,r,c]`. Action indices r and c are 0 or 1. Unless specified otherwise, payoff and value entries are integers from −100 to 100.",
+  "output": "Print `[rowScore,columnScore]`. Use compact JSON with no extra spaces.",
+  "sample": {
+    "input": "[[[4,0],[6,2]],[[4,6],[0,2]],1,0]",
+    "output": "[6,0]",
+    "explanation": "The second row starts with 6 in A and 0 in B. Column chose action 0, so these first entries form the pair."
+  },
+  "starter": "import json\n\n\ndef solve(data):\n    # Locate two utilities at a single outcome.\n    pass\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))",
+  "hint": "Keep both indices in the same order.",
+  "why": "Each table has a different owner but shares the same coordinates.",
+  "build": "Give the four outcomes names and translate the printed scores into a one-sentence news report.",
+  "solutions": [
+    {
+      "title": "Whose number is it?",
+      "note": "Unpack the four pieces of the array in order. The two lookups deliberately have identical indices. Test a cell away from the diagonal to catch a swapped pair.",
+      "code": "import json\n\n\ndef solve(data):\n    a, b, r, c = data\n    return [a[r][c], b[r][c]]\n\n\nprint(json.dumps(solve(json.loads(input())), separators=(\",\", \":\")))"
+    }
+  ],
+  "cases": [
+    [
+      "[[[6,7],[-5,2]],[[9,6],[3,9]],1,0]",
+      "[-5,3]"
+    ],
+    [
+      "[[[-2,-4],[2,-3]],[[9,8],[9,6]],0,0]",
+      "[-2,9]"
+    ],
+    [
+      "[[[-5,-4],[-4,5]],[[-1,3],[2,0]],0,0]",
+      "[-5,-1]"
+    ],
+    [
+      "[[[1,-2],[5,9]],[[-4,-6],[9,2]],0,0]",
+      "[1,-4]"
+    ],
+    [
+      "[[[1,3],[-3,6]],[[9,-2],[-4,-4]],0,1]",
+      "[3,-2]"
+    ],
+    [
+      "[[[2,5],[-6,8]],[[1,-5],[-1,-3]],1,1]",
+      "[8,-3]"
+    ],
+    [
+      "[[[-4,9],[2,-5]],[[-6,-2],[9,5]],1,0]",
+      "[2,9]"
+    ],
+    [
+      "[[[4,-2],[6,-5]],[[-4,-3],[5,-5]],0,0]",
+      "[4,-4]"
+    ],
+    [
+      "[[[1,5],[6,-2]],[[0,-5],[-4,-2]],0,0]",
+      "[1,0]"
+    ],
+    [
+      "[[[8,5],[2,-2]],[[-1,-6],[4,8]],0,1]",
+      "[5,-6]"
+    ],
+    [
+      "[[[-5,7],[9,-6]],[[0,8],[9,2]],0,0]",
+      "[-5,0]"
+    ],
+    [
+      "[[[8,8],[8,0]],[[-1,9],[-1,-3]],1,1]",
+      "[0,-3]"
+    ]
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "unit": 3,
+  "title": "Catch conflicts before parsing",
+  "goal": "Detect which prediction table cells require two or more choices.",
+  "sections": [
+    {
+      "title": "Choose a grammar deliberately",
+      "body": "In LL(1), the parser reads left to right, constructs a leftmost derivation and chooses a production using one lookahead token. Each table cell is indexed by a nonterminal and a token. If two productions claim one cell, silently retaining whichever appears last creates a language whose behavior depends on rule order.\n\nThe productions S → id equals value and S → id open close collide on id, although their complete sentences differ. Move the common prefix out to obtain S → id Rest, with Rest choosing equals value or open close. This is left factoring. A table conflict shows a limitation of this prediction scheme. It alone does not prove ambiguity."
+    },
+    {
+      "title": "Check the entire key",
+      "body": "Two distinct phrases may legally start with the same terminal. A collision requires agreement on both coordinates. Python tuples of strings can serve as set keys. Sorting tuples compares the first field and then the second.",
+      "code": "keys = [(\"gate\", \"red\"), (\"hall\", \"red\"), (\"gate\", \"red\")]\nprint(len(keys), len(set(keys)))\nprint(sorted(set(keys)))",
+      "caption": "Three observations identify two locations. Grouping by color alone would report only one."
+    },
+    {
+      "title": "A conflict that left factoring cannot solve alone",
+      "body": "Consider `S → A red` and `S → B blue` with `A → mark` and `B → mark`. The two S alternatives begin with different nonterminal spellings. Looking only for a repeated first symbol would miss the conflict. Expanding the definitions reveals that the terminal mark can begin both.\n\nFor this small grammar, substitute the single definitions into S. The problem becomes the familiar shared prefix `mark`. Factor it out and let a new phrase Tail choose red or blue. The table is now deterministic. A large grammar may need a less invasive rewrite to keep common definitions maintainable.",
+      "caption": "Should the original conflict report A and B? No. Their rows each have one rule. The collision occurs in the S row on lookahead mark, where two productions compete.",
+      "table": [
+        [
+          "Row",
+          "Before factoring",
+          "After factoring"
+        ],
+        [
+          "S",
+          "mark competes with mark",
+          "mark selects one rule"
+        ],
+        [
+          "Tail",
+          "absent",
+          "red or blue select different rules"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `conflicts`. Each row describes a distinct production and the tokens that predict it. Find all [left,token] pairs claimed by at least two rows. Report a cell once even if three productions claim it.",
+  "input": "One JSON array `[rows]`. Nonterminals are single uppercase ASCII letters. Tokens are lowercase ASCII words, one of + - * < = ( ), or the boundary marker $. All sets have at most 20 entries. Up to 30 rows [left,tokens] with a nonterminal left and a list of distinct prediction tokens.",
+  "output": "Print a list of distinct [left,token] pairs sorted first by left then token in ASCII order. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[[\"A\",[\"$\",\"p\",\"x\"]],[\"B\",[\"x\"]],[\"C\",[\"p\"]],[\"A\",[\"$\",\"x\",\"p\"]],[\"B\",[\"x\"]],[\"C\",[\"p\"]],[\"C\",[]]]]",
+    "output": "[[\"A\",\"$\"],[\"A\",\"p\"],[\"A\",\"x\"],[\"B\",\"x\"],[\"C\",\"p\"]]",
+    "explanation": "A has repeated claims on $, p and x. B repeats x and C repeats p. Empty token lists contribute no claims."
+  },
+  "starter": "def conflicts(rows):\n    raise NotImplementedError(\"Install conflicts from lesson 13.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = conflicts(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "A first claim can go into one set and later claims into a second set.",
+  "why": "After a prefix of rows, seen records cells with at least one claimant. A second encounter is necessary and sufficient for a conflict. Repeated additions to the conflict set cannot duplicate the output.",
+  "solutions": [
+    {
+      "title": "Track first and repeated claims",
+      "code": "def conflicts(rows):\n    seen = set()\n    clashes = set()\n    for left, lookaheads in rows:\n        for token in lookaheads:\n            key = (left, token)\n            if key in seen:\n                clashes.add(key)\n            seen.add(key)\n    return [list(pair) for pair in sorted(clashes)]\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = conflicts(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Store each distinct cell at most twice and sort only the conflicting cells. This avoids comparing every pair of productions."
+    }
+  ],
+  "build": "Install `conflicts` in `rules.py`. Temporarily add a second production beginning with `let` in a copy of the grammar. Confirm that analysis stops with a conflict before parsing any input.",
+  "cases": [
+    [
+      "[[[\"B\",[\"p\",\"z\",\"$\"]]]]",
+      "[]"
+    ],
+    [
+      "[[[\"B\",[\"$\",\"m\",\"a\"]],[\"B\",[]]]]",
+      "[]"
+    ],
+    [
+      "[[[\"C\",[\"y\",\"$\"]],[\"A\",[\"a\",\"y\",\"$\",\"z\"]],[\"C\",[\"y\",\"$\",\"z\"]]]]",
+      "[[\"C\",\"$\"],[\"C\",\"y\"]]"
+    ],
+    [
+      "[[[\"C\",[\"p\",\"y\",\"$\"]],[\"B\",[\"q\",\"p\"]],[\"C\",[\"$\",\"q\",\"p\"]],[\"A\",[\"$\"]]]]",
+      "[[\"C\",\"$\"],[\"C\",\"p\"]]"
+    ],
+    [
+      "[[[\"A\",[]],[\"A\",[]],[\"B\",[\"a\",\"p\",\"$\",\"m\"]],[\"B\",[\"p\"]],[\"B\",[\"p\"]]]]",
+      "[[\"B\",\"p\"]]"
+    ],
+    [
+      "[[[\"C\",[\"q\",\"x\",\"$\",\"m\"]],[\"A\",[]],[\"B\",[\"x\",\"$\",\"q\"]],[\"C\",[\"q\"]],[\"C\",[\"$\"]],[\"B\",[\"$\"]]]]",
+      "[[\"B\",\"$\"],[\"C\",\"$\"],[\"C\",\"q\"]]"
+    ],
+    [
+      "[[[\"C\",[\"$\",\"m\",\"p\",\"b\"]],[\"A\",[\"$\",\"b\"]],[\"C\",[\"b\",\"$\",\"p\"]],[\"C\",[\"b\",\"p\",\"m\",\"$\"]],[\"B\",[\"m\",\"p\",\"b\"]],[\"A\",[\"b\",\"$\"]],[\"C\",[\"m\"]]]]",
+      "[[\"A\",\"$\"],[\"A\",\"b\"],[\"C\",\"$\"],[\"C\",\"b\"],[\"C\",\"m\"],[\"C\",\"p\"]]"
+    ],
+    [
+      "[[[\"C\",[]],[\"B\",[\"x\",\"p\",\"$\",\"b\"]],[\"A\",[\"$\",\"x\",\"p\"]],[\"A\",[\"$\",\"x\",\"p\",\"b\"]],[\"C\",[\"x\",\"p\",\"b\",\"$\"]],[\"A\",[]],[\"C\",[\"p\"]],[\"B\",[\"x\"]]]]",
+      "[[\"A\",\"$\"],[\"A\",\"p\"],[\"A\",\"x\"],[\"B\",\"x\"],[\"C\",\"p\"]]"
+    ],
+    [
+      "[[[\"A\",[]]]]",
+      "[]"
+    ],
+    [
+      "[[[\"C\",[]],[\"B\",[\"$\",\"m\",\"z\",\"q\"]]]]",
+      "[]"
+    ],
+    [
+      "[[[\"B\",[\"y\",\"$\",\"a\"]],[\"A\",[\"$\",\"p\",\"a\",\"y\"]],[\"C\",[\"a\",\"p\"]]]]",
+      "[]"
+    ],
+    [
+      "[[]]",
+      "[]"
+    ],
+    [
+      "[[[\"A\",[\"a\"]],[\"A\",[\"a\"]],[\"A\",[\"a\"]]]]",
+      "[[\"A\",\"a\"]]"
+    ]
+  ]
+}

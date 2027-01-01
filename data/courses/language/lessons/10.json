@@ -1,0 +1,116 @@
+{
+  "unit": 2,
+  "title": "Compute FIRST without guessing",
+  "goal": "Propagate initial terminal possibilities through nullable prefixes.",
+  "sections": [
+    {
+      "title": "Look through a prefix",
+      "body": "FIRST describes which terminals may appear first in a derivation. This course stores nullability separately. An empty derivation contributes no token to FIRST. For a right side `U V w`, start with FIRST(U). If U can disappear, add FIRST(V). If both disappear, w becomes possible too.\n\nConsider O → sign or ε, D → digit, N → O D. An unsigned number begins with digit, and a signed number begins with sign. Once D is reached no later token can become the first token. Computing each FIRST set just once in file order would make the result depend on which definition appears earlier."
+    },
+    {
+      "title": "Share evidence across a cycle",
+      "body": "Let X → Y, Y → X and Y → red. Red belongs to both sets. Follow dependencies by repeatedly unioning facts. Do not recursively ask for FIRST(X) while computing FIRST(X) without a way to break the cycle.",
+      "code": "a, b = set(), {\"red\"}\na.update(b)\nb.add(\"blue\")\nprint(sorted(a), sorted(b))",
+      "caption": "Updating copies current members. It creates no permanent link. Another union is needed to propagate blue."
+    },
+    {
+      "title": "The difference between beginning and finishing",
+      "body": "Suppose a grammar has `R → name Loop` and `Loop → Loop`. A finite derivation can expose name at the front of R immediately. There is still no finite derivation to a sentence of terminals. The FIRST definition used by the exercises records the exposed token. It does not guarantee that the whole phrase can finish.\n\nAn independent productivity analysis asks which phrases can eventually produce a terminal string, possibly empty. Start with no proven names. A rule proves its left side productive once every nonterminal child is productive. This time terminals provide no obstacle. Compare that with nullable analysis, where even one terminal prevents a rule from vanishing.",
+      "caption": "Add `Loop → stop`. FIRST(R) still contains exactly name. Both nonterminals are now productive, and neither can disappear. The two analyses give useful answers to different questions.",
+      "table": [
+        [
+          "Original phrase",
+          "FIRST",
+          "Nullable",
+          "Productive"
+        ],
+        [
+          "Loop",
+          "empty set",
+          "No",
+          "No"
+        ],
+        [
+          "R",
+          "name",
+          "No",
+          "No"
+        ]
+      ]
+    }
+  ],
+  "task": "Write `first`. Compute FIRST for every nonterminal. Include a terminal whenever some finite derivation can put it at the front, even if later symbols cannot terminate. Do not include ε.",
+  "input": "One JSON array `[rules,empty]`. Rules is a list of 1–30 [left,right] productions with right sides of 0–8 symbols. Left sides are single uppercase ASCII letters. Every uppercase symbol has a definition. Other symbols are nonempty lowercase ASCII words or single characters from + - * < = ( ). The argument `empty` is the correct sorted list of nullable names.",
+  "output": "Print a JSON object mapping every nonterminal to its sorted FIRST list. Sort keys and lists in ASCII order. Use compact JSON without extra spaces.",
+  "sample": {
+    "input": "[[[\"C\",[\"x\"]],[\"A\",[\"b\"]],[\"E\",[]],[\"E\",[\"C\"]],[\"A\",[]],[\"S\",[\"E\",\"A\"]],[\"C\",[\"E\"]]],[\"A\",\"C\",\"E\",\"S\"]]",
+    "output": "{\"A\":[\"b\"],\"C\":[\"x\"],\"E\":[\"x\"],\"S\":[\"b\",\"x\"]}",
+    "explanation": "C starts with x and E can use C. S may skip E and begin with b from A. Empty derivations produce no terminal entry."
+  },
+  "starter": "def first(rules, empty):\n    raise NotImplementedError(\"Install first from lesson 10.\")\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = first(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+  "hint": "Use one set per left side and scan each right side up to and including its first nonnullable symbol.",
+  "why": "A newly discovered token can only cross a prefix proved nullable. Every finite derivation of a leading token has finitely many such dependencies. Repeating until no set grows finds them all, including dependencies around cycles.",
+  "solutions": [
+    {
+      "title": "Propagate starter sets",
+      "code": "def first(rules, empty):\n    starts = {left: set() for left, _ in rules}\n    changed = True\n    while changed:\n        changed = False\n        for left, right in rules:\n            before = len(starts[left])\n            for symbol in right:\n                starts[left].update(starts.get(symbol, {symbol}))\n                if symbol not in empty:\n                    break\n            if len(starts[left]) > before:\n                changed = True\n    return {name: sorted(starts[name]) for name in sorted(starts)}\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = first(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))",
+      "note": "Treat a terminal as its own singleton FIRST set. Reusing one mapping across passes lets later productions benefit immediately."
+    },
+    {
+      "title": "Turn FIRST into a graph search",
+      "note": "Connect each nonterminal to every symbol it can expose at the front of a right side. A reachable terminal is a possible starter. Explore with a fresh visited set per root to stop cycles. This design separates the grammar scan from the propagation step and makes individual dependencies easy to inspect.",
+      "code": "def first(rules, empty):\n    dependencies = {left: set() for left, _ in rules}\n    for left, right in rules:\n        for symbol in right:\n            dependencies[left].add(symbol)\n            if symbol not in empty:\n                break\n\n    result = {}\n    for root in sorted(dependencies):\n        pending = [root]\n        reached = set()\n        tokens = set()\n        while pending:\n            name = pending.pop()\n            if name in reached:\n                continue\n            reached.add(name)\n            if name in dependencies:\n                pending.extend(dependencies[name])\n            else:\n                tokens.add(name)\n        result[root] = sorted(tokens)\n    return result\n\n\nif __name__ == \"__main__\":\n    import json\n    import sys\n    args = json.load(sys.stdin)\n    result = first(*args)\n    print(json.dumps(result, separators=(\",\", \":\"), sort_keys=True))"
+    }
+  ],
+  "build": "Install `first` in `rules.py`. Inspect FIRST(E) in the kit. Why does an opening parenthesis belong there but a closing one does not?",
+  "cases": [
+    [
+      "[[[\"S\",[\"D\",\"G\"]],[\"G\",[\"z\"]],[\"D\",[\"y\"]]],[]]",
+      "{\"D\":[\"y\"],\"G\":[\"z\"],\"S\":[\"y\"]}"
+    ],
+    [
+      "[[[\"G\",[\"q\"]],[\"D\",[]],[\"S\",[\"D\",\"G\"]],[\"D\",[\"m\"]]],[\"D\"]]",
+      "{\"D\":[\"m\"],\"G\":[\"q\"],\"S\":[\"m\",\"q\"]}"
+    ],
+    [
+      "[[[\"C\",[]],[\"S\",[\"G\",\"C\"]],[\"C\",[\"z\"]],[\"G\",[\"a\"]]],[\"C\"]]",
+      "{\"C\":[\"z\"],\"G\":[\"a\"],\"S\":[\"a\"]}"
+    ],
+    [
+      "[[[\"E\",[]],[\"D\",[\"q\"]],[\"E\",[\"p\"]],[\"S\",[\"E\",\"D\"]],[\"D\",[]]],[\"D\",\"E\",\"S\"]]",
+      "{\"D\":[\"q\"],\"E\":[\"p\"],\"S\":[\"p\",\"q\"]}"
+    ],
+    [
+      "[[[\"E\",[\"B\"]],[\"B\",[\"E\"]],[\"A\",[\"m\"]],[\"E\",[\"p\"]],[\"S\",[\"B\",\"A\"]]],[]]",
+      "{\"A\":[\"m\"],\"B\":[\"p\"],\"E\":[\"p\"],\"S\":[\"p\"]}"
+    ],
+    [
+      "[[[\"A\",[\"G\"]],[\"E\",[\"x\"]],[\"G\",[]],[\"S\",[\"G\",\"E\"]],[\"G\",[\"A\"]],[\"A\",[\"q\"]]],[\"A\",\"G\"]]",
+      "{\"A\":[\"q\"],\"E\":[\"x\"],\"G\":[\"q\"],\"S\":[\"q\",\"x\"]}"
+    ],
+    [
+      "[[[\"D\",[\"b\"]],[\"G\",[\"D\"]],[\"S\",[\"G\",\"E\"]],[\"D\",[\"G\"]],[\"E\",[\"p\"]],[\"E\",[]]],[\"E\"]]",
+      "{\"D\":[\"b\"],\"E\":[\"p\"],\"G\":[\"b\"],\"S\":[\"b\"]}"
+    ],
+    [
+      "[[[\"G\",[\"z\",\"G\"]],[\"S\",[\"A\",\"G\"]],[\"G\",[\"m\"]],[\"A\",[\"p\"]]],[]]",
+      "{\"A\":[\"p\"],\"G\":[\"m\",\"z\"],\"S\":[\"p\"]}"
+    ],
+    [
+      "[[[\"G\",[\"z\"]],[\"S\",[\"G\",\"A\"]],[\"A\",[\"q\"]],[\"G\",[]],[\"A\",[\"m\",\"A\"]]],[\"G\"]]",
+      "{\"A\":[\"m\",\"q\"],\"G\":[\"z\"],\"S\":[\"m\",\"q\",\"z\"]}"
+    ],
+    [
+      "[[[\"G\",[]],[\"G\",[\"y\",\"G\"]],[\"G\",[\"p\"]],[\"S\",[\"D\",\"G\"]],[\"D\",[\"a\"]]],[\"G\"]]",
+      "{\"D\":[\"a\"],\"G\":[\"p\",\"y\"],\"S\":[\"a\"]}"
+    ],
+    [
+      "[[[\"G\",[\"q\",\"G\"]],[\"S\",[\"D\",\"G\"]],[\"G\",[\"y\"]],[\"D\",[]],[\"G\",[]],[\"D\",[\"z\"]]],[\"D\",\"G\",\"S\"]]",
+      "{\"D\":[\"z\"],\"G\":[\"q\",\"y\"],\"S\":[\"q\",\"y\",\"z\"]}"
+    ],
+    [
+      "[[[\"A\",[\"A\"]],[\"B\",[\"C\"]],[\"C\",[\"B\"]]],[]]",
+      "{\"A\":[],\"B\":[],\"C\":[]}"
+    ]
+  ]
+}
